@@ -1,0 +1,81 @@
+{
+  "elements": {
+    "body": {
+      "text": "InspectrRequest HistoryInsightsStatisticsRulesUsag",
+      "font": "Arial, Helvetica, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "color": "rgb(23, 27, 34)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(216, 221, 229)",
+      "width": 1486,
+      "height": 1058
+    },
+    "heading": {
+      "text": "Status",
+      "font": "Arial, Helvetica, sans-serif",
+      "size": "12px",
+      "weight": "400",
+      "color": "rgb(23, 27, 34)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(216, 221, 229)",
+      "width": 60,
+      "height": 36
+    },
+    "row": {
+      "text": "/mcp/tools/call",
+      "font": "Arial, Helvetica, sans-serif",
+      "size": "13px",
+      "weight": "400",
+      "color": "rgb(23, 27, 34)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgb(216, 221, 229)",
+      "width": 222.53125,
+      "height": 35
+    },
+    "pagination": {
+      "text": "",
+      "font": "Arial, Helvetica, sans-serif",
+      "size": "13px",
+      "weight": "500",
+      "color": "rgb(23, 27, 34)",
+      "background": "rgb(255, 255, 255)",
+      "border": "rgb(205, 212, 223)",
+      "width": 32,
+      "height": 32
+    },
+    "section": {
+      "text": "Query parameters (0)",
+      "font": "Arial, Helvetica, sans-serif",
+      "size": "14px",
+      "weight": "400",
+      "color": "rgb(23, 27, 34)",
+      "background": "rgba(0, 0, 0, 0)",
+      "border": "rgba(0, 0, 0, 0)",
+      "width": 886.46875,
+      "height": 32
+    },
+    "badge": {
+      "text": "MCP",
+      "font": "Arial, Helvetica, sans-serif",
+      "size": "11px",
+      "weight": "600",
+      "color": "rgb(18, 75, 197)",
+      "background": "rgb(233, 239, 252)",
+      "border": "rgb(18, 75, 197)",
+      "width": 40.453125,
+      "height": 24
+    }
+  },
+  "tokens": {
+    "--background": "#fff",
+    "--foreground": "#171b22",
+    "--muted": "#f5f6f8",
+    "--muted-foreground": "#586170",
+    "--border": "#d8dde5",
+    "--accent": "#e9effc",
+    "--accent-foreground": "#124bc5",
+    "--secondary": "#edf0f3",
+    "--secondary-foreground": "#424a58"
+  }
+}
