@@ -238,7 +238,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
 
   // Ensure selection stays in sync with the available operations
   useEffect(() => {
-    if (!operations) return;
+    if (isOperationsLoading || !operations) return;
 
     const currentMatch =
       selectedOperation && operations.find((op) => toId(op.id) === toId(selectedOperation.id));
@@ -268,7 +268,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
     } else {
       clearSelection();
     }
-  }, [operations, selectedOperation, syncSelectedOperation]);
+  }, [isOperationsLoading, operations, selectedOperation, syncSelectedOperation]);
 
   // Clear all operations.
   const clearOperations = async () => {

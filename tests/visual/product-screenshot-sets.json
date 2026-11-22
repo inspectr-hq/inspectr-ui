@@ -1,0 +1,30 @@
+{
+  "workspace": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--all-methods-and-statuses",
+    "apps-workspace-workspace--mcp-examples"
+  ],
+  "http": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--all-methods-and-statuses",
+    "components-operations-requestdetailspanel--default-panel"
+  ],
+  "mcp": [
+    "apps-workspace-workspace--mcp-examples",
+    "components-operations-requestdetailspanel--rich-mcp-tool-call",
+    "components-tracing-traceoperationmcpdetail--imported-tools-call",
+    "apps-tracing-tracingapp--rich-mcp-workflow"
+  ],
+  "tracing": [
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--large-trace",
+    "apps-workspace-workspace--large-operations-with-trace"
+  ],
+  "product": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--mcp-examples",
+    "apps-rules-rulesapp--populated-workspace",
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-inspectr-inspectrembeddedapp--fully-themed"
+  ]
+}

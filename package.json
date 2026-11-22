@@ -34,6 +34,7 @@
     "test": "node --test tests/unit/**/*.test.mjs",
     "release": "npm run build && npx np --branch main",
     "visual:capture": "node tests/visual/capture.mjs",
+    "screenshots:product": "node scripts/capture-product-screenshots.mjs",
     "visual:compare": "node tests/visual/compare.mjs",
     "visual:interactions": "node tests/visual/interactions.mjs"
   },

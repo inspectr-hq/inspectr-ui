@@ -1,0 +1,49 @@
+# Product screenshots from Storybook
+
+Use deterministic Storybook stories as the source for screenshots on the website and in documentation. The export command builds Storybook, starts a temporary local server, and reuses the existing Playwright capture flow. It captures the app canvas without Storybook's manager interface.
+
+Google Chrome must be installed. Screenshots are generated only when requested and are not committed automatically.
+
+## Quick start
+
+```sh
+npm run screenshots:product -- --set product --theme light --viewport desktop --out docs/assets/product-screenshots
+```
+
+The command builds Storybook and saves PNGs plus an `errors-light.json` report under the output directory. Each filename includes its story ID, viewport dimensions, and theme. Re-run with a different output folder when you need another size or color scheme.
+
+## Reusable sets
+
+| Set | Stories |
+| --- | --- |
+| `product` | Workspace request history and MCP examples, Rules workspace, rich MCP trace, and fully themed embedded app |
+| `workspace` | Screenshot-style request history, all HTTP methods and response status classes, and MCP examples |
+| `http` | Request history, method and status examples, and request details |
+| `mcp` | Workspace MCP history, MCP request details, imported MCP tool call, and rich MCP trace |
+| `tracing` | Rich MCP workflow, high-volume trace, and Workspace operation linked to a trace |
+
+The story set definitions live in `tests/visual/product-screenshot-sets.json`. They reference Storybook IDs, so screenshots always use the same source fixtures and component implementation as Storybook.
+
+## Options
+
+```sh
+npm run screenshots:product -- --set mcp --theme dark --viewport mobile --out website/public/images/inspectr
+npm run screenshots:product -- --set tracing --theme both --viewport both --out docs/assets/tracing
+npm run screenshots:product -- --set http --theme light --viewport 1600x1000 --out website/public/images/inspectr-wide
+```
+
+- `--set`: `product`, `workspace`, `http`, `mcp`, or `tracing`.
+- `--out`: required destination directory. Existing files with matching names are replaced.
+- `--theme`: `light`, `dark`, or `both`. Defaults to `light`.
+- `--viewport`: `desktop` (1440 by 900), `mobile` (390 by 844), `both`, or a custom `WIDTHxHEIGHT`. Defaults to `desktop`.
+- `--help`: list command options.
+
+The generated PNGs are full-page captures of each selected story. The browser clock is fixed and animations are disabled to keep repeated exports stable.
+
+## Add a story to a set
+
+1. Build or choose a deterministic Storybook story with the fixture and state you want to show.
+2. Add its Storybook ID to the appropriate array in `tests/visual/product-screenshot-sets.json`.
+3. Run `npm run build-storybook` or the screenshot command. The command checks set IDs against the Storybook index before capture.
+
+This is an on-demand asset workflow. It does not run visual comparisons or a continuous screenshot job.

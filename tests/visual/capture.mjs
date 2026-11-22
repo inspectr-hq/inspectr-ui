@@ -56,7 +56,9 @@ for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark'])
         ? bodyText.slice(bodyText.indexOf('The component failed to render properly'))
         : (await page.locator('#storybook-error-message').allTextContents()).join('');
       if (error) errors.push(`${id}: ${error}`);
-      const viewportLabel = viewports.length > 1 ? `-${viewport.width}x${viewport.height}` : '';
+      const includeViewportLabel =
+        process.env.VIEWPORT_LABELS === 'always' || viewports.length > 1;
+      const viewportLabel = includeViewportLabel ? `-${viewport.width}x${viewport.height}` : '';
       await page.screenshot({
         path: path.join(output, `${id}${viewportLabel}-${theme}.png`),
         animations: 'disabled',
