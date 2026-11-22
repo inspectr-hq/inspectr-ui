@@ -11,7 +11,10 @@ function saved(key, fallback) {
 }
 export function useWorkbench() {
   const [items, setItems] = useState(initialOperations);
-  const [selectedId, setSelectedId] = useState(() => initialOperations()[0].id);
+  const [selectedId, setSelectedId] = useState(() => {
+    const requested = new URLSearchParams(location.search).get('operation');
+    return initialOperations().find((op) => op.id === requested)?.id || initialOperations()[0].id;
+  });
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({
     protocol: 'all',
@@ -28,9 +31,29 @@ export function useWorkbench() {
       new URLSearchParams(location.search).get('theme') ||
       saved('inspectr-prototype-theme', 'light')
   );
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => {
+    const requested = new URLSearchParams(location.search).get('operation');
+    return Math.max(
+      1,
+      Math.floor(initialOperations().findIndex((op) => op.id === requested) / 4) + 1
+    );
+  });
   const [mobileDetail, setMobileDetail] = useState(false);
-  const [tracing, setTracing] = useState(false);
+  const [tracing, changeTracing] = useState(
+    () => new URLSearchParams(location.search).get('view') === 'trace'
+  );
+  const setTracing = (value) => {
+    changeTracing(value);
+    const url = new URL(location.href);
+    if (value) {
+      url.searchParams.set('view', 'trace');
+      url.searchParams.set('operation', selectedId);
+    } else {
+      url.searchParams.delete('view');
+      url.searchParams.delete('operation');
+    }
+    history.replaceState(null, '', url);
+  };
   const [syncing, setSyncing] = useState(false);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);

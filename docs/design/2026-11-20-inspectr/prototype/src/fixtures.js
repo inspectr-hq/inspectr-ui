@@ -1,3 +1,4 @@
+import { discoveryTools } from './mcpDiscoveryFixture';
 // Adapted from stories/fixtures/inspectrFixtures.js and the SSE/trace stories.
 // Dates and protocol envelopes are normalized for the V7 comparison state.
 const headers = (pairs) => pairs.map(([name, value]) => ({ name, value }));
@@ -75,6 +76,18 @@ export const operations = [
       url: 'https://mcp.acme.test/mcp/tools/call',
       tags: ['env:staging', 'mcp.tool.lookup_inventory'],
       guard: true,
+      meta: {
+        mcp: {
+          method: 'tools/call',
+          name: 'lookup_inventory',
+          category: 'tool',
+          tokens: { request: 48, response: 32, total: 80 }
+        },
+        inspectr: {
+          guard: { 'inspectr-auth-token': 'demo-token-staging' },
+          directives: { 'inspectr-response-status': '200' }
+        }
+      },
       trace: true,
       tool: 'lookup_inventory'
     }
@@ -89,7 +102,9 @@ export const operations = [
     { event: 'payment.succeeded', payment_id: 'pay_24cd', amount: 8490, currency: 'EUR' },
     { received: true },
     {
+      kind: 'webhook',
       url: 'https://hooks.acme.test/webhooks/payments',
+      trace: true,
       tags: ['env:production', 'source:webhook'],
       requestHeaders: headers([
         ['X-Webhook-Event', 'payment.succeeded'],
@@ -188,57 +203,90 @@ export const operations = [
   ...operation,
   date: index < 2 ? '2026-11-20' : index < 6 ? '2026-11-19' : '2026-11-18'
 }));
-export const traceSteps = [
-  {
-    name: 'initialize',
-    path: '/mcp',
-    start: 0,
-    duration: 38,
-    request: {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'initialize',
-      params: {
-        protocolVersion: '2025-11-25',
-        clientInfo: { name: 'inspectr-prototype', version: '1.0' }
-      }
-    },
-    response: { protocolVersion: '2025-11-25', capabilities: { tools: {} } }
-  },
-  {
-    name: 'tools/list',
-    path: '/mcp',
-    start: 46,
-    duration: 84,
-    request: { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
-    response: {
-      tools: [
+const discoveryOperation = {
+  ...operations[0],
+  id: 'op-mcp-discovery',
+  path: '/mcp',
+  url: 'https://mcp.acme.test/mcp',
+  responseHeaders: headers([
+    ['Content-Type', 'application/json'],
+    ['X-Request-Id', 'op-mcp-discovery']
+  ]),
+  size:
+    (
+      new TextEncoder().encode(
+        JSON.stringify({ jsonrpc: '2.0', id: 21, result: { tools: discoveryTools } })
+      ).length / 1024
+    ).toFixed(2) + ' KB',
+  tool: undefined,
+  guard: false,
+  trace: false,
+  tags: ['env:staging', 'mcp.tools.list'],
+  body: { jsonrpc: '2.0', id: 21, method: 'tools/list', params: {} },
+  response: { jsonrpc: '2.0', id: 21, result: { tools: discoveryTools } },
+  meta: { mcp: { method: 'tools/list', name: 'List tools', category: 'tools' } }
+};
+const discoveryVariants = [
+  discoveryOperation,
+  ...[
+    {
+      id: 'op-mcp-resources',
+      method: 'resources/list',
+      name: 'List resources',
+      category: 'resources',
+      items: [
         {
-          name: 'lookup_inventory',
-          description: 'Look up available and reserved inventory',
-          inputSchema: {
-            type: 'object',
-            properties: { sku: { type: 'string' } },
-            required: ['sku']
-          }
+          name: 'Recent captures',
+          uri: 'inspectr://captures/recent',
+          description: 'Captured HTTP operations available for inspection.',
+          mimeType: 'application/json'
+        }
+      ]
+    },
+    {
+      id: 'op-mcp-prompts',
+      method: 'prompts/list',
+      name: 'List prompts',
+      category: 'prompts',
+      items: [
+        {
+          name: 'explain_capture',
+          title: 'Explain capture',
+          description: 'Explain a captured request and its response.',
+          arguments: [
+            {
+              name: 'operation_id',
+              description: 'Identifier of the captured operation.',
+              required: true
+            }
+          ]
         }
       ]
     }
-  },
-  {
-    name: 'lookup_inventory',
-    path: '/mcp/tools/call',
-    start: 144,
-    duration: 241,
-    request: operations[0].body,
-    response: operations[0].response
-  }
+  ].map(({ id, method, name, category, items }) => ({
+    ...discoveryOperation,
+    id,
+    path: '/mcp/' + method,
+    url: 'https://mcp.acme.test/mcp/' + method,
+    tags: ['env:staging', 'mcp.' + category + '.list'],
+    requestHeaders: jsonHeaders,
+    responseHeaders: headers([
+      ['Content-Type', 'application/json'],
+      ['X-Request-Id', id]
+    ]),
+    body: { jsonrpc: '2.0', id: 22, method, params: {} },
+    response: { jsonrpc: '2.0', id: 22, result: { [category]: items } },
+    meta: { mcp: { method, name, category } }
+  }))
 ];
 export function initialOperations() {
+  const fixture = new URLSearchParams(location.search).get('fixture');
   return structuredClone(
-    new URLSearchParams(location.search).get('fixture') === 'reference'
-      ? operations.slice(0, 4)
-      : operations
+    fixture === 'mcp-discovery'
+      ? [...discoveryVariants, ...operations]
+      : fixture === 'reference'
+        ? operations.slice(0, 4)
+        : operations
   );
 }
 export const pretty = (value) =>

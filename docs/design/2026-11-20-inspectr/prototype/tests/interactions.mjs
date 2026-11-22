@@ -232,9 +232,7 @@ try {
   await check('MCP over SSE exposes tool details and transport frames together', async () => {
     await page.getByRole('button', { name: 'Inspect POST /mcp/stream' }).click();
     await page.getByRole('tab', { name: 'MCP', exact: true }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Structured result', exact: true })
-    ).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Structured content', exact: true })).toBeVisible();
     await page.getByRole('tab', { name: 'Response', exact: true }).click();
     await expect(page.getByText('1 captured event', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'View trace', exact: true })).toBeVisible();

@@ -47,7 +47,11 @@ export function App() {
       <div className="inspectr-prototype" data-theme={model.theme}>
         <WorkspaceHeader model={model} />
         {model.tracing ? (
-          <TraceWorkspace onBack={() => model.setTracing(false)} />
+          <TraceWorkspace
+            key={model.selected.id}
+            origin={model.selected}
+            onBack={() => model.setTracing(false)}
+          />
         ) : narrow ? (
           <main className="narrow-workbench">
             {model.mobileDetail ? (

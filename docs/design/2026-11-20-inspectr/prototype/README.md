@@ -4,6 +4,12 @@ V7 request-history workbench with the subsequent compact-density refinement, iso
 
 ## Review
 
+22 November: [rich MCP discovery and category colors](../mcp-rich-discovery.md). Open `?theme=light&fixture=mcp-discovery&detail=mcp` for tool definitions, resource/prompt samples and distinct blue/green/indigo identities. Input/Output remain independently collapsible. `npm run test:mcp-tools` verifies constraints, schemas, copying, colors and narrow layouts.
+
+MCP and Metadata update: [restored request-details content](../mcp-metadata-refinement.md). MCP includes overview badges, conditional token estimates, independent Input/Output, parsed content items and raw output. Metadata restores captured Guard fields and directives. Run `npm run test:details` for focused interactions, settled screenshots and accessibility checks.
+
+Tracing update: the [restored original workflow](../tracing-refinement.md) replaces the simplified three-step/JSON viewer. It includes collapsible groups, aligned timing/status, trace context and tokens, filters/refresh, resizable panels, typed MCP Input/Output, HTTP disclosures and SSE transport. Timing columns now use the original desktop proportion with responsive adjustments. Request and Response are separate, independently collapsible groups containing their respective Headers and Body. Open `?theme=light&view=trace&operation=op-mcp-inventory` for MCP or use `operation=op-payment-webhook` for HTTP. See the [original versus restored comparison](qa/trace-restored/comparison.png). Light trace acceptance remains pending; Request History's approved styling is preserved.
+
 Latest refinement, 21 November: [light-mode hierarchy and typography](../light-mode-refinement.md). The light prototype now uses self-hosted IBM Plex Sans and JetBrains Mono, distinct table headings, 28px desktop pagination, semantic colored badges and one bordered group of independently expandable payload sections. See the [current before/after comparison](qa/light-polish/comparison.png). Establish light-mode acceptance before aligning dark mode; the earlier V7 comparisons below are historical references.
 
 Follow-up feedback retains the fonts, connects operation feed borders to the panel edges and restores distinct HTTP method colors plus blue paths. See the [current Table](qa/feed-refinement/table-1486.png) and [List](qa/feed-refinement/list-1486.png). A responsive date-span fix removes unused table columns when timing fields hide. The current suite has 17 workflow scenarios.
@@ -34,6 +40,9 @@ Secondary primary-navigation links open the existing Storybook screens in a new 
 | `src/components/OperationInspector.jsx` | Identity, compact actions, summary, conditional views |
 | `src/components/PayloadSections.jsx` | Independently expandable sections, SSE representations, structured MCP |
 | `src/components/TraceWorkspace.jsx` | Trace timeline and selected-step payloads |
+| `src/components/TraceInspector.jsx` | Properties-led HTTP/MCP inspection, typed/raw output and independent disclosures |
+| `src/components/TraceFilters.jsx` | Contextual trace filter sheet and persistence preference |
+| `src/traceFixtures.js`, `src/trace.css` | Origin-aware synthetic traces and trace-specific visual composition |
 | `src/components/ui/` | Owned shadcn primitives |
 | `src/styles.css` | Semantic light/dark tokens and Inspectr compositions |
 
@@ -46,8 +55,11 @@ Run from this directory after `npm install`:
 ```sh
 npm run dev -- --host 127.0.0.1 --port 4173 --strictPort
 npm run test:interactions
+npm run test:tracing
+npm run test:details
 npm run test:accessibility
 npm run capture
+npm run capture:tracing
 npm run format:check
 npm run build
 npm run test:sites

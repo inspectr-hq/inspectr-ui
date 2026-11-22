@@ -10,6 +10,20 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 
 ## Inspectr prototype decisions
 
+- MCP example discoverability: users must be able to explicitly choose Tool call and Tools list in the prototype, rather than knowing a fixture query string or guessing request paths. Keep this labeled as a prototype sample control, separate from the captured operation's output representation tabs.
+
+- Paired live MCP references supplied on 22 November: `c05eca3a-d8d3-4ecb-803c-7e707428ef94` is a `tools/call` execution of `search_tags`, with Input arguments and Structured content / Content items / Raw content output. `11178c60-546a-427b-8a2c-d259acd52a1b` is a `tools/list` response containing 32 tool definitions. Keep execution inspection and discovery definitions as distinct method-aware views under the shared MCP identity and panel system. Their reference screenshots are in `qa/mcp-reference-pair/`.
+
+- Request-type badge icons: use the supplied `src/assets/mcp.svg` for MCP, Lucide Braces for ordinary API requests, and Lucide Webhook for webhook captures. Keep visible text labels and existing category colors. Webhook identity uses explicit capture kind or source metadata, not URL guessing.
+
+- The user explicitly likes the separate Input and Output panels. Preserve that composition and independent collapse behavior while enriching tool definitions and category colors.
+
+- MCP category colors are a durable navigation cue: tools use blue, resources green, prompts indigo, matching the original method-color families. Apply semantic tokens consistently to identity/method/category badges, retaining text labels.
+
+- MCP discovery depth: the live tools/list capture supplied on 22 November contains 32 rich tool definitions. Preserve human titles and machine names, complete descriptions, behavior annotations, parameter/required counts, parameter types and constraints (including default false/null/zero), output-schema counts, metadata-key counts and copyable raw definitions. Input parameters should be visible initially. Keep a rich tools/list sample directly reviewable; a single tools/call sample is not evidence of discovery parity.
+
+- Request-details follow-up: MCP and Metadata tabs should retain the original inspection depth. Use original McpContent and MetaContent stories as references for MCP identity/method/category, token counts, arguments and output representations, and captured Guard/directive fields. Apply the approved compact light styling and independently expandable sections; generic capture metadata is not a substitute for Inspectr fields.
+
 - The selected visual source is Signal footer V7, with matching light and dark modes.
 - Keep operations left and selected details right; no permanent application navigation sidebar.
 - Keep direct top links split between Request History/Insights/Statistics/Rules and Usage/Settings.
@@ -29,3 +43,9 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - Light-mode polish approved on 21 November 2026: IBM Plex Sans UI with JetBrains Mono code, semibold table headings on a neutral band, quieter 28px desktop pagination, colored protocol/authentication badges, and one bordered group for independently expandable payload sections. Preserve compact density. Establish the light design first; defer dark-mode alignment until user acceptance. The approved light-mode review supersedes the historical V7 image for these details.
 
 - Follow-up light-mode feedback: keep the approved fonts. Operation rows, heading bands and separators should reach the panel edges instead of floating between white side gutters. Keep padding inside toolbar/cells/footer. Restore recognizable HTTP method colors (GET blue, POST teal, PATCH orange, DELETE red) and blue request paths; the earlier neutralization of methods is superseded.
+
+- The user accepted the refined light Request History appearance and prefers original tracing. Use TracingApp and TraceTimelineMode as the trace structural reference: collapsible groups, operation timing bars, trace context, filters/refresh, resizable panes and distinct HTTP/MCP inspectors. The flat three-step prototype and raw-only details are incomplete, not the approved trace direction. Carry over the approved fonts, compact density, semantic colors and shadcn primitives while retaining the original inspection workflow. See `../trace-review.md`.
+
+- The grouped tracing restoration is implemented for representative HTTP, MCP and MCP/SSE fixtures. Preserve this structure and the Properties-led, independently expandable protocol inspectors. Use `../tracing-refinement.md` and `qa/trace-restored/` for current evidence; `qa/trace-review/` records the historical simplified version. The prototype remains local and is not complete production trace parity. Trace URLs identify the originating request; returning retains that request and its page. Do not change the approved Request History visuals while refining tracing.
+
+- Tracing follow-up: keep the overall 56% timeline split, but restore the original emphasis on timing bars (65% of wide desktop rows, adapting down at narrower panel widths to protect paths). Raw HTTP inspection uses two visually separate, independently expandable Request and Response groups, each retaining its own headers/body. Do not combine all four sections into one undifferentiated group. Preserve SSE transport within Response.

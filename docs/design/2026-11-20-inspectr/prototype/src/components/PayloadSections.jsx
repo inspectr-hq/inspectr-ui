@@ -139,30 +139,3 @@ export function PayloadSections({ operation: op, response = false }) {
     </Accordion>
   );
 }
-export function McpDetails({ operation: op }) {
-  return (
-    <div className="mcp-details">
-      <div className="content-toolbar">
-        <div>
-          <p className="eyebrow">Tool call</p>
-          <h2>{op.tool}</h2>
-        </div>
-        <span className="protocol-label">JSON-RPC 2.0</span>
-      </div>
-      <p className="muted-copy">
-        Look up available and reserved inventory for a product and warehouse.
-      </p>
-      <h3>Arguments</h3>
-      <CodeSurface value={op.body.params.arguments} />
-      <h3>Structured result</h3>
-      <CodeSurface value={op.response.result.structuredContent} />
-      <h3>Content</h3>
-      <CodeSurface value={op.response.result.content} />
-      {op.frames && (
-        <p className="muted-copy">
-          Transport: text/event-stream. Captured frames are available in Response.
-        </p>
-      )}
-    </div>
-  );
-}

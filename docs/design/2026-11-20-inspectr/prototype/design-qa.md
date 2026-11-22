@@ -1,5 +1,7 @@
 # Compact Signal prototype design QA
 
+Current trace update, 21 November: [grouped tracing restoration](../tracing-refinement.md) is implemented and verified against the original structural reference. Eight trace scenarios and seventeen history regressions pass; the current report links screenshots, responsive measurements and automated scan results. Request History light appearance is approved; tracing awaits user visual review. The simplified trace captures referenced below are historical evidence.
+
 Date: 20 November 2026. Revision: compact density requested after the initial V7 prototype review.
 
 Review update, 21 November: the [light-mode review](../light-mode-review.md) reopened visual acceptance. Its typography, hierarchy, pagination, badge and section-grouping recommendations are now implemented and checked in the [light-mode refinement report](../light-mode-refinement.md), with fresh before/after evidence. The historical checks below record the earlier functional and density verification. Final visual acceptance remains pending user review; dark-mode alignment follows that acceptance.

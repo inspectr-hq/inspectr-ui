@@ -1,0 +1,35 @@
+{
+  "passed": [
+    "Direct discovery preview exposes complete tool definitions and constraints",
+    "Nested schemas, metadata and full definitions remain independently available and copyable",
+    "Tool, resource and prompt identities retain distinct original color families",
+    "Rich tool parameters remain readable without horizontal overflow at narrow sizes"
+  ],
+  "scans": [
+    {
+      "name": "Rich tools desktop",
+      "violations": []
+    },
+    {
+      "name": "tool identity",
+      "violations": []
+    },
+    {
+      "name": "resource identity",
+      "violations": []
+    },
+    {
+      "name": "prompt identity",
+      "violations": []
+    },
+    {
+      "name": "Rich tools 1024px",
+      "violations": []
+    },
+    {
+      "name": "Rich tools 430px",
+      "violations": []
+    }
+  ],
+  "errors": []
+}

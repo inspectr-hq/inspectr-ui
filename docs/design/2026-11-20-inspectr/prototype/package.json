@@ -9,10 +9,14 @@
     "preview": "vite preview",
     "test:sites": "node --test tests/sites-worker.test.mjs",
     "test:interactions": "node tests/interactions.mjs",
+    "test:tracing": "node tests/tracing.mjs",
+    "test:details": "node tests/mcp-metadata.mjs",
+    "test:mcp-tools": "node tests/mcp-rich-tools.mjs",
+    "capture:tracing": "node tests/capture-tracing.mjs",
     "test:accessibility": "node tests/accessibility.mjs",
     "capture": "node tests/capture.mjs",
-    "format": "prettier --write src tests/interactions.mjs tests/capture.mjs tests/accessibility.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
-    "format:check": "prettier --check src tests/interactions.mjs tests/capture.mjs tests/accessibility.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
+    "format": "prettier --write src tests/interactions.mjs tests/capture.mjs tests/accessibility.mjs tests/tracing.mjs tests/mcp-metadata.mjs tests/mcp-rich-tools.mjs tests/capture-tracing.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
+    "format:check": "prettier --check src tests/interactions.mjs tests/capture.mjs tests/accessibility.mjs tests/tracing.mjs tests/mcp-metadata.mjs tests/mcp-rich-tools.mjs tests/capture-tracing.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
     "capture:density": "node tests/density.mjs after"
   },
   "dependencies": {

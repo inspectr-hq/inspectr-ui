@@ -4,6 +4,8 @@ Date: 20 November 2026. Status: Signal Workbench's structure and cobalt dark/lig
 
 Current interaction correction: Query, Headers and Body expand independently; toggling one leaves the others unchanged. This supersedes the older single-open mock behavior.
 
+Tracing update: the [restored original workflow](tracing-refinement.md) is implemented in the isolated prototype. Its grouped timeline, resizable panes and protocol-specific inspector replace the simplified trace demonstration. Request History light styling is approved; tracing awaits visual review before proceeding to the remaining design checks.
+
 Latest implementation, 21 November: [light-mode refinement](light-mode-refinement.md) adds the approved typography, table-heading structure, compact pagination, colored badges and grouped payload disclosures. Review light mode first; dark-mode alignment follows acceptance. All earlier mock screenshots remain preserved.
 
 Interactive V7 prototype: [review and verification](prototype/README.md), with [visual QA](prototype/design-qa.md). The isolated request-history prototype is implemented and compared with the selected references; production migration remains a later phase.
@@ -188,3 +190,7 @@ The fixtures and existing source establish regression coverage potential, not fr
 - [Six-phase migration and prototype acceptance strategy](migration.md)
 
 Suggested review checkpoint: `docs: audit Inspectr and propose design directions`
+
+MCP and Metadata request-details follow-up: [original comparison, component structure and verification](mcp-metadata-refinement.md).
+
+22 November follow-up: [rich MCP discovery, live reference and category colors](mcp-rich-discovery.md).

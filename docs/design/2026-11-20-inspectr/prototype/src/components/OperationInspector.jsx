@@ -11,8 +11,8 @@ import {
   Shield,
   X,
   ArrowLeft,
-  Check,
   Braces,
+  Webhook,
   Radio,
   ShieldCheck
 } from 'lucide-react';
@@ -28,20 +28,30 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { IconButton, Status, copyText, download } from './patterns';
-import { PayloadSections, McpDetails, KeyValues } from './PayloadSections';
+import { PayloadSections, KeyValues } from './PayloadSections';
+import { McpDetails } from './McpDetails';
+import { MetadataDetails, inspectrMetadata, guardLabel } from './MetadataDetails';
 import { pretty } from '@/fixtures';
+import { mcpBadgeVariant } from '@/mcpCategory';
+import { McpIcon } from './McpIcon';
 import { formatOperationDate } from '@/operationDates';
 import { toast } from 'sonner';
 export function OperationInspector({ model: m, confirm }) {
   const op = m.selected;
   const [collapsed, setCollapsed] = useState(false);
-  const [tab, setTab] = useState('request');
+  const initialTab =
+    new URLSearchParams(location.search).get('detail') === 'mcp' &&
+    new URLSearchParams(location.search).get('fixture') === 'mcp-discovery' &&
+    op.protocol === 'mcp'
+      ? 'mcp'
+      : 'request';
+  const [tab, setTab] = useState(initialTab);
   const [pending, setPending] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
-    setTab('request');
+    setTab(initialTab);
     setCollapsed(false);
-  }, [op.id]);
+  }, [op.id, initialTab]);
   async function replay(target = 'original') {
     setPending(true);
     await new Promise((resolve) => setTimeout(resolve, 450));
@@ -76,14 +86,13 @@ export function OperationInspector({ model: m, confirm }) {
         : '')
     );
   }
-  const metadata = [
-    { name: 'Operation ID', value: op.id },
-    { name: 'Protocol', value: op.protocol.toUpperCase() },
-    { name: 'Source', value: 'Inspectr capture' },
-    { name: 'Authentication', value: op.guard ? 'Guard Token (verified)' : 'Not captured' },
-    { name: 'Proxy', value: 'proxy.inspectr.test' },
-    { name: 'Trace ID', value: op.trace ? 'trace-inventory-01' : 'None' }
-  ];
+  const captured = inspectrMetadata(op);
+  const hasMetadata = captured.guard.length > 0 || captured.directives.length > 0;
+  const authentication = captured.guard.map((row) => guardLabel(row.name)).find(Boolean);
+  const mcpCategory =
+    op.meta?.mcp?.category ||
+    (op.body?.method === 'tools/call' ? 'tool' : op.body?.method?.split('/')[0] || 'mcp');
+  const isWebhook = op.kind === 'webhook' || op.tags.includes('source:webhook');
   const requestBytes = new TextEncoder().encode(pretty(op.body) || '').length;
   const responseBytes = new TextEncoder().encode(pretty(op.response) || '').length;
   return (
@@ -194,14 +203,26 @@ export function OperationInspector({ model: m, confirm }) {
               <button
                 className="badge-button"
                 onClick={() => setTab('mcp')}
-                aria-label="Inspect MCP tool"
+                title="Inspect MCP details"
               >
                 <Badge variant="protocol">
-                  <Braces className="protocol-icon" aria-hidden="true" />
+                  <McpIcon />
                   MCP
                 </Badge>
-                <Badge variant="protocol-category">TOOL</Badge>
+                <Badge variant={mcpBadgeVariant(op.body?.method, mcpCategory)}>
+                  {mcpCategory.toUpperCase()}
+                </Badge>
               </button>
+            )}
+            {op.protocol === 'http' && (
+              <Badge variant={isWebhook ? 'stream' : 'secondary'}>
+                {isWebhook ? (
+                  <Webhook className="protocol-icon" aria-hidden="true" />
+                ) : (
+                  <Braces className="protocol-icon" aria-hidden="true" />
+                )}
+                {isWebhook ? 'Webhook' : 'API'}
+              </Badge>
             )}
             {op.protocol === 'sse' && (
               <Badge variant="stream">
@@ -209,15 +230,15 @@ export function OperationInspector({ model: m, confirm }) {
                 SSE
               </Badge>
             )}
-            {op.guard && (
+            {authentication && (
               <button
                 className="badge-button"
                 onClick={() => setTab('metadata')}
-                aria-label="Inspect Guard Token"
+                aria-label={'Inspect ' + authentication}
               >
                 <Badge variant="authentication">
                   <ShieldCheck className="protocol-icon" aria-hidden="true" />
-                  GUARD TOKEN
+                  {authentication.toUpperCase()}
                 </Badge>
               </button>
             )}
@@ -250,10 +271,10 @@ export function OperationInspector({ model: m, confirm }) {
                   />
                 </PopoverContent>
               </Popover>
-              {op.guard && (
+              {authentication && (
                 <IconButton
                   variant="ghost"
-                  label="Verified Guard Token"
+                  label={'Inspect ' + authentication + ' metadata'}
                   icon={Shield}
                   onClick={() => setTab('metadata')}
                 />
@@ -286,7 +307,7 @@ export function OperationInspector({ model: m, confirm }) {
           <TabsTrigger value="request">Request</TabsTrigger>
           <TabsTrigger value="response">Response</TabsTrigger>
           {op.protocol === 'mcp' && <TabsTrigger value="mcp">MCP</TabsTrigger>}
-          {op.guard && <TabsTrigger value="metadata">Metadata</TabsTrigger>}
+          {hasMetadata && <TabsTrigger value="metadata">Metadata</TabsTrigger>}
         </TabsList>
         <TabsContent value="request">
           <PayloadSections key={op.id + '-request'} operation={op} />
@@ -296,18 +317,12 @@ export function OperationInspector({ model: m, confirm }) {
         </TabsContent>
         {op.protocol === 'mcp' && (
           <TabsContent value="mcp">
-            <McpDetails operation={op} />
+            <McpDetails key={op.id} operation={op} />
           </TabsContent>
         )}
-        {op.guard && (
+        {hasMetadata && (
           <TabsContent value="metadata">
-            <div className="metadata-view">
-              <h2>Capture metadata</h2>
-              <KeyValues items={metadata} empty="No metadata captured." />
-              <p className="verified-note">
-                <Check /> Guard authentication was verified at capture time.
-              </p>
-            </div>
+            <MetadataDetails key={op.id} operation={op} />
           </TabsContent>
         )}
       </Tabs>

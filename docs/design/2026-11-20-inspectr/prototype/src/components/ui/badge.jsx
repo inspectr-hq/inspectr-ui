@@ -10,6 +10,10 @@ const badgeVariants = cva(
       variant: {
         default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
         secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
+        success: 'bg-success text-success-foreground',
+        'mcp-tool': 'bg-mcp-tool text-mcp-tool-foreground',
+        'mcp-resource': 'bg-mcp-resource text-mcp-resource-foreground',
+        'mcp-prompt': 'bg-mcp-prompt text-mcp-prompt-foreground',
         protocol: 'bg-protocol text-protocol-foreground',
         'protocol-category': 'bg-protocol-category text-protocol-category-foreground',
         authentication: 'bg-authentication text-authentication-foreground',

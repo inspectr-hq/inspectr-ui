@@ -1,5 +1,11 @@
 # Signal Workbench: functional parity corrections
 
+MCP/Metadata follow-up, 21 November: [restored request-details inspection](mcp-metadata-refinement.md) retains original section structure, token estimates, output representations, Guard fields and directives in the light prototype. The report lists representative coverage and remaining production parity limits.
+
+Tracing review, 21 November: the user prefers the original grouped trace explorer. The simplified prototype is not the approved trace direction or evidence of full trace parity. Restore the original grouped timeline, metadata, filters/refresh, resize and protocol-aware inspectors using the approved light styling and shadcn foundation. See [original versus prototype](trace-review.md).
+
+Restoration implemented: [representative grouped tracing workflows](tracing-refinement.md) are available in the isolated prototype for HTTP, MCP and MCP over SSE. The report identifies production-parity limits explicitly; visual acceptance remains pending user review.
+
 Current decision overlay: [footer refinement v7](concepts/signal-footer-v7/README.md) supersedes earlier layout prescriptions in this historical checklist. Offer icon-only Table/List in the bottom pagination footer, omit Page 1 of 1 (proposed default Table with one-line rows and headers; alternate two-line List), retain the primary-navigation split, and use independently expandable Query/Headers/Body sections as the user's latest correction (opening or closing one leaves the others unchanged). The control-preservation requirements below still apply.
 
 Latest visual direction: [Signal workflow refinement](signal-workflow-refinement.md). Preserve the control/behavior matrix below, but restore two-line operation rows and avoid copying the original card, generic heading or raised-tab treatments. The original screenshots remain behavior references. The v4 visual is not accepted as the finished redesign.

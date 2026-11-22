@@ -1,0 +1,86 @@
+[
+  {
+    "name": "mcp-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "mcp-raw-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "session-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "tools-list-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "filters-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "empty-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "http-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "http-expanded-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "mcp-sse-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "mcp-1280",
+    "width": 1280,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "mcp-1024",
+    "width": 1024,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "mcp-430",
+    "width": 430,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "narrow-inspector-light",
+    "width": 430,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  },
+  {
+    "name": "history-unchanged-light",
+    "width": 1486,
+    "pageOverflow": false,
+    "overflowingPanels": []
+  }
+]
