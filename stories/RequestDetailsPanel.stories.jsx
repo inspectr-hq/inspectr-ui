@@ -136,6 +136,115 @@ export const ImportedMcpOperation = () => (
   />
 );
 
+export const RichMcpToolCall = () => (
+  <RequestDetailsPanel
+    operation={{
+      id: 'story-mcp-order-tool-call',
+      request: {
+        method: 'POST',
+        url: 'https://mcp.shop.example/mcp',
+        path: '/mcp',
+        headers: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Accept', value: 'application/json, text/event-stream' },
+          { name: 'Mcp-Session-Id', value: 'session-shop-2026-0142' },
+          { name: 'Traceparent', value: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' }
+        ],
+        body: JSON.stringify(
+          {
+            jsonrpc: '2.0',
+            id: 'call-204',
+            method: 'tools/call',
+            params: {
+              name: 'prepare_order_fulfillment',
+              arguments: {
+                order_id: 'ord_2026_008421',
+                warehouse: 'ams-01',
+                include: ['line_items', 'inventory_reservations', 'shipping_options'],
+                options: { reserve_inventory: true, preferred_carrier: 'dhl' }
+              }
+            }
+          },
+          null,
+          2
+        ),
+        timestamp: '2026-11-22T10:14:32.120Z'
+      },
+      response: {
+        status: 200,
+        status_text: 'OK',
+        headers: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Mcp-Session-Id', value: 'session-shop-2026-0142' }
+        ],
+        body: JSON.stringify(
+          {
+            jsonrpc: '2.0',
+            id: 'call-204',
+            result: {
+              structuredContent: {
+                order_id: 'ord_2026_008421',
+                fulfillment_status: 'ready_to_ship',
+                currency: 'EUR',
+                items: [
+                  {
+                    sku: 'linen-shirt-sand-m',
+                    quantity: 2,
+                    unit_price: 49.5,
+                    inventory: { warehouse: 'ams-01', available: 12, reserved: 2 }
+                  },
+                  {
+                    sku: 'canvas-tote-natural',
+                    quantity: 1,
+                    unit_price: 18,
+                    inventory: { warehouse: 'ams-01', available: 34, reserved: 1 }
+                  }
+                ],
+                reservation: {
+                  id: 'res_01JCV8C2D6KQ',
+                  expires_at: '2026-11-22T10:29:32.000Z'
+                },
+                shipping_options: [
+                  { carrier: 'dhl', service: 'parcel_connect', estimated_days: 2, cost: 6.95 },
+                  { carrier: 'postnl', service: 'standard', estimated_days: 3, cost: 5.5 }
+                ],
+                totals: { subtotal: 117, shipping: 6.95, tax: 26.03, total: 149.98 }
+              },
+              content: [
+                {
+                  type: 'text',
+                  text: 'Order ord_2026_008421 is ready to ship. Inventory reserved at ams-01.'
+                }
+              ],
+              isError: false
+            }
+          },
+          null,
+          2
+        ),
+        timestamp: '2026-11-22T10:14:32.384Z'
+      },
+      timing: { duration: 264 },
+      meta: {
+        protocol: 'mcp',
+        trace: {
+          trace_id: 'trace-order-fulfillment-8421',
+          source: 'traceparent',
+          parent_span_id: '00f067aa0ba902b7'
+        },
+        mcp: {
+          method: 'tools/call',
+          name: 'prepare_order_fulfillment',
+          category: 'tool',
+          tokens: { request: 146, response: 782, total: 928 }
+        }
+      }
+    }}
+    currentTab="mcp"
+    setCurrentTab={() => {}}
+  />
+);
+
 export const SseResponseBasic = () => (
   <RequestDetailsPanel
     operation={{

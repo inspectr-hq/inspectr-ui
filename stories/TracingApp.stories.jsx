@@ -395,6 +395,228 @@ const mcpTraceDetailResponses = {
   }
 };
 
+const richMcpTraceId = 'trace-order-fulfillment-8421';
+const richMcpStartedAt = '2026-11-22T10:14:31.800Z';
+const makeRichMcpOperation = ({
+  id,
+  method,
+  name,
+  requestId,
+  arguments: requestArguments,
+  result,
+  error,
+  startOffset,
+  duration,
+  status = 200,
+  tokens
+}) => {
+  const requestTimestamp = new Date(Date.parse(richMcpStartedAt) + startOffset).toISOString();
+  const responseTimestamp = new Date(
+    Date.parse(requestTimestamp) + duration
+  ).toISOString();
+  const responsePayload = error
+    ? { jsonrpc: '2.0', id: requestId, error }
+    : { jsonrpc: '2.0', id: requestId, result };
+  const requestPayload = {
+    jsonrpc: '2.0',
+    id: requestId,
+    method,
+    params: method === 'tools/call' ? { name, arguments: requestArguments } : {}
+  };
+
+  return {
+    version: '1.0',
+    operation_id: id,
+    correlation_id: richMcpTraceId,
+    request: {
+      method: 'POST',
+      url: 'https://mcp.shop.example/mcp',
+      path: '/mcp',
+      server: 'mcp.shop.example',
+      timestamp: requestTimestamp,
+      headers: [
+        { name: 'Content-Type', value: 'application/json' },
+        { name: 'Mcp-Session-Id', value: 'session-shop-2026-0142' },
+        {
+          name: 'Traceparent',
+          value: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
+        }
+      ],
+      body: JSON.stringify(requestPayload)
+    },
+    response: {
+      status,
+      status_text: status >= 400 ? 'Conflict' : 'OK',
+      headers: [{ name: 'Content-Type', value: 'application/json' }],
+      body: JSON.stringify(responsePayload),
+      timestamp: responseTimestamp
+    },
+    timing: { duration },
+    meta: {
+      protocol: 'mcp',
+      mcp: {
+        method,
+        name,
+        category: method === 'tools/list' ? 'tools' : 'tool',
+        tokens
+      },
+      trace: {
+        trace_id: richMcpTraceId,
+        source: 'traceparent',
+        parent_span_id: '00f067aa0ba902b7'
+      }
+    }
+  };
+};
+
+const richMcpTraceOperations = [
+  makeRichMcpOperation({
+    id: 'order-fulfillment-tools',
+    method: 'tools/list',
+    name: 'List tools',
+    requestId: 'tools-1',
+    result: {
+      tools: [
+        {
+          name: 'get_order',
+          title: 'Get order',
+          description: 'Load order status, line items, and delivery preferences.',
+          inputSchema: {
+            type: 'object',
+            properties: { order_id: { type: 'string', pattern: '^ord_' } },
+            required: ['order_id']
+          }
+        },
+        {
+          name: 'check_inventory',
+          title: 'Check inventory',
+          description: 'Check available and reserved units by SKU and warehouse.',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              sku: { type: 'string' },
+              warehouse: { type: 'string', enum: ['ams-01', 'rtm-02', 'ber-01'] }
+            },
+            required: ['sku', 'warehouse']
+          }
+        },
+        {
+          name: 'prepare_order_fulfillment',
+          title: 'Prepare order fulfillment',
+          description: 'Reserve stock and return eligible shipping options.'
+        }
+      ]
+    },
+    startOffset: 0,
+    duration: 24,
+    tokens: { request: 19, response: 638, total: 657 }
+  }),
+  makeRichMcpOperation({
+    id: 'order-fulfillment-get-order',
+    method: 'tools/call',
+    name: 'get_order',
+    requestId: 'call-201',
+    arguments: { order_id: 'ord_2026_008421', include: ['line_items', 'delivery'] },
+    result: {
+      structuredContent: {
+        order_id: 'ord_2026_008421',
+        status: 'paid',
+        customer: { region: 'NL-NH', tier: 'standard' },
+        line_items: [
+          { sku: 'linen-shirt-sand-m', quantity: 2, unit_price: 49.5 },
+          { sku: 'canvas-tote-natural', quantity: 1, unit_price: 18 }
+        ],
+        delivery: { postal_code: '1012AB', preference: 'weekday' },
+        currency: 'EUR',
+        subtotal: 117
+      },
+      content: [{ type: 'text', text: 'Loaded paid order ord_2026_008421 with 2 line items.' }]
+    },
+    startOffset: 68,
+    duration: 91,
+    tokens: { request: 52, response: 214, total: 266 }
+  }),
+  makeRichMcpOperation({
+    id: 'order-fulfillment-inventory-check',
+    method: 'tools/call',
+    name: 'check_inventory',
+    requestId: 'call-202',
+    arguments: { sku: 'linen-shirt-sand-m', warehouse: 'ams-01' },
+    error: { code: -32009, message: 'Insufficient available inventory', data: { available: 1, requested: 2 } },
+    startOffset: 196,
+    duration: 73,
+    status: 409,
+    tokens: { request: 34, response: 44, total: 78 }
+  }),
+  makeRichMcpOperation({
+    id: 'order-fulfillment-recheck',
+    method: 'tools/call',
+    name: 'check_inventory',
+    requestId: 'call-203',
+    arguments: { sku: 'linen-shirt-sand-m', warehouse: 'rtm-02' },
+    result: {
+      structuredContent: { sku: 'linen-shirt-sand-m', warehouse: 'rtm-02', available: 8, reserved: 2 },
+      content: [{ type: 'text', text: '8 units available at rtm-02.' }]
+    },
+    startOffset: 306,
+    duration: 58,
+    tokens: { request: 35, response: 72, total: 107 }
+  }),
+  makeRichMcpOperation({
+    id: 'order-fulfillment-prepare',
+    method: 'tools/call',
+    name: 'prepare_order_fulfillment',
+    requestId: 'call-204',
+    arguments: {
+      order_id: 'ord_2026_008421',
+      warehouse: 'rtm-02',
+      reserve_inventory: true,
+      preferred_carrier: 'dhl'
+    },
+    result: {
+      structuredContent: {
+        fulfillment_id: 'ful_01JCV8C2D6KQ',
+        order_id: 'ord_2026_008421',
+        status: 'ready_to_ship',
+        warehouse: 'rtm-02',
+        reservation: { id: 'res_01JCV8C2D6KQ', expires_at: '2026-11-22T10:29:32.000Z' },
+        shipping_options: [
+          { carrier: 'dhl', service: 'parcel_connect', estimated_days: 2, cost: 6.95 },
+          { carrier: 'postnl', service: 'standard', estimated_days: 3, cost: 5.5 }
+        ],
+        totals: { subtotal: 117, shipping: 6.95, tax: 26.03, total: 149.98, currency: 'EUR' }
+      },
+      content: [{ type: 'text', text: 'Fulfillment is ready. Inventory reserved at rtm-02.' }]
+    },
+    startOffset: 402,
+    duration: 264,
+    tokens: { request: 83, response: 428, total: 511 }
+  })
+];
+
+const richMcpTraceSummary = {
+  trace_id: richMcpTraceId,
+  operation_count: richMcpTraceOperations.length,
+  first_seen: richMcpTraceOperations[0].request.timestamp,
+  last_seen: richMcpTraceOperations.at(-1).response.timestamp,
+  sources: ['mcp', 'traceparent']
+};
+
+const richMcpTraceListResponse = {
+  traces: [richMcpTraceSummary],
+  meta: { total: 1, page: 1, limit: 50, total_pages: 1 },
+  links: { current: '/api/traces?limit=50&page=1' }
+};
+
+const richMcpTraceDetailResponses = {
+  [richMcpTraceId]: {
+    trace: richMcpTraceSummary,
+    operations: richMcpTraceOperations,
+    meta: { total: richMcpTraceOperations.length, page: 1, limit: 50, total_pages: 1 },
+    links: { current: `/api/traces/${richMcpTraceId}?limit=50&page=1` }
+  }
+};
+
 const largeTraceId = 'trace-high-volume-75';
 const largeTraceOperations = Array.from({ length: 75 }, (_, index) => {
   const source = httpOperations[index % httpOperations.length];
@@ -550,6 +772,21 @@ export const McpOperations = () => (
     })}
   >
     <TracingApp route={{ params: { trace: mcpTraceId, operation: 'mcp-inventory-tool-call' } }} />
+  </MockProvider>
+);
+
+export const RichMcpWorkflow = () => (
+  <MockProvider
+    client={createMockClient({
+      listResponse: richMcpTraceListResponse,
+      detailResponses: richMcpTraceDetailResponses,
+      listDelay: 0,
+      detailDelay: 0
+    })}
+  >
+    <TracingApp
+      route={{ params: { trace: richMcpTraceId, operation: 'order-fulfillment-prepare' } }}
+    />
   </MockProvider>
 );
 
