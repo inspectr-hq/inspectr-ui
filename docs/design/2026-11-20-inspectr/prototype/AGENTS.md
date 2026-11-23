@@ -10,7 +10,19 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 
 ## Inspectr prototype decisions
 
-- MCP example discoverability: users must be able to explicitly choose Tool call and Tools list in the prototype, rather than knowing a fixture query string or guessing request paths. Keep this labeled as a prototype sample control, separate from the captured operation's output representation tabs.
+- Trace timeline bars should retain the brighter, positive original palette. Use emerald success, amber 4xx, rose 5xx, blue redirects/group duration and slate pending, with matching status dots and pale slate tracks. These are chart colors, separate from badge text, active-state and MCP category tokens. Preserve bar positions, widths and current light selection; defer dark alignment.
+
+- Both history and trace filter drawers need distinct bordered section header bands with visible Reset actions. Trace MCP, HTTP, Tags and Timing & Host reset independently; global reset remains available and must preserve the Keep on reload preference. Do not rely on faint dividers or small text links as the only grouping/reset cues.
+
+- Light-mode active states must stay blue, per the 23 November clarification. Use a brighter action blue and a much lighter selection tint so muted MCP tool badges remain distinct. Preserve blue tools, green resources, indigo prompts and existing HTTP method/path colors. Selection must retain structural cues (underline/left marker), not depend on hue alone. Dark-mode alignment remains a later review.
+
+- Operations filtering must preserve the original Filter & Sort workflow: left drawer, immediate application, independent sort field/direction and filter persistence preferences, searchable multi-select HTTP statuses/methods/tags and conditional MCP tool/resource/prompt/method/category options, preset/custom time ranges, path, duration and host, with separate section resets. Preserve the compact icon trigger beside Search. Sorting alone must not count as an active filter.
+
+- Keep SSE response examples in default history: `/events/checkouts` (four events, including malformed data) and `/mcp/stream` (MCP over SSE). SSE operations open Response by default. Captures with SSE frames show an SSE badge that opens their Response stream, including MCP captures.
+
+- Preserve the original MCP category icons with their colors: Hammer for tools, File for resources, MessageSquare for prompts, Server for session/system operations. Use them consistently in MCP identity/method/category badges, definition titles and trace row/detail badges. These category icons are distinct from the supplied MCP protocol logo.
+
+- MCP samples belong in the default Request History operations list. Show tool call, tools list, resources list and prompts list there and open MCP inspection on selection. Remove the separate Prototype examples control; it was an unnecessary navigation layer. This supersedes the earlier sample-switcher decision.
 
 - Paired live MCP references supplied on 22 November: `c05eca3a-d8d3-4ecb-803c-7e707428ef94` is a `tools/call` execution of `search_tags`, with Input arguments and Structured content / Content items / Raw content output. `11178c60-546a-427b-8a2c-d259acd52a1b` is a `tools/list` response containing 32 tool definitions. Keep execution inspection and discovery definitions as distinct method-aware views under the shared MCP identity and panel system. Their reference screenshots are in `qa/mcp-reference-pair/`.
 

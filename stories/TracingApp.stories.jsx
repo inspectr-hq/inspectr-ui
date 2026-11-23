@@ -617,6 +617,202 @@ const richMcpTraceDetailResponses = {
   }
 };
 
+const observedMcpTraceId = 'e81aa7c7545f48f395062dc3782e738a';
+const observedMcpStartedAt = '2026-11-22T13:27:02.439Z';
+const makeObservedMcpOperation = ({
+  operationId,
+  requestMethod,
+  mcpMethod,
+  requestId,
+  params = {},
+  result,
+  status,
+  statusText,
+  startOffset,
+  duration
+}) => {
+  const requestTimestamp = new Date(Date.parse(observedMcpStartedAt) + startOffset).toISOString();
+  const responseTimestamp = new Date(Date.parse(requestTimestamp) + duration).toISOString();
+  const requestBody = mcpMethod
+    ? JSON.stringify({ jsonrpc: '2.0', id: requestId, method: mcpMethod, params })
+    : '';
+  const responseBody = result === undefined
+    ? ''
+    : JSON.stringify({ jsonrpc: '2.0', id: requestId, result });
+
+  return {
+    version: '1.0',
+    operation_id: operationId,
+    correlation_id: 'xyz-7890',
+    request: {
+      method: requestMethod,
+      url: 'http://localhost:8765/mcp',
+      path: '/mcp',
+      server: 'http://localhost:8765',
+      timestamp: requestTimestamp,
+      headers: requestMethod === 'GET'
+        ? [
+            { name: 'Accept', value: 'text/event-stream' },
+            { name: 'Mcp-Session-Id', value: observedMcpTraceId }
+          ]
+        : [
+            { name: 'Content-Type', value: 'application/json' },
+            { name: 'Mcp-Session-Id', value: observedMcpTraceId }
+          ],
+      body: requestBody
+    },
+    response: {
+      status,
+      status_text: statusText,
+      headers: responseBody
+        ? [{ name: 'Content-Type', value: 'application/json' }]
+        : [],
+      body: responseBody,
+      timestamp: responseTimestamp
+    },
+    timing: { duration },
+    meta: {
+      protocol: 'mcp',
+      mcp: {
+        method: mcpMethod || 'stream',
+        category: mcpMethod === 'tools/list'
+          ? 'tools'
+          : mcpMethod === 'prompts/list'
+            ? 'prompts'
+            : mcpMethod === 'resources/list'
+              ? 'resources'
+              : mcpMethod?.startsWith('notifications/')
+                ? 'session'
+                : 'tool',
+        ...(mcpMethod === 'tools/call' ? { name: params.name } : {})
+      },
+      trace: { trace_id: observedMcpTraceId, source: 'mcp' }
+    }
+  };
+};
+
+const observedMcpTraceOperations = [
+  makeObservedMcpOperation({
+    operationId: 'aeeb8c7a-d899-419a-b567-a4f6850cdbf3',
+    requestMethod: 'POST',
+    mcpMethod: 'notifications/initialized',
+    requestId: null,
+    status: 202,
+    statusText: 'Accepted',
+    startOffset: 0,
+    duration: 5
+  }),
+  makeObservedMcpOperation({
+    operationId: '90ae1aca-0d66-4caa-9a66-f25daa42064a',
+    requestMethod: 'GET',
+    status: 0,
+    statusText: '',
+    startOffset: 1279,
+    duration: 0
+  }),
+  makeObservedMcpOperation({
+    operationId: '11178c60-546a-427b-8a2c-d259acd52a1b',
+    requestMethod: 'POST',
+    mcpMethod: 'tools/list',
+    requestId: 1,
+    result: { tools: [{ name: 'search_tags' }, { name: 'get_tag_last_value' }] },
+    status: 200,
+    statusText: 'OK',
+    startOffset: 1279,
+    duration: 176
+  }),
+  makeObservedMcpOperation({
+    operationId: 'observed-mcp-prompts-list',
+    requestMethod: 'POST',
+    mcpMethod: 'prompts/list',
+    requestId: 2,
+    result: { prompts: [] },
+    status: 200,
+    statusText: 'OK',
+    startOffset: 1313,
+    duration: 167
+  }),
+  makeObservedMcpOperation({
+    operationId: 'observed-mcp-resources-list',
+    requestMethod: 'POST',
+    mcpMethod: 'resources/list',
+    requestId: 3,
+    result: { resources: [] },
+    status: 200,
+    statusText: 'OK',
+    startOffset: 1323,
+    duration: 206
+  }),
+  makeObservedMcpOperation({
+    operationId: 'observed-mcp-search-tags',
+    requestMethod: 'POST',
+    mcpMethod: 'tools/call',
+    requestId: 4,
+    params: { name: 'search_tags', arguments: { name: '*PUMP*' } },
+    result: {
+      content: [{ type: 'text', text: '2 matching tags found.' }],
+      structuredContent: {
+        tags: [
+          { name: 'PLANT-A-PUMP-01.FLOW', tag_type: 'ANALOG' },
+          { name: 'PLANT-A-PUMP-02.FLOW', tag_type: 'ANALOG' }
+        ],
+        has_more: false
+      }
+    },
+    status: 200,
+    statusText: 'OK',
+    startOffset: 34031,
+    duration: 3160
+  }),
+  makeObservedMcpOperation({
+    operationId: 'ed923cef-b3fb-4493-bc2e-fd217d423a26',
+    requestMethod: 'POST',
+    mcpMethod: 'tools/call',
+    requestId: 5,
+    params: {
+      name: 'get_tag_last_value',
+      arguments: { tag_identifiers: ['tag-pump-01-flow', 'tag-pump-02-flow'] }
+    },
+    result: {
+      content: [{ type: 'text', text: 'Returned the latest values for two flow tags.' }],
+      structuredContent: {
+        rows: [
+          { name: 'PLANT-A-PUMP-01.FLOW', value: 42.8, unit: 'm3/h' },
+          { name: 'PLANT-A-PUMP-02.FLOW', value: 39.6, unit: 'm3/h' }
+        ],
+        warnings: []
+      }
+    },
+    status: 200,
+    statusText: 'OK',
+    startOffset: 41438,
+    duration: 4160
+  })
+];
+
+const observedMcpTraceSummary = {
+  trace_id: observedMcpTraceId,
+  operation_count: observedMcpTraceOperations.length,
+  first_seen: observedMcpTraceOperations[0].request.timestamp,
+  last_seen: observedMcpTraceOperations.at(-1).request.timestamp,
+  sources: ['mcp']
+};
+
+const observedMcpTraceListResponse = {
+  traces: [observedMcpTraceSummary],
+  meta: { total: 1, page: 1, limit: 50, total_pages: 1 },
+  links: { current: '/api/traces?limit=50&page=1' }
+};
+
+const observedMcpTraceDetailResponses = {
+  [observedMcpTraceId]: {
+    trace: observedMcpTraceSummary,
+    operations: observedMcpTraceOperations,
+    meta: { total: observedMcpTraceOperations.length, page: 1, limit: 50, total_pages: 1 },
+    links: { current: `/api/traces/${observedMcpTraceId}?limit=50&page=1` }
+  }
+};
+
 const largeTraceId = 'trace-high-volume-75';
 const largeTraceOperations = Array.from({ length: 75 }, (_, index) => {
   const source = httpOperations[index % httpOperations.length];
@@ -786,6 +982,23 @@ export const RichMcpWorkflow = () => (
   >
     <TracingApp
       route={{ params: { trace: richMcpTraceId, operation: 'order-fulfillment-prepare' } }}
+    />
+  </MockProvider>
+);
+
+export const ObservedTrendMinerTrace = () => (
+  <MockProvider
+    client={createMockClient({
+      listResponse: observedMcpTraceListResponse,
+      detailResponses: observedMcpTraceDetailResponses,
+      listDelay: 0,
+      detailDelay: 0
+    })}
+  >
+    <TracingApp
+      route={{
+        params: { trace: observedMcpTraceId, operation: 'ed923cef-b3fb-4493-bc2e-fd217d423a26' }
+      }}
     />
   </MockProvider>
 );

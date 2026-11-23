@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { initialOperations } from './fixtures';
-import { operationDateKey } from './operationDates';
+import {
+  defaultSort,
+  filterOperations,
+  countActiveFilters,
+  getFilterOptions
+} from './operationFilters';
 import { toast } from 'sonner';
 function saved(key, fallback) {
   try {
     return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+function savedObject(key, fallback) {
+  try {
+    const parsed = JSON.parse(saved(key, 'null'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
   } catch {
     return fallback;
   }
@@ -16,12 +29,20 @@ export function useWorkbench() {
     return initialOperations().find((op) => op.id === requested)?.id || initialOperations()[0].id;
   });
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({
-    protocol: 'all',
-    status: 'all',
-    method: 'all',
-    order: 'newest'
-  });
+  const [keepFilters, changeKeepFilters] = useState(
+    () => saved('inspectr-prototype-keep-filters', 'false') === 'true'
+  );
+  const [keepSort, changeKeepSort] = useState(
+    () => saved('inspectr-prototype-keep-sort', 'false') === 'true'
+  );
+  const [filters, setFilters] = useState(() =>
+    keepFilters ? savedObject('inspectr-prototype-filters', {}) : {}
+  );
+  const [sort, setSort] = useState(() =>
+    keepSort
+      ? { ...defaultSort, ...savedObject('inspectr-prototype-sort', {}) }
+      : { ...defaultSort }
+  );
   const [view, changeView] = useState(() => saved('inspectr-prototype-view', 'table'));
   const [showQuery, changeShowQuery] = useState(
     () => saved('inspectr-prototype-query', 'false') === 'true'
@@ -81,27 +102,17 @@ export function useWorkbench() {
     changeShowQuery(value);
     persist('inspectr-prototype-query', String(value));
   };
-  const activeFilters = Object.entries(filters).filter(
-    ([key, value]) => value !== (key === 'order' ? 'newest' : 'all')
-  ).length;
-  const filtered = items
-    .filter(
-      (op) =>
-        (op.path + ' ' + op.method + ' ' + op.status + ' ' + op.tags.join(' '))
-          .toLowerCase()
-          .includes(search.toLowerCase()) &&
-        (filters.protocol === 'all' || op.protocol === filters.protocol) &&
-        (filters.method === 'all' || op.method === filters.method) &&
-        (filters.status === 'all' ||
-          (filters.status === 'error' ? op.status >= 400 : op.status < 400))
-    )
-    .sort((a, b) =>
-      filters.order === 'oldest'
-        ? operationDateKey(a).localeCompare(operationDateKey(b))
-        : filters.order === 'slowest'
-          ? b.duration - a.duration
-          : operationDateKey(b).localeCompare(operationDateKey(a))
-    );
+  useEffect(() => {
+    persist('inspectr-prototype-keep-filters', String(keepFilters));
+    persist('inspectr-prototype-filters', JSON.stringify(keepFilters ? filters : {}));
+  }, [keepFilters, filters]);
+  useEffect(() => {
+    persist('inspectr-prototype-keep-sort', String(keepSort));
+    persist('inspectr-prototype-sort', JSON.stringify(keepSort ? sort : defaultSort));
+  }, [keepSort, sort]);
+  const activeFilters = countActiveFilters(filters);
+  const filterOptions = getFilterOptions(items);
+  const filtered = filterOperations(items, search, filters, sort);
   const pageCount = Math.max(1, Math.ceil(filtered.length / 4));
   const currentPage = Math.min(page, pageCount);
   const visible = filtered.slice((currentPage - 1) * 4, currentPage * 4);
@@ -116,7 +127,7 @@ export function useWorkbench() {
   }
   function clearFilters() {
     setSearch('');
-    setFilters({ protocol: 'all', status: 'all', method: 'all', order: 'newest' });
+    setFilters({});
     setPage(1);
   }
   function remove(ids) {
@@ -167,6 +178,16 @@ export function useWorkbench() {
     filters,
     updateFilters,
     activeFilters,
+    filterOptions,
+    sort,
+    updateSort: (value) => {
+      setSort(value);
+      setPage(1);
+    },
+    keepFilters,
+    setKeepFilters: changeKeepFilters,
+    keepSort,
+    setKeepSort: changeKeepSort,
     clearFilters,
     view,
     setView,

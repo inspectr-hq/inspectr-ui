@@ -56,23 +56,30 @@ try {
   await page.goto(base + '/?theme=light');
   await page.getByRole('tab', { name: 'MCP', exact: true }).click();
   await check(
-    'Visible example links switch between tool execution and tools discovery',
+    'Default history exposes all MCP operations without prototype navigation',
     async () => {
-      const examples = () =>
-        page.getByRole('navigation', { name: 'MCP example captures', exact: true });
-      await expect(examples().getByRole('link', { name: 'Tool call', exact: true })).toBeVisible();
-      await examples().getByRole('link', { name: 'Tools list', exact: true }).click();
-      await expect(page).toHaveURL(/operation=op-mcp-discovery/);
+      await expect(
+        page.getByRole('navigation', { name: 'MCP example captures', exact: true })
+      ).toHaveCount(0);
+      for (const path of [
+        '/mcp/tools/call',
+        '/mcp/tools/list',
+        '/mcp/resources/list',
+        '/mcp/prompts/list'
+      ]) {
+        await expect(
+          page.getByRole('button', { name: 'Inspect POST ' + path, exact: true })
+        ).toBeVisible();
+      }
+      await page.getByRole('button', { name: 'Inspect POST /mcp/tools/list', exact: true }).click();
       await expect(page.getByRole('tab', { name: 'MCP', exact: true })).toHaveAttribute(
         'aria-selected',
         'true'
       );
       await expect(page.getByRole('tab', { name: 'Tools (3)', exact: true })).toBeVisible();
       await expect(page.getByRole('article', { name: 'Get operation', exact: true })).toBeVisible();
-      await examples().getByRole('link', { name: 'Tool call', exact: true }).click();
-      await expect(page).toHaveURL(/operation=op-mcp-inventory/);
+      await page.getByRole('button', { name: 'Inspect POST /mcp/tools/call', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Input', exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Output', exact: true })).toBeVisible();
       const output = page.getByRole('region', { name: 'Output', exact: true });
       for (const name of ['Content items', 'Raw content', 'Structured content']) {
         await output.getByRole('tab', { name, exact: true }).click();
@@ -81,6 +88,42 @@ try {
           'true'
         );
       }
+      await page.getByRole('button', { name: 'Next page', exact: true }).click();
+      await expect(
+        page.getByRole('button', { name: 'Inspect POST /webhooks/payments', exact: true })
+      ).toBeVisible();
+      await page
+        .getByRole('button', { name: 'Inspect GET /events/checkouts', exact: true })
+        .click();
+      await expect(page.getByRole('tab', { name: 'Response', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+      await expect(page.getByText('4 captured events', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Next page', exact: true }).click();
+      await page.getByRole('button', { name: 'Inspect POST /mcp/stream', exact: true }).click();
+      await expect(page.getByRole('tab', { name: 'MCP', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+      await page.getByRole('button', { name: 'SSE', exact: true }).click();
+      await expect(page.getByRole('tab', { name: 'Response', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+      await expect(page.getByText('1 captured event', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Page 1', exact: true }).click();
+      await page.reload();
+      await expect(
+        page.getByRole('button', { name: 'Inspect POST /mcp/tools/list', exact: true })
+      ).toBeVisible();
+      const pending = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Export capture', exact: true }).click();
+      const download = await pending;
+      const stream = await download.createReadStream();
+      const chunks = [];
+      for await (const chunk of stream) chunks.push(chunk);
+      expect(JSON.parse(Buffer.concat(chunks).toString()).length).toBe(11);
     }
   );
   await page.goto(base + '/?theme=light&fixture=mcp-discovery&detail=mcp');
@@ -199,6 +242,8 @@ try {
         await page.getByRole('tab', { name: 'MCP', exact: true }).click();
         const badge = page.locator('.mcp-overview-grid [data-variant="mcp-' + kind + '"]').first();
         await expect(badge).toBeVisible();
+        await expect(badge.locator('svg')).toBeVisible();
+        await expect(badge.locator('svg')).toHaveAttribute('aria-hidden', 'true');
         colors.push(
           await badge.evaluate((el) => ({
             background: getComputedStyle(el).backgroundColor,
@@ -219,7 +264,9 @@ try {
         await page.setViewportSize({ width, height: 932 });
         await page.goto(base + '/?theme=light&fixture=mcp-discovery&detail=mcp');
         if (width < 900)
-          await page.getByRole('button', { name: 'Inspect POST /mcp', exact: true }).click();
+          await page
+            .getByRole('button', { name: 'Inspect POST /mcp/tools/list', exact: true })
+            .click();
         await expect(
           page.getByRole('table', { name: 'inspectr_get_operation input schema' })
         ).toBeVisible();

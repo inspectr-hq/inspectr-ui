@@ -13,7 +13,7 @@ import { DetailSection } from './DetailSection';
 import { CodeSurface } from './patterns';
 import { pretty } from '@/fixtures';
 import { McpToolDefinition } from './McpToolDefinition';
-import { mcpBadgeVariant } from '@/mcpCategory';
+import { McpCategoryBadge, McpCategoryIcon } from './McpCategoryBadge';
 
 function valueText(value) {
   return typeof value === 'object' ? pretty(value) : String(value);
@@ -54,9 +54,9 @@ function Catalog({ items, kind }) {
           <article key={item.name || item.uri || index}>
             <div className="mcp-catalog-heading">
               <h3>{item.title || item.name || item.uri}</h3>
-              <Badge variant={mcpBadgeVariant(kind)}>
+              <McpCategoryBadge category={kind}>
                 {kind === 'resources' ? 'Resource' : 'Prompt'}
-              </Badge>
+              </McpCategoryBadge>
               {item.mimeType && <Badge variant="secondary">{item.mimeType}</Badge>}
             </div>
             {item.title && item.name && <code className="detail-muted">{item.name}</code>}
@@ -144,19 +144,26 @@ export function McpDetails({ operation: op }) {
           <div>
             <dt>{category === 'tool' ? 'Tool' : 'Name'}</dt>
             <dd>
-              <h3>{name}</h3>
+              <h3 className="mcp-item-name">
+                <McpCategoryIcon method={method} category={category} />
+                {name}
+              </h3>
             </dd>
           </div>
           <div>
             <dt>Method</dt>
             <dd>
-              <Badge variant={mcpBadgeVariant(method, category)}>{method}</Badge>
+              <McpCategoryBadge method={method} category={category}>
+                {method}
+              </McpCategoryBadge>
             </dd>
           </div>
           <div>
             <dt>Category</dt>
             <dd>
-              <Badge variant={mcpBadgeVariant(method, category)}>{category}</Badge>
+              <McpCategoryBadge method={method} category={category}>
+                {category}
+              </McpCategoryBadge>
             </dd>
           </div>
         </dl>

@@ -15,9 +15,10 @@
     "capture:tracing": "node tests/capture-tracing.mjs",
     "test:accessibility": "node tests/accessibility.mjs",
     "capture": "node tests/capture.mjs",
-    "format": "prettier --write src tests/interactions.mjs tests/capture.mjs tests/accessibility.mjs tests/tracing.mjs tests/mcp-metadata.mjs tests/mcp-rich-tools.mjs tests/capture-tracing.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
-    "format:check": "prettier --check src tests/interactions.mjs tests/capture.mjs tests/accessibility.mjs tests/tracing.mjs tests/mcp-metadata.mjs tests/mcp-rich-tools.mjs tests/capture-tracing.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
-    "capture:density": "node tests/density.mjs after"
+    "format": "prettier --write src tests/interactions.mjs tests/operation-filters.mjs tests/operation-filters.test.mjs tests/capture.mjs tests/accessibility.mjs tests/tracing.mjs tests/mcp-metadata.mjs tests/mcp-rich-tools.mjs tests/capture-tracing.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
+    "format:check": "prettier --check src tests/interactions.mjs tests/operation-filters.mjs tests/operation-filters.test.mjs tests/capture.mjs tests/accessibility.mjs tests/tracing.mjs tests/mcp-metadata.mjs tests/mcp-rich-tools.mjs tests/capture-tracing.mjs tests/density.mjs vite.config.mjs index.html jsconfig.json components.json --config ./.prettierrc",
+    "capture:density": "node tests/density.mjs after",
+    "test:filters": "node --test tests/operation-filters.test.mjs && node tests/operation-filters.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

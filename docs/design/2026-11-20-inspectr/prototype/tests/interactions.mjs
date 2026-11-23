@@ -16,7 +16,7 @@ async function check(name, fn) {
   console.log('PASS', name);
 }
 try {
-  await page.goto(base);
+  await page.goto(base + '/?fixture=core');
   await check('V7 workbench and icon-only footer', async () => {
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '/mcp/tools/call', exact: true })).toBeVisible();
@@ -126,7 +126,7 @@ try {
     });
     try {
       const touchPage = await touch.newPage();
-      await touchPage.goto(base);
+      await touchPage.goto(base + '/?fixture=core');
       await expect(
         touchPage.getByRole('button', { name: 'Delete POST /webhooks/payments', exact: true })
       ).toHaveCSS('opacity', '1');
@@ -135,6 +135,7 @@ try {
     }
   });
   await check('Request and response sections expand independently', async () => {
+    await page.getByRole('tab', { name: 'Request', exact: true }).click();
     const query = page.getByRole('button', { name: 'Query parameters (0)', exact: true });
     const headers = page.getByRole('button', { name: 'Headers (2)', exact: true });
     const body = page.getByRole('button', { name: 'Body', exact: true });
@@ -204,7 +205,7 @@ try {
     await expect(page.getByText('No matching operations', { exact: true })).toBeVisible();
     await page.getByPlaceholder('Search requests').fill('');
     await page.getByRole('button', { name: 'Filter and sort', exact: true }).click();
-    await page.getByLabel('Protocol').selectOption('sse');
+    await page.getByLabel('Path', { exact: true }).fill('/events/checkouts');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Inspect GET /events/checkouts' })).toBeVisible();
     await page.getByRole('button', { name: 'Clear filters', exact: true }).click();

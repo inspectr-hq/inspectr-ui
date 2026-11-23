@@ -3,6 +3,7 @@
     "Grouped timeline preserves its selected inspector when collapsed",
     "MCP tool input/output, raw HTTP and independent disclosures",
     "Session and tools list have typed MCP representations",
+    "Filter section resets preserve other sections and the reload preference",
     "Contextual filters, empty state, persistence and refresh",
     "Timeline supports keyboard/pointer resize and reset",
     "HTTP trace uses its own operations and Properties-led inspector",

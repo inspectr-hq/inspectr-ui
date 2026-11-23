@@ -83,7 +83,7 @@ const op = {
   }
 };
 try {
-  await page.goto(base + '/?theme=light');
+  await page.goto(base + '/?theme=light&fixture=core');
   await check('MCP overview, tokens and independent Input/Output', async () => {
     await page.getByRole('tab', { name: 'MCP', exact: true }).click();
     await expect(page.getByRole('button', { name: 'MCP overview', exact: true })).toBeVisible();
@@ -214,10 +214,10 @@ try {
     );
   });
   await check('Light details fit small desktop and mobile', async () => {
-    await page.goto(base + '/?theme=light');
+    await page.goto(base + '/?theme=light&fixture=core');
     for (const width of [1024, 430]) {
       await page.setViewportSize({ width, height: 932 });
-      await page.goto(base + '/?theme=light');
+      await page.goto(base + '/?theme=light&fixture=core');
       await page.getByRole('button', { name: 'Inspect POST /mcp/tools/call', exact: true }).click();
       for (const tab of ['MCP', 'Metadata']) {
         await page.getByRole('tab', { name: tab, exact: true }).click();

@@ -14,7 +14,7 @@ import { CodeSurface, Status, copyText, EmptyState } from './patterns';
 import { pretty } from '@/fixtures';
 import { traceTime } from '@/traceFixtures';
 import { cn } from '@/lib/utils';
-import { mcpBadgeVariant } from '@/mcpCategory';
+import { McpCategoryBadge, McpCategoryIcon } from './McpCategoryBadge';
 
 function rows(object) {
   return Object.entries(object || {}).map(([name, value]) => ({
@@ -196,8 +196,12 @@ function McpInspector({ operation: op }) {
       <div className="trace-mcp-caption">
         <h3>MCP</h3>
         <div>
-          <Badge variant={mcpBadgeVariant(op.mcpMethod, op.category)}>{op.mcpMethod}</Badge>
-          <Badge variant={mcpBadgeVariant(op.mcpMethod, op.category)}>{op.category}</Badge>
+          <McpCategoryBadge method={op.mcpMethod} category={op.category}>
+            {op.mcpMethod}
+          </McpCategoryBadge>
+          <McpCategoryBadge method={op.mcpMethod} category={op.category}>
+            {op.category}
+          </McpCategoryBadge>
         </div>
       </div>
       <Tabs defaultValue="typed" className="trace-inspector-tabs">
@@ -211,7 +215,10 @@ function McpInspector({ operation: op }) {
           {isCall ? (
             <>
               <div className="trace-tool-heading">
-                <h3>{op.tool}</h3>
+                <h3 className="mcp-item-name">
+                  <McpCategoryIcon method={op.mcpMethod} category={op.category} />
+                  {op.tool}
+                </h3>
                 <Badge variant="secondary">{op.response?.error ? 'Error' : 'Success'}</Badge>
               </div>
               <TraceSections
@@ -239,7 +246,10 @@ function McpInspector({ operation: op }) {
             <div className="trace-tool-list">
               {result.tools.map((tool) => (
                 <article key={tool.name}>
-                  <h3>{tool.name}</h3>
+                  <h3 className="mcp-item-name">
+                    <McpCategoryIcon category="tool" />
+                    {tool.name}
+                  </h3>
                   <p>{tool.description}</p>
                   <TraceSections
                     defaultOpen={['schema']}

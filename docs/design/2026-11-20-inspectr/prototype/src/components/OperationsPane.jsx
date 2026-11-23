@@ -14,14 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  PopoverHeader,
-  PopoverTitle
-} from '@/components/ui/popover';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { OperationFilters } from './OperationFilters';
 import {
   Table,
   TableHeader,
@@ -93,74 +86,16 @@ export function OperationsPane({ model: m, confirm }) {
             onChange={(e) => m.setSearch(e.target.value)}
           />
         </div>
-        <Popover>
-          <PopoverTrigger asChild>
+        <OperationFilters
+          model={m}
+          trigger={
             <IconButton
               label="Filter and sort"
               icon={Filter}
               className={cn(m.activeFilters > 0 && 'has-filter')}
             />
-          </PopoverTrigger>
-          <PopoverContent align="end" className="filter-popover">
-            <PopoverHeader>
-              <PopoverTitle>Filter and sort</PopoverTitle>
-            </PopoverHeader>
-            {[
-              [
-                'protocol',
-                'Protocol',
-                [
-                  ['all', 'All protocols'],
-                  ['http', 'HTTP / webhook'],
-                  ['mcp', 'MCP'],
-                  ['sse', 'SSE']
-                ]
-              ],
-              [
-                'method',
-                'Method',
-                [
-                  ['all', 'All methods'],
-                  ['GET', 'GET'],
-                  ['POST', 'POST']
-                ]
-              ],
-              [
-                'status',
-                'Status',
-                [
-                  ['all', 'All statuses'],
-                  ['success', 'Successful'],
-                  ['error', 'Errors']
-                ]
-              ],
-              [
-                'order',
-                'Sort by',
-                [
-                  ['newest', 'Newest first'],
-                  ['oldest', 'Oldest first'],
-                  ['slowest', 'Slowest first']
-                ]
-              ]
-            ].map(([key, label, options]) => (
-              <Field key={key}>
-                <FieldLabel htmlFor={'filter-' + key}>{label}</FieldLabel>
-                <select
-                  id={'filter-' + key}
-                  value={m.filters[key]}
-                  onChange={(e) => m.updateFilters({ ...m.filters, [key]: e.target.value })}
-                >
-                  {options.map(([value, title]) => (
-                    <option key={value} value={value}>
-                      {title}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            ))}
-          </PopoverContent>
-        </Popover>
+          }
+        />
         <IconButton
           label="Sync operations"
           icon={RefreshCw}

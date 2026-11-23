@@ -7,6 +7,7 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/componen
 import { createTrace, emptyTraceFilters, matchesTraceFilters, traceTime } from '@/traceFixtures';
 import { TraceInspector } from './TraceInspector';
 import { McpIcon } from './McpIcon';
+import { McpCategoryBadge } from './McpCategoryBadge';
 import { TraceFilters } from './TraceFilters';
 import { EmptyState, IconButton, Status } from './patterns';
 import { cn } from '@/lib/utils';
@@ -39,6 +40,7 @@ function TimingBar({ start, duration, total, status, group = false }) {
         'trace-timing-track',
         group ? 'is-group' : status >= 400 ? 'is-error' : 'is-success'
       )}
+      data-status={status ?? 'unknown'}
       aria-hidden="true"
       title={`${start} ms offset · ${duration} ms duration`}
     >
@@ -235,6 +237,7 @@ export function TraceWorkspace({ origin, onBack }) {
                     >
                       <span
                         className={cn('trace-status-dot', op.status >= 400 && 'is-error')}
+                        data-status={op.status ?? 'unknown'}
                         aria-hidden="true"
                       />
                       <span className="trace-row-identity">
@@ -246,7 +249,11 @@ export function TraceWorkspace({ origin, onBack }) {
                         </span>
                         <span className="trace-row-meta">
                           <time dateTime={op.timestamp}>{op.timestamp.slice(11, 23)}</time>
-                          {op.protocol === 'mcp' && <Badge variant="protocol">{op.name}</Badge>}
+                          {op.protocol === 'mcp' && (
+                            <McpCategoryBadge method={op.mcpMethod} category={op.category}>
+                              {op.name}
+                            </McpCategoryBadge>
+                          )}
                         </span>
                       </span>
                       <span className="trace-row-timing">

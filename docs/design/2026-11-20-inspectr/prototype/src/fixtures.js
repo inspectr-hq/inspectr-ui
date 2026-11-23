@@ -206,8 +206,8 @@ export const operations = [
 const discoveryOperation = {
   ...operations[0],
   id: 'op-mcp-discovery',
-  path: '/mcp',
-  url: 'https://mcp.acme.test/mcp',
+  path: '/mcp/tools/list',
+  url: 'https://mcp.acme.test/mcp/tools/list',
   responseHeaders: headers([
     ['Content-Type', 'application/json'],
     ['X-Request-Id', 'op-mcp-discovery']
@@ -286,7 +286,9 @@ export function initialOperations() {
       ? [...discoveryVariants, ...operations]
       : fixture === 'reference'
         ? operations.slice(0, 4)
-        : operations
+        : fixture === 'core'
+          ? operations
+          : [operations[0], ...discoveryVariants, ...operations.slice(1)]
   );
 }
 export const pretty = (value) =>

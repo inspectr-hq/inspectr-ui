@@ -417,3 +417,32 @@
     padding-right: 6px;
   }
 }
+.mcp-category-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.mcp-category-icon[data-mcp-kind='tool'] {
+  color: var(--mcp-tool-foreground);
+}
+.mcp-category-icon[data-mcp-kind='resource'] {
+  color: var(--mcp-resource-foreground);
+}
+.mcp-category-icon[data-mcp-kind='prompt'] {
+  color: var(--mcp-prompt-foreground);
+}
+.mcp-category-icon[data-mcp-kind='system'] {
+  color: var(--muted-foreground);
+}
+.mcp-category-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mcp-item-name,
+.tool-definition-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

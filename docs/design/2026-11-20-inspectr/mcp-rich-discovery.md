@@ -34,7 +34,7 @@ Tools use blue, resources green and prompts indigo, matching the original `getMc
 
 ## Review sample
 
-[Open rich discovery](http://127.0.0.1:4173/?theme=light&fixture=mcp-discovery&detail=mcp). The optional fixture adds three synthetic tool definitions, a resource list and a prompt list alongside the normal capture. Select the first three operations to compare category colors. It opens directly in MCP. The ordinary prototype URL retains the existing eight-operation sample and Request-first behavior.
+[Open rich discovery](http://127.0.0.1:4173/?theme=light&fixture=mcp-discovery&detail=mcp). The default history now includes the existing tool call followed by tools list, resources list and prompts list, with the other HTTP/SSE samples on later pages. Selecting an MCP operation opens MCP inspection. The `fixture=mcp-discovery` URL remains compatible and starts with tools discovery. The source reference uses live data; the prototype uses synthetic samples.
 
 [Tools desktop](prototype/qa/mcp-rich-tools/tools-light.png), [narrow tools](prototype/qa/mcp-rich-tools/tools-430.png), [resource color](prototype/qa/mcp-rich-tools/resource-category-light.png), [prompt color](prototype/qa/mcp-rich-tools/prompt-category-light.png).
 
@@ -57,3 +57,25 @@ Suggested checkpoint: `feat(prototype): enrich MCP discovery and category colors
 22 November follow-up: the prototype now uses the user-supplied MCP SVG unchanged, Lucide Braces for ordinary API badges and Lucide Webhook for webhook badges. The SVG is a color-inheriting CSS mask; its Vite data URL is quoted so the actual mark renders correctly. Webhook samples carry explicit kind metadata. Visible labels remain available and the existing SSE badge stays distinct. All three were visually inspected in the native preview, including MCP in both themes. Seventeen existing history scenarios, formatting and build pass. See [badge comparison](prototype/qa/request-icons/badge-comparison.png).
 
 Suggested checkpoint: `fix(prototype): distinguish request badge icons`.
+
+## Historical example navigation (removed)
+
+The MCP tab now includes a labeled Prototype examples navigation row with Tool call, Tools list, Resources and Prompts. These links load the corresponding synthetic sample capture and open its MCP tab. They are prototype review controls, not part of the proposed production component architecture. Tool call retains Input and Output with Structured content / Content items / Raw content; Tools list retains its definition catalog. The new browser scenario verifies switching from the ordinary preview to discovery and back to the call, including all three output tabs. Five rich-discovery/navigation checks and six stated accessibility scans, formatting and build pass. Native screenshots are in `prototype/qa/mcp-example-navigation/`.
+
+Suggested checkpoint: `fix(prototype): expose MCP example navigation`.
+
+## MCP category icons
+
+22 November follow-up: restored Hammer for tools, File for resources, MessageSquare for prompts and Server for session/system operations, matching the original icon families. `McpCategoryBadge.jsx` centralizes icon/color selection for request identity badges, MCP names/methods/categories, definition titles and trace timeline/detail badges. The supplied MCP logo remains the protocol icon. Category icons are decorative and hidden from assistive technology; their visible labels remain intact. Long trace badge labels can truncate inside the existing row width.
+
+Five discovery/navigation scenarios and eight trace scenarios pass, including the stated accessibility scans; category checks verify visible decorative SVG icons for all three kinds. Formatting and build pass. Native screenshots are in `prototype/qa/mcp-category-icons/`. No production code changed.
+
+Suggested checkpoint: `fix(prototype): restore MCP category icons`.
+
+## MCP samples in the default operations list
+
+The separate Prototype examples control was removed at the user’s request. At `http://127.0.0.1:4173/#history`, the first page now contains `/mcp/tools/call`, `/mcp/tools/list`, `/mcp/resources/list` and `/mcp/prompts/list`. All are regular selectable captured sample operations. MCP selection opens its method-aware detail view; the same Request/Response and applicable Metadata tabs remain available.
+
+The default fixture contains eleven operations. The earlier four-operation visual reference remains `fixture=reference`; the eight-operation workflow baseline remains `fixture=core`. The focused default-history scenario verifies all four MCP rows, selection, all three call output representations, pagination to HTTP/SSE captures, reload and export of eleven items. Together with preserved history, MCP/metadata and trace regression scenarios, all 38 browser scenarios pass. The stated accessibility scans, formatting and build pass. Native captures are in `prototype/qa/history-mcp-samples/`.
+
+Suggested checkpoint: `fix(prototype): include MCP samples in request history`.

@@ -1,5 +1,6 @@
 {
   "passed": [
+    "Default history exposes all MCP operations without prototype navigation",
     "Direct discovery preview exposes complete tool definitions and constraints",
     "Nested schemas, metadata and full definitions remain independently available and copyable",
     "Tool, resource and prompt identities retain distinct original color families",

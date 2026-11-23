@@ -9,6 +9,7 @@ import {
   TableCell
 } from '@/components/ui/table';
 import { DetailSection } from './DetailSection';
+import { McpCategoryIcon } from './McpCategoryBadge';
 import { CodeSurface, IconButton, copyText } from './patterns';
 import { Copy } from 'lucide-react';
 import { pretty } from '@/fixtures';
@@ -152,7 +153,10 @@ export function McpToolDefinition({ tool }) {
     <article className="mcp-tool-definition" aria-label={title}>
       <header className="tool-definition-heading">
         <div>
-          <h3>{title}</h3>
+          <h3>
+            <McpCategoryIcon category="tool" />
+            {title}
+          </h3>
           {title !== tool.name && <code>{tool.name}</code>}
         </div>
         <IconButton

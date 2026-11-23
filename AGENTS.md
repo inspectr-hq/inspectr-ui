@@ -40,6 +40,11 @@ Commands: `/plan`, `/test`, `/lint`, `/release`
 - `npm test`: Placeholder (no unit test runner configured).
 - `npm run release`: Build and publish via `np` (maintainers, `main` branch).
 
+## Browser Inspection and Verification
+- When a task requires inspecting or interacting with a web UI, use the Codex embedded browser first when it is available. This applies to local apps and Storybook as well as deployed pages.
+- Do not assume terminal requests or an external browser can reach local services. Open the relevant local URL in the embedded browser when UI inspection is needed.
+- Use the browser for visual and interaction checks. Use APIs, CLIs, and automated scripts for tasks they can verify more directly.
+
 ## Coding Style & Naming Conventions
 - Prettier enforced: 2 spaces, semicolons, single quotes, width 100, no trailing commas.
 - Components: PascalCase file and export (e.g., `RequestList.jsx` exports `RequestList`).

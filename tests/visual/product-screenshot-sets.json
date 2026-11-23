@@ -13,10 +13,12 @@
     "apps-workspace-workspace--mcp-examples",
     "components-operations-requestdetailspanel--rich-mcp-tool-call",
     "components-tracing-traceoperationmcpdetail--imported-tools-call",
-    "apps-tracing-tracingapp--rich-mcp-workflow"
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--observed-trend-miner-trace"
   ],
   "tracing": [
     "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--observed-trend-miner-trace",
     "apps-tracing-tracingapp--large-trace",
     "apps-workspace-workspace--large-operations-with-trace"
   ],
@@ -25,6 +27,7 @@
     "apps-workspace-workspace--mcp-examples",
     "apps-rules-rulesapp--populated-workspace",
     "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--observed-trend-miner-trace",
     "apps-inspectr-inspectrembeddedapp--fully-themed"
   ]
 }

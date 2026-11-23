@@ -11,10 +11,25 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { emptyTraceFilters } from '@/traceFixtures';
+import { FilterReset } from './FilterReset';
 
 export function TraceFilters({ trigger, operations, filters, setFilters, keep, setKeep }) {
   const update = (key, value) => setFilters({ ...filters, [key]: value });
   const options = (get) => [...new Set(operations.flatMap(get).filter(Boolean))].sort();
+  const sectionHeading = (title, keys) => (
+    <FieldLegend className="trace-filter-section-heading">
+      <span>{title}</span>
+      <FilterReset
+        label={title + ' filters'}
+        onClick={() =>
+          setFilters({
+            ...filters,
+            ...Object.fromEntries(keys.map((key) => [key, emptyTraceFilters[key]]))
+          })
+        }
+      />
+    </FieldLegend>
+  );
   const select = (key, label, values) => (
     <Field key={key}>
       <FieldLabel htmlFor={'trace-filter-' + key}>{label}</FieldLabel>
@@ -71,7 +86,13 @@ export function TraceFilters({ trigger, operations, filters, setFilters, keep, s
           <FieldGroup>
             {operations.some((op) => op.protocol === 'mcp') && (
               <FieldSet>
-                <FieldLegend>MCP</FieldLegend>
+                {sectionHeading('MCP', [
+                  'mcpTool',
+                  'mcpMethod',
+                  'mcpCategory',
+                  'minTokens',
+                  'maxTokens'
+                ])}
                 <FieldGroup>
                   {select(
                     'mcpTool',
@@ -93,7 +114,7 @@ export function TraceFilters({ trigger, operations, filters, setFilters, keep, s
               </FieldSet>
             )}
             <FieldSet>
-              <FieldLegend>HTTP</FieldLegend>
+              {sectionHeading('HTTP', ['status', 'method', 'path'])}
               <FieldGroup>
                 {select(
                   'status',
@@ -117,13 +138,18 @@ export function TraceFilters({ trigger, operations, filters, setFilters, keep, s
               </FieldGroup>
             </FieldSet>
             <FieldSet>
-              <FieldLegend>Tags, timing and host</FieldLegend>
+              {sectionHeading('Tags', ['tag'])}
               <FieldGroup>
                 {select(
                   'tag',
                   'Trace tag',
                   options((op) => op.tags)
                 )}
+              </FieldGroup>
+            </FieldSet>
+            <FieldSet>
+              {sectionHeading('Timing & Host', ['minDuration', 'maxDuration', 'host'])}
+              <FieldGroup>
                 {range('Duration', 'Duration (ms)')}
                 {select(
                   'host',

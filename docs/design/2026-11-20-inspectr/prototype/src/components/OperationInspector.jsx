@@ -32,7 +32,7 @@ import { PayloadSections, KeyValues } from './PayloadSections';
 import { McpDetails } from './McpDetails';
 import { MetadataDetails, inspectrMetadata, guardLabel } from './MetadataDetails';
 import { pretty } from '@/fixtures';
-import { mcpBadgeVariant } from '@/mcpCategory';
+import { McpCategoryBadge } from './McpCategoryBadge';
 import { McpIcon } from './McpIcon';
 import { formatOperationDate } from '@/operationDates';
 import { toast } from 'sonner';
@@ -40,11 +40,13 @@ export function OperationInspector({ model: m, confirm }) {
   const op = m.selected;
   const [collapsed, setCollapsed] = useState(false);
   const initialTab =
-    new URLSearchParams(location.search).get('detail') === 'mcp' &&
-    new URLSearchParams(location.search).get('fixture') === 'mcp-discovery' &&
-    op.protocol === 'mcp'
-      ? 'mcp'
-      : 'request';
+    new URLSearchParams(location.search).get('fixture') === 'reference'
+      ? 'request'
+      : op.protocol === 'mcp'
+        ? 'mcp'
+        : op.protocol === 'sse'
+          ? 'response'
+          : 'request';
   const [tab, setTab] = useState(initialTab);
   const [pending, setPending] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -209,9 +211,9 @@ export function OperationInspector({ model: m, confirm }) {
                   <McpIcon />
                   MCP
                 </Badge>
-                <Badge variant={mcpBadgeVariant(op.body?.method, mcpCategory)}>
+                <McpCategoryBadge method={op.body?.method} category={mcpCategory}>
                   {mcpCategory.toUpperCase()}
-                </Badge>
+                </McpCategoryBadge>
               </button>
             )}
             {op.protocol === 'http' && (
@@ -224,11 +226,17 @@ export function OperationInspector({ model: m, confirm }) {
                 {isWebhook ? 'Webhook' : 'API'}
               </Badge>
             )}
-            {op.protocol === 'sse' && (
-              <Badge variant="stream">
-                <Radio className="protocol-icon" aria-hidden="true" />
-                SSE
-              </Badge>
+            {(op.protocol === 'sse' || op.frames?.length > 0) && (
+              <button
+                className="badge-button"
+                title="Inspect SSE events"
+                onClick={() => setTab('response')}
+              >
+                <Badge variant="stream">
+                  <Radio className="protocol-icon" aria-hidden="true" />
+                  SSE
+                </Badge>
+              </button>
             )}
             {authentication && (
               <button

@@ -4,7 +4,19 @@ V7 request-history workbench with the subsequent compact-density refinement, iso
 
 ## Review
 
-22 November: [rich MCP discovery and category colors](../mcp-rich-discovery.md). Open `?theme=light&fixture=mcp-discovery&detail=mcp` for tool definitions, resource/prompt samples and distinct blue/green/indigo identities. Input/Output remain independently collapsible. `npm run test:mcp-tools` verifies constraints, schemas, copying, colors and narrow layouts.
+23 November, timeline colors: restored the original bright emerald success bars, lighter blue group bars and slate tracks. Status colors also preserve amber 4xx, rose 5xx, blue redirects and slate pending, with matching dots. Dedicated trace tokens keep these chart colors separate from badge text and active controls. Bar geometry and dark styling are unchanged. Nine trace workflows, their included accessibility scans, formatting and build pass. Native review captures: [MCP](qa/trace-bar-colors/after-mcp.jpg), [HTTP](qa/trace-bar-colors/after-http.jpg) and [timeout](qa/trace-bar-colors/after-error.jpg).
+
+23 November, filter grouping: both drawers now use bordered neutral header bands and shared outlined Reset buttons. Trace MCP, HTTP, Tags and Timing & Host reset independently, preserving other sections and the reload preference. Global reset remains available. Nine trace workflows, seven history-filter workflows, six predicate tests, the tested accessibility scans, formatting and build pass. See [trace filters](qa/filter-sections/trace-top.jpg), [lower trace sections](qa/filter-sections/trace-lower.jpg) and [history filter hierarchy](qa/filter-sections/history-top.jpg).
+
+23 November, light active colors: retained blue per user preference, with brighter primary actions and a near-white blue selection surface. MCP category colors remain unchanged and more concentrated than the selected-row tint. Trace paths now use the dedicated request-path token independently of active tabs. See [current trace](qa/semantic-colors/after-trace.jpg), [history](qa/semantic-colors/after-history.jpg) and [rendered contrast measurements](qa/semantic-colors/rendered-colors.json). Eight trace and seventeen history scenarios pass against port 5173, including the trace accessibility scans; formatting and build pass. Earlier mockups and the intermediate graphite exploration are preserved. Dark-mode alignment remains deferred.
+
+Operation filters now preserve the [original drawer workflow](../operation-filter-parity.md): immediate multi-select filtering, time ranges, conditional MCP identities, section resets, separate sorting and independent Keep on reload preferences. Run `npm run test:filters`.
+
+SSE response review: open [GET /events/checkouts](http://127.0.0.1:4173/?operation=op-sse-checkout#history), on page 2 of default history. Response opens automatically with four captured events, selectable payloads and an Events/Source switch. Page 3 includes [MCP over SSE](http://127.0.0.1:4173/?operation=op-mcp-stream#history); its SSE badge opens the captured response stream. Both samples were already in the capture and remain regular operations. See [native response capture](qa/sse-response/events.jpg). Five rich-history and seventeen history scenarios, formatting and build pass.
+
+The normal Request History now includes tool call, tools list, resources list and prompts list as its first four operations. Select any row to open its MCP details. The separate Prototype examples chooser has been removed. The default capture has eleven operations across three pages; `fixture=core` preserves the eight-operation regression baseline and `fixture=reference` preserves the original four-operation visual comparison.
+
+22 November: [rich MCP discovery and category colors](../mcp-rich-discovery.md). The default history includes tool definitions, resource/prompt samples and distinct blue/green/indigo identities. The earlier `fixture=mcp-discovery` URLs remain compatible. Input/Output remain independently collapsible. `npm run test:mcp-tools` verifies constraints, schemas, copying, colors and narrow layouts.
 
 MCP and Metadata update: [restored request-details content](../mcp-metadata-refinement.md). MCP includes overview badges, conditional token estimates, independent Input/Output, parsed content items and raw output. Metadata restores captured Guard fields and directives. Run `npm run test:details` for focused interactions, settled screenshots and accessibility checks.
 
@@ -16,7 +28,7 @@ Follow-up feedback retains the fonts, connects operation feed borders to the pan
 
 The user requested a denser interface after the initial prototype review. Current targets are 13px chrome/code, 14px tabs/sections, 16px identity text, a 48px top bar, 32px controls, 36px table rows, 40px detail tabs and 16px gutters. See the [before/after density comparison](qa/density/comparison.png) and [measured values](qa/density/after-metrics.json). Earlier screenshots are preserved in `qa/archive/before-compact-density/`.
 
-The local preview is served on port 4173. The default capture has eight operations across two pages, including HTTP/webhook, MCP, SSE and MCP over SSE. Add `?fixture=reference&theme=light` or `?fixture=reference&theme=dark` for the exact four-operation V7 comparison state. Light/dark and Table/List preferences persist locally.
+The local preview is served on port 4173. The default capture has eleven operations across three pages, including HTTP/webhook, MCP call/discovery, resources, prompts, SSE and MCP over SSE. Add `?fixture=reference&theme=light` or `?fixture=reference&theme=dark` for the exact four-operation V7 comparison state. Light/dark and Table/List preferences persist locally.
 
 - Original-style centered YYYY-MM-DD day separators in Table and List, including date boundaries within a page and context repeated at page starts. The sample capture spans three days; counts and pagination include operations only.
 - Search, filtering/sorting, query-parameter visibility, sync simulation and scoped deletion. Row delete appears on hover or keyboard-visible focus; it remains visible on devices without hover.
@@ -55,6 +67,7 @@ Run from this directory after `npm install`:
 ```sh
 npm run dev -- --host 127.0.0.1 --port 4173 --strictPort
 npm run test:interactions
+npm run test:filters
 npm run test:tracing
 npm run test:details
 npm run test:accessibility

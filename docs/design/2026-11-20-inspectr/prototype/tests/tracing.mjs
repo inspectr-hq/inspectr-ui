@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const browser = await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 1486, height: 1058 } });
 const page = await context.newPage();
-const root = 'http://127.0.0.1:4173';
+const root = process.env.PROTOTYPE_URL || 'http://127.0.0.1:4173';
 const passed = [];
 const errors = [];
 const accessibility = [];
@@ -17,7 +17,7 @@ async function check(name, run) {
 }
 const inspector = page.getByRole('region', { name: 'Trace operation details', exact: true });
 try {
-  await page.goto(root + '/?theme=light');
+  await page.goto(root + '/?theme=light&fixture=core');
   await page.getByRole('button', { name: 'View trace', exact: true }).click();
   await check('Grouped timeline preserves its selected inspector when collapsed', async () => {
     await expect(
@@ -68,6 +68,39 @@ try {
     await expect(inspector.getByText('Input schema', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Trace step 3: lookup_inventory', exact: true }).click();
   });
+  await check(
+    'Filter section resets preserve other sections and the reload preference',
+    async () => {
+      await page.getByRole('button', { name: 'Filter trace operations', exact: true }).click();
+      await page.getByLabel('MCP method', { exact: true }).selectOption('initialize');
+      await page.getByLabel('Total tokens minimum', { exact: true }).fill('10');
+      await page.getByLabel('Trace path', { exact: true }).fill('/mcp');
+      await page.getByLabel('Trace tag', { exact: true }).selectOption('env:staging');
+      await page.getByLabel('Duration (ms) minimum', { exact: true }).fill('5');
+      await page.getByRole('switch', { name: 'Keep trace filters on reload', exact: true }).click();
+      await page.getByRole('button', { name: 'Reset MCP filters', exact: true }).click();
+      await expect(page.getByLabel('MCP method', { exact: true })).toHaveValue('all');
+      await expect(page.getByLabel('Total tokens minimum', { exact: true })).toHaveValue('');
+      await expect(page.getByLabel('Trace path', { exact: true })).toHaveValue('/mcp');
+      await expect(page.getByLabel('Trace tag', { exact: true })).toHaveValue('env:staging');
+      await page.getByRole('button', { name: 'Reset HTTP filters', exact: true }).click();
+      await expect(page.getByLabel('Trace path', { exact: true })).toHaveValue('');
+      await expect(page.getByLabel('Duration (ms) minimum', { exact: true })).toHaveValue('5');
+      await page.getByRole('button', { name: 'Reset Tags filters', exact: true }).click();
+      await expect(page.getByLabel('Trace tag', { exact: true })).toHaveValue('all');
+      await page.getByRole('button', { name: 'Reset Timing & Host filters', exact: true }).click();
+      await expect(page.getByLabel('Duration (ms) minimum', { exact: true })).toHaveValue('');
+      await expect(
+        page.getByRole('switch', { name: 'Keep trace filters on reload', exact: true })
+      ).toHaveAttribute('aria-checked', 'true');
+      await page.getByRole('button', { name: 'Reset all filters', exact: true }).click();
+      await expect(
+        page.getByRole('switch', { name: 'Keep trace filters on reload', exact: true })
+      ).toHaveAttribute('aria-checked', 'true');
+      await page.getByRole('switch', { name: 'Keep trace filters on reload', exact: true }).click();
+      await page.getByRole('button', { name: 'Close', exact: true }).click();
+    }
+  );
   await check('Contextual filters, empty state, persistence and refresh', async () => {
     await page.getByRole('button', { name: 'Filter trace operations', exact: true }).click();
     await page.getByLabel('MCP method', { exact: true }).selectOption('initialize');
@@ -140,7 +173,7 @@ try {
     await expect(inspector.getByText('1 captured event', { exact: true })).toBeVisible();
   });
   await check('Narrow trace selection and automated light-mode accessibility', async () => {
-    await page.goto(root + '/?theme=light&view=trace&operation=op-mcp-inventory');
+    await page.goto(root + '/?theme=light&fixture=core&view=trace&operation=op-mcp-inventory');
     await expect(inspector).toBeVisible();
     const desktop = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
