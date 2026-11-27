@@ -1,6 +1,5 @@
 // src/components/operations/RequestContent.jsx
 import React, { useEffect, useRef, useState } from 'react';
-import useElementHeight from '../../hooks/useElementHeight.jsx';
 import Editor from '@monaco-editor/react';
 import DialogJwt from './DialogJwt.jsx';
 import CopyButton from '../CopyButton.jsx';
@@ -51,7 +50,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : '-rotate-90'} ${className}`}
     aria-hidden="true"
   >
     <path
@@ -67,12 +66,6 @@ const RequestContent = ({ operation }) => {
   const [showRequestHeaders, setShowRequestHeaders] = useState(false);
   const [showRequestBody, setShowRequestBody] = useState(true);
   const headersSectionRef = useRef(null);
-  const requestBodyContentRef = useRef(null);
-  const requestEditorHeight = useElementHeight(requestBodyContentRef, {
-    min: 320,
-    enabled: showRequestBody,
-    deps: [operation?.id]
-  });
   useEffect(() => {
     const open = () => {
       setShowRequestHeaders(true);
@@ -236,24 +229,29 @@ const RequestContent = ({ operation }) => {
     }
   };
 
+  const requestEditorHeight = Math.max(
+    144,
+    Math.min(640, String(formatPayload(payload) || '').split('\n').length * 20 + 24)
+  );
+
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="overflow-hidden rounded-md border border-border bg-background">
       {/* Query Parameters Section */}
       <div
-        className={`mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
-          showQueryParams ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
-        }`}
+        className="border-b border-border last:border-b-0"
       >
         <button
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong cursor-pointer flex items-center justify-between"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-label={`Query Parameters (${(operation?.request?.query_params ?? []).length})`}
+          aria-expanded={showQueryParams}
           onClick={() => setShowQueryParams(!showQueryParams)}
           type="button"
         >
-          <span>Query Parameters ({(operation?.request?.query_params ?? []).length})</span>
+          <span>Query parameters ({(operation?.request?.query_params ?? []).length})</span>
           <ChevronIcon open={showQueryParams} />
         </button>
         {showQueryParams && (
-          <div className="p-0 border-t border-inspectr-border dark:border-dark-inspectr-border">
+          <div className="p-0 border-t border-border">
             <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
@@ -273,13 +271,12 @@ const RequestContent = ({ operation }) => {
 
       {/* Request Headers Section */}
       <div
-        className={`mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
-          showRequestHeaders ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
-        }`}
+        className="border-b border-border last:border-b-0"
         ref={headersSectionRef}
       >
         <button
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong cursor-pointer flex items-center justify-between"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-expanded={showRequestHeaders}
           onClick={() => setShowRequestHeaders(!showRequestHeaders)}
           type="button"
         >
@@ -307,19 +304,17 @@ const RequestContent = ({ operation }) => {
 
       {/* Request Body Section */}
       <div
-        className={`${
-          showRequestBody ? 'flex flex-1 flex-col min-h-[320px]' : ''
-        } mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
-          showRequestBody ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
-        } bg-white dark:bg-dark-inspectr-background-subtle`}
+        className="bg-background"
       >
-        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong flex items-center justify-between gap-2">
+        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
           <button
             type="button"
             onClick={() => setShowRequestBody(!showRequestBody)}
+            aria-label="Request Body"
+            aria-expanded={showRequestBody}
             className="min-w-0 flex-1 text-left cursor-pointer"
           >
-            <span>Request Body</span>
+            <span>Body</span>
           </button>
           <span className="flex items-center gap-2">
             <CopyButton textToCopy={formatPayload(payload)} showLabel={true} />
@@ -336,11 +331,10 @@ const RequestContent = ({ operation }) => {
 
         {showRequestBody ? (
           <div
-            ref={requestBodyContentRef}
-            className="border-t border-inspectr-border dark:border-dark-inspectr-border flex flex-1 min-h-[320px] flex-col"
+            className="border-t border-border"
           >
             {isEmptyPayload ? (
-              <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content">
+              <div className="p-4 flex-1 bg-background dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : (
@@ -356,6 +350,9 @@ const RequestContent = ({ operation }) => {
                   automaticLayout: true,
                   fontFamily: INSPECTR_MONACO_FONT,
                   fontSize: 13,
+                  lineHeight: 20,
+                  padding: { top: 12, bottom: 12 },
+                  renderLineHighlight: 'none',
                   tabSize: 2,
                   scrollBeyondLastLine: false
                 }}

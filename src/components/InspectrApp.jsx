@@ -17,7 +17,12 @@ const FILTER_STORAGE_KEY = 'requestFilters';
 const DEFAULT_FILTERS = Object.freeze({});
 const SESSION_FILTER_OPTIONS = Object.freeze({ resetOnReload: true });
 
-const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
+const InspectrApp = ({
+  route = { slug: 'inspectr' },
+  showConnectionPanel = true,
+  pageSize: pageSizeProp = 100,
+  fillContainer = false
+}) => {
   // Get all the shared state from context
   const { toast, setToast, client, eventDB, featureConfig, mode, namespace } = useInspectr();
   const actionFlags = featureConfig?.actions || {};
@@ -26,10 +31,15 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
   const { syncOperations: connectionSync, setLastEventId: setConnectionLastEventId } =
     useInspectr();
 
-  const pageSize = 100;
+  const pageSize = pageSizeProp;
   const LEFT_PANEL_WIDTH = 33;
 
   const [page, setPage] = useState(1);
+  const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
+  const [isNarrowViewport, setIsNarrowViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false
+  );
+  const panelLayoutRef = useRef(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [leftPanelWidthValue, setLeftPanelWidthValue] = useInspectrStorage(
     'leftPanelWidth',
@@ -38,6 +48,22 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
   const [, setLastSeenAt] = useInspectrStorage('inspectrLastSeenAt', null);
   const leftPanelWidth = parseFloat(leftPanelWidthValue || LEFT_PANEL_WIDTH);
   const isResizingRef = useRef(false);
+
+  useEffect(() => {
+    const layout = panelLayoutRef.current;
+    if (!layout) return undefined;
+
+    const updateViewport = () => {
+      const isNarrow = layout.getBoundingClientRect().width <= 900;
+      setIsNarrowViewport(isNarrow);
+      if (isNarrow) setIsMobileDetailOpen(false);
+    };
+
+    const observer = new ResizeObserver(updateViewport);
+    observer.observe(layout);
+    updateViewport();
+    return () => observer.disconnect();
+  }, []);
 
   const [persistSortValue, setPersistSortValue] = useInspectrStorage(
     'persistSortOnReload',
@@ -227,6 +253,10 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
     syncSelectedOperation
   } = useInspectrRouter(operations);
 
+  useEffect(() => {
+    if (!selectedOperation) setIsMobileDetailOpen(false);
+  }, [selectedOperation]);
+
   const syncOperations = () => {
     setIsSyncing(true);
     // Delegate sync to persistent connection provider
@@ -262,11 +292,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
       return;
     }
 
-    if (operations.length > 0) {
-      handleSelect(operations[0]);
-    } else {
-      clearSelection();
-    }
+    if (selectedOperation) clearSelection();
   }, [isOperationsLoading, operations, selectedOperation, syncSelectedOperation]);
 
   // Clear all operations.
@@ -407,19 +433,27 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
     isResizingRef.current = true;
   };
 
+  const selectOperation = (operation) => {
+    handleSelect(operation);
+    if (isNarrowViewport) setIsMobileDetailOpen(true);
+  };
+
   return (
     <div
-      className="flex flex-col h-screen bg-white dark:bg-dark-inspectr-background"
-      style={{ maxHeight: 'calc(100vh - 64px)' }}
+      className={`flex min-h-0 flex-col bg-white dark:bg-dark-inspectr-background ${fillContainer ? 'h-full flex-1' : 'h-screen'}`}
+      style={fillContainer ? undefined : { maxHeight: 'calc(100vh - 64px)' }}
     >
-      <div className="flex grow">
+      <div ref={panelLayoutRef} className="flex min-h-0 grow [container-type:inline-size]">
         {/* Left Panel */}
-        <div className="overflow-y-auto" style={{ width: `${leftPanelWidth}%` }}>
+        <div
+          className={`h-full w-full min-w-0 overflow-y-auto [@container(min-width:901px)]:w-[var(--request-list-width)] [@container(min-width:901px)]:min-w-80 [@container(min-width:901px)]:shrink-0 ${isMobileDetailOpen ? '[@container(max-width:900px)]:hidden' : ''}`}
+          style={{ '--request-list-width': `${leftPanelWidth}%` }}
+        >
           <RequestList
             operations={operations || []}
             loading={isOperationsLoading}
             error={operationsError}
-            onSelect={handleSelect}
+            onSelect={selectOperation}
             onRemove={removeOperation}
             clearOperations={clearOperations}
             clearFilteredOperations={clearFilteredOperations}
@@ -450,7 +484,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
           />
         </div>
         <div
-          className="relative w-px bg-gray-300 dark:bg-dark-inspectr-border cursor-col-resize"
+          className="relative hidden w-px shrink-0 cursor-col-resize bg-gray-300 dark:bg-dark-inspectr-border [@container(min-width:901px)]:block"
           onMouseDown={startResizing}
         >
           <button
@@ -481,10 +515,31 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
 
         {/* Right Panel */}
         <div
-          className="p-4 h-full overflow-y-auto bg-white dark:bg-dark-inspectr-background text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
-          style={{ width: `${100 - leftPanelWidth}%` }}
+          className={`flex h-full min-w-0 flex-1 flex-col overflow-y-auto bg-white p-4 text-inspectr-content-strong dark:bg-dark-inspectr-background dark:text-dark-inspectr-content-strong ${isMobileDetailOpen ? '' : 'hidden [@container(min-width:901px)]:flex'} [@container(min-width:901px)]:flex`}
         >
-          <div className="flex flex-col h-full">
+          {isMobileDetailOpen && selectedOperation ? (
+            <button
+              type="button"
+              className="mb-3 ml-1 mt-1 inline-flex h-8 w-fit items-center gap-2 rounded-md px-2 text-ui text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@container(min-width:901px)]:hidden"
+              onClick={() => setIsMobileDetailOpen(false)}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4"
+              >
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+              Back to operations
+            </button>
+          ) : null}
+          <div className="flex min-h-0 flex-1 flex-col">
             <RequestDetailsPanel
               operation={selectedOperation}
               currentTab={currentTab}
@@ -494,7 +549,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
         </div>
       </div>
       {/* Bottom Panel (standalone only) */}
-      {mode !== 'embedded' ? <SettingsPanel /> : null}
+      {mode !== 'embedded' && showConnectionPanel ? <SettingsPanel /> : null}
     </div>
   );
 };

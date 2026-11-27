@@ -13,6 +13,7 @@ const RequestListItem = ({
   onRemove,
   selected,
   showQueryParams = false,
+  viewMode = 'table',
   selectedOperationRef
 }) => {
   const handleSelect = (operation) => {
@@ -39,59 +40,99 @@ const RequestListItem = ({
   const method = operation?.method || operation?.request?.method || 'GET';
   const status = operation?.status_code ?? operation?.response?.status;
   const path = basePath || operation?.url || operation?.request?.url || 'Unknown path';
-  const protocol =
-    operation?.meta?.mcp || operation?.mcp ? 'mcp' : operation?.meta?.webhook ? 'webhook' : 'api';
+  const tags = operation?.meta?.tags || operation?.tags || [];
+  const isMcp = Boolean(
+    operation?.meta?.mcp || operation?.mcp || tags.some((tag) => String(tag).startsWith('mcp.'))
+  );
+  const protocol = isMcp
+    ? 'mcp'
+    : operation?.meta?.webhook ||
+        /webhook/i.test(path) ||
+        tags.some((tag) => /webhook/i.test(String(tag)))
+      ? 'webhook'
+      : Array.isArray(operation?.response?.event_frames) && operation.response.event_frames.length
+        ? 'sse'
+        : 'api';
 
   return (
     <li
       ref={selected ? selectedOperationRef : null}
-      className={`group flex min-h-9 cursor-pointer items-center border-b border-border transition-colors hover:bg-muted/70 ${selected ? `${selectedClass} border-l-primary bg-primary/5` : 'border-l-transparent'}`}
+      className={`group flex cursor-pointer items-center border-b border-border border-l-[3px] transition-colors hover:bg-muted/70 ${viewMode === 'list' ? 'min-h-14' : 'min-h-9'} ${selected ? selectedClass : 'border-l-transparent'}`}
       onClick={() => handleSelect(operation)}
     >
-      <div className="flex min-w-0 w-full items-center gap-2 px-2 py-1 [container-type:inline-size] [container-name:requestlist]">
-        <MethodLabel method={method} className="w-12 shrink-0 text-center" />
-        <div
-          className="min-w-0 grow truncate font-mono text-caption text-foreground"
-          title={fullPath}
-        >
-          {basePath ? (
-            <>
-              <span>{basePath}</span>
-              {hasQuery && <span className="text-gray-400 dark:text-gray-400">{qs}</span>}
-            </>
-          ) : (
-            fullPath
-          )}
-        </div>
-        <div className="hidden w-20 shrink-0 text-center font-mono text-micro text-muted-foreground [@container(min-width:440px)]:block">
-          {operation?.time
-            ? formatTime(operation.time)
-            : operation?.request?.timestamp
-              ? formatTime(operation.request.timestamp)
-              : 'N/A'}
-        </div>
-        {/*<div className="flex flex-col text-left">*/}
-        {/*  <div className="w-20 text-gray-500 text-xs font-bold">*/}
-        {/*    {operation?.request?.timestamp ? formatDate(operation.request.timestamp) : 'N/A'}*/}
-        {/*  </div>*/}
-        {/*  <div className="w-20 text-gray-500 text-xs">*/}
-        {/*    {operation?.request?.timestamp ? formatTime(operation.request.timestamp) : 'N/A'}*/}
-        {/*  </div>*/}
-        {/*</div>*/}
-        <div className="hidden w-16 shrink-0 text-center text-micro text-muted-foreground [@container(min-width:520px)]:block">
-          {formatDuration(operation?.duration ?? operation?.timing?.duration)}
-        </div>
-        <ProtocolBadge
-          kind={protocol}
-          className="hidden shrink-0 [@container(min-width:620px)]:inline-flex"
-        />
-        <StatusBadge status={status || 'N/A'} className="shrink-0" />
+      <div
+        className={`flex min-w-0 w-full items-center gap-2 px-4 py-1 [container-type:inline-size] [container-name:requestlist] ${viewMode === 'list' ? 'items-start' : ''}`}
+      >
+        {viewMode === 'list' ? (
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <StatusBadge status={status || 'N/A'} className="shrink-0" />
+              <MethodLabel method={method} className="shrink-0" />
+              <div
+                className="min-w-0 truncate font-mono text-caption text-request-path"
+                title={fullPath}
+              >
+                {basePath ? (
+                  <React.Fragment>
+                    <span>{basePath}</span>
+                    {hasQuery && <span className="text-muted-foreground">{qs}</span>}
+                  </React.Fragment>
+                ) : (
+                  fullPath
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 pl-1 font-sans text-micro text-muted-foreground">
+              <span>{formatTime(operation?.time || operation?.request?.timestamp)}</span>
+              <span>{formatDuration(operation?.duration ?? operation?.timing?.duration)}</span>
+              <ProtocolBadge kind={protocol} />
+            </div>
+          </div>
+        ) : (
+          <>
+            <span className="w-12 shrink-0">
+              <StatusBadge status={status || 'N/A'} />
+            </span>
+            <MethodLabel method={method} className="w-12 shrink-0 text-center" />
+            <div
+              className="min-w-0 grow truncate font-sans text-caption text-request-path"
+              title={fullPath}
+            >
+              {basePath ? (
+                <span>
+                  <span>{basePath}</span>
+                  {hasQuery && <span className="text-muted-foreground">{qs}</span>}
+                </span>
+              ) : (
+                fullPath
+              )}
+            </div>
+            <div className="hidden w-[72px] shrink-0 text-center font-sans text-caption text-muted-foreground [@container(min-width:400px)]:block">
+              {operation?.time
+                ? formatTime(operation.time)
+                : operation?.request?.timestamp
+                  ? formatTime(operation.request.timestamp)
+                  : 'N/A'}
+            </div>
+            {/*<div className="flex flex-col text-left">*/}
+            {/*  <div className="w-20 text-gray-500 text-xs font-bold">*/}
+            {/*    {operation?.request?.timestamp ? formatDate(operation.request.timestamp) : 'N/A'}*/}
+            {/*  </div>*/}
+            {/*  <div className="w-20 text-gray-500 text-xs">*/}
+            {/*    {operation?.request?.timestamp ? formatTime(operation.request.timestamp) : 'N/A'}*/}
+            {/*  </div>*/}
+            {/*</div>*/}
+            <div className="hidden w-[72px] shrink-0 text-center text-caption text-muted-foreground [@container(min-width:400px)]:block">
+              {operation?.duration ?? operation?.timing?.duration ?? 'N/A'} ms
+            </div>
+          </>
+        )}
         {typeof onRemove === 'function' ? (
           <button
             type="button"
             aria-label={`Delete ${method} ${path}`}
             title="Delete operation"
-            className="flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
+            className="flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation();
               onRemove(opId);

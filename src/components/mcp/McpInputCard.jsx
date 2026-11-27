@@ -1,7 +1,6 @@
 // src/components/mcp/McpInputCard.jsx
 
 import React, { useState } from 'react';
-import { Text } from '../ui/typography';
 import CollapsibleSection from './CollapsibleSection.jsx';
 
 const McpInputCard = ({ title = 'Input', validation, children }) => {
@@ -22,7 +21,8 @@ const McpInputCard = ({ title = 'Input', validation, children }) => {
           </div>
         ) : null
       }
-      className="rounded-inspectr-small border border-inspectr-border bg-white shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
+      className="overflow-hidden rounded-md border border-blue-200 bg-blue-50/30 dark:border-blue-900 dark:bg-blue-950/20"
+      headerClassName="bg-blue-50 text-blue-800 hover:bg-blue-100/80 dark:bg-blue-950/40 dark:text-blue-200 dark:hover:bg-blue-900/30"
       withBorderTop={false}
     >
       {open ? (

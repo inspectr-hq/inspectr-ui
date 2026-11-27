@@ -2,10 +2,10 @@
 
 import React from 'react';
 
-export default function PanelResizer({ onMouseDown, onDoubleClick }) {
+export default function PanelResizer({ onMouseDown, onDoubleClick, className = '' }) {
   return (
     <div
-      className="relative w-px cursor-col-resize bg-gray-300 dark:bg-dark-inspectr-border"
+      className={`relative w-px cursor-col-resize bg-gray-300 dark:bg-dark-inspectr-border ${className}`}
       onMouseDown={onMouseDown}
     >
       <button

@@ -564,13 +564,13 @@ export default function TraceTimelineMode({
   return (
     <div
       ref={panelContainerRef}
-      className="flex flex-col gap-4 lg:flex-row"
-      style={{ maxHeight: PANEL_MAX_HEIGHT }}
+      className="flex flex-col gap-3 min-[901px]:flex-row min-[901px]:gap-x-0"
+      style={{ maxHeight: PANEL_MAX_HEIGHT, '--trace-timeline-width': `${timelineWidth}%` }}
     >
       <Card
         id="trace-timeline"
-        className="w-full overflow-y-auto rounded-inspectr-small border border-inspectr-border p-6 dark:border-dark-inspectr-border"
-        style={{ width: `${timelineWidth}%`, maxHeight: PANEL_MAX_HEIGHT }}
+        className="w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border p-3 min-[901px]:w-[var(--trace-timeline-width)] min-[901px]:shrink-0 dark:border-dark-inspectr-border"
+        style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         <TraceTimelineHeader
           operationCount={operationCount}
@@ -582,7 +582,7 @@ export default function TraceTimelineMode({
           activeFiltersCount={activeFiltersCount}
         />
 
-        <div className="mt-6 flex flex-col gap-4 min-w-0">
+        <div className="mt-3 flex min-w-0 flex-col gap-3">
           <TraceMetadata
             traceSummary={traceSummary}
             traceDurationMs={traceDurationMs}
@@ -645,6 +645,7 @@ export default function TraceTimelineMode({
       </Card>
 
       <PanelResizer
+        className="hidden min-[901px]:flex min-[901px]:shrink-0"
         onMouseDown={() => {
           isResizingRef.current = true;
         }}
@@ -655,8 +656,8 @@ export default function TraceTimelineMode({
 
       <Card
         id="trace-details"
-        className="w-full overflow-y-auto rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border"
-        style={{ width: `${100 - timelineWidth}%`, maxHeight: PANEL_MAX_HEIGHT }}
+        className="w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border min-[901px]:flex-1 dark:border-dark-inspectr-border"
+        style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         {isMcpOperation(selectedFilteredOperation) ? (
           <TraceOperationMcpDetail

@@ -21,9 +21,10 @@ import useInspectrStorage from '../hooks/useInspectrStorage.jsx';
 import useFeaturePreview from '../hooks/useFeaturePreview.jsx';
 import { normalizeTimestamp, isTimestampAfter } from '../utils/timestampUtils.js';
 import DialogVersionUpdate from './DialogVersionUpdate.jsx';
-import HeaderActionButton from './HeaderActionButton.jsx';
 import NotificationBadge from './NotificationBadge.jsx';
 import RecordingToggle from './RecordingToggle.jsx';
+import SettingsPanel from './operations/SettingsPanel.jsx';
+import { Button } from './ui/button.jsx';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -71,7 +72,7 @@ export default function Workspace() {
   );
 }
 
-export function WorkspaceContent() {
+export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
   const { eventDB, featureConfig } = useInspectr();
   const moduleFlags = featureConfig?.modules || {};
   const actionFlags = featureConfig?.actions || {};
@@ -105,9 +106,41 @@ export function WorkspaceContent() {
   const [currentTab, setCurrentTab] = useState(() => navigation[0]);
   const { route, currentNav, handleTabClick } = useHashRouter(navigation);
   const visibleNavigation = useMemo(() => navigation.filter((item) => !item.hidden), [navigation]);
+  const leftNavigation = visibleNavigation.filter(
+    (item) => item.slug !== 'usage' && item.slug !== 'settings'
+  );
+  const rightNavigation = visibleNavigation.filter(
+    (item) => item.slug === 'usage' || item.slug === 'settings'
+  );
+  const renderNavigationItem = (navItem) =>
+    navItem.slug === 'inspectr' ? (
+      <InspectrNavButton
+        key={navItem.slug}
+        navItem={navItem}
+        isActive={navItem.slug === currentNav.slug}
+        onClick={() => handleTabClick(navItem)}
+        isCurrent={navItem.name === currentTab.name}
+      />
+    ) : (
+      <button
+        key={navItem.slug}
+        onClick={() => handleTabClick(navItem)}
+        className={classNames(
+          navItem.slug === currentNav.slug
+            ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
+            : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
+          'workspace-nav-item inline-flex h-12 shrink-0 items-center whitespace-nowrap border-b-2 px-0 text-sm font-normal'
+        )}
+        aria-current={navItem.name === currentTab.name ? 'page' : undefined}
+      >
+        {navItem.name}
+      </button>
+    );
   const ActiveComponent = currentNav.component;
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [themeModeValue, setThemeModeValue] = useInspectrStorage('workspaceTheme', 'light');
+  const themeMode = themeModeValue === 'dark' ? 'dark' : 'light';
   const [recordStart, setRecordStart] = useInspectrStorage('recordStart', null);
   const [isRecording, setIsRecording] = useState(() => !!recordStart);
   useEffect(() => {
@@ -130,88 +163,132 @@ export function WorkspaceContent() {
     <>
       <DialogMockLaunch />
 
-      <InspectrTheme className="flex flex-col min-h-screen">
-        <div className="border-b border-inspectr-border dark:border-dark-inspectr-border relative h-full bg-gray-50 dark:bg-dark-inspectr-background-subtle">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2 sm:flex sm:h-16 sm:gap-6 sm:py-0">
-              {/* ———Logo ——— */}
-              <div className="flex shrink-0 items-center">
-                <a href="./" className="p-1.5">
-                  <Logo
-                    className="size-4 shrink-0 w-8 h-8 text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
-                    aria-hidden={true}
-                  />
-                </a>
+      <InspectrTheme
+        theme={themeMode}
+        className={`flex h-screen min-h-0 flex-col ${themeMode === 'dark' ? 'dark' : ''}`}
+      >
+        <div className="inspectr-workspace-header shrink-0 border-b border-border bg-muted/30 dark:border-dark-inspectr-border">
+          <div className="flex min-h-12 items-center gap-6 px-4  max-[900px]:flex-wrap max-[900px]:gap-x-3 max-[900px]:gap-y-0 max-[900px]:pt-2">
+            <a
+              href="./"
+              className="flex shrink-0 items-center gap-2 border-r border-border pr-5 text-xl font-bold tracking-tight text-foreground max-[900px]:border-0 max-[900px]:pr-0 dark:border-dark-inspectr-border"
+            >
+              <span>Inspectr</span>
+            </a>
+            <nav
+              className="flex min-w-0 flex-1 items-center justify-between gap-3 max-[900px]:order-3 max-[900px]:basis-full max-[900px]:h-10"
+              aria-label="Primary"
+            >
+              <div className="flex min-w-0 items-center gap-6 overflow-x-auto">
+                {leftNavigation.map(renderNavigationItem)}
               </div>
-              {/* ——— Workspace Navigation ——— */}
-              <div className="col-span-2 row-start-2 min-w-0 sm:row-auto sm:flex-1">
-                <nav
-                  className="flex min-w-0 gap-x-4 overflow-x-auto overflow-y-visible sm:flex-1 sm:gap-x-6"
-                  aria-label="Tabs"
+              <div className="ml-2 flex shrink-0 items-center gap-6">
+                {rightNavigation.map(renderNavigationItem)}
+              </div>
+            </nav>
+            <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4 max-[900px]:ml-auto max-[900px]:border-0 max-[900px]:pl-0 dark:border-dark-inspectr-border">
+              <SettingsPanel placement="header" />
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Switch to ${themeMode === 'light' ? 'dark' : 'light'} mode`}
+                title={`Switch to ${themeMode === 'light' ? 'dark' : 'light'} mode`}
+                onClick={() => setThemeModeValue(themeMode === 'light' ? 'dark' : 'light')}
+              >
+                {themeMode === 'light' ? (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+                  </svg>
+                ) : (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                  </svg>
+                )}
+              </Button>
+              <DialogVersionUpdate />
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Import capture"
+                title="Import capture"
+                onClick={() => setIsImportOpen(true)}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
-                  {visibleNavigation.map((navItem) =>
-                    navItem.slug === 'inspectr' ? (
-                      <InspectrNavButton
-                        key={navItem.slug}
-                        navItem={navItem}
-                        isActive={navItem.slug === currentNav.slug}
-                        onClick={() => handleTabClick(navItem)}
-                        isCurrent={navItem.name === currentTab.name}
-                      />
-                    ) : (
-                      <button
-                        key={navItem.slug}
-                        onClick={() => handleTabClick(navItem)}
-                        className={classNames(
-                          navItem.slug === currentNav.slug
-                            ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
-                            : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
-                          'inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-inspectr-default font-medium'
-                        )}
-                        aria-current={navItem.name === currentTab.name ? 'page' : undefined}
-                      >
-                        {navItem.name}
-                      </button>
-                    )
-                  )}
-                </nav>
-              </div>
-              {/* ——— Workspace Actions ——— */}
-              <div className="col-start-2 row-start-1 ml-auto flex items-center gap-2 sm:ml-auto">
-                <DialogVersionUpdate />
-                {allowExport ? (
-                  <HeaderActionButton onClick={() => setIsExportOpen(true)}>
-                    Export
-                  </HeaderActionButton>
-                ) : null}
-                <HeaderActionButton onClick={() => setIsImportOpen(true)}>
-                  Import
-                </HeaderActionButton>
-                <RecordingToggle
-                  isRecording={isRecording}
-                  recordCount={recordCount}
-                  disabled={isRecordExportOpen}
-                  onClick={() => {
-                    if (isRecording) {
-                      if (allowExport && recordCount > 0) {
-                        setIsRecordExportOpen(true);
-                      } else {
-                        setIsRecording(false);
-                        setRecordStart(null);
-                      }
+                  <path d="M12 9v12m0 0 4-4m-4 4-4-4" />
+                  <path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6" />
+                </svg>
+              </Button>
+              {allowExport ? (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Export capture"
+                  title="Export capture"
+                  onClick={() => setIsExportOpen(true)}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 15V3m0 0 4 4m-4-4L8 7" />
+                    <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                  </svg>
+                </Button>
+              ) : null}
+              <RecordingToggle
+                isRecording={isRecording}
+                recordCount={recordCount}
+                disabled={isRecordExportOpen}
+                onClick={() => {
+                  if (isRecording) {
+                    if (allowExport && recordCount > 0) {
+                      setIsRecordExportOpen(true);
                     } else {
-                      setRecordStart(new Date().toISOString());
-                      setIsRecording(true);
+                      setIsRecording(false);
+                      setRecordStart(null);
                     }
-                  }}
-                />
-              </div>
+                  } else {
+                    setRecordStart(new Date().toISOString());
+                    setIsRecording(true);
+                  }
+                }}
+              />
             </div>
           </div>
         </div>
 
         {/* ——— Content Area ——— */}
-        <div className="grow overflow-auto">
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto">
           {['insights', 'statistics', 'settings', 'usage', 'rules', 'traces'].includes(
             currentNav.slug
           ) ? (
@@ -220,7 +297,13 @@ export function WorkspaceContent() {
             </div>
           ) : (
             // InspectrApp takes care of its own layout now
-            <InspectrApp key="inspectr" route={route} />
+            <InspectrApp
+              key="inspectr"
+              route={route}
+              showConnectionPanel={false}
+              fillContainer
+              pageSize={requestHistoryPageSize}
+            />
           )}
         </div>
 
@@ -342,7 +425,7 @@ const InspectrNavButton = ({ navItem, isActive, onClick, isCurrent }) => {
         isActive
           ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
           : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
-        'inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 pr-2 text-inspectr-default font-medium relative'
+        'workspace-nav-item inline-flex h-12 items-center whitespace-nowrap border-b-2 px-0 text-sm font-normal relative'
       )}
       aria-current={isCurrent ? 'page' : undefined}
     >

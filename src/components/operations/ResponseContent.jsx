@@ -1,6 +1,5 @@
 // src/components/operations/ResponseContent.jsx
 import React, { useEffect, useRef, useState } from 'react';
-import useElementHeight from '../../hooks/useElementHeight.jsx';
 import Editor from '@monaco-editor/react';
 import CopyButton from '../CopyButton.jsx';
 import {
@@ -52,7 +51,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     viewBox="0 0 20 20"
     fill="currentColor"
     className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${
-      open ? 'rotate-180' : 'rotate-0'
+      open ? 'rotate-180' : '-rotate-90'
     } ${className}`}
     aria-hidden="true"
   >
@@ -70,12 +69,6 @@ const ResponseContent = ({ operation }) => {
   const [showResponseBody, setShowResponseBody] = useState(true);
   const currentOperationId = operation?.id;
   const lastEventsCountRef = useRef(0);
-  const responseBodyContentRef = useRef(null);
-  const responseEditorHeight = useElementHeight(responseBodyContentRef, {
-    min: 320,
-    enabled: showResponseBody,
-    deps: [viewMode, currentOperationId]
-  });
 
   const normalizeHeaders = (headers) => {
     if (!headers) return [];
@@ -380,24 +373,28 @@ const ResponseContent = ({ operation }) => {
           ? (sourcePayload ?? '')
           : formatPayload(sourcePayload, contentType)) ?? '');
 
+  const responseEditorHeight = Math.max(
+    144,
+    Math.min(640, String(copyValue || '').split('\n').length * 20 + 24)
+  );
+
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="overflow-hidden rounded-md border border-border bg-background">
       {/* Response Headers Section */}
       <div
-        className={`mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
-          showResponseHeaders ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
-        }`}
+        className="border-b border-border last:border-b-0"
       >
         <button
           type="button"
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong cursor-pointer flex items-center justify-between"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-expanded={showResponseHeaders}
           onClick={() => setShowResponseHeaders(!showResponseHeaders)}
         >
           <span>Headers ({normalizeHeaders(operation?.response?.headers).length})</span>
           <ChevronIcon open={showResponseHeaders} />
         </button>
         {showResponseHeaders && (
-          <div className="p-0 border-t border-inspectr-border dark:border-dark-inspectr-border">
+          <div className="p-0 border-t border-border">
             <table className="w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
@@ -417,20 +414,18 @@ const ResponseContent = ({ operation }) => {
 
       {/* Response Body Section */}
       <div
-        className={`${
-          showResponseBody ? 'flex flex-1 flex-col min-h-[320px]' : ''
-        } border border-slate-200 dark:border-dark-inspectr-border ${
-          showResponseBody ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
-        } bg-white dark:bg-dark-inspectr-background-subtle`}
+        className="bg-background"
       >
-        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong flex items-center justify-between gap-2">
+        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
           <button
             type="button"
             onClick={() => setShowResponseBody(!showResponseBody)}
+            aria-label="Response Body"
+            aria-expanded={showResponseBody}
             className="min-w-0 flex-1 text-left cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
-              <span>Response Body</span>
+              <span>Body</span>
               {streamState ? (
                 <span
                   className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ${streamState.className}`}
@@ -441,16 +436,17 @@ const ResponseContent = ({ operation }) => {
             </span>
           </button>
           <span className="flex items-center gap-2">
-            <div className="flex items-center space-x-2 mr-2">
+            <div className="mr-1 flex min-w-0 items-center gap-2">
               {supportsPreview && (
-                <div className="flex space-x-1">
+                <div className="flex shrink-0 items-center gap-1 border-b border-border">
                   <button
                     type="button"
+                    aria-pressed={viewMode === 'source'}
                     onClick={() => setViewMode('source')}
-                    className={`px-2 py-1 text-xs rounded-sm ${
+                    className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       viewMode === 'source'
-                        ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                        : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     Source
@@ -458,11 +454,12 @@ const ResponseContent = ({ operation }) => {
                   {hasEvents ? (
                     <button
                       type="button"
+                      aria-pressed={viewMode === 'events'}
                       onClick={() => setViewMode('events')}
-                      className={`px-2 py-1 text-xs rounded-sm ${
+                      className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         viewMode === 'events'
-                          ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                          ? 'border-primary text-primary'
+                          : 'border-transparent text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       Events
@@ -470,11 +467,12 @@ const ResponseContent = ({ operation }) => {
                   ) : (
                     <button
                       type="button"
+                      aria-pressed={viewMode === 'preview'}
                       onClick={() => setViewMode('preview')}
-                      className={`px-2 py-1 text-xs rounded-sm ${
+                      className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         viewMode === 'preview'
-                          ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                          ? 'border-primary text-primary'
+                          : 'border-transparent text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       Preview
@@ -483,11 +481,12 @@ const ResponseContent = ({ operation }) => {
                   {isSseContent && hasSingleSseJson ? (
                     <button
                       type="button"
+                      aria-pressed={viewMode === 'json'}
                       onClick={() => setViewMode('json')}
-                      className={`px-2 py-1 text-xs rounded-sm ${
+                      className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         viewMode === 'json'
-                          ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                          ? 'border-primary text-primary'
+                          : 'border-transparent text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       JSON
@@ -499,12 +498,12 @@ const ResponseContent = ({ operation }) => {
                 <button
                   type="button"
                   onClick={handleDownloadResponse}
-                  className="px-2 py-1 text-xs rounded-sm bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-600"
+                  className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 font-sans text-caption text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Download
                 </button>
               )}
-              <CopyButton textToCopy={copyValue} />
+              <CopyButton textToCopy={copyValue} showLabel={true} />
             </div>
             <button
               type="button"
@@ -517,7 +516,7 @@ const ResponseContent = ({ operation }) => {
           </span>
         </div>
         {showResponseBody ? (
-          <div ref={responseBodyContentRef} className="flex flex-1 min-h-[320px] flex-col">
+          <div className="border-t border-border">
             {hasEvents && viewMode === 'events' ? (
               <SseFramesViewer frames={availableSseFrames} raw={sourcePayload ?? ''} />
             ) : isSseContent && viewMode === 'json' && hasSingleSseJson ? (
@@ -533,13 +532,16 @@ const ResponseContent = ({ operation }) => {
                   automaticLayout: true,
                   fontFamily: INSPECTR_MONACO_FONT,
                   fontSize: 13,
+                  lineHeight: 20,
+                  padding: { top: 12, bottom: 12 },
+                  renderLineHighlight: 'none',
                   tabSize: 2,
                   scrollBeyondLastLine: false
                 }}
               />
             ) : isSseContent ? (
               isEmptySourcePayload ? (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
+                <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                   No payload
                 </div>
               ) : (
@@ -555,28 +557,31 @@ const ResponseContent = ({ operation }) => {
                     automaticLayout: true,
                     fontFamily: INSPECTR_MONACO_FONT,
                     fontSize: 13,
+                    lineHeight: 20,
+                    padding: { top: 12, bottom: 12 },
+                    renderLineHighlight: 'none',
                     tabSize: 2,
                     scrollBeyondLastLine: false
                   }}
                 />
               )
             ) : isEmptySourcePayload ? (
-              <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
+              <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : viewMode === 'preview' && isHTMLContent ? (
               <iframe
                 title="HTML Preview"
                 srcDoc={sourcePayload ?? ''}
-                className="flex-1 w-full h-full border-none"
+                className="h-96 w-full border-none"
               />
             ) : viewMode === 'preview' && isImageContent ? (
               imagePreviewSrc ? (
-                <div className="flex-1 w-full h-full overflow-auto bg-white dark:bg-dark-inspectr-background-subtle">
+                <div className="flex-1 w-full h-full overflow-auto bg-background">
                   <img alt="Response Preview" src={imagePreviewSrc} className="max-w-none" />
                 </div>
               ) : (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
+                <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                   Unable to render image preview
                 </div>
               )
@@ -593,6 +598,9 @@ const ResponseContent = ({ operation }) => {
                   automaticLayout: true,
                   fontFamily: INSPECTR_MONACO_FONT,
                   fontSize: 13,
+                  lineHeight: 20,
+                  padding: { top: 12, bottom: 12 },
+                  renderLineHighlight: 'none',
                   tabSize: 2,
                   scrollBeyondLastLine: false
                 }}

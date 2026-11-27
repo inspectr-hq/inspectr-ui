@@ -16,14 +16,89 @@ import {
   rulesActions,
   ruleOperators
 } from './fixtures/inspectrFixtures.js';
+import { initialOperations as createPrototypeOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 
 const STORY_NAMESPACE = 'storybook/workspace';
 const STORY_DB_NAME = 'InspectrWorkspaceStory';
 const WORKSPACE_TRACE_ID = 'trace-checkout-batch-01';
 const REFERENCE_SELECTED_OPERATION_ID = 'op-workspace-reference-api';
 
+const stringifyFixturePayload = (value) => {
+  if (value == null) return '';
+  return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+};
+
+const fixtureByteSize = (value) => new TextEncoder().encode(stringifyFixturePayload(value)).length;
+const fixtureHeaderSize = (headers = []) =>
+  new TextEncoder()
+    .encode(headers.map(({ name, value }) => `${name}: ${value}`).join('\r\n'))
+    .length;
+
+const adaptPrototypeHistoryOperations = () => {
+  const fixture = createPrototypeOperations();
+  return fixture.map((operation, index) => {
+    const orderedOffset = (fixture.length - index) * 10;
+    const requestTimestamp = new Date(
+      Date.parse(`${operation.date}T${operation.time}+01:00`) + orderedOffset
+    ).toISOString();
+    const responseTimestamp = new Date(
+      Date.parse(requestTimestamp) + Number(operation.duration || 0)
+    ).toISOString();
+
+    return {
+      id: operation.id,
+      method: operation.method,
+      path: operation.path,
+      status_code: operation.status,
+      time: requestTimestamp,
+      duration: operation.duration,
+      request: {
+        method: operation.method,
+        url: operation.url,
+        path: operation.path,
+        server: new URL(operation.url).origin,
+        timestamp: requestTimestamp,
+        headers: operation.requestHeaders,
+        headers_size: fixtureHeaderSize(operation.requestHeaders),
+        query_params: operation.query,
+        body: stringifyFixturePayload(operation.body),
+        body_size: fixtureByteSize(operation.body)
+      },
+      response: {
+        status: operation.status,
+        status_text: operation.statusText,
+        headers: operation.responseHeaders,
+        headers_size: fixtureHeaderSize(operation.responseHeaders),
+        timestamp: responseTimestamp,
+        body: stringifyFixturePayload(operation.response),
+        body_size: fixtureByteSize(operation.response),
+        ...(operation.frames ? { event_frames: operation.frames } : {})
+      },
+      timing: { duration: operation.duration },
+      meta: {
+        protocol: operation.protocol,
+        tags: operation.tags,
+        ...(operation.meta?.mcp ? { mcp: operation.meta.mcp } : {}),
+        ...(operation.meta?.inspectr ? { inspectr: operation.meta.inspectr } : {}),
+        ...(operation.meta?.trace
+          ? { trace: operation.meta.trace }
+          : operation.trace
+            ? { trace: { trace_id: `trace-${operation.id}`, source: 'storybook-fixture' } }
+            : {}),
+        ...(operation.kind === 'webhook' ? { webhook: true } : {})
+      }
+    };
+  });
+};
+
 const requestHistoryExamples = [
-  { method: 'GET', path: '/', status: 200, statusText: 'OK', response: { message: 'Inspectr is ready' } },
+  {
+    method: 'GET',
+    path: '/',
+    status: 200,
+    statusText: 'OK',
+    response: { message: 'Inspectr is ready' }
+  },
   {
     method: 'GET',
     path: '/api',
@@ -62,7 +137,10 @@ const requestHistoryExamples = [
     path: '/changelog',
     status: 200,
     statusText: 'OK',
-    response: { version: '1.9.3', entries: [{ version: '1.9.3', changes: ['MCP tracing improvements'] }] }
+    response: {
+      version: '1.9.3',
+      entries: [{ version: '1.9.3', changes: ['MCP tracing improvements'] }]
+    }
   },
   {
     method: 'GET',
@@ -138,9 +216,7 @@ const requestHistoryReferenceOperations = Array.from({ length: 36 }, (_, index) 
     response: {
       status: example.status,
       status_text: example.statusText,
-      headers: example.response
-        ? [{ name: 'Content-Type', value: 'application/json' }]
-        : [],
+      headers: example.response ? [{ name: 'Content-Type', value: 'application/json' }] : [],
       body: example.response ? JSON.stringify(example.response, null, 2) : '',
       timestamp: new Date(Date.parse(timestamp) + 185).toISOString()
     },
@@ -573,24 +649,29 @@ const workspaceTraceSummary = {
 };
 
 const WorkspaceScenario = ({ mode }) => {
+  const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
   const selectedOperationId =
-    mode === 'reference'
-      ? REFERENCE_SELECTED_OPERATION_ID
-      : mode === 'methods'
-        ? allMethodsSelectedOperationId
-        : mode === 'mcp'
-          ? mcpSelectedOperationId
-          : null;
-  const operations =
-    mode === 'large'
-      ? largeWorkspaceOperations
+    mode === 'prototype'
+      ? 'op-mcp-inventory'
       : mode === 'reference'
-        ? requestHistoryReferenceOperations
+        ? REFERENCE_SELECTED_OPERATION_ID
         : mode === 'methods'
-          ? allMethodsAndStatusesOperations
+          ? allMethodsSelectedOperationId
           : mode === 'mcp'
-            ? mcpWorkspaceOperations
-            : httpOperations;
+            ? mcpSelectedOperationId
+            : null;
+  const operations =
+    mode === 'prototype'
+      ? prototypeHistoryOperations
+      : mode === 'large'
+        ? largeWorkspaceOperations
+        : mode === 'reference'
+          ? requestHistoryReferenceOperations
+          : mode === 'methods'
+            ? allMethodsAndStatusesOperations
+            : mode === 'mcp'
+              ? mcpWorkspaceOperations
+              : httpOperations;
   const eventDB = useMemo(
     () => createEventDB({ dbName: STORY_DB_NAME, namespace: STORY_NAMESPACE }),
     []
@@ -765,6 +846,13 @@ const WorkspaceScenario = ({ mode }) => {
     let active = true;
     const previousHash = window.location.hash;
     const storage = window.localStorage;
+    const requestHistoryViewKey = resolveNamespacedStorageKey(
+      STORY_NAMESPACE,
+      'requestHistoryView'
+    );
+    const previousRequestHistoryView = storage.getItem(requestHistoryViewKey);
+    const workspaceThemeKey = resolveNamespacedStorageKey(STORY_NAMESPACE, 'workspaceTheme');
+    const previousWorkspaceTheme = storage.getItem(workspaceThemeKey);
     const insightsKey = resolveNamespacedStorageKey(
       STORY_NAMESPACE,
       'feature_preview_feat_insights_display'
@@ -773,6 +861,8 @@ const WorkspaceScenario = ({ mode }) => {
 
     const seed = async () => {
       storage.setItem(insightsKey, 'true');
+      storage.setItem(requestHistoryViewKey, 'table');
+      storage.setItem(workspaceThemeKey, 'light');
       storage.removeItem(recordingKey);
       await eventDB.clearEvents();
 
@@ -787,11 +877,17 @@ const WorkspaceScenario = ({ mode }) => {
       }
 
       if (selectedOperationId) {
-        const selectedTab = mode === 'mcp' ? 'mcp' : 'response';
+        const selectedTab = mode === 'mcp' || mode === 'prototype' ? 'mcp' : 'response';
         window.history.replaceState(
           null,
           '',
           `${window.location.pathname}${window.location.search}#inspectr/${selectedOperationId}/${selectedTab}`
+        );
+      } else {
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}#inspectr`
         );
       }
 
@@ -811,6 +907,16 @@ const WorkspaceScenario = ({ mode }) => {
       }
       storage.removeItem(insightsKey);
       storage.removeItem(recordingKey);
+      if (previousWorkspaceTheme === null) {
+        storage.removeItem(workspaceThemeKey);
+      } else {
+        storage.setItem(workspaceThemeKey, previousWorkspaceTheme);
+      }
+      if (previousRequestHistoryView === null) {
+        storage.removeItem(requestHistoryViewKey);
+      } else {
+        storage.setItem(requestHistoryViewKey, previousRequestHistoryView);
+      }
     };
   }, [eventDB, mode]);
 
@@ -829,7 +935,7 @@ const WorkspaceScenario = ({ mode }) => {
         eventDB,
         apiEndpoint: 'http://localhost:4005/api',
         setApiEndpoint: () => {},
-        connectionStatus: 'disconnected',
+        connectionStatus: mode === 'prototype' ? 'connected' : 'disconnected',
         setConnectionStatus: () => {},
         sseEndpoint: '',
         ingressEndpoint: '',
@@ -856,17 +962,20 @@ const WorkspaceScenario = ({ mode }) => {
         client
       }}
     >
-      <WorkspaceContent />
+      <WorkspaceContent requestHistoryPageSize={mode === 'prototype' ? 4 : 100} />
     </InspectrContext.Provider>
   );
 };
 
 export default {
   title: 'Apps/Workspace/Workspace',
-  component: WorkspaceContent
+  component: WorkspaceContent,
+  parameters: { layout: 'fullscreen' }
 };
 
-export const Default = () => <WorkspaceScenario mode="populated" />;
+export const Default = () => <WorkspaceScenario mode="prototype" />;
+export const PrototypeParity = () => <WorkspaceScenario mode="prototype" />;
+export const MixedProtocolHistory = () => <WorkspaceScenario mode="populated" />;
 export const Empty = () => <WorkspaceScenario mode="empty" />;
 export const ReferenceRequestHistory = () => <WorkspaceScenario mode="reference" />;
 export const AllMethodsAndStatuses = () => <WorkspaceScenario mode="methods" />;

@@ -2,7 +2,7 @@
 import React from 'react';
 import { normalizeTag } from '../utils/normalizeTags.js';
 
-export default function TagPill({ tag, showRemove = false, onRemove, removeLabel = 'Remove tag' }) {
+export default function TagPill({ tag, showRemove = false, onRemove, removeLabel = 'Remove tag', compact = false }) {
   const normalized = typeof tag === 'string' ? normalizeTag(tag) : tag;
   if (!normalized) return null;
 
@@ -30,6 +30,26 @@ export default function TagPill({ tag, showRemove = false, onRemove, removeLabel
       </svg>
     </button>
   ) : null;
+
+  if (compact) {
+    return (
+      <span className="inline-flex min-h-6 items-center gap-1.5 rounded bg-muted pl-2 pr-1 text-caption font-normal text-muted-foreground">
+        {normalized.display}
+        {showRemove ? (
+          <button
+            type="button"
+            onClick={handleRemove}
+            className="inline-flex size-6 items-center justify-center rounded hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={`${removeLabel} ${normalized.display}`.trim()}
+          >
+            <svg aria-hidden="true" className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <path d="m6 6 12 12M6 18 18 6" />
+            </svg>
+          </button>
+        ) : null}
+      </span>
+    );
+  }
 
   if (normalized.type === 'kv') {
     return (

@@ -1,5 +1,6 @@
 // src/components/operations/RequestList.jsx
 import React, { useEffect, useRef, useState } from 'react';
+import { RiBracesLine, RiSearchLine } from '@remixicon/react';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import RequestListItem from './RequestListItem';
 import RequestListSidePanel from './RequestListSidePanel';
@@ -50,10 +51,13 @@ const RequestList = ({
     'showQueryParams',
     'false'
   );
+  const [viewModeValue, setViewModeValue] = useInspectrStorage('requestHistoryView', 'table');
+  const viewMode = viewModeValue === 'list' ? 'list' : 'table';
   const showQueryParams = showQueryParamsValue === 'true';
 
   // Calculate the number of active filters.
   const activeFiltersCount = Object.entries(filters || {}).reduce((count, [key, value]) => {
+    if (key === 'search') return count;
     if (key === 'timestampRange' && typeof value === 'object') {
       if (value.start || value.end) return count + 1;
       return count;
@@ -112,17 +116,29 @@ const RequestList = ({
   }, [selectedOperationId]);
 
   return (
-    <div className="flex flex-col h-full relative">
-      <div className="flex min-h-12 items-center justify-between border-b border-border px-3 [container-type:inline-size] [container-name:requestHeader]">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="truncate font-sans text-ui font-semibold text-foreground">Operations</h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
+    <div className="relative flex h-full min-h-0 flex-col">
+      <div className="shrink-0 px-4 pb-2 pt-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-muted/40 px-2.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+            <RiSearchLine aria-hidden="true" className="size-4 shrink-0" />
+            <input
+              type="text"
+              value={filters?.search || ''}
+              aria-label="Search requests"
+              placeholder="Search requests"
+              className="h-full w-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 font-sans text-caption text-foreground outline-none placeholder:text-muted-foreground"
+              onChange={(event) => {
+                const search = event.target.value;
+                setFilters((current) => ({ ...current, search }));
+                onPageChange?.(1);
+              }}
+            />
+          </label>
           <button
             type="button"
             aria-label={activeFiltersCount ? `Filters, ${activeFiltersCount} active` : 'Filters'}
             title="Filters and sorting"
-            className={`relative inline-flex size-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeFiltersCount ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+            className={`relative inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeFiltersCount ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
             onClick={() => setIsSidePanelOpen(true)}
           >
             <svg
@@ -150,7 +166,7 @@ const RequestList = ({
             type="button"
             aria-label={isSyncing ? 'Syncing operations' : 'Sync operations'}
             title="Sync operations"
-            className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50"
             onClick={syncOperations}
             disabled={isSyncing}
           >
@@ -175,7 +191,7 @@ const RequestList = ({
               type="button"
               aria-label="Delete all operations"
               title="Delete all operations"
-              className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => setIsDialogOpen(true)}
             >
               <svg
@@ -198,10 +214,40 @@ const RequestList = ({
         </div>
       </div>
 
+      {viewMode === 'table' && (
+        <div className="flex h-8 shrink-0 items-center gap-2 border-b border-border bg-section-surface px-4 font-sans text-micro font-semibold text-muted-foreground [container-type:inline-size] [container-name:requestlist]">
+          <span className="w-12 text-center">Status</span>
+          <span className="w-12 text-center">Method</span>
+          <span className="min-w-0 flex-1">Path</span>
+          <span className="hidden w-[72px] text-center [@container(min-width:400px)]:block">Time</span>
+          <span className="hidden w-[72px] text-center [@container(min-width:400px)]:block">
+            Duration
+          </span>
+          <span className="w-4" />
+        </div>
+      )}
       <ul
-        className="min-h-0 grow overflow-y-auto"
-        style={{ maxHeight: 'calc(100vh - 40px - 100px - 49px - 64px)' }}
+        className="min-h-0 flex-1 overflow-y-auto"
       >
+        {(filters?.search || activeFiltersCount > 0) && (
+          <div className="flex h-7 shrink-0 items-center justify-between border-b border-border px-3 text-micro text-muted-foreground">
+            <span>
+              {filters?.search
+                ? `Searching “${filters.search}”`
+                : `${activeFiltersCount} active filters`}
+            </span>
+            <button
+              type="button"
+              className="rounded px-1.5 py-0.5 font-medium text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                setFilters({});
+                onPageChange?.(1);
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
         {loading ? (
           <li
             className="flex items-center justify-center h-full text-sm text-gray-500 dark:text-gray-400"
@@ -237,6 +283,7 @@ const RequestList = ({
                     onRemove={allowDeleteActions ? onRemove : undefined}
                     selected={selectedOperation && toId(selectedOperation.id) === toId(opId)}
                     showQueryParams={showQueryParams}
+                    viewMode={viewMode}
                     selectedOperationRef={selectedOperationRef}
                   />
                 );
@@ -251,11 +298,75 @@ const RequestList = ({
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={onPageChange}
+        compact
+        footerControls={
+          <>
+            <span className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 truncate text-micro text-muted-foreground sm:block">
+              {totalCount} {totalCount === 1 ? 'operation' : 'operations'}
+            </span>
+            <div className="ml-auto flex shrink-0 items-center gap-1" aria-label="Operation view">
+              <button
+                type="button"
+                aria-label={showQueryParams ? 'Hide query parameters' : 'Show query parameters'}
+                aria-pressed={showQueryParams}
+                title={showQueryParams ? 'Hide query parameters' : 'Show query parameters'}
+                className={`inline-flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${showQueryParams ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                onClick={() => setShowQueryParamsValue(showQueryParams ? 'false' : 'true')}
+              >
+                <RiBracesLine aria-hidden="true" className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Table view"
+                aria-pressed={viewMode === 'table'}
+                title="Table view"
+                className={`inline-flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === 'table' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                onClick={() => setViewModeValue('table')}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  className="size-4"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 10h18M9 10v10M16 10v10" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-label="List view"
+                aria-pressed={viewMode === 'list'}
+                title="List view"
+                className={`inline-flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === 'list' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                onClick={() => setViewModeValue('list')}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  className="size-4"
+                >
+                  <path d="M9 6h12M9 12h12M9 18h12" />
+                  <circle cx="4" cy="6" r=".7" fill="currentColor" />
+                  <circle cx="4" cy="12" r=".7" fill="currentColor" />
+                  <circle cx="4" cy="18" r=".7" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </>
+        }
       />
 
       {/* Slide-In Side Panel */}
       <RequestListSidePanel
         isOpen={isSidePanelOpen}
+        totalCount={totalCount}
+        activeFiltersCount={activeFiltersCount}
         onClose={() => setIsSidePanelOpen(false)}
         sortField={sortField}
         sortDirection={sortDirection}
@@ -282,7 +393,7 @@ const RequestList = ({
           onClose={() => setIsDialogOpen(false)}
           onConfirmAll={clearOperations}
           onConfirmFiltered={clearFilteredOperations}
-          hasFilters={activeFiltersCount > 0}
+          hasFilters={activeFiltersCount > 0 || Boolean(filters?.search)}
         />
       ) : null}
     </div>

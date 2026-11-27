@@ -1,5 +1,6 @@
 // src/components/operations/RequestDetailsPanel.jsx
 import React, { useEffect, useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs.jsx';
 import RequestDetail from './RequestDetail';
 import RequestContent from './RequestContent';
 import ResponseContent from './ResponseContent';
@@ -28,9 +29,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   const [ingressEndpoint, setIngressEndpoint] = useInspectrStorage('ingressEndpoint', '');
   const [proxyEndpoint, setProxyEndpoint] = useInspectrStorage('proxyEndpoint', '');
   const [exposeValue] = useInspectrStorage('expose', 'false');
-  const [requestDetailCollapsedValue] = useInspectrStorage('requestDetailCollapsed', 'false');
   const expose = exposeValue === 'true';
-  const isRequestDetailCollapsed = requestDetailCollapsedValue === 'true';
   const [isLoaded, setIsLoaded] = useState(false);
   const { detailOperation, detailError, fetchDetail, isFetching } = useOperationDetails(
     operation?.id,
@@ -48,31 +47,19 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   const directiveHeaders = extractHeaders(detailOperation?.meta?.inspectr?.directives);
   const hasInfo = guardHeaders.length > 0 || directiveHeaders.length > 0;
   const hasMcp = isMcpOperation(detailOperation);
-  const hasTags =
-    Array.isArray(detailOperation?.meta?.tags) && detailOperation.meta.tags.length > 0;
-  // Offset breakdown:
-  // expanded -> request-detail block (270px) + navbar (64px) = 334px base
-  // expanded with tags adds ~48px => 382px
-  // collapsed -> compact request-detail row + navbar, leaving more editor height
-  const expandedOffset = hasTags ? 382 : 334;
-  // compact request-detail row (~188px) + navbar (64px) = 252px
-  const collapsedOffset = 252;
-  const contentHeightOffset = isRequestDetailCollapsed ? collapsedOffset : expandedOffset;
-  const contentMaxHeight = `max(calc(100vh - ${contentHeightOffset}px), 22rem)`;
-
   useEffect(() => {
     if (!detailOperation) return;
     if (!hasInfo && currentTab === 'meta') {
       setCurrentTab('request');
     }
-  }, [hasInfo, currentTab, setCurrentTab]);
+  }, [detailOperation, hasInfo, currentTab, setCurrentTab]);
 
   useEffect(() => {
     if (!detailOperation) return;
     if (!hasMcp && currentTab === 'mcp') {
       setCurrentTab('request');
     }
-  }, [hasMcp, currentTab, setCurrentTab]);
+  }, [detailOperation, hasMcp, currentTab, setCurrentTab]);
 
   useEffect(() => {
     // Set isLoaded to true after a short delay to ensure CSS transitions work properly
@@ -185,72 +172,63 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
         isRefreshing={isFetching && isManualRefresh}
       />
 
-      {/* Tabs for Request, Response */}
-      <div className="flex min-h-9 shrink-0 items-end gap-4 border-b border-border px-1">
-        <button
-          className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-            currentTab === 'request'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-          onClick={() => setCurrentTab('request')}
-        >
-          Request
-        </button>
-        <button
-          className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-            currentTab === 'response'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-          onClick={() => setCurrentTab('response')}
-        >
-          Response
-        </button>
-        {hasInfo && (
-          <button
-            className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              currentTab === 'meta'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-            onClick={() => setCurrentTab('meta')}
-          >
-            Info
-          </button>
-        )}
-        {hasMcp && (
-          <button
-            className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              currentTab === 'mcp'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-            onClick={() => setCurrentTab('mcp')}
-          >
-            MCP
-          </button>
-        )}
-      </div>
-
-      {/* Tab Content */}
-      <div
-        className="mt-2 min-h-0 flex-1 overflow-y-auto rounded-md border border-border bg-background p-3"
-        style={{
-          ...(isLoaded ? fadeInStyle : hiddenStyle),
-          maxHeight: contentMaxHeight
-        }}
+      {/* Protocol-specific tabs follow the shared request and response views. */}
+      <Tabs
+        value={currentTab}
+        onValueChange={setCurrentTab}
+        className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        {currentTab === 'request' ? (
+        <TabsList className="h-10 min-h-10 shrink-0 justify-start gap-5 overflow-x-auto">
+          <TabsTrigger value="request" className="h-full px-1 text-sm">
+            Request
+          </TabsTrigger>
+          <TabsTrigger value="response" className="h-full px-1 text-sm">
+            Response
+          </TabsTrigger>
+          {hasMcp && (
+            <TabsTrigger value="mcp" className="h-full px-1 text-sm">
+              MCP
+            </TabsTrigger>
+          )}
+          {hasInfo && (
+            <TabsTrigger value="meta" className="h-full px-1 text-sm">
+              Metadata
+            </TabsTrigger>
+          )}
+        </TabsList>
+        <TabsContent
+          value="request"
+          className="min-h-0 flex-1 overflow-y-auto"
+          style={isLoaded ? fadeInStyle : hiddenStyle}
+        >
           <RequestContent operation={detailOperation} />
-        ) : currentTab === 'response' ? (
+        </TabsContent>
+        <TabsContent
+          value="response"
+          className="min-h-0 flex-1 overflow-y-auto"
+          style={isLoaded ? fadeInStyle : hiddenStyle}
+        >
           <ResponseContent operation={detailOperation} />
-        ) : currentTab === 'meta' && hasInfo ? (
-          <MetaContent operation={detailOperation} />
-        ) : currentTab === 'mcp' ? (
-          <McpContent operation={detailOperation} />
-        ) : null}
-      </div>
+        </TabsContent>
+        {hasMcp && (
+          <TabsContent
+            value="mcp"
+            className="min-h-0 flex-1 overflow-y-auto"
+            style={isLoaded ? fadeInStyle : hiddenStyle}
+          >
+            <McpContent operation={detailOperation} />
+          </TabsContent>
+        )}
+        {hasInfo && (
+          <TabsContent
+            value="meta"
+            className="min-h-0 flex-1 overflow-y-auto"
+            style={isLoaded ? fadeInStyle : hiddenStyle}
+          >
+            <MetaContent operation={detailOperation} />
+          </TabsContent>
+        )}
+      </Tabs>
     </div>
   );
 };

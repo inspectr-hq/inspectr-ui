@@ -6,7 +6,9 @@ const ListPagination = ({
   totalPages: totalPagesProp,
   meta,
   onPageChange,
-  alwaysShow = true
+  alwaysShow = true,
+  footerControls,
+  compact = false
 }) => {
   const safeNumber = (value) => {
     const parsed = Number(value);
@@ -16,15 +18,12 @@ const ListPagination = ({
   const metaPage = safeNumber(meta?.page ?? meta?.current_page);
   const metaTotalPages = safeNumber(meta?.total_pages ?? meta?.totalPages);
 
-  const totalPages = Math.max(0, metaTotalPages ?? safeNumber(totalPagesProp) ?? 0);
+  const availablePages = metaTotalPages ?? safeNumber(totalPagesProp) ?? 0;
+  const totalPages = Math.max(1, availablePages);
   const computedCurrentPage = metaPage ?? safeNumber(currentPageProp) ?? 1;
   const currentPage = totalPages > 0 ? Math.min(Math.max(1, computedCurrentPage), totalPages) : 1;
 
-  if (totalPages === 0) {
-    return null;
-  }
-
-  if (!alwaysShow && totalPages <= 1) {
+  if ((availablePages <= 0 && !footerControls) || (!alwaysShow && totalPages <= 1)) {
     return null;
   }
 
@@ -76,14 +75,19 @@ const ListPagination = ({
   const pageNumbers = getPageNumbers(currentPage, totalPages);
 
   return (
-    <nav className="p-2 border-t border-gray-300">
-      <ul className="flex items-center justify-center -space-x-px h-8 text-xs">
+    <nav
+      aria-label="Request history pagination"
+      className={`relative flex items-center justify-between gap-2 border-t border-border ${compact ? 'h-[52px] shrink-0 px-4' : 'min-h-10 px-2'}`}
+    >
+      <ul
+        className={`flex min-w-0 items-center justify-start text-xs ${compact ? 'h-6 gap-0.5' : 'h-8'}`}
+      >
         {/* Previous Button */}
         <li>
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={!isInteractive || currentPage <= 1}
-            className="flex items-center justify-center px-2 h-7 leading-tight text-gray-500 bg-white border border-e-0 border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer"
+            className={`flex items-center justify-center leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${compact ? 'size-6 rounded text-muted-foreground hover:bg-muted hover:text-foreground' : 'h-7 rounded-s-lg border border-e-0 border-gray-300 bg-white px-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white'}`}
           >
             <span className="sr-only">Previous</span>
             <svg
@@ -109,7 +113,9 @@ const ListPagination = ({
           if (item === 'ellipsis') {
             return (
               <li key={`ellipsis-${index}`}>
-                <span className="flex items-center justify-center px-2 h-7 leading-tight text-gray-500 bg-white border border-gray-300 cursor-pointer">
+                <span
+                  className={`flex items-center justify-center leading-tight text-muted-foreground ${compact ? 'size-6' : 'h-7 border border-gray-300 bg-white px-2'}`}
+                >
                   ...
                 </span>
               </li>
@@ -121,11 +127,7 @@ const ListPagination = ({
               <button
                 onClick={() => handlePageChange(item)}
                 disabled={!isInteractive}
-                className={
-                  active
-                    ? 'z-10 flex items-center justify-center px-2 h-7 leading-tight text-blue-600 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 disabled:cursor-not-allowed dark:border-gray-700 dark:bg-gray-700 dark:text-white cursor-pointer'
-                    : 'flex items-center justify-center px-2 h-7 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer'
-                }
+                className={`flex items-center justify-center leading-tight transition-colors disabled:cursor-not-allowed ${compact ? `size-6 rounded ${active ? 'bg-primary/10 font-medium text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}` : active ? 'z-10 h-7 border border-blue-300 bg-blue-50 px-2 text-blue-600 hover:bg-blue-100 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'h-7 border border-gray-300 bg-white px-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white'}`}
               >
                 {item}
               </button>
@@ -138,7 +140,7 @@ const ListPagination = ({
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={!isInteractive || currentPage >= totalPages}
-            className="flex items-center justify-center px-2 h-7 leading-tight text-gray-500 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer"
+            className={`flex items-center justify-center leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${compact ? 'size-6 rounded text-muted-foreground hover:bg-muted hover:text-foreground' : 'h-7 rounded-e-lg border border-gray-300 bg-white px-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white'}`}
           >
             <span className="sr-only">Next</span>
             <svg
@@ -159,6 +161,7 @@ const ListPagination = ({
           </button>
         </li>
       </ul>
+      {footerControls}
     </nav>
   );
 };

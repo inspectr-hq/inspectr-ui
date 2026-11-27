@@ -38,7 +38,7 @@ describe('Operation filter migration contract', () => {
     render(<Filters />);
     await userEvent.click(
       within(screen.getByText('HTTP', { exact: true }).parentElement).getByRole('button', {
-        name: 'Reset'
+        name: 'Reset HTTP'
       })
     );
     expect(state()).toEqual({
@@ -52,7 +52,7 @@ describe('Operation filter migration contract', () => {
     render(<Filters />);
     await userEvent.click(
       within(screen.getByText('Sorting', { exact: true }).parentElement).getByRole('button', {
-        name: 'Reset'
+        name: 'Reset sorting'
       })
     );
     expect(state().sortField).toBe('time');
