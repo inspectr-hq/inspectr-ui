@@ -4,41 +4,47 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border font-sans font-medium outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default:
-          'rounded-lg border border-primary bg-primary text-primary-foreground shadow-inspectr-input hover:border-primary-emphasis hover:bg-primary-emphasis',
+          'border-primary bg-primary text-primary-foreground hover:border-primary-emphasis hover:bg-primary-emphasis',
         secondary:
-          'rounded-lg border border-border bg-secondary text-secondary-foreground shadow-inspectr-input hover:bg-accent',
-        outline:
-          'rounded-lg border border-primary bg-transparent text-primary shadow-inspectr-input hover:bg-primary-faint',
-        ghost: 'rounded-lg text-primary hover:bg-accent',
+          'border-transparent bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground',
+        outline: 'border-input bg-background text-foreground hover:bg-muted',
+        ghost:
+          'border-transparent bg-transparent text-secondary-foreground hover:bg-muted hover:text-foreground',
         destructive:
-          'rounded-lg border border-destructive bg-destructive text-destructive-foreground shadow-inspectr-input hover:opacity-90'
+          'border-destructive bg-destructive text-destructive-foreground hover:opacity-90'
       },
       size: {
-        default: 'px-4 py-2 text-sm',
-        sm: 'px-2.5 py-1.5 text-xs',
-        lg: 'px-4 py-2.5 text-lg',
-        icon: 'size-9 p-2'
+        default: 'h-control px-3 py-0 text-ui',
+        sm: 'h-control-sm px-2 py-0 text-caption',
+        lg: 'h-9 px-4 py-0 text-sm',
+        icon: 'size-control p-0',
+        'icon-sm': 'size-control-sm p-0'
       }
     },
     defaultVariants: { variant: 'default', size: 'default' }
   }
 );
 
-const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
-  const Component = asChild ? Slot : 'button';
-  return (
-    <Component
-      ref={ref}
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size }), className)}
-      {...props}
-    />
-  );
-});
+const Button = React.forwardRef(
+  ({ className, variant, size, asChild = false, type, ...props }, ref) => {
+    const Component = asChild ? Slot : 'button';
+    return (
+      <Component
+        ref={ref}
+        data-slot="button"
+        data-variant={variant || 'default'}
+        data-size={size || 'default'}
+        type={type}
+        className={cn(buttonVariants({ variant, size }), className)}
+        {...props}
+      />
+    );
+  }
+);
 Button.displayName = 'Button';
 export { Button, buttonVariants };

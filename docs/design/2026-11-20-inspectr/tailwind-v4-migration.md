@@ -1,6 +1,6 @@
 # Phase 4: Tailwind v4 migration
 
-Status: complete locally on 2026-11-27. This phase upgrades the styling engine while retaining the production appearance verified at the end of phase 3. The approved Signal Workbench visual system remains phase 5/6 work.
+Status: complete locally on 2026-11-27. This phase upgrades the styling engine while retaining the production appearance verified at the end of phase 3. The approved Signal Workbench visual system remains phase 5/7 work; the official shadcn Chart migration is phase 6.
 
 ## Preserved checkpoint
 

@@ -7,7 +7,7 @@ const Input = React.forwardRef(({ className, type = 'text', ...props }, ref) => 
     type={type}
     data-slot="input"
     className={cn(
-      'flex w-full min-w-[10rem] rounded-lg border border-input bg-background px-3 py-2 text-sm text-secondary-foreground shadow-inspectr-input outline-hidden transition-colors placeholder:text-muted-foreground hover:bg-surface-muted focus:border-primary-subtle focus:ring-2 focus:ring-ring disabled:bg-muted disabled:opacity-50',
+      'flex h-control w-full min-w-0 rounded-md border border-input bg-background px-2.5 py-0 font-sans text-ui text-foreground outline-hidden transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive aria-invalid:ring-destructive disabled:bg-muted disabled:opacity-50',
       className
     )}
     {...props}

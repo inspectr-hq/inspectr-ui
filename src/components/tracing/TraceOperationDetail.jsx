@@ -8,7 +8,11 @@ import StatusBadge from '../insights/StatusBadge.jsx';
 import { formatDuration } from '../../utils/formatters.js';
 import { extractGenericTraceEntries, extractMetaEntries } from './traceUtils.js';
 import MethodBadge from '../insights/MethodBadge.jsx';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 import { formatXML } from '../../utils/formatXml.js';
 import PropertiesAccordion from '../mcp/PropertiesAccordion.jsx';
 import CollapsibleSection from '../mcp/CollapsibleSection.jsx';
@@ -114,7 +118,8 @@ export default function TraceOperationDetail({ operation, isLoading }) {
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
       wordWrap: 'on',
-      fontSize: 12,
+      fontSize: 13,
+      fontFamily: INSPECTR_MONACO_FONT,
       lineNumbers: 'off',
       folding: false
     }),

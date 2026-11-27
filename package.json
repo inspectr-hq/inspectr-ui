@@ -20,7 +20,8 @@
     "./style.css": "./dist/ui.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "src/assets/fonts/*LICENSE.txt"
   ],
   "scripts": {
     "dev": "vite",
@@ -39,7 +40,8 @@
     "visual:capture": "node tests/visual/capture.mjs",
     "screenshots:product": "node scripts/capture-product-screenshots.mjs",
     "visual:compare": "node tests/visual/compare.mjs",
-    "visual:interactions": "node tests/visual/interactions.mjs"
+    "visual:interactions": "node tests/visual/interactions.mjs",
+    "test:design-system": "node tests/visual/design-system.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
@@ -67,6 +69,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@playwright/test": "^1.65.1",
     "@storybook/react-vite": "^10.6.7",
     "@tailwindcss/forms": "^0.5.11",

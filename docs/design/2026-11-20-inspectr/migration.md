@@ -1,6 +1,6 @@
 # Staged migration and prototype validation
 
-Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Phase 3 is complete locally: owned shadcn/Radix components and direct Recharts compositions replace Tremor. Phase 4 is complete locally: Tailwind 4.3.5, shadcn tooling metadata and compatibility utilities pass all 14 regression checks, including 114 unchanged visual comparisons. Phases 5/6 remain pending. The hosted CI run awaits a push.
+Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Phase 3 is complete locally: owned shadcn/Radix components and direct Recharts compositions replace Tremor. Phase 4 is complete locally: Tailwind 4.3.5, shadcn tooling metadata and compatibility utilities pass all 14 regression checks, including 114 unchanged visual comparisons. Phase 5 is implemented locally, with light-mode foundation review pending. Phases 6 through 8 remain pending. Phase 6 adopts the official shadcn Chart foundation and upgrades Recharts; phase 7 redesigns screens. Phase 8 builds an internally toggleable shadcn Code Block alternative while keeping Monaco as the default. The hosted CI run awaits a push.
 
 Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's standard component library. shadcn components will be maintained as owned source under `src/components/ui/`, styled with Inspectr's semantic tokens. Protocol-specific viewers and the trace timeline compose this foundation. The primitive base and compatible dependency versions remain implementation decisions; the move to shadcn/ui is confirmed.
 
@@ -11,9 +11,11 @@ Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's
 | 1 | UI audit, visual directions, architecture and prototype | Direction established; final variant review remains | Selected direction and representative workflows reviewed |
 | 2 | Storybook, component and browser baselines | Complete locally; CI configured, hosted run pending push | Reproducible visual and functional regression gate |
 | 3 | Replace Tremor with shadcn/ui and chart adapters | Complete locally; regression gate passed | No Tremor dependency/imports/styles; behavior and APIs preserved on Tailwind 3 |
-| 4 | Upgrade Tailwind to v4 | In progress | Equivalent visuals/behavior, browser support and packaged consumers verified |
-| 5 | Implement the approved design system | Prototype proven; production pending | Tokens, typography, spacing, variants and accessibility accepted in Storybook |
-| 6 | Redesign screens incrementally | Prototype only; production pending | Cohesive workflows, reviewed screenshots and passing regressions |
+| 4 | Upgrade Tailwind to v4 | Complete locally; regression gate passed | Equivalent visuals/behavior, browser support and packaged consumers verified |
+| 5 | Implement the approved design system | Implemented locally; light-mode review pending | Fonts, tokens, compact variants, scoped themes and inspection patterns available in Storybook; functional and accessibility checks passed |
+| 6 | Adopt official shadcn Chart and upgrade Recharts | Planned | Shared chart foundation, preserved data/interaction contracts and verified package compatibility |
+| 7 | Redesign screens incrementally | Prototype only; production pending | Cohesive workflows, reviewed screenshots and passing regressions |
+| 8 | Build shadcn Code Block viewer experiment | Planned; Monaco remains default | Reusable alternative and internal toggle, with explicit folding/search parity review |
 
 Keep each gate separately reviewable. Do not combine the CSS engine upgrade, dependency replacement, new token values and page composition changes into a single unreviewable diff.
 
@@ -130,13 +132,13 @@ Suggested checkpoint: `build: migrate styling to Tailwind v4`.
 
 ## Phase 5: implement the selected system
 
+Implemented for review, 2026-11-27: see the [design-system contract and verification](design-system.md), [light-mode Storybook specimens](http://localhost:6106/?path=/story/foundation-design-system--light) and [embedded theme comparison](http://localhost:6106/?path=/story/foundation-design-system--embedded-themes). Actual font loading, 32px/28px controls, semantic contrast, independent disclosures and portal theme inheritance are verified. The frozen screenshot baseline is preserved; light-mode visual acceptance remains the review gate.
+
 Build the selected typography, semantic token values, light/dark palettes, spacing and component variants inside the existing CSS entry. Preserve compatibility with the seven supported embedded tokens and add derived defaults for the expanded system.
 
 Create Storybook foundation and state specimens: action hierarchy, text roles, surfaces, contrast pairs, status and method labels, fields, overlays, focus, disabled/pending/error states, long labels, portal theming and code syntax. Validate fonts actually load and do not depend on a consumer's installed font.
 
-Payload viewer requirements, added 2026-11-27: establish a shared viewer composition for JSON, XML and raw text, with shadcn controls and Inspectr code tokens. Evaluate the official [Code Block](https://ui.shadcn.com/docs/components/base/code-block) for its display surface, toolbar, copy and wrapping affordances. It does not document structural node folding or inline find, so adoption must retain a capable viewer engine. Production currently uses Monaco in request/response, trace and SSE viewers; the prototype's `CodeSurface` is a visual representation, not a feature-complete replacement. Prefer retaining Monaco behind the shared viewer unless an evaluated alternative meets the same requirements. Match the existing Radix foundation when adopting components; a link to Base UI documentation does not imply changing the project's primitive base.
-
-The viewer must support independently folding JSON objects/arrays and XML elements, fold/unfold all, and inline search with highlighted matches, a match count, previous/next navigation and keyboard shortcuts scoped to the focused viewer. Searching must reveal matches within folded regions. Preserve expansion/search state across sibling section toggles, reset appropriately when the selected operation or payload changes, and keep copy actions faithful to the selected raw or formatted representation. Include deep nesting, large payloads, invalid JSON/XML, SSE frames and embedded themes in Storybook and interaction review. XML folding capability must be demonstrated explicitly rather than inferred from syntax highlighting.
+Retain Monaco and align its typography, syntax colors and surrounding controls with Inspectr's design tokens. The shadcn Code Block alternative and internal comparison toggle are deferred to phase 8; they are not an exit requirement for this phase.
 
 Do not recolor each feature independently. Feature-specific colors must derive from semantic roles. Prototype microinteractions can guide the implementation, but their motion must respect reduced motion and must not steal focus during live updates.
 
@@ -144,7 +146,19 @@ Exit: primitive and pattern stories accepted in both themes, contrast and keyboa
 
 Suggested checkpoint: `feat(ui): establish Inspectr design tokens and components`.
 
-## Phase 6: migrate screens in workflow order
+## Phase 6: migrate to official shadcn Chart and upgrade Recharts
+
+Replace the custom shadcn-style chart foundation with the official [shadcn Chart](https://ui.shadcn.com/docs/components/base/chart) source, adapted to Inspectr's approved design tokens and existing Radix foundation. The current `src/components/ui/chart.jsx` is a local composition, not the current official component. Keep domain data transforms and comparison logic in Inspectr adapters while adopting the official container, configuration, tooltip and legend foundation.
+
+Upgrade the deliberately pinned Recharts `2.15.4` in this phase. Select and pin a supported target compatible with the official Chart component at implementation time, using the official migration guidance. Confirm React 18 peer compatibility and packed ESM/UMD/CSS consumer behavior before accepting the dependency change.
+
+Migrate area, line, bar and donut charts and review series labels/colors, units, formatting, axes, sizing, tooltips, legend selection/reset, bar callbacks, loading and empty states. Add chart foundation stories for the selected design system, light/dark and embedded themes, narrow layouts, keyboard use and accessibility. Compare matching fixtures and viewports; explicitly review intentional visual differences rather than advancing baselines automatically.
+
+Exit: official shadcn Chart primitives are the shared foundation for all chart types; Recharts is upgraded and explicitly declared; Inspectr's chart data, callbacks and interactions remain intact; component, browser, visual and packaged-consumer checks pass. Chart changes are independently reviewable before screen composition changes in phase 7.
+
+Suggested checkpoint: `refactor(ui): adopt shadcn Chart and upgrade Recharts`.
+
+## Phase 7: migrate screens in workflow order
 
 1. Request History and selected operation details, including webhook, MCP and SSE bodies.
 2. Replay/copy/export, recording and connection feedback, filters and narrow list/detail flow.
@@ -153,15 +167,43 @@ Suggested checkpoint: `feat(ui): establish Inspectr design tokens and components
 5. Mock, connector, authentication, expose and MCP settings.
 6. Insights, Statistics and Usage, preserving meaningful comparisons and data semantics.
 
-Apply the shared payload viewer from phase 5 across request/response, MCP input/output, SSE frame detail and trace inspection. These surfaces must retain node folding and inline find; do not replace them with a static highlighted block that drops inspection capabilities. Review the interaction prototype before broad rollout.
+Retain Monaco in request/response, MCP, SSE and trace surfaces where currently used, with the styling established in phase 5. Preserve existing inspection capabilities during the screen redesign. The alternative viewer experiment belongs to phase 8.
 
-Schedule the Recharts upgrade from the deliberately pinned `2.15.4` as a separate dependency checkpoint alongside the analytics work in step 6. Select a supported target using the official migration guidance at implementation time, confirm React 18 and package-consumer compatibility, then review chart adapters, tooltips, legends, callbacks, sizing and accessibility. Validate charts and interactions in light/dark modes and narrow layouts before accepting visual changes. Keep this upgrade independently reviewable from typography and screen-composition changes.
+Use the chart foundation accepted in phase 6 when redesigning Insights, Statistics and Usage. Apply shared chart tokens and compositions while preserving meaningful comparisons and data semantics.
 
 Use a per-screen adapter or temporary feature gate if needed for side-by-side validation. Preserve hash routes, provider/client contracts, namespace-scoped storage, SSE catch-up guarantees and API capability gates. Do not add a new state library or rewrite transport behavior to achieve visual changes.
 
 For each screen, compare before/after at equal data and viewport, exercise core interactions, review empty/error/loading states and themes, and test an embedded consumer. Retire temporary flags after acceptance. A user-facing design improvement can intentionally change a screenshot, but must not silently change data or network semantics.
 
 Suggested checkpoint per screen: `feat(ui): redesign request inspection`, `feat(ui): redesign trace inspection`, and so on.
+
+## Phase 8: build a shadcn Code Block alternative for internal comparison
+
+Keep Monaco as the default payload viewer. Build a reusable alternative using the official [shadcn Code Block](https://ui.shadcn.com/docs/components/base/code-block), composed with Inspectr's design tokens and existing Radix foundation. Provide an internal development toggle to switch between Monaco and the alternative on the same payload in request/response inspection. Scope the toggle to internal development and Storybook, default it to off, and keep it out of normal production settings. Do not change the primitive base merely because the supplied documentation URL uses Base UI.
+
+The alternative starts with JSON, XML and raw-text rendering, syntax highlighting, line numbers, wrapping and accurate copy behavior. Code Block does not document structural node folding or inline find; explicitly track and implement these capabilities as part of the experiment before considering replacement. Support independently folding JSON objects/arrays and XML elements, fold/unfold all, and inline search with highlighted matches, a match count, previous/next navigation and shortcuts scoped to the focused viewer. Searching must reveal matches inside folded regions. Preserve expansion/search state across sibling section toggles, reset appropriately when the selected operation or payload changes, and keep copying faithful to the selected raw or formatted representation.
+
+Add comparison stories and interaction coverage for deep nesting, large payloads, invalid JSON/XML, Unicode, long lines, SSE frames and embedded themes. Demonstrate XML folding explicitly rather than inferring it from syntax highlighting. Start with request/response integration and evaluate reuse in MCP, SSE and trace views after the shared component is proven. Document any remaining parity gaps visibly in the internal comparison; enabling the experiment does not approve it as the production default.
+
+### Realistic Storybook payload variations
+
+Expand the existing fixture collection into named, individually reviewable stories modeled on actual Inspectr workflows. Reuse representative payloads already available in Storybook; supplement gaps with realistic synthetic examples. Use sanitized captures only when deliberately supplied for this purpose, and retain no credentials or private customer data in fixtures.
+
+| Payload family | Representative variations |
+| --- | --- |
+| JSON API | Checkout request/created response, paginated collections, deeply nested objects and arrays, validation errors, nullable/empty values and top-level scalars |
+| XML | SOAP request/response and fault, namespaces and attributes, repeated elements, mixed content, CDATA, escaped entities and malformed/truncated documents |
+| Webhooks | Payment/order events, nested event envelopes, retry/error responses and large metadata objects |
+| MCP | `tools/call` input, structured output, text/content items, `tools/list` schemas, resource and prompt results, JSON-RPC errors and MCP over SSE |
+| Streaming | Multiple SSE events, a single JSON event, multiline data, heartbeat/comment frames and incomplete stream content |
+| Text and edge cases | Plain-text errors/logs, unsupported content types, empty bodies, Unicode/emoji, escaped strings, long unbroken lines and invalid/truncated JSON |
+| Volume and search | Large arrays/documents at documented sizes, deeply folded branches containing matches, repeated matches, no-match queries and switching operations during an active search |
+
+Each fixture must be selectable with the same content in Monaco and Code Block, with a viewer toggle and useful controls for wrapping and expansion. Include representative stories inside the real request/response panel as well as isolated viewer stories, so headers, actions, section expansion and resizing can be reviewed in context. Cover light/dark modes, narrow containers and independent embedded themes. Record fixture size and expected behavior for performance cases. Verify copy fidelity, folding/search behavior and state reset against this matrix before considering a default-viewer change.
+
+Exit: the reusable Code Block alternative can be switched on and off internally, Monaco remains the default, existing workflows pass with the toggle off, and the realistic Storybook payload matrix, alternative-viewer behavior and parity gaps are documented and reviewed. A future default change requires a separate decision after comparison.
+
+Suggested checkpoint: `feat(ui): add internal Code Block viewer experiment`.
 
 ## Validation and completion policy
 

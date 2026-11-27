@@ -330,32 +330,39 @@
 }
 
 @theme inline {
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-surface-muted: hsl(var(--surface-muted));
-  --color-subtle-foreground: hsl(var(--subtle-foreground));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-emphasis: hsl(var(--primary-emphasis));
-  --color-primary-subtle: hsl(var(--primary-subtle));
-  --color-primary-faint: hsl(var(--primary-faint));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
+  --color-popover: var(--ui-popover, hsl(var(--popover)));
+  --color-popover-foreground: var(--ui-popover-foreground, hsl(var(--popover-foreground)));
+  --color-surface-muted: var(--ui-surface-muted, hsl(var(--surface-muted)));
+  --color-subtle-foreground: var(--ui-subtle-foreground, hsl(var(--subtle-foreground)));
+  --color-background: var(--ui-background, hsl(var(--background)));
+  --color-foreground: var(--ui-foreground, hsl(var(--foreground)));
+  --color-card: var(--ui-card, hsl(var(--card)));
+  --color-card-foreground: var(--ui-card-foreground, hsl(var(--card-foreground)));
+  --color-primary: var(--ui-primary, hsl(var(--primary)));
+  --color-primary-emphasis: var(--ui-primary-emphasis, hsl(var(--primary-emphasis)));
+  --color-primary-subtle: var(--ui-primary-subtle, hsl(var(--primary-subtle)));
+  --color-primary-faint: var(--ui-primary-faint, hsl(var(--primary-faint)));
+  --color-primary-foreground: var(--ui-primary-foreground, hsl(var(--primary-foreground)));
+  --color-secondary: var(--ui-secondary, hsl(var(--secondary)));
+  --color-secondary-foreground: var(--ui-secondary-foreground, hsl(var(--secondary-foreground)));
+  --color-muted: var(--ui-muted, hsl(var(--muted)));
+  --color-muted-foreground: var(--ui-muted-foreground, hsl(var(--muted-foreground)));
+  --color-accent: var(--ui-accent, hsl(var(--accent)));
+  --color-accent-foreground: var(--ui-accent-foreground, hsl(var(--accent-foreground)));
+  --color-destructive: var(--ui-destructive, hsl(var(--destructive)));
+  --color-destructive-foreground: var(
+    --ui-destructive-foreground,
+    hsl(var(--destructive-foreground))
+  );
+  --color-border: var(--ui-border, hsl(var(--border)));
+  --color-input: var(--ui-input, hsl(var(--input)));
+  --color-ring: var(--ui-ring, hsl(var(--ring)));
   --color-badge: rgb(var(--badge-rgb) / var(--badge-opacity));
-  --color-badge-foreground: rgb(var(--badge-foreground-rgb));
+  --color-badge-foreground: color-mix(
+    in srgb,
+    rgb(var(--badge-foreground-rgb)) 75%,
+    var(--ui-tone-ink, black)
+  );
   --color-badge-border: rgb(var(--badge-ring-rgb) / var(--badge-ring-opacity));
 }
 
@@ -542,4 +549,410 @@
   .ui-ranked-bar-tone[data-tone='yellow'] {
     background-color: rgb(var(--bar-rgb) / 1);
   }
+}
+
+/* Approved interface and payload fonts, Latin subset. Licenses: src/assets/fonts. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('../assets/fonts/jetbrains-mono-latin-variable.woff2') format('woff2');
+}
+
+@theme inline {
+  --font-sans: var(--inspectr-font-sans);
+  --font-mono: var(--inspectr-font-mono);
+  --color-heading-surface: var(--ui-heading-surface);
+  --color-section-surface: var(--ui-section-surface);
+  --color-selection: var(--ui-selection);
+  --color-selection-border: var(--ui-selection-border);
+  --color-success: var(--ui-success);
+  --color-success-foreground: var(--ui-success-foreground);
+  --color-warning: var(--ui-warning);
+  --color-warning-foreground: var(--ui-warning-foreground);
+  --color-error: var(--ui-error);
+  --color-error-foreground: var(--ui-error-foreground);
+  --color-protocol: var(--ui-protocol);
+  --color-protocol-foreground: var(--ui-protocol-foreground);
+  --color-authentication: var(--ui-authentication);
+  --color-authentication-foreground: var(--ui-authentication-foreground);
+  --color-stream: var(--ui-stream);
+  --color-stream-foreground: var(--ui-stream-foreground);
+  --color-mcp-tool: var(--ui-mcp-tool);
+  --color-mcp-tool-foreground: var(--ui-mcp-tool-foreground);
+  --color-mcp-resource: var(--ui-mcp-resource);
+  --color-mcp-resource-foreground: var(--ui-mcp-resource-foreground);
+  --color-mcp-prompt: var(--ui-mcp-prompt);
+  --color-mcp-prompt-foreground: var(--ui-mcp-prompt-foreground);
+  --color-method-get: var(--ui-method-get);
+  --color-method-post: var(--ui-method-post);
+  --color-method-patch: var(--ui-method-patch);
+  --color-method-delete: var(--ui-method-delete);
+  --color-request-path: var(--ui-request-path);
+  --color-code-key: var(--ui-code-key);
+  --color-code-string: var(--ui-code-string);
+  --color-code-number: var(--ui-code-number);
+  --color-code-punctuation: var(--ui-code-punctuation);
+  --shadow-ui-overlay: var(--inspectr-shadow-overlay);
+}
+@theme {
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --spacing-control: 2rem;
+  --spacing-control-sm: 1.75rem;
+  --spacing-row: 2.25rem;
+  --spacing-section: 2rem;
+}
+
+:root {
+  --inspectr-font-sans: 'IBM Plex Sans', Arial, sans-serif;
+  --inspectr-font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  --inspectr-duration-fast: 120ms;
+  --inspectr-duration-normal: 160ms;
+  --inspectr-ease: cubic-bezier(0.2, 0, 0, 1);
+  --inspectr-shadow-overlay: 0 8px 24px rgb(23 27 34 / 0.12), 0 2px 6px rgb(23 27 34 / 0.06);
+}
+:root,
+.inspectr-theme {
+  --ui-background: #ffffff;
+  --ui-foreground: #171b22;
+  --ui-card: #ffffff;
+  --ui-card-foreground: #171b22;
+  --ui-popover: #ffffff;
+  --ui-popover-foreground: #171b22;
+  --ui-primary: #2563eb;
+  --ui-primary-emphasis: #1d4ed8;
+  --ui-primary-subtle: #2563eb;
+  --ui-primary-faint: #f0f5ff;
+  --ui-primary-foreground: #ffffff;
+  --ui-secondary: #edf0f3;
+  --ui-secondary-foreground: #424a58;
+  --ui-muted: #f5f6f8;
+  --ui-muted-foreground: #586170;
+  --ui-subtle-foreground: #586170;
+  --ui-surface-muted: #f9fafc;
+  --ui-accent: #f0f5ff;
+  --ui-accent-foreground: #1d4ed8;
+  --ui-destructive: #b42323;
+  --ui-destructive-foreground: #ffffff;
+  --ui-border: #d8dde5;
+  --ui-input: #8793a3;
+  --ui-ring: #2563eb;
+  --ui-heading-surface: #edf0f4;
+  --ui-section-surface: #f1f3f6;
+  --ui-selection: #f5f8ff;
+  --ui-selection-border: #2563eb;
+  --ui-success: #d2f3d6;
+  --ui-success-foreground: #14551f;
+  --ui-warning: #fff1d6;
+  --ui-warning-foreground: #805000;
+  --ui-error: #ffd9d9;
+  --ui-error-foreground: #a41919;
+  --ui-protocol: #d9effc;
+  --ui-protocol-foreground: #075985;
+  --ui-authentication: #e7efff;
+  --ui-authentication-foreground: #234f9c;
+  --ui-stream: #dcf3ef;
+  --ui-stream-foreground: #155e55;
+  --ui-mcp-tool: #e7efff;
+  --ui-mcp-tool-foreground: #234f9c;
+  --ui-mcp-resource: #dff3e9;
+  --ui-mcp-resource-foreground: #176044;
+  --ui-mcp-prompt: #eceaff;
+  --ui-mcp-prompt-foreground: #4b3f9d;
+  --ui-method-get: #1257bd;
+  --ui-method-post: #126e73;
+  --ui-method-patch: #ac4100;
+  --ui-method-delete: #b42323;
+  --ui-request-path: #124bc5;
+  --ui-code-key: #ac291d;
+  --ui-code-string: #0646be;
+  --ui-code-number: #237737;
+  --ui-code-punctuation: #586170;
+}
+@media (prefers-color-scheme: dark) {
+  :root,
+  .inspectr-theme[data-theme='system'] {
+    --ui-background: #111827;
+    --ui-foreground: #f9fafb;
+    --ui-card: #111827;
+    --ui-card-foreground: #f9fafb;
+    --ui-popover: #1f2937;
+    --ui-popover-foreground: #f9fafb;
+    --ui-primary: #93b4ff;
+    --ui-primary-emphasis: #b2cbff;
+    --ui-primary-subtle: #93b4ff;
+    --ui-primary-faint: #1e2c47;
+    --ui-primary-foreground: #0f172a;
+    --ui-secondary: #1f2937;
+    --ui-secondary-foreground: #e5e7eb;
+    --ui-muted: #1f2937;
+    --ui-muted-foreground: #b2bac7;
+    --ui-subtle-foreground: #b2bac7;
+    --ui-surface-muted: #182131;
+    --ui-accent: #1e2c47;
+    --ui-accent-foreground: #c5d8ff;
+    --ui-destructive: #fca5a5;
+    --ui-destructive-foreground: #450a0a;
+    --ui-border: #3f4b5d;
+    --ui-input: #708097;
+    --ui-ring: #93b4ff;
+    --ui-heading-surface: #253044;
+    --ui-section-surface: #1b2536;
+    --ui-selection: #1e2c47;
+    --ui-selection-border: #93b4ff;
+    --ui-success: #234d2c;
+    --ui-success-foreground: #d5f5d5;
+    --ui-warning: #493512;
+    --ui-warning-foreground: #ffe1a6;
+    --ui-error: #692d30;
+    --ui-error-foreground: #ffd3d3;
+    --ui-protocol: #173d52;
+    --ui-protocol-foreground: #b6e6ff;
+    --ui-authentication: #203452;
+    --ui-authentication-foreground: #b9d4ff;
+    --ui-stream: #1b3f39;
+    --ui-stream-foreground: #b5ede0;
+    --ui-mcp-tool: #203452;
+    --ui-mcp-tool-foreground: #b9d4ff;
+    --ui-mcp-resource: #1c3e32;
+    --ui-mcp-resource-foreground: #ade6ca;
+    --ui-mcp-prompt: #342d52;
+    --ui-mcp-prompt-foreground: #d4caff;
+    --ui-method-get: #a5c8ff;
+    --ui-method-post: #8cddd8;
+    --ui-method-patch: #ffc08a;
+    --ui-method-delete: #fca5a5;
+    --ui-request-path: #b2cbff;
+    --ui-code-key: #ffb1a3;
+    --ui-code-string: #a5c8ff;
+    --ui-code-number: #b5e899;
+    --ui-code-punctuation: #b2bac7;
+  }
+}
+.inspectr-theme[data-theme='dark'] {
+  --ui-background: #111827;
+  --ui-foreground: #f9fafb;
+  --ui-card: #111827;
+  --ui-card-foreground: #f9fafb;
+  --ui-popover: #1f2937;
+  --ui-popover-foreground: #f9fafb;
+  --ui-primary: #93b4ff;
+  --ui-primary-emphasis: #b2cbff;
+  --ui-primary-subtle: #93b4ff;
+  --ui-primary-faint: #1e2c47;
+  --ui-primary-foreground: #0f172a;
+  --ui-secondary: #1f2937;
+  --ui-secondary-foreground: #e5e7eb;
+  --ui-muted: #1f2937;
+  --ui-muted-foreground: #b2bac7;
+  --ui-subtle-foreground: #b2bac7;
+  --ui-surface-muted: #182131;
+  --ui-accent: #1e2c47;
+  --ui-accent-foreground: #c5d8ff;
+  --ui-destructive: #fca5a5;
+  --ui-destructive-foreground: #450a0a;
+  --ui-border: #3f4b5d;
+  --ui-input: #708097;
+  --ui-ring: #93b4ff;
+  --ui-heading-surface: #253044;
+  --ui-section-surface: #1b2536;
+  --ui-selection: #1e2c47;
+  --ui-selection-border: #93b4ff;
+  --ui-success: #234d2c;
+  --ui-success-foreground: #d5f5d5;
+  --ui-warning: #493512;
+  --ui-warning-foreground: #ffe1a6;
+  --ui-error: #692d30;
+  --ui-error-foreground: #ffd3d3;
+  --ui-protocol: #173d52;
+  --ui-protocol-foreground: #b6e6ff;
+  --ui-authentication: #203452;
+  --ui-authentication-foreground: #b9d4ff;
+  --ui-stream: #1b3f39;
+  --ui-stream-foreground: #b5ede0;
+  --ui-mcp-tool: #203452;
+  --ui-mcp-tool-foreground: #b9d4ff;
+  --ui-mcp-resource: #1c3e32;
+  --ui-mcp-resource-foreground: #ade6ca;
+  --ui-mcp-prompt: #342d52;
+  --ui-mcp-prompt-foreground: #d4caff;
+  --ui-method-get: #a5c8ff;
+  --ui-method-post: #8cddd8;
+  --ui-method-patch: #ffc08a;
+  --ui-method-delete: #fca5a5;
+  --ui-request-path: #b2cbff;
+  --ui-code-key: #ffb1a3;
+  --ui-code-string: #a5c8ff;
+  --ui-code-number: #b5e899;
+  --ui-code-punctuation: #b2bac7;
+}
+.inspectr-theme[data-theme='light'] {
+  --ui-background: #ffffff;
+  --ui-foreground: #171b22;
+  --ui-card: #ffffff;
+  --ui-card-foreground: #171b22;
+  --ui-popover: #ffffff;
+  --ui-popover-foreground: #171b22;
+  --ui-primary: #2563eb;
+  --ui-primary-emphasis: #1d4ed8;
+  --ui-primary-subtle: #2563eb;
+  --ui-primary-faint: #f0f5ff;
+  --ui-primary-foreground: #ffffff;
+  --ui-secondary: #edf0f3;
+  --ui-secondary-foreground: #424a58;
+  --ui-muted: #f5f6f8;
+  --ui-muted-foreground: #586170;
+  --ui-subtle-foreground: #586170;
+  --ui-surface-muted: #f9fafc;
+  --ui-accent: #f0f5ff;
+  --ui-accent-foreground: #1d4ed8;
+  --ui-destructive: #b42323;
+  --ui-destructive-foreground: #ffffff;
+  --ui-border: #d8dde5;
+  --ui-input: #8793a3;
+  --ui-ring: #2563eb;
+  --ui-heading-surface: #edf0f4;
+  --ui-section-surface: #f1f3f6;
+  --ui-selection: #f5f8ff;
+  --ui-selection-border: #2563eb;
+  --ui-success: #d2f3d6;
+  --ui-success-foreground: #14551f;
+  --ui-warning: #fff1d6;
+  --ui-warning-foreground: #805000;
+  --ui-error: #ffd9d9;
+  --ui-error-foreground: #a41919;
+  --ui-protocol: #d9effc;
+  --ui-protocol-foreground: #075985;
+  --ui-authentication: #e7efff;
+  --ui-authentication-foreground: #234f9c;
+  --ui-stream: #dcf3ef;
+  --ui-stream-foreground: #155e55;
+  --ui-mcp-tool: #e7efff;
+  --ui-mcp-tool-foreground: #234f9c;
+  --ui-mcp-resource: #dff3e9;
+  --ui-mcp-resource-foreground: #176044;
+  --ui-mcp-prompt: #eceaff;
+  --ui-mcp-prompt-foreground: #4b3f9d;
+  --ui-method-get: #1257bd;
+  --ui-method-post: #126e73;
+  --ui-method-patch: #ac4100;
+  --ui-method-delete: #b42323;
+  --ui-request-path: #124bc5;
+  --ui-code-key: #ac291d;
+  --ui-code-string: #0646be;
+  --ui-code-number: #237737;
+  --ui-code-punctuation: #586170;
+}
+
+.inspectr-theme {
+  color: var(--ui-foreground);
+  font-family: var(--inspectr-font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+.inspectr-theme[data-theme='light'] {
+  color-scheme: light;
+}
+.inspectr-theme[data-theme='dark'] {
+  color-scheme: dark;
+}
+.inspectr-theme [data-slot='theme-portals'] {
+  font-size: 13px;
+}
+[data-slot='button'],
+[data-slot='input'],
+[data-slot='select-trigger'],
+[data-slot='tabs-trigger'] {
+  transition-duration: var(--inspectr-duration-fast);
+  transition-timing-function: var(--inspectr-ease);
+}
+@media (pointer: coarse) {
+  [data-slot='button'],
+  [data-slot='input'],
+  [data-slot='select-trigger'],
+  [data-slot='tabs-trigger'] {
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inspectr-theme *,
+  [data-slot='button'],
+  [data-slot='input'],
+  [data-slot='select-trigger'] {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Existing embedded CSS overrides also reach the shared component roles. */
+.inspectr-embedded-root {
+  --ui-background: var(--inspectr-surface-background);
+  --ui-card: var(--inspectr-surface-background);
+  --ui-popover: var(--inspectr-surface-muted);
+  --ui-muted: var(--inspectr-surface-muted);
+  --ui-secondary: var(--inspectr-surface-muted);
+  --ui-surface-muted: var(--inspectr-surface-muted);
+  --ui-heading-surface: var(--inspectr-surface-muted);
+  --ui-border: var(--inspectr-border-subtle);
+  --ui-input: var(--inspectr-border-subtle);
+  --ui-foreground: var(--inspectr-text-primary);
+  --ui-card-foreground: var(--inspectr-text-primary);
+  --ui-popover-foreground: var(--inspectr-text-primary);
+  --ui-muted-foreground: var(--inspectr-text-secondary);
+  --ui-secondary-foreground: var(--inspectr-text-secondary);
+  --ui-primary: var(--inspectr-accent-primary);
+  --ui-primary-emphasis: var(--inspectr-accent-primary);
+  --ui-ring: var(--inspectr-accent-primary);
+  --ui-primary-foreground: var(--inspectr-accent-primary-contrast);
+}
+:root,
+.inspectr-theme {
+  --ui-tone-ink: black;
+}
+@media (prefers-color-scheme: dark) {
+  :root,
+  .inspectr-theme[data-theme='system'] {
+    --ui-tone-ink: white;
+  }
+}
+.inspectr-theme[data-theme='dark'] {
+  --ui-tone-ink: white;
+}
+.inspectr-theme[data-theme='light'] {
+  --ui-tone-ink: black;
 }

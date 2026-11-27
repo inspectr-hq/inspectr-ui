@@ -2,7 +2,11 @@
 import React from 'react';
 import Editor from '@monaco-editor/react';
 import { parseSseStream } from '../../utils/sse.js';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 
 const RAW_COLLAPSE_THRESHOLD = 120;
 
@@ -231,8 +235,8 @@ const SseFramesViewer = ({ frames, raw }) => {
                           readOnly: true,
                           minimap: { enabled: false },
                           automaticLayout: true,
-                          fontFamily:
-                            '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
+                          fontFamily: INSPECTR_MONACO_FONT,
+                          fontSize: 13,
                           tabSize: 2,
                           scrollBeyondLastLine: false
                         }}

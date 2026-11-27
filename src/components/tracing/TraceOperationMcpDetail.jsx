@@ -20,7 +20,11 @@ import StatusBadge from '../insights/StatusBadge.jsx';
 import MethodBadge from '../insights/MethodBadge.jsx';
 import McpContentItems from '../mcp/McpContentItems.jsx';
 import { formatDuration } from '../../utils/formatters.js';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 import {
   deriveMcpView,
   getSseJsonPayload,
@@ -136,7 +140,8 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
       wordWrap: 'on',
-      fontSize: 12,
+      fontSize: 13,
+      fontFamily: INSPECTR_MONACO_FONT,
       lineNumbers: 'off',
       folding: false
     }),

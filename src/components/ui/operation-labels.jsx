@@ -1,0 +1,78 @@
+import React from 'react';
+import { RiBracesLine, RiWebhookLine, RiShieldKeyholeLine, RiPulseLine } from '@remixicon/react';
+import { Badge } from './badge';
+import { cn } from '../../lib/utils';
+import mcpIcon from '../../assets/icons/mcp.svg';
+import toolIcon from '../../assets/icons/hammer.svg';
+import resourceIcon from '../../assets/icons/file.svg';
+import promptIcon from '../../assets/icons/message-square.svg';
+
+const methodClasses = {
+  GET: 'text-method-get',
+  HEAD: 'text-method-get',
+  OPTIONS: 'text-method-get',
+  POST: 'text-method-post',
+  PUT: 'text-method-post',
+  PATCH: 'text-method-patch',
+  DELETE: 'text-method-delete'
+};
+export function MethodLabel({ method, className }) {
+  const label = String(method || '').toUpperCase();
+  return (
+    <span
+      className={cn(
+        'font-mono text-caption font-semibold',
+        methodClasses[label] || 'text-secondary-foreground',
+        className
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+export function StatusBadge({ status, ...props }) {
+  const code = Number(status);
+  const variant =
+    code >= 500 ? 'destructive' : code >= 300 ? 'warning' : code >= 200 ? 'success' : 'secondary';
+  return (
+    <Badge variant={variant} size="xs" {...props}>
+      {status}
+    </Badge>
+  );
+}
+
+function AssetIcon({ src }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="size-3 shrink-0 bg-current"
+      style={{
+        mask: `url("${src}") center / contain no-repeat`,
+        WebkitMask: `url("${src}") center / contain no-repeat`
+      }}
+    />
+  );
+}
+
+const protocols = {
+  api: { label: 'API', variant: 'secondary', icon: RiBracesLine },
+  webhook: { label: 'Webhook', variant: 'protocol', icon: RiWebhookLine },
+  mcp: { label: 'MCP', variant: 'protocol', asset: mcpIcon },
+  tool: { label: 'Tool', variant: 'mcp-tool', asset: toolIcon },
+  resource: { label: 'Resource', variant: 'mcp-resource', asset: resourceIcon },
+  prompt: { label: 'Prompt', variant: 'mcp-prompt', asset: promptIcon },
+  sse: { label: 'SSE', variant: 'stream', icon: RiPulseLine },
+  authentication: { label: 'Guard Token', variant: 'authentication', icon: RiShieldKeyholeLine }
+};
+
+export function ProtocolBadge({ kind, children, ...props }) {
+  const entry = protocols[kind] || protocols.api;
+  const Icon = entry.icon;
+  return (
+    <Badge variant={entry.variant} size="xs" {...props}>
+      {entry.asset ? <AssetIcon src={entry.asset} /> : <Icon aria-hidden="true" />}
+      {children ?? entry.label}
+    </Badge>
+  );
+}

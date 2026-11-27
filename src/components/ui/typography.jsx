@@ -4,14 +4,18 @@ import { cn } from '../../lib/utils';
 // Presentation primitives retain existing text metrics during the dependency migration.
 // Domain components own the heading level through `as`.
 const Text = React.forwardRef(({ as: Component = 'p', className, ...props }, ref) => (
-  <Component ref={ref} className={cn('text-sm text-muted-foreground', className)} {...props} />
+  <Component
+    ref={ref}
+    className={cn('font-sans text-ui text-muted-foreground', className)}
+    {...props}
+  />
 ));
 Text.displayName = 'Text';
 
 const Heading = React.forwardRef(({ as: Component = 'p', className, ...props }, ref) => (
   <Component
     ref={ref}
-    className={cn('text-lg font-medium leading-7 text-foreground', className)}
+    className={cn('font-sans text-section font-semibold text-foreground', className)}
     {...props}
   />
 ));

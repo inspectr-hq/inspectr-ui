@@ -3,6 +3,7 @@
 import React from 'react';
 import * as TooltipPrimitives from '@radix-ui/react-tooltip';
 import { cx } from '../utils/cx.js';
+import { useThemePortalContainer } from './ui/theme.jsx';
 
 const Tooltip = React.forwardRef(
   (
@@ -22,48 +23,47 @@ const Tooltip = React.forwardRef(
       ...props
     },
     forwardedRef
-  ) => (
-    <TooltipPrimitives.Provider delayDuration={150}>
-      <TooltipPrimitives.Root
-        open={open}
-        defaultOpen={defaultOpen}
-        onOpenChange={onOpenChange}
-        delayDuration={delayDuration}
-        inspectr-id="inspectr-raw"
-      >
-        <TooltipPrimitives.Trigger onClick={onClick} asChild={asChild}>
-          {children}
-        </TooltipPrimitives.Trigger>
-        <TooltipPrimitives.Portal>
-          <TooltipPrimitives.Content
-            ref={forwardedRef}
-            side={side}
-            sideOffset={sideOffset}
-            align="center"
-            className={cx(
-              'max-w-60 select-none rounded-md px-2.5 py-1.5 text-sm leading-5 shadow-md',
-              'text-gray-50 dark:text-gray-900',
-              'bg-gray-900 dark:bg-gray-50',
-              'will-change-[transform,opacity]',
-              'data-[side=bottom]:animate-slide-down-and-fade data-[side=left]:animate-slide-left-and-fade data-[side=right]:animate-slide-right-and-fade data-[side=top]:animate-slide-up-and-fade data-[state=closed]:animate-hide',
-              className
-            )}
-            {...props}
-          >
-            {content}
-            {showArrow && (
-              <TooltipPrimitives.Arrow
-                className="border-none fill-gray-900 dark:fill-gray-50"
-                width={12}
-                height={7}
-                aria-hidden="true"
-              />
-            )}
-          </TooltipPrimitives.Content>
-        </TooltipPrimitives.Portal>
-      </TooltipPrimitives.Root>
-    </TooltipPrimitives.Provider>
-  )
+  ) => {
+    const portalContainer = useThemePortalContainer();
+    return (
+      <TooltipPrimitives.Provider delayDuration={150}>
+        <TooltipPrimitives.Root
+          open={open}
+          defaultOpen={defaultOpen}
+          onOpenChange={onOpenChange}
+          delayDuration={delayDuration}
+          inspectr-id="inspectr-raw"
+        >
+          <TooltipPrimitives.Trigger onClick={onClick} asChild={asChild}>
+            {children}
+          </TooltipPrimitives.Trigger>
+          <TooltipPrimitives.Portal container={portalContainer || undefined}>
+            <TooltipPrimitives.Content
+              ref={forwardedRef}
+              side={side}
+              sideOffset={sideOffset}
+              align="center"
+              className={cx(
+                'z-50 max-w-60 select-none rounded-md bg-foreground px-2.5 py-1.5 font-sans text-caption leading-5 text-background shadow-ui-overlay',
+                className
+              )}
+              {...props}
+            >
+              {content}
+              {showArrow && (
+                <TooltipPrimitives.Arrow
+                  className="border-none fill-foreground"
+                  width={12}
+                  height={7}
+                  aria-hidden="true"
+                />
+              )}
+            </TooltipPrimitives.Content>
+          </TooltipPrimitives.Portal>
+        </TooltipPrimitives.Root>
+      </TooltipPrimitives.Provider>
+    );
+  }
 );
 
 Tooltip.displayName = 'Tooltip';

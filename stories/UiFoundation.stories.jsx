@@ -31,7 +31,7 @@ export const SurfacesAndTones = {
       <CardHeader>
         <CardTitle>Production foundation</CardTitle>
         <CardDescription>
-          Existing production values, ready for the later design-system phase.
+          Compact shared components using the Inspectr design system.
         </CardDescription>
       </CardHeader>
       <CardContent className="mt-6 flex flex-col gap-4">

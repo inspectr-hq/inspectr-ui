@@ -28,6 +28,9 @@ const merge = extendTailwindMerge({
       'font-size': [
         {
           text: [
+            'ui',
+            'caption',
+            'section',
             {
               inspectr: ['label', 'default', 'title', 'metric'],
               'dark-inspectr': ['default', 'title', 'metric']

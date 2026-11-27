@@ -4,7 +4,11 @@ import React from 'react';
 import { Text } from '../ui/typography';
 import Editor from '@monaco-editor/react';
 import StructuredBlock from './StructuredBlock.jsx';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 import { getMimeLanguage } from '../../utils/mcp.js';
 
 const renderMarkdownPreview = (text) => {
@@ -101,7 +105,7 @@ const ResourceOutput = ({ resource, mimeType, editorOptions }) => {
           language={getMimeLanguage(mimeType)}
           theme={getMonacoTheme()}
           beforeMount={defineMonacoThemes}
-          options={editorOptions}
+          options={{ fontFamily: INSPECTR_MONACO_FONT, fontSize: 13, ...editorOptions }}
           height="240px"
         />
       </>

@@ -3,7 +3,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import useElementHeight from '../../hooks/useElementHeight.jsx';
 import Editor from '@monaco-editor/react';
 import CopyButton from '../CopyButton.jsx';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 import { formatXML } from '../../utils/formatXml.js';
 import SseFramesViewer from './SseFramesViewer.jsx';
 import { analyzeSseResponse } from '../../utils/mcp.js';
@@ -527,8 +531,8 @@ const ResponseContent = ({ operation }) => {
                   readOnly: true,
                   minimap: { enabled: false },
                   automaticLayout: true,
-                  fontFamily:
-                    '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
+                  fontFamily: INSPECTR_MONACO_FONT,
+                  fontSize: 13,
                   tabSize: 2,
                   scrollBeyondLastLine: false
                 }}
@@ -549,8 +553,8 @@ const ResponseContent = ({ operation }) => {
                     readOnly: true,
                     minimap: { enabled: false },
                     automaticLayout: true,
-                    fontFamily:
-                      '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
+                    fontFamily: INSPECTR_MONACO_FONT,
+                    fontSize: 13,
                     tabSize: 2,
                     scrollBeyondLastLine: false
                   }}
@@ -587,8 +591,8 @@ const ResponseContent = ({ operation }) => {
                   readOnly: true,
                   minimap: { enabled: false },
                   automaticLayout: true,
-                  fontFamily:
-                    '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
+                  fontFamily: INSPECTR_MONACO_FONT,
+                  fontSize: 13,
                   tabSize: 2,
                   scrollBeyondLastLine: false
                 }}

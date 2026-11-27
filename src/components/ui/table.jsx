@@ -6,14 +6,18 @@ const Table = React.forwardRef(({ className, ...props }, ref) => (
     <table
       ref={ref}
       data-slot="table"
-      className="w-full text-sm text-muted-foreground"
+      className="w-full font-sans text-ui text-foreground"
       {...props}
     />
   </div>
 ));
 Table.displayName = 'Table';
 const TableHeader = React.forwardRef(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn('text-left text-muted-foreground', className)} {...props} />
+  <thead
+    ref={ref}
+    className={cn('bg-heading-surface text-left text-secondary-foreground', className)}
+    {...props}
+  />
 ));
 TableHeader.displayName = 'TableHeader';
 const TableBody = React.forwardRef(({ className, ...props }, ref) => (
@@ -28,7 +32,7 @@ const TableHead = React.forwardRef(({ className, ...props }, ref) => (
   <th
     ref={ref}
     className={cn(
-      'top-0 whitespace-nowrap px-4 py-3.5 text-left font-semibold text-foreground',
+      'h-section whitespace-nowrap border-b border-border px-3 py-1 text-left text-caption font-semibold text-secondary-foreground',
       className
     )}
     {...props}
@@ -38,7 +42,7 @@ TableHead.displayName = 'TableHead';
 const TableCell = React.forwardRef(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn('whitespace-nowrap p-4 text-left align-middle', className)}
+    className={cn('h-row whitespace-nowrap px-3 py-2 text-left align-middle', className)}
     {...props}
   />
 ));

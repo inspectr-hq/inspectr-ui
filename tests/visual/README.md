@@ -49,3 +49,9 @@ Original screenshots document existing behavior and defects, not approval of eve
 Serve built Storybook with `node scripts/serve-storybook.mjs storybook-static 6106`; set `STORYBOOK_URL=http://127.0.0.1:6106` for browser scripts. `PLAYWRIGHT_CHANNEL=chrome` opts into installed Chrome for a browser-specific issue; CI uses bundled Chromium.
 
 `npm run visual:capture -- OUTPUT` still supports arbitrary story filters, viewports, themes and full-page exports. `npm run visual:compare -- BASELINE CANDIDATE DIFFS` compares directories. The manifest-driven gate is the reproducible migration check. Stories outside the manifest can still have placeholder callbacks or live dependencies; a successful capture alone does not prove functionality.
+
+## Phase 5 design-system review
+
+`STORYBOOK_URL=http://127.0.0.1:6106 npm run test:design-system` checks the built foundation stories, font loading, contrast, keyboard/disclosure behavior, embedding, reduced motion, and responsive layouts. It writes screenshots and `design-system.json` to `artifacts/phase5/` (or `REGRESSION_OUTPUT`). Build and serve Storybook first.
+
+The phase 5 shared typography and components intentionally differ from the frozen production baseline. That reference is retained for historical comparison; do not auto-approve its diffs. Run the functional/browser suites and packed consumer checks independently while the light-mode design is reviewed. Visual reference changes require explicit acceptance. The design-system report does not imply the old pixel gate or hosted CI passed.

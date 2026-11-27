@@ -39,7 +39,7 @@ There is no all-purpose Tremor compatibility barrel. Accessible interaction belo
 4. Remove the dependency, module scanning and obsolete theme names only after the last consumer migrates. Retain equivalent token values.
 5. Run `npm run regression` against the frozen original source and inspect actual differences. Report any unresolved deviation rather than updating the baseline.
 
-Phase 4 changes the CSS engine. Phase 5 changes token values and component presentation. Phase 6 changes screen composition. These remain separate review stages.
+Phase 4 changes the CSS engine. Phase 5 changes token values and component presentation. Phase 6 adopts the official shadcn Chart foundation and upgrades Recharts. Phase 7 changes screen composition. These remain separate review stages.
 
 ## Implementation notes
 
