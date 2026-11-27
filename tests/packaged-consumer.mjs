@@ -106,6 +106,10 @@ function Consumer() {
       h('output', { id: 'page-value' }, String(page)),
       h(UI.RequestListPagination, { currentPage: page, totalPages: 3, onPageChange: setPage })
     ),
+    h('section', { id: 'consumer-charts', 'aria-label': 'Packaged charts' },
+      h(UI.DashBoardDonutChart, { title: 'Consumer status distribution', data: { Success: 38, Error: 4 }, valueFormatter: value => String(value) }),
+      h(UI.DashBoardLineChart, { title: 'Consumer latency', data: [{ date: '10:00', duration: 14 }, { date: '10:05', duration: 20 }], metricKey: ['duration'], metricUnit: 'ms' })
+    ),
     h('section', { id: 'themes', 'aria-label': 'Independent embedded themes' },
       themes.map((theme) => h('div', { id: theme.id, key: theme.id },
         h(UI.InspectrEmbeddedApp, {
@@ -276,11 +280,21 @@ async function verifyMode(base, mode) {
       startupState.error === null,
       `${mode}: consumer startup=${JSON.stringify(startupState)}; page errors=${pageErrors.join(' | ')}; console errors=${consoleErrors.join(' | ')}`
     );
-    await page.getByText('42', { exact: true }).waitFor();
+    await page.locator('#kpis').getByText('42', { exact: true }).waitFor();
     assert.equal(
       await page.locator('#kpis [data-slot="card"]').count(),
       4,
       `${mode}: all four KPI cards render`
+    );
+    await page.locator('#consumer-charts .recharts-pie-sector').first().waitFor();
+    await page.locator('#consumer-charts .recharts-area-curve').first().waitFor();
+    assert.ok(
+      (await page.locator('#consumer-charts .recharts-sector').count()) >= 2,
+      `${mode}: real packaged pie sectors render`
+    );
+    assert.ok(
+      (await page.locator('#consumer-charts svg.recharts-surface').count()) >= 1,
+      `${mode}: chart surface renders using external React 18`
     );
     assert.equal(await page.locator('#page-value').textContent(), '1');
     const hostStyles = await page.evaluate(() => {
@@ -358,6 +372,28 @@ async function verifyMode(base, mode) {
       `${mode}: package CSS responds to dark color scheme`
     );
     await page.setViewportSize({ width: 375, height: 812 });
+    // Recharts observes the resized container asynchronously before updating its SVG.
+    report.resize ||= {};
+    report.resize[mode] = {
+      initialWidth: await page.evaluate(() => document.documentElement.scrollWidth)
+    };
+    try {
+      await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, null, {
+        timeout: 5000
+      });
+    } catch (error) {
+      report.resize[mode].overflow = await page.locator('body *').evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.getBoundingClientRect().right > innerWidth + 1)
+          .slice(0, 20)
+          .map((node) => ({
+            tag: node.tagName,
+            class: node.getAttribute('class'),
+            right: node.getBoundingClientRect().right
+          }))
+      );
+      throw error;
+    }
     const narrowLayout = await page.evaluate(() => ({
       columns: getComputedStyle(document.querySelector('#kpis dl')).gridTemplateColumns.split(' ')
         .length,
@@ -365,6 +401,7 @@ async function verifyMode(base, mode) {
       viewportWidth: window.innerWidth
     }));
     assert.equal(narrowLayout.columns, 1, `${mode}: KPI cards stack in a narrow viewport`);
+    report.resize[mode].settledWidth = narrowLayout.pageWidth;
     assert.ok(
       narrowLayout.pageWidth <= narrowLayout.viewportWidth,
       `${mode}: no horizontal page overflow at 375px`
@@ -374,7 +411,14 @@ async function verifyMode(base, mode) {
     assert.deepEqual(consoleErrors, [], `${mode}: no browser console errors`);
     assert.deepEqual(externalRequests, [], `${mode}: no external requests`);
     report.modes[mode] = {
-      exports: ['DashBoardKpi', 'CopyButton', 'RequestListPagination', 'InspectrEmbeddedApp'],
+      exports: [
+        'DashBoardKpi',
+        'CopyButton',
+        'RequestListPagination',
+        'InspectrEmbeddedApp',
+        'DashBoardDonutChart',
+        'DashBoardLineChart'
+      ],
       desktopKpiColumns: dashboardColumns,
       narrowKpiColumns: narrowLayout.columns,
       hostStyles,

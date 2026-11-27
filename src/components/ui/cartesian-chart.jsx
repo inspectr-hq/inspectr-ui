@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import {
   Area,
   AreaChart as RechartsAreaChart,
@@ -6,21 +6,25 @@ import {
   BarChart as RechartsBarChart,
   CartesianGrid,
   Dot,
-  Legend,
   Line,
   LineChart as RechartsLineChart,
-  Tooltip,
   XAxis,
   YAxis
 } from 'recharts';
 import {
   ChartContainer,
-  ChartEmpty,
-  ChartLegendContent,
+  ChartTooltip,
+  ChartLegend,
   ChartTooltipContent,
+  chartColorVariable
+} from './chart';
+import {
+  ChartEmpty,
+  ActiveChartData,
+  InteractiveChartLegend,
   createChartConfig,
   numberFormatter
-} from './chart';
+} from './chart-adapters';
 import { cn } from '../../lib/utils';
 
 // Shared Cartesian composition keeps axes, legends and tooltips consistent.
@@ -53,6 +57,7 @@ const CartesianChart = React.forwardRef(
     const [legendHeight, setLegendHeight] = useState(60);
     const [selected, setSelected] = useState(null);
     const [activeCategory, setActiveCategory] = useState(null);
+    const activeData = useRef();
     const gradientPrefix = useId().replaceAll(':', '');
     const Chart =
       kind === 'bar' ? RechartsBarChart : kind === 'line' ? RechartsLineChart : RechartsAreaChart;
@@ -85,13 +90,46 @@ const CartesianChart = React.forwardRef(
         </div>
       );
     return (
-      <ChartContainer ref={ref} className={className} config={config} {...props}>
+      <ChartContainer
+        ref={ref}
+        className={className}
+        config={config}
+        {...props}
+        onKeyDownCapture={(event) => {
+          props.onKeyDownCapture?.(event);
+          if (
+            event.defaultPrevented ||
+            event.target.getAttribute('role') !== 'application' ||
+            !onValueChange
+          )
+            return;
+          if (event.key === 'Escape') {
+            reset();
+            return;
+          }
+          if (!['Enter', ' '].includes(event.key)) return;
+          const row = activeData.current?.[0];
+          const position = data.indexOf(row);
+          const category = activeCategory || categories.find((key) => row?.[key] != null);
+          if (position < 0 || !category) return;
+          event.preventDefault();
+          selectPoint(
+            { payload: row, index: position },
+            category,
+            kind === 'bar' ? 'bar' : 'dot',
+            event
+          );
+        }}
+      >
         <Chart
           data={data}
+          accessibilityLayer
+          aria-label={props['aria-label'] || `${categories.join(', ')} ${kind} chart`}
           margin={{ top: 5 }}
           stackOffset={kind === 'bar' && stack ? 'sign' : undefined}
           onClick={onValueChange ? reset : undefined}
         >
+          <ActiveChartData target={activeData} />
           {showGridLines && (
             <CartesianGrid className="stroke-1 stroke-border" horizontal vertical={false} />
           )}
@@ -99,9 +137,7 @@ const CartesianChart = React.forwardRef(
             padding={showXAxis || showYAxis ? { left: 20, right: 20 } : { left: 0, right: 0 }}
             hide={!showXAxis}
             dataKey={index}
-            tick={{ transform: 'translate(0, 6)' }}
-            fill=""
-            stroke=""
+            tick={{ transform: 'translate(0, 6)', fill: 'var(--color-muted-foreground)' }}
             className="fill-muted-foreground text-xs"
             interval="equidistantPreserveStart"
             tickLine={false}
@@ -113,16 +149,14 @@ const CartesianChart = React.forwardRef(
             hide={!showYAxis}
             type="number"
             domain={[0, 'auto']}
-            tick={{ transform: 'translate(-3, 0)' }}
-            fill=""
-            stroke=""
+            tick={{ transform: 'translate(-3, 0)', fill: 'var(--color-muted-foreground)' }}
             className="fill-muted-foreground text-xs"
             tickLine={false}
             axisLine={false}
             tickFormatter={valueFormatter}
             allowDecimals
           />
-          <Tooltip
+          <ChartTooltip
             wrapperStyle={{ outline: 'none' }}
             isAnimationActive={false}
             cursor={
@@ -134,11 +168,12 @@ const CartesianChart = React.forwardRef(
             content={showTooltip ? <ChartTooltipContent valueFormatter={valueFormatter} /> : <></>}
           />
           {showLegend && (
-            <Legend
+            <ChartLegend
+              itemSorter={null}
               verticalAlign="top"
               height={legendHeight}
               content={
-                <ChartLegendContent
+                <InteractiveChartLegend
                   onHeightChange={setLegendHeight}
                   activeCategory={activeCategory}
                   onCategoryChange={onValueChange ? selectCategory : undefined}
@@ -155,7 +190,7 @@ const CartesianChart = React.forwardRef(
                   y1="0"
                   x2="0"
                   y2="1"
-                  style={{ color: config[category].color }}
+                  style={{ color: `var(${chartColorVariable(category)})` }}
                 >
                   {showGradient ? (
                     <>
@@ -180,7 +215,7 @@ const CartesianChart = React.forwardRef(
               </defs>
             ))}
           {categories.map((category, position) => {
-            const color = config[category].color;
+            const color = `var(${chartColorVariable(category)})`;
             if (kind === 'bar')
               return (
                 <Bar
@@ -222,9 +257,14 @@ const CartesianChart = React.forwardRef(
               );
             const Series = kind === 'area' ? Area : Line;
             const dot = (entry, active = false) => {
-              const onlyPoint = data.filter((row) => Object.hasOwn(row, category)).length <= 1;
+              const onlyPoint = data.filter((row) => row[category] != null).length <= 1;
+              const isolatedPoint =
+                data[entry.index]?.[category] != null &&
+                data[entry.index - 1]?.[category] == null &&
+                data[entry.index + 1]?.[category] == null;
               const isSelected = selected?.index === entry.index && selected?.category === category;
-              if (!active && !onlyPoint && !isSelected) return <React.Fragment key={entry.index} />;
+              if (!active && !onlyPoint && !isolatedPoint && !isSelected)
+                return <React.Fragment key={entry.index} />;
               return (
                 <Dot
                   key={entry.index}

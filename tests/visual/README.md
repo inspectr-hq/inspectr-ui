@@ -55,3 +55,9 @@ Serve built Storybook with `node scripts/serve-storybook.mjs storybook-static 61
 `STORYBOOK_URL=http://127.0.0.1:6106 npm run test:design-system` checks the built foundation stories, font loading, contrast, keyboard/disclosure behavior, embedding, reduced motion, and responsive layouts. It writes screenshots and `design-system.json` to `artifacts/phase5/` (or `REGRESSION_OUTPUT`). Build and serve Storybook first.
 
 The phase 5 shared typography and components intentionally differ from the frozen production baseline. That reference is retained for historical comparison; do not auto-approve its diffs. Run the functional/browser suites and packed consumer checks independently while the light-mode design is reviewed. Visual reference changes require explicit acceptance. The design-system report does not imply the old pixel gate or hosted CI passed.
+
+## Phase 6 chart review
+
+`STORYBOOK_URL=http://127.0.0.1:6106 npm run test:charts` checks official chart primitives and Inspectr adapters in the built Storybook. It verifies exact time-range callbacks, legend order/selection, persistent donut selection, keyboard inspection/selection, formatting, valid empty/sparse geometry, scoped embedded theme colors, responsive layout and five axe scan states. Reports and screenshots are written to `artifacts/phase6/` (or `REGRESSION_OUTPUT`).
+
+After `npm run build`, run `REGRESSION_OUTPUT=artifacts/phase6 node tests/packaged-consumer.mjs` to verify real public Cartesian/donut charts in packed ESM/UMD consumers on React 18. Matching chart captures preserve the pre-upgrade source separately from the frozen global baseline. See [chart migration evidence](../../docs/design/2026-11-20-inspectr/chart-migration.md). The focused checks do not claim the original global pixel gate or hosted CI passed.

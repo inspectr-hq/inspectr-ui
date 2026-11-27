@@ -1,8 +1,23 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useSyncExternalStore } from 'react';
 import { cn } from '../../lib/utils';
 import { buildThemeStyle } from '../../utils/themeConfig';
 
 const ThemePortalContext = createContext(null);
+const ThemeModeContext = createContext('system');
+
+const subscribeColorScheme = (listener) => {
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+};
+const getColorScheme = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+const getServerColorScheme = () => false;
+
+export function useInspectrColorScheme() {
+  const mode = useContext(ThemeModeContext);
+  const dark = useSyncExternalStore(subscribeColorScheme, getColorScheme, getServerColorScheme);
+  return mode === 'system' ? (dark ? 'dark' : 'light') : mode;
+}
 
 // Keep Radix portals inside the same token and font boundary as their trigger.
 export const useThemePortalContainer = () => useContext(ThemePortalContext);
@@ -40,16 +55,18 @@ export function InspectrTheme({
 }) {
   const [portalContainer, setPortalContainer] = useState(null);
   return (
-    <ThemePortalContext.Provider value={portalContainer}>
-      <div
-        {...props}
-        className={cn('inspectr-theme', className)}
-        data-theme={theme}
-        style={buildFoundationThemeStyle(themeConfig, style)}
-      >
-        {children}
-        <div ref={setPortalContainer} data-slot="theme-portals" />
-      </div>
-    </ThemePortalContext.Provider>
+    <ThemeModeContext.Provider value={theme}>
+      <ThemePortalContext.Provider value={portalContainer}>
+        <div
+          {...props}
+          className={cn('inspectr-theme', className)}
+          data-theme={theme}
+          style={buildFoundationThemeStyle(themeConfig, style)}
+        >
+          {children}
+          <div ref={setPortalContainer} data-slot="theme-portals" />
+        </div>
+      </ThemePortalContext.Provider>
+    </ThemeModeContext.Provider>
   );
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
-import { numberFormatter } from './chart';
+import { numberFormatter } from './chart-adapters';
 import { badgeTones } from '../../lib/badge-tones';
 
 const BarList = React.forwardRef(

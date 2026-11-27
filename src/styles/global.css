@@ -956,3 +956,42 @@
 .inspectr-theme[data-theme='light'] {
   --ui-tone-ink: black;
 }
+
+/* Chart series roles, independent from HTTP status and badge colors. */
+:root,
+.inspectr-theme {
+  --ui-chart-1: #2563eb;
+  --ui-chart-2: #0f766e;
+  --ui-chart-3: #b45309;
+  --ui-chart-4: #7c3aed;
+  --ui-chart-5: #be185d;
+}
+@media (prefers-color-scheme: dark) {
+  :root,
+  .inspectr-theme[data-theme='system'] {
+    --ui-chart-1: #93b4ff;
+    --ui-chart-2: #5eead4;
+    --ui-chart-3: #fcd34d;
+    --ui-chart-4: #c4b5fd;
+    --ui-chart-5: #f9a8d4;
+  }
+}
+.inspectr-theme[data-theme='dark'] {
+  --ui-chart-1: #93b4ff;
+  --ui-chart-2: #5eead4;
+  --ui-chart-3: #fcd34d;
+  --ui-chart-4: #c4b5fd;
+  --ui-chart-5: #f9a8d4;
+}
+.inspectr-theme[data-theme='light'] {
+  --ui-chart-1: #2563eb;
+  --ui-chart-2: #0f766e;
+  --ui-chart-3: #b45309;
+  --ui-chart-4: #7c3aed;
+  --ui-chart-5: #be185d;
+}
+[data-slot='chart'] .recharts-surface:focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: -2px;
+  border-radius: 4px;
+}

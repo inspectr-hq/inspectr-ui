@@ -21,7 +21,8 @@
   },
   "files": [
     "dist",
-    "src/assets/fonts/*LICENSE.txt"
+    "src/assets/fonts/*LICENSE.txt",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "dev": "vite",
@@ -41,7 +42,8 @@
     "screenshots:product": "node scripts/capture-product-screenshots.mjs",
     "visual:compare": "node tests/visual/compare.mjs",
     "visual:interactions": "node tests/visual/interactions.mjs",
-    "test:design-system": "node tests/visual/design-system.mjs"
+    "test:design-system": "node tests/visual/design-system.mjs",
+    "test:charts": "node tests/visual/charts.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
@@ -59,7 +61,8 @@
     "dexie-react-hooks": "^4.4.0",
     "jsonpathly": "^4.0.0",
     "monaco-editor": "^0.52.2",
-    "recharts": "2.15.4",
+    "react-is": "18.3.1",
+    "recharts": "3.11.2",
     "tailwind-merge": "3.4.0",
     "tailwindcss": "4.3.5",
     "xml-formatter": "^3.7.1"
