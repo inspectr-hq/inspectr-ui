@@ -1,21 +1,21 @@
 # Staged migration and prototype validation
 
-Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Phase 3 is complete locally: owned shadcn/Radix components and direct Recharts compositions replace Tremor. Phase 4 is complete locally: Tailwind 4.3.5, shadcn tooling metadata and compatibility utilities pass all 14 regression checks, including 114 unchanged visual comparisons. Phase 5 is implemented locally, with light-mode foundation review pending. Phase 6 is implemented and verified locally: official shadcn Chart primitives and Recharts 3.11.2 preserve the chart contracts and packed React 18 consumers. Chart visual review remains open. Phases 7 and 8 remain pending; phase 7 redesigns screens. Phase 8 builds an internally toggleable shadcn Code Block alternative while keeping Monaco as the default. The hosted CI run awaits a push.
+Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Phase 3 is complete locally: owned shadcn/Radix components and direct Recharts compositions replace Tremor. Phase 4 is complete locally: Tailwind 4.3.5, shadcn tooling metadata and compatibility utilities pass all 14 regression checks, including 114 unchanged visual comparisons. Phase 5 is implemented locally, with light-mode foundation review pending. Phase 6 is implemented and verified locally: official shadcn Chart primitives and Recharts 3.11.2 preserve the chart contracts and packed React 18 consumers. Chart visual review remains open. Phase 7 is in progress, beginning with Request History and selected-operation details. Phase 8 remains pending and builds an internally toggleable shadcn Code Block alternative while keeping Monaco as the default. Phase 8 builds an internally toggleable shadcn Code Block alternative while keeping Monaco as the default. The hosted CI run awaits a push.
 
 Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's standard component library. shadcn components will be maintained as owned source under `src/components/ui/`, styled with Inspectr's semantic tokens. Protocol-specific viewers and the trace timeline compose this foundation. The primitive base and compatible dependency versions remain implementation decisions; the move to shadcn/ui is confirmed.
 
 ## Phase gates
 
-| Phase | Work | Status | Result and exit gate |
-| --- | --- | --- | --- |
-| 1 | UI audit, visual directions, architecture and prototype | Direction established; final variant review remains | Selected direction and representative workflows reviewed |
-| 2 | Storybook, component and browser baselines | Complete locally; CI configured, hosted run pending push | Reproducible visual and functional regression gate |
-| 3 | Replace Tremor with shadcn/ui and chart adapters | Complete locally; regression gate passed | No Tremor dependency/imports/styles; behavior and APIs preserved on Tailwind 3 |
-| 4 | Upgrade Tailwind to v4 | Complete locally; regression gate passed | Equivalent visuals/behavior, browser support and packaged consumers verified |
-| 5 | Implement the approved design system | Implemented locally; light-mode review pending | Fonts, tokens, compact variants, scoped themes and inspection patterns available in Storybook; functional and accessibility checks passed |
-| 6 | Adopt official shadcn Chart and upgrade Recharts | Implemented locally; chart visual review pending | Shared chart foundation, preserved data/interaction contracts and verified package compatibility |
-| 7 | Redesign screens incrementally | Prototype only; production pending | Cohesive workflows, reviewed screenshots and passing regressions |
-| 8 | Build shadcn Code Block viewer experiment | Planned; Monaco remains default | Reusable alternative and internal toggle, with explicit folding/search parity review |
+| Phase | Work                                                    | Status                                                   | Result and exit gate                                                                                                                      |
+| ----- | ------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | UI audit, visual directions, architecture and prototype | Direction established; final variant review remains      | Selected direction and representative workflows reviewed                                                                                  |
+| 2     | Storybook, component and browser baselines              | Complete locally; CI configured, hosted run pending push | Reproducible visual and functional regression gate                                                                                        |
+| 3     | Replace Tremor with shadcn/ui and chart adapters        | Complete locally; regression gate passed                 | No Tremor dependency/imports/styles; behavior and APIs preserved on Tailwind 3                                                            |
+| 4     | Upgrade Tailwind to v4                                  | Complete locally; regression gate passed                 | Equivalent visuals/behavior, browser support and packaged consumers verified                                                              |
+| 5     | Implement the approved design system                    | Implemented locally; light-mode review pending           | Fonts, tokens, compact variants, scoped themes and inspection patterns available in Storybook; functional and accessibility checks passed |
+| 6     | Adopt official shadcn Chart and upgrade Recharts        | Implemented locally; chart visual review pending         | Shared chart foundation, preserved data/interaction contracts and verified package compatibility                                          |
+| 7     | Redesign screens incrementally                          | In progress, Request History and details underway        | Cohesive workflows, reviewed screenshots and passing regressions                                                                          |
+| 8     | Build shadcn Code Block viewer experiment               | Planned; Monaco remains default                          | Reusable alternative and internal toggle, with explicit folding/search parity review                                                      |
 
 Keep each gate separately reviewable. Do not combine the CSS engine upgrade, dependency replacement, new token values and page composition changes into a single unreviewable diff.
 
@@ -45,16 +45,16 @@ Use desktop as the primary product surface. The narrow view is a usability const
 
 The three current concept images demonstrate ordinary HTTP details only. They do not visually validate MCP, SSE or trace inspection. The user explicitly identified these as essential on 20 November 2026. Extend the selected direction to these representative states before treating phase 1 as approved for production implementation.
 
-| Scenario | Prototype and design acceptance |
-| --- | --- |
-| HTTP/webhook operation | Request/response, headers, parameters, content preview, copy and supported replay actions |
-| MCP tool call | Arguments and structured/content/raw results, alongside underlying request/response |
-| MCP discovery/session | Existing tools/list, prompt/resource and initialization displays retain their distinct information needs |
-| SSE response | Event sequence and per-frame expansion, source view, single JSON frame and malformed/raw cases |
-| Combined capabilities | MCP over an SSE response and trace-linked operations are not forced into exclusive categories |
-| Correlated trace | Visible timeline, timing, filters, selected step details and return to the originating request |
-| MCP trace | Existing initialize, tools/list and tools/call sequence; selecting each step changes the appropriate details |
-| High-volume trace | Existing 75-operation fixture remains navigable, with readable selection and stable detail loading |
+| Scenario                        | Prototype and design acceptance                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| HTTP/webhook operation          | Request/response, headers, parameters, content preview, copy and supported replay actions                                   |
+| MCP tool call                   | Arguments and structured/content/raw results, alongside underlying request/response                                         |
+| MCP discovery/session           | Existing tools/list, prompt/resource and initialization displays retain their distinct information needs                    |
+| SSE response                    | Event sequence and per-frame expansion, source view, single JSON frame and malformed/raw cases                              |
+| Combined capabilities           | MCP over an SSE response and trace-linked operations are not forced into exclusive categories                               |
+| Correlated trace                | Visible timeline, timing, filters, selected step details and return to the originating request                              |
+| MCP trace                       | Existing initialize, tools/list and tools/call sequence; selecting each step changes the appropriate details                |
+| High-volume trace               | Existing 75-operation fixture remains navigable, with readable selection and stable detail loading                          |
 | Rapid mixed-operation switching | No stale payload, invalid MCP/Info tab, lost list position or focus stealing when moving among HTTP, MCP and SSE operations |
 
 Compare matching MCP, SSE and trace visual references with the corresponding rendered prototype states, not only the original HTTP mock. Use their existing Storybook fixtures as source material. Record any missing combined-capability fixture as a coverage gap rather than implying that it was tested.
@@ -65,17 +65,17 @@ Preserve the original chosen mock without alteration. Capture the rendered proto
 
 Put the reference and rendered capture in the same comparison view. A screenshot of only the new prototype is not a fidelity check. Review:
 
-| Area | Acceptance question |
-| --- | --- |
-| Composition | Does Request History receive the intended width without a permanent module sidebar? |
-| Identity and action hierarchy | Does the endpoint lead, with correct status, timing and replay target? |
-| Payload area | Are pane proportions, code start position, line height and readable density faithful? |
-| Typography | Are the selected font families actually loaded, with matching weight and scale? |
-| Surfaces and color | Do canvas, panel, selection, status and focus treatments match the direction? |
-| Spacing and controls | Are repeated gaps, heights, alignment and radii consistent? |
-| Behavior | Are the core visible controls functional and their feedback accurate? |
-| Accessibility | Can the workflow be completed by keyboard, with visible focus and meaningful labels? |
-| Responsive behavior | Are long paths, payloads and toolbars usable at 390px and intermediate container widths? |
+| Area                          | Acceptance question                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------- |
+| Composition                   | Does Request History receive the intended width without a permanent module sidebar?      |
+| Identity and action hierarchy | Does the endpoint lead, with correct status, timing and replay target?                   |
+| Payload area                  | Are pane proportions, code start position, line height and readable density faithful?    |
+| Typography                    | Are the selected font families actually loaded, with matching weight and scale?          |
+| Surfaces and color            | Do canvas, panel, selection, status and focus treatments match the direction?            |
+| Spacing and controls          | Are repeated gaps, heights, alignment and radii consistent?                              |
+| Behavior                      | Are the core visible controls functional and their feedback accurate?                    |
+| Accessibility                 | Can the workflow be completed by keyboard, with visible focus and meaningful labels?     |
+| Responsive behavior           | Are long paths, payloads and toolbars usable at 390px and intermediate container widths? |
 
 Fix visible discrepancies, recapture and compare again. Report deviations explicitly, especially corrections to generated text, contrast or impossible layouts. Concept imagery cannot prove accessibility or production readiness. The later prototype comparison should not claim exact pixel parity from an image generated at a different resolution.
 
@@ -101,14 +101,14 @@ Inventory imported symbols and their call-site behavior across the 45 source fil
 
 Establish shadcn configuration and import paths within the existing library, without scaffolding a replacement application. Create temporary Tailwind 3-compatible styles for the owned shadcn components, with the intended semantic API. Migrate buttons, fields, badges and overlays, then layout/table components, then charts. Use shadcn Chart compositions with a directly declared Recharts dependency for the existing chart types; check compatible versions and supported React peers before installation. Do not rely on a transitive copy formerly supplied by Tremor.
 
-| Tremor family | Target foundation |
-| --- | --- |
-| Buttons and badges | shadcn Button and Badge with Inspectr variants |
-| Text inputs, selects and switches | shadcn field and input components with consistent validation |
-| Menus, tabs and dialogs | shadcn interaction components using the selected primitive base |
-| Cards and tables | shadcn Card and Table where appropriate; flat sections for continuous workspaces |
-| Area, line, bar and donut charts | shadcn Chart compositions with Recharts and preserved data adapters |
-| KPI and ranked endpoint displays | Inspectr compositions using shadcn components and shared tokens |
+| Tremor family                     | Target foundation                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| Buttons and badges                | shadcn Button and Badge with Inspectr variants                                   |
+| Text inputs, selects and switches | shadcn field and input components with consistent validation                     |
+| Menus, tabs and dialogs           | shadcn interaction components using the selected primitive base                  |
+| Cards and tables                  | shadcn Card and Table where appropriate; flat sections for continuous workspaces |
+| Area, line, bar and donut charts  | shadcn Chart compositions with Recharts and preserved data adapters              |
+| KPI and ranked endpoint displays  | Inspectr compositions using shadcn components and shared tokens                  |
 
 Keep wrappers around chart data transforms, legends, tooltips, empty/loading behavior and comparison logic. Keep Monaco and its worker configuration. Convert Headless UI interactions through the chosen primitive stack by feature rather than changing every focus and portal behavior at once.
 
@@ -162,6 +162,8 @@ Suggested checkpoint: `refactor(ui): adopt shadcn Chart and upgrade Recharts`.
 
 ## Phase 7: migrate screens in workflow order
 
+In progress, 2026-11-27: Request History now uses compact icon actions, an active-filter count, compact semantic method/status/protocol identity, and the approved single-line operation rows with preserved day separators. The selected-operation summary and Request/Response/MCP/Info navigation use compact token-based styling. See the [Workspace Storybook review](http://localhost:6106/?path=/story/apps-workspace-workspace--default). Further protocol, responsive, trace and remaining screen review continues.
+
 1. Request History and selected operation details, including webhook, MCP and SSE bodies.
 2. Replay/copy/export, recording and connection feedback, filters and narrow list/detail flow.
 3. Trace timeline and operation detail using shared inspection patterns.
@@ -191,15 +193,15 @@ Add comparison stories and interaction coverage for deep nesting, large payloads
 
 Expand the existing fixture collection into named, individually reviewable stories modeled on actual Inspectr workflows. Reuse representative payloads already available in Storybook; supplement gaps with realistic synthetic examples. Use sanitized captures only when deliberately supplied for this purpose, and retain no credentials or private customer data in fixtures.
 
-| Payload family | Representative variations |
-| --- | --- |
-| JSON API | Checkout request/created response, paginated collections, deeply nested objects and arrays, validation errors, nullable/empty values and top-level scalars |
-| XML | SOAP request/response and fault, namespaces and attributes, repeated elements, mixed content, CDATA, escaped entities and malformed/truncated documents |
-| Webhooks | Payment/order events, nested event envelopes, retry/error responses and large metadata objects |
-| MCP | `tools/call` input, structured output, text/content items, `tools/list` schemas, resource and prompt results, JSON-RPC errors and MCP over SSE |
-| Streaming | Multiple SSE events, a single JSON event, multiline data, heartbeat/comment frames and incomplete stream content |
-| Text and edge cases | Plain-text errors/logs, unsupported content types, empty bodies, Unicode/emoji, escaped strings, long unbroken lines and invalid/truncated JSON |
-| Volume and search | Large arrays/documents at documented sizes, deeply folded branches containing matches, repeated matches, no-match queries and switching operations during an active search |
+| Payload family      | Representative variations                                                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JSON API            | Checkout request/created response, paginated collections, deeply nested objects and arrays, validation errors, nullable/empty values and top-level scalars                 |
+| XML                 | SOAP request/response and fault, namespaces and attributes, repeated elements, mixed content, CDATA, escaped entities and malformed/truncated documents                    |
+| Webhooks            | Payment/order events, nested event envelopes, retry/error responses and large metadata objects                                                                             |
+| MCP                 | `tools/call` input, structured output, text/content items, `tools/list` schemas, resource and prompt results, JSON-RPC errors and MCP over SSE                             |
+| Streaming           | Multiple SSE events, a single JSON event, multiline data, heartbeat/comment frames and incomplete stream content                                                           |
+| Text and edge cases | Plain-text errors/logs, unsupported content types, empty bodies, Unicode/emoji, escaped strings, long unbroken lines and invalid/truncated JSON                            |
+| Volume and search   | Large arrays/documents at documented sizes, deeply folded branches containing matches, repeated matches, no-match queries and switching operations during an active search |
 
 Each fixture must be selectable with the same content in Monaco and Code Block, with a viewer toggle and useful controls for wrapping and expansion. Include representative stories inside the real request/response panel as well as isolated viewer stories, so headers, actions, section expansion and resizing can be reviewed in context. Cover light/dark modes, narrow containers and independent embedded themes. Record fixture size and expected behavior for performance cases. Verify copy fidelity, folding/search behavior and state reset against this matrix before considering a default-viewer change.
 

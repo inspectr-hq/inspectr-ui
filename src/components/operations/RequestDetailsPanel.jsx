@@ -186,22 +186,22 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
       />
 
       {/* Tabs for Request, Response */}
-      <div className="flex space-x-2">
+      <div className="flex min-h-9 shrink-0 items-end gap-4 border-b border-border px-1">
         <button
-          className={`px-4 py-1 text-base rounded-t ${
+          className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             currentTab === 'request'
-              ? 'bg-blue-600 dark:bg-blue-700 text-white'
-              : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
           onClick={() => setCurrentTab('request')}
         >
           Request
         </button>
         <button
-          className={`px-4 py-1 text-base rounded-t ${
+          className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             currentTab === 'response'
-              ? 'bg-blue-600 dark:bg-blue-700 text-white'
-              : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
           onClick={() => setCurrentTab('response')}
         >
@@ -209,10 +209,10 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
         </button>
         {hasInfo && (
           <button
-            className={`px-4 py-1 text-base rounded-t ${
+            className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               currentTab === 'meta'
-                ? 'bg-teal-600 dark:bg-teal-700 text-white'
-                : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
             onClick={() => setCurrentTab('meta')}
           >
@@ -221,10 +221,10 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
         )}
         {hasMcp && (
           <button
-            className={`px-4 py-1 text-base rounded-t ${
+            className={`relative min-h-9 border-b-2 px-1 font-sans text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               currentTab === 'mcp'
-                ? 'bg-sky-500 dark:bg-sky-800 text-white'
-                : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
             onClick={() => setCurrentTab('mcp')}
           >
@@ -235,7 +235,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
 
       {/* Tab Content */}
       <div
-        className="p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded-b shadow-sm dark:shadow-dark-inspectr-shadow flex-1 min-h-0 overflow-y-auto"
+        className="mt-2 min-h-0 flex-1 overflow-y-auto rounded-md border border-border bg-background p-3"
         style={{
           ...(isLoaded ? fadeInStyle : hiddenStyle),
           maxHeight: contentMaxHeight

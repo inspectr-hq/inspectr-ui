@@ -1,14 +1,10 @@
 // src/components/operations/RequestListItem.jsx
 import React from 'react';
-import { getStatusClass } from '../../utils/getStatusClass.js';
-import { getMethodTextClass } from '../../utils/getMethodClass.js';
 import { formatDuration } from '../../utils/formatters.js';
+import { RiDeleteBinLine } from '@remixicon/react';
+import { MethodLabel, ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
 
-const selectedClass = [
-  'bg-blue-100 dark:bg-blue-900/30',
-  'border-blue-700 dark:border-blue-500'
-].join(' ');
-const baseBorderClass = 'border-l-4';
+const selectedClass = 'border-l-primary bg-primary/5';
 
 const RequestListItem = ({
   operation,
@@ -21,14 +17,6 @@ const RequestListItem = ({
 }) => {
   const handleSelect = (operation) => {
     onSelect(operation);
-  };
-
-  const formatDate = (timestamp) => {
-    const date = new Date(timestamp);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
   };
 
   const formatTime = (timestamp) => {
@@ -48,32 +36,22 @@ const RequestListItem = ({
   if (hasQuery) {
     fullPath = `${basePath}${qs}`;
   }
+  const method = operation?.method || operation?.request?.method || 'GET';
+  const status = operation?.status_code ?? operation?.response?.status;
+  const path = basePath || operation?.url || operation?.request?.url || 'Unknown path';
+  const protocol =
+    operation?.meta?.mcp || operation?.mcp ? 'mcp' : operation?.meta?.webhook ? 'webhook' : 'api';
 
   return (
     <li
       ref={selected ? selectedOperationRef : null}
-      className={`flex items-center cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-inspectr-background-subtle ${baseBorderClass} ${selected ? selectedClass : 'border-transparent'}`}
-      onClick={() => {
-        handleSelect(operation);
-      }}
+      className={`group flex min-h-9 cursor-pointer items-center border-b border-border transition-colors hover:bg-muted/70 ${selected ? `${selectedClass} border-l-primary bg-primary/5` : 'border-l-transparent'}`}
+      onClick={() => handleSelect(operation)}
     >
-      <div className="flex items-center py-1 px-2 w-full [container-type:inline-size] [container-name:requestlist]">
-        <div className="w-16 flex justify-center">
-          <span
-            className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${getStatusClass(
-              operation?.status_code ?? operation?.response?.status
-            )}`}
-          >
-            {(operation?.status_code ?? operation?.response?.status) || 'N/A'}
-          </span>
-        </div>
+      <div className="flex min-w-0 w-full items-center gap-2 px-2 py-1 [container-type:inline-size] [container-name:requestlist]">
+        <MethodLabel method={method} className="w-12 shrink-0 text-center" />
         <div
-          className={`w-20 text-center font-medium ${getMethodTextClass(operation?.method || operation?.request?.method)}`}
-        >
-          {operation?.method || operation?.request?.method || 'GET'}
-        </div>
-        <div
-          className="grow truncate text-left text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
+          className="min-w-0 grow truncate font-mono text-caption text-foreground"
           title={fullPath}
         >
           {basePath ? (
@@ -85,7 +63,7 @@ const RequestListItem = ({
             fullPath
           )}
         </div>
-        <div className="w-20 text-gray-900 dark:text-dark-inspectr-content text-center text-xs hidden [@container(min-width:440px)]:inline">
+        <div className="hidden w-20 shrink-0 text-center font-mono text-micro text-muted-foreground [@container(min-width:440px)]:block">
           {operation?.time
             ? formatTime(operation.time)
             : operation?.request?.timestamp
@@ -100,18 +78,26 @@ const RequestListItem = ({
         {/*    {operation?.request?.timestamp ? formatTime(operation.request.timestamp) : 'N/A'}*/}
         {/*  </div>*/}
         {/*</div>*/}
-        <div className="w-16 text-gray-500 dark:text-dark-inspectr-content text-center text-xs hidden [@container(min-width:520px)]:inline">
+        <div className="hidden w-16 shrink-0 text-center text-micro text-muted-foreground [@container(min-width:520px)]:block">
           {formatDuration(operation?.duration ?? operation?.timing?.duration)}
         </div>
+        <ProtocolBadge
+          kind={protocol}
+          className="hidden shrink-0 [@container(min-width:620px)]:inline-flex"
+        />
+        <StatusBadge status={status || 'N/A'} className="shrink-0" />
         {typeof onRemove === 'function' ? (
           <button
-            className="w-8 h-8 flex items-center justify-center cursor-pointer text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+            type="button"
+            aria-label={`Delete ${method} ${path}`}
+            title="Delete operation"
+            className="flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation();
               onRemove(opId);
             }}
           >
-            ✕
+            <RiDeleteBinLine aria-hidden="true" className="size-4" />
           </button>
         ) : null}
       </div>

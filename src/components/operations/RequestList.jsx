@@ -4,7 +4,6 @@ import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import RequestListItem from './RequestListItem';
 import RequestListSidePanel from './RequestListSidePanel';
 import ListPagination from '../ListPagination.jsx';
-import { RiExpandWidthFill } from '@remixicon/react';
 import DialogConfirmClear from '../DialogConfirmClear.jsx';
 import DividerText from '../DividerText.jsx';
 
@@ -114,23 +113,26 @@ const RequestList = ({
 
   return (
     <div className="flex flex-col h-full relative">
-      <div className="p-4 flex justify-between items-center [container-type:inline-size] [container-name:requestHeader]">
-        <span className="font-bold text-xl text-inspectr-content-strong dark:text-dark-inspectr-content-strong [@container(max-width:360px)]:text-base [@container(max-width:310px)]:hidden">
-          Requests ({operations.length} of {totalCount})
-        </span>
-        <div className="relative [&>*+*]:ml-2">
-          {/* Button to open the side panel */}
+      <div className="flex min-h-12 items-center justify-between border-b border-border px-3 [container-type:inline-size] [container-name:requestHeader]">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="truncate font-sans text-ui font-semibold text-foreground">Operations</h2>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
           <button
-            className={`relative px-3 py-1 rounded-sm text-xs cursor-pointer ${filtersButtonClass}`}
+            type="button"
+            aria-label={activeFiltersCount ? `Filters, ${activeFiltersCount} active` : 'Filters'}
+            title="Filters and sorting"
+            className={`relative inline-flex size-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeFiltersCount ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
             onClick={() => setIsSidePanelOpen(true)}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
-              strokeWidth="1.5"
+              strokeWidth="1.7"
               stroke="currentColor"
-              className="w-4 h-4 text-white"
+              className="size-4"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -139,16 +141,16 @@ const RequestList = ({
               />
             </svg>
             {activeFiltersCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-green-700 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+              <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold leading-none text-primary-foreground">
                 {activeFiltersCount}
               </span>
             )}
           </button>
-
           <button
-            className={`px-3 py-1 bg-teal-500 text-white rounded-sm text-xs ${
-              isSyncing ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer'
-            }`}
+            type="button"
+            aria-label={isSyncing ? 'Syncing operations' : 'Sync operations'}
+            title="Sync operations"
+            className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50"
             onClick={syncOperations}
             disabled={isSyncing}
           >
@@ -156,9 +158,10 @@ const RequestList = ({
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
-              strokeWidth="1.5"
+              strokeWidth="1.7"
               stroke="currentColor"
-              className={`w-4 h-4 text-white ${isSyncing ? 'animate-spin' : ''}`}
+              className={`size-4 ${isSyncing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -167,18 +170,22 @@ const RequestList = ({
               />
             </svg>
           </button>
-          {allowDeleteActions ? (
+          {allowDeleteActions && (
             <button
-              className="px-3 py-1 bg-red-500 text-white rounded-sm text-xs cursor-pointer"
+              type="button"
+              aria-label="Delete all operations"
+              title="Delete all operations"
+              className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => setIsDialogOpen(true)}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
-                strokeWidth="1.5"
+                strokeWidth="1.7"
                 stroke="currentColor"
-                className="w-4 h-4 text-white"
+                className="size-4"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -187,44 +194,12 @@ const RequestList = ({
                 />
               </svg>
             </button>
-          ) : null}
+          )}
         </div>
-      </div>
-
-      {/* Table Header */}
-      <div
-        className="flex items-center bg-gray-200 dark:bg-dark-inspectr-background-subtle p-2 border-b border-gray-300 dark:border-dark-inspectr-border text-sm font-bold text-inspectr-content-strong dark:text-dark-inspectr-content-strong cursor-pointer [container-type:inline-size] [container-name:requestlist]"
-        onClick={() => setIsSidePanelOpen(true)}
-      >
-        <div className="w-16 text-center">Status</div>
-        <div className="w-20 text-center">Method</div>
-        <div className="grow text-left flex items-center">
-          <span>Path</span>
-          <button
-            type="button"
-            className={`ml-2 p-1 rounded-sm transition-colors cursor-pointer ${
-              showQueryParams
-                ? 'text-blue-700 bg-blue-100 hover:bg-blue-200 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50'
-                : 'text-gray-500 hover:bg-gray-300 dark:text-gray-400 dark:hover:bg-gray-700'
-            }`}
-            title={`Toggle query params (${showQueryParams ? 'On' : 'Off'})`}
-            aria-label={`Show query params: ${showQueryParams ? 'On' : 'Off'}`}
-            aria-pressed={showQueryParams}
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowQueryParamsValue(showQueryParams ? 'false' : 'true');
-            }}
-          >
-            <RiExpandWidthFill className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="w-20 text-center hidden [@container(min-width:450px)]:inline">Time</div>
-        <div className="w-16 text-right hidden [@container(min-width:530px)]:inline">Duration</div>
-        <div className="w-10"></div>
       </div>
 
       <ul
-        className="overflow-y-auto grow"
+        className="min-h-0 grow overflow-y-auto"
         style={{ maxHeight: 'calc(100vh - 40px - 100px - 49px - 64px)' }}
       >
         {loading ? (

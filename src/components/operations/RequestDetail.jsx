@@ -390,7 +390,7 @@ const RequestDetail = ({
       aria-expanded={!isCollapsed}
       aria-controls={contentId}
       aria-label={isCollapsed ? 'Expand request details' : 'Collapse request details'}
-      className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
+      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -432,19 +432,19 @@ const RequestDetail = ({
     />
   );
   const requestLine = (
-    <div className="flex min-w-0 items-center space-x-2 font-mono text-base">
-      <span className={`font-bold ${getMethodTextClass(operation?.request?.method)}`}>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-ui">
+      <span className={`font-semibold ${getMethodTextClass(operation?.request?.method)}`}>
         {operation?.request?.method}
       </span>
-      <span className="truncate text-blue-600 dark:text-blue-400">{operation?.request?.path}</span>
+      <span className="truncate text-primary">{operation?.request?.path}</span>
       <span
-        className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${getStatusClass(
+        className={`inline-flex rounded-full px-2 py-0.5 text-micro font-semibold ${getStatusClass(
           operation?.response?.status
         )}`}
       >
         {operation?.response?.status}
       </span>
-      <span className="text-sm dark:text-dark-inspectr-content">
+      <span className="font-sans text-caption text-muted-foreground">
         {operation?.response?.status_text}
       </span>
       {isCollapsed && <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />}
@@ -453,7 +453,7 @@ const RequestDetail = ({
   );
 
   return (
-    <div className="mb-4 p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded-sm shadow-sm dark:shadow-dark-inspectr-shadow relative [container-type:inline-size] [container-name:requestdetail] ">
+    <div className="relative mb-2 rounded-md border border-border bg-background p-3 [container-type:inline-size] [container-name:requestdetail]">
       {isCollapsed ? (
         <div className="flex items-center justify-between gap-3">
           {requestLine}
@@ -465,7 +465,7 @@ const RequestDetail = ({
       ) : (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="font-bold text-xl text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
+            <h2 className="font-sans text-ui font-semibold text-foreground [@container(max-width:620px)]:hidden">
               Request Details
             </h2>
             <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />
