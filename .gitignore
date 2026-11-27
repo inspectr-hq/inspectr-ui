@@ -25,6 +25,7 @@ pnpm-debug.log*
 
 # Storybook
 storybook-static
+artifacts/
 
 # Other
 inspiration

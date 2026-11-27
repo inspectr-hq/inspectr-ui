@@ -1,20 +1,32 @@
-import { chromium, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { launchBrowser } from './browser.mjs';
+import { useOfflineAssets } from './offline.mjs';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const baseUrl = process.env.STORYBOOK_URL || 'http://127.0.0.1:6106';
 const storyUrl = (id) => `${baseUrl}/iframe.html?id=${id}&viewMode=story`;
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await launchBrowser();
+const output = process.env.REGRESSION_OUTPUT || 'artifacts/regression';
+let page;
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const runtimeErrors = [];
+  page.on('pageerror', (error) => runtimeErrors.push(error.message));
+  await useOfflineAssets(page.context(), baseUrl, runtimeErrors);
   const insightsHookErrors = [];
   page.on('console', (message) => {
     if (message.type() === 'error' && message.text().includes('Expected static flag was missing')) {
       insightsHookErrors.push(message.text());
     }
   });
-  await page.goto(`${baseUrl}/iframe.html?id=apps-rules-rulesapp--populated-workspace&viewMode=story`);
+  await page.goto(
+    `${baseUrl}/iframe.html?id=apps-rules-rulesapp--populated-workspace&viewMode=story`
+  );
   await page.getByRole('button', { name: 'Add rule', exact: true }).click();
   await expect(page.getByText('Create rule', { exact: true })).toBeVisible();
-  await page.goto(`${baseUrl}/iframe.html?id=apps-tracing-tracingapp--mcp-operations&viewMode=story`);
+  await page.goto(
+    `${baseUrl}/iframe.html?id=apps-tracing-tracingapp--mcp-operations&viewMode=story`
+  );
   await expect(page.getByText('Trace timeline', { exact: true })).toBeVisible();
   await expect(page.getByText('3 steps', { exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Tool call', exact: true })).toBeVisible();
@@ -35,7 +47,9 @@ try {
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByLabel('Server URL').fill('https://checkout-v2.acme.test/events');
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
-  await expect(page.getByText('https://checkout-v2.acme.test/events', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('https://checkout-v2.acme.test/events', { exact: true })
+  ).toBeVisible();
   await page.goto(storyUrl('components-operations-operationdatadialogs--import-ready'));
   await page.locator('input[type="file"]').setInputFiles({
     name: 'operations.json',
@@ -57,7 +71,9 @@ try {
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const exportDownload = await exportDownloadPromise;
   expect(exportDownload.suggestedFilename()).toContain('inspectr_operations_');
-  await page.goto(storyUrl('components-operations-operationdatadialogs--export-operations-failure'));
+  await page.goto(
+    storyUrl('components-operations-operationdatadialogs--export-operations-failure')
+  );
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Export service unavailable');
   await page.goto(storyUrl('components-operations-operationdatadialogs--export-recording'));
@@ -76,7 +92,9 @@ try {
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByPlaceholder('e.g. /mcp', { exact: true }).fill('/missing-endpoint');
   await expect(page.getByText('0 steps', { exact: true })).toBeVisible();
-  await expect(page.getByText('No operations recorded for this trace.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('No operations recorded for this trace.', { exact: true })
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Reset', exact: true }).first().click();
   await expect(page.getByText('75 steps', { exact: true })).toBeVisible();
   await page.goto(
@@ -94,7 +112,9 @@ try {
   await expect(page.getByText('Trace timeline', { exact: true })).toBeVisible();
   await expect(page.getByText('Trace trace-checkout-batch-01', { exact: true })).toBeVisible();
   await expect(page.getByText('1 step', { exact: true })).toBeVisible();
-  await page.goto(`${baseUrl}/iframe.html?id=apps-inspectr-inspectrembeddedapp--fully-themed&viewMode=story`);
+  await page.goto(
+    `${baseUrl}/iframe.html?id=apps-inspectr-inspectrembeddedapp--fully-themed&viewMode=story`
+  );
   await expect(page.getByRole('tab', { name: 'History', exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Settings', exact: true })).toBeVisible();
   const embeddedTheme = await page.locator('.inspectr-embedded-root').evaluate((root) => {
@@ -118,19 +138,26 @@ try {
     accent: '#7c3aed',
     accentContrast: '#ffffff'
   });
-  await page.goto(`${baseUrl}/iframe.html?id=components-operations-requestdetailspanel--default-panel&viewMode=story`);
+  await page.goto(
+    `${baseUrl}/iframe.html?id=components-operations-requestdetailspanel--default-panel&viewMode=story`
+  );
   await page.getByRole('button', { name: 'Query Parameters (1)' }).click();
   await expect(page.getByText('search', { exact: true })).toBeVisible();
-  await page.goto(`${baseUrl}/iframe.html?id=components-mcp-toolcard--tools-list-with-output-schema&viewMode=story`);
-  const badgePixel = await page.getByText('Read-only', { exact: true }).first().evaluate((label) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, 1, 1);
-    ctx.fillStyle = getComputedStyle(label.parentElement).backgroundColor;
-    ctx.fillRect(0, 0, 1, 1);
-    return Array.from(ctx.getImageData(0, 0, 1, 1).data);
-  });
+  await page.goto(
+    `${baseUrl}/iframe.html?id=components-mcp-toolcard--tools-list-with-output-schema&viewMode=story`
+  );
+  const badgePixel = await page
+    .getByText('Read-only', { exact: true })
+    .first()
+    .evaluate((label) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, 1, 1);
+      ctx.fillStyle = getComputedStyle(label.parentElement).backgroundColor;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+    });
   expect(badgePixel).toEqual([235, 242, 254, 255]);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -171,19 +198,42 @@ try {
   await expect(page.getByText('Loading mock info…', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'MCP Server', exact: true }).click();
   await expect(page.getByText('http://localhost:4005/mcp', { exact: true })).toBeVisible();
-  await expect(page.getByText('MCP server settings are unavailable.', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('MCP server settings are unavailable.', { exact: true })).toHaveCount(
+    0
+  );
   await page.getByRole('button', { name: 'Authentication Guard', exact: true }).click();
   await expect(page.getByText('Enabled', { exact: true })).toBeVisible();
 
-  await page.goto(`${baseUrl}/iframe.html?id=apps-settings-authenticationguard--enabled&viewMode=story`);
+  await page.goto(
+    `${baseUrl}/iframe.html?id=apps-settings-authenticationguard--enabled&viewMode=story`
+  );
   await expect(page.getByText('Enabled', { exact: true })).toBeVisible();
-  await page.goto(`${baseUrl}/iframe.html?id=apps-settings-authenticationguard--disabled&viewMode=story`);
+  await page.goto(
+    `${baseUrl}/iframe.html?id=apps-settings-authenticationguard--disabled&viewMode=story`
+  );
   await expect(page.getByText('Disabled', { exact: true })).toBeVisible();
-  await page.goto(`${baseUrl}/iframe.html?id=apps-settings-authenticationguard--fetch-error&viewMode=story`);
+  await page.goto(
+    `${baseUrl}/iframe.html?id=apps-settings-authenticationguard--fetch-error&viewMode=story`
+  );
   await expect(page.getByText('Authentication service unavailable', { exact: true })).toBeVisible();
+  expect(runtimeErrors).toEqual([]);
   console.log(
     'Connector, import/export, SSE, trace filters, tracing, MCP, Workspace, theme, and settings checks passed'
   );
+  await mkdir(output, { recursive: true });
+  await writeFile(
+    `${output}/existing-interactions.json`,
+    JSON.stringify({ passed: true, runtimeErrors }, null, 2)
+  );
+} catch (error) {
+  await mkdir(output, { recursive: true });
+  if (page)
+    await page.screenshot({ path: `${output}/existing-interactions-failed.png`, fullPage: true });
+  await writeFile(
+    `${output}/existing-interactions.json`,
+    JSON.stringify({ passed: false, error: error.message }, null, 2)
+  );
+  throw error;
 } finally {
   await browser.close();
 }

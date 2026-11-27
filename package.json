@@ -32,6 +32,9 @@
     "build-storybook": "storybook build",
     "format": "npx prettier --write \"src/**/*.{js,jsx,css}\" --config ./.prettierrc",
     "test": "node --test tests/unit/**/*.test.mjs",
+    "test:components": "vitest run --maxWorkers=2",
+    "test:all": "npm test && npm run test:components",
+    "regression": "node scripts/regression.mjs",
     "release": "npm run build && npx np --branch main",
     "visual:capture": "node tests/visual/capture.mjs",
     "screenshots:product": "node scripts/capture-product-screenshots.mjs",
@@ -59,15 +62,21 @@
     "@playwright/test": "^1.65.1",
     "@storybook/react-vite": "^10.6.7",
     "@tailwindcss/forms": "^0.5.11",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.1",
     "@types/react": "^18.3.20",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.4.24",
+    "jsdom": "31.0.1",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "postcss": "^8.5.33",
     "storybook": "^10.6.7",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "5.1.2"
   },
   "publishConfig": {
     "access": "public"

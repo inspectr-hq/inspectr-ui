@@ -9,8 +9,27 @@ export default {
   component: RequestDetailsPanel
 };
 
+// Keep the production controlled tabs interactive in every detail fixture.
+const InteractiveRequestDetails = ({
+  currentTab = 'request',
+  setCurrentTab: onTabChange,
+  ...props
+}) => {
+  const [tab, setTab] = React.useState(currentTab);
+  return (
+    <RequestDetailsPanel
+      {...props}
+      currentTab={tab}
+      setCurrentTab={(next) => {
+        setTab(next);
+        onTabChange?.(next);
+      }}
+    />
+  );
+};
+
 export const DefaultPanel = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -39,7 +58,7 @@ export const DefaultPanel = () => (
 );
 
 export const ResponseTab = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -68,7 +87,7 @@ export const ResponseTab = () => (
 );
 
 export const ImportedMcpOperation = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-mcp-op',
       request: {
@@ -137,7 +156,7 @@ export const ImportedMcpOperation = () => (
 );
 
 export const RichMcpToolCall = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-mcp-order-tool-call',
       request: {
@@ -246,7 +265,7 @@ export const RichMcpToolCall = () => (
 );
 
 export const SseResponseBasic = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -264,11 +283,7 @@ export const SseResponseBasic = () => (
           { event: 'message', data: 'hello' },
           { event: 'update', data: '{"count":1}' }
         ],
-        body:
-          'event: message\n' +
-          'data: hello\n\n' +
-          'event: update\n' +
-          'data: {"count":1}\n\n'
+        body: 'event: message\n' + 'data: hello\n\n' + 'event: update\n' + 'data: {"count":1}\n\n'
       },
       timing: {
         duration: 123
@@ -280,7 +295,7 @@ export const SseResponseBasic = () => (
 );
 
 export const SseResponse = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -345,8 +360,7 @@ export const SseResponse = () => (
                     {
                       name: 'search_tags',
                       title: 'Search Tags',
-                      description:
-                        'Find or list TrendMiner tags by name or equipment identifier.',
+                      description: 'Find or list TrendMiner tags by name or equipment identifier.',
                       inputSchema: {
                         type: 'object',
                         required: ['name'],
@@ -439,7 +453,7 @@ export const SseResponse = () => (
 );
 
 export const SseSingleJsonDefaultsToJson = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -474,7 +488,7 @@ export const SseSingleJsonDefaultsToJson = () => (
 );
 
 export const SseSingleJsonMcpDefaultsToJson = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -515,7 +529,7 @@ export const SseSingleJsonMcpDefaultsToJson = () => (
 );
 
 export const SseMultiFrameStaysEvents = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -545,11 +559,11 @@ export const SseMultiFrameStaysEvents = () => (
 );
 
 export const NoOperation = () => (
-  <RequestDetailsPanel operation={null} currentTab="request" setCurrentTab={() => {}} />
+  <InteractiveRequestDetails operation={null} currentTab="request" setCurrentTab={() => {}} />
 );
 
 export const InfoTab = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -587,7 +601,7 @@ export const InfoTab = () => (
 export const AuthToken = () => {
   const [tab, setTab] = React.useState('request');
   return (
-    <RequestDetailsPanel
+    <InteractiveRequestDetails
       operation={{
         id: 'story-op',
         request: {
@@ -611,7 +625,7 @@ AuthToken.storyName = 'Guard Token';
 export const AuthKey = () => {
   const [tab, setTab] = React.useState('request');
   return (
-    <RequestDetailsPanel
+    <InteractiveRequestDetails
       operation={{
         id: 'story-op',
         request: {
@@ -633,7 +647,7 @@ export const AuthKey = () => {
 AuthKey.storyName = 'Guard Key';
 
 export const ApiKeyHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -655,7 +669,7 @@ export const ApiKeyHeader = () => (
 );
 
 export const ApiKeyHeaderVariants = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -678,7 +692,7 @@ export const ApiKeyHeaderVariants = () => (
 );
 
 export const BasicAuthHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -700,7 +714,7 @@ export const BasicAuthHeader = () => (
 );
 
 export const BearerAuthHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -722,7 +736,7 @@ export const BearerAuthHeader = () => (
 );
 
 export const OtherAuthHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -744,7 +758,7 @@ export const OtherAuthHeader = () => (
 );
 
 export const NoAuth = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -763,19 +777,22 @@ export const NoAuth = () => (
 );
 
 const RequestDetailState = ({ mode }) => {
-  const client = React.useMemo(() => ({
-    operations: {
-      getOperation: async () => {
-        if (mode === 'loading') await new Promise((resolve) => setTimeout(resolve, 30000));
-        if (mode === 'error') throw new Error('Operation service unavailable');
-        return httpOperations[0];
+  const client = React.useMemo(
+    () => ({
+      operations: {
+        getOperation: async () => {
+          if (mode === 'loading') await new Promise((resolve) => setTimeout(resolve, 30000));
+          if (mode === 'error') throw new Error('Operation service unavailable');
+          return httpOperations[0];
+        }
       }
-    }
-  }), [mode]);
+    }),
+    [mode]
+  );
   return (
     <InspectrContext.Provider value={{ client, setToast: () => {} }}>
       <div className="min-h-96 p-4">
-        <RequestDetailsPanel
+        <InteractiveRequestDetails
           operation={{ id: httpOperations[0].id }}
           currentTab="request"
           setCurrentTab={() => {}}

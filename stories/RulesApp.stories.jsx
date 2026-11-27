@@ -31,12 +31,12 @@ const makeMockClient = (initialRules, options = {}) => {
 
   const getEvents = async () => {
     await delay(50);
-    return deepClone(mockEvents);
+    return { events: deepClone(mockEvents) };
   };
 
   const getActions = async () => {
     await delay(60);
-    return deepClone(mockActionsCatalog);
+    return { actions: deepClone(mockActionsCatalog) };
   };
 
   const getOperators = async () => {
@@ -47,7 +47,12 @@ const makeMockClient = (initialRules, options = {}) => {
   const create = async (payload) => {
     await delay(100);
     const now = '2026-01-15T12:00:00.000Z';
-    const created = { ...deepClone(payload), id: 'rule-story-created', created_at: now, updated_at: now };
+    const created = {
+      ...deepClone(payload),
+      id: 'rule-story-created',
+      created_at: now,
+      updated_at: now
+    };
     rulesState = [created, ...rulesState];
     return deepClone(created);
   };
@@ -129,11 +134,12 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
     [mode]
   );
   const client = React.useMemo(
-    () => makeMockClient(initialRules ?? mockRules, {
-      tags: initialTags ?? mockOperationTags,
-      delay: mode === 'loading' ? 30000 : undefined,
-      error: mode === 'error'
-    }),
+    () =>
+      makeMockClient(initialRules ?? mockRules, {
+        tags: initialTags ?? mockOperationTags,
+        delay: mode === 'loading' ? 30000 : undefined,
+        error: mode === 'error'
+      }),
     [initialRules, initialTags, mode]
   );
 
@@ -158,7 +164,7 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
   React.useEffect(() => {
     const originalFetch = globalThis.fetch;
     const mockFetch = async (input, init) => {
-      const url = typeof input === 'string' ? input : input?.url ?? '';
+      const url = typeof input === 'string' ? input : (input?.url ?? '');
       if (url.includes('/api/rules/templates/group-types')) {
         return {
           ok: true,
@@ -180,7 +186,9 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
       };
     };
     globalThis.fetch = mockFetch;
-    return () => { globalThis.fetch = originalFetch; };
+    return () => {
+      globalThis.fetch = originalFetch;
+    };
   }, []);
 
   const providerValue = React.useMemo(

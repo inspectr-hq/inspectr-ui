@@ -1,19 +1,19 @@
 # Staged migration and prototype validation
 
-Status: proposed sequence. Production implementation has not started.
+Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Production component migration (phases 3-6) has not started.
 
 Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's standard component library. shadcn components will be maintained as owned source under `src/components/ui/`, styled with Inspectr's semantic tokens. Protocol-specific viewers and the trace timeline compose this foundation. The primitive base and compatible dependency versions remain implementation decisions; the move to shadcn/ui is confirmed.
 
 ## Phase gates
 
-| Phase | Work | Result and exit gate |
-| --- | --- | --- |
-| 1 | Current UI audit, three visual directions, component architecture | User selects the direction; an isolated interactive prototype is compared with that visual target and reviewed before production work |
-| 2 | Revalidate and extend existing Storybook and Playwright baselines | A reproducible manifest of stable screen/component states and meaningful interaction checks |
-| 3 | Replace Tremor with shadcn/ui components and shadcn-based chart adapters | shadcn/ui is the shared foundation; no Tremor dependency, imports or required styles remain; behavior and APIs preserved on Tailwind 3 |
-| 4 | Upgrade Tailwind to v4 | Equivalent appearance and behavior on the new pipeline; supported browser and packaged consumer checks pass |
-| 5 | Implement the agreed design system | Theme tokens, typography, spacing, variants, editor themes and accessibility states accepted in Storybook |
-| 6 | Redesign Inspectr screens incrementally | Cohesive workflows with reviewed screenshots and passing functional regression checks |
+| Phase | Work | Status | Result and exit gate |
+| --- | --- | --- | --- |
+| 1 | UI audit, visual directions, architecture and prototype | Direction established; final variant review remains | Selected direction and representative workflows reviewed |
+| 2 | Storybook, component and browser baselines | Complete locally; CI configured, hosted run pending push | Reproducible visual and functional regression gate |
+| 3 | Replace Tremor with shadcn/ui and chart adapters | Not started in production | No Tremor dependency/imports/styles; behavior and APIs preserved on Tailwind 3 |
+| 4 | Upgrade Tailwind to v4 | Not started | Equivalent visuals/behavior, browser support and packaged consumers verified |
+| 5 | Implement the approved design system | Prototype proven; production pending | Tokens, typography, spacing, variants and accessibility accepted in Storybook |
+| 6 | Redesign screens incrementally | Prototype only; production pending | Cohesive workflows, reviewed screenshots and passing regressions |
 
 Keep each gate separately reviewable. Do not combine the CSS engine upgrade, dependency replacement, new token values and page composition changes into a single unreviewable diff.
 
@@ -79,7 +79,9 @@ Fix visible discrepancies, recapture and compare again. Report deviations explic
 
 ## Phase 2: regression protection already has a foundation
 
-The checkout already includes Storybook 10.6.7 declarations, deterministic HTTP/webhook/MCP/trace/rule/analytics fixtures, screen states, and Playwright capture/compare/interaction scripts. Existing PLAN.md records previous successful runs. This audit did not rerun those checks, so those records are context rather than fresh verification.
+Verified, 2026-11-27: `npm run regression` passes 44 Node tests, 33 Vitest/Testing Library component contracts, the package build, both Storybook builds, 114 visual comparisons, the existing production workflows and nine migration interaction scenarios. The offline adapter uses real installed Monaco assets. Fixed viewport captures and explicit JSON token readiness avoid chart/editor capture races. CI runs the gate and uploads evidence. See [commands, coverage and baseline review rules](../../../tests/visual/README.md). The first hosted CI run awaits a user push; no production components or styles were changed.
+
+At the initial design audit, the checkout already included Storybook 10.6.7, HTTP/webhook/MCP/trace/rule/analytics fixtures, screen states and Playwright scripts. Those historical records were context; the verification above is the new phase 2 evidence.
 
 Start by freezing a baseline at the actual implementation starting commit, using the existing scripts and clock. Reuse existing coverage before adding new tooling. The visual README still warns that some stories use live API calls; reconcile that warning against the current fixture-backed stories so the manifest is explicit rather than relying on either document alone.
 
