@@ -136,7 +136,7 @@ export default function InspectrEmbeddedApp({
   if (visibleModules.length === 0) {
     return (
       <div className={classNames('inspectr-embedded-root', className)} style={style}>
-        <div className="rounded border border-[var(--inspectr-border-subtle)] bg-[var(--inspectr-surface-muted)] px-4 py-3 text-sm text-[var(--inspectr-text-secondary)]">
+        <div className="rounded-sm border border-[var(--inspectr-border-subtle)] bg-[var(--inspectr-surface-muted)] px-4 py-3 text-sm text-[var(--inspectr-text-secondary)]">
           No embedded modules are enabled.
         </div>
       </div>
@@ -178,7 +178,7 @@ export default function InspectrEmbeddedApp({
               role="tab"
               aria-selected={selectedModule === moduleKey}
               data-active={selectedModule === moduleKey ? 'true' : 'false'}
-              className="inspectr-embedded-tab rounded px-3 py-1.5 text-sm"
+              className="inspectr-embedded-tab rounded-sm px-3 py-1.5 text-sm"
             >
               {MODULE_LABELS[moduleKey] || moduleKey}
             </button>

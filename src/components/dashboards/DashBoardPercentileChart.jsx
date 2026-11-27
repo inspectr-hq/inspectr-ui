@@ -17,7 +17,7 @@ function TogglePill({ active, label, onClick }) {
       type="button"
       onClick={onClick}
       className={[
-        'px-2 py-1 text-xs rounded border',
+        'px-2 py-1 text-xs rounded-sm border',
         active
           ? 'bg-inspectr-brand text-inspectr-brand-inverted dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted border-transparent'
           : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-600'

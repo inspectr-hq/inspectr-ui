@@ -20,7 +20,7 @@ const DialogJwt = ({ open, onClose, decoded }) => {
       <div className="relative bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 p-6 z-10 flex flex-col max-h-[94vh] overflow-hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            <div className="flex-shrink-0 bg-blue-100 rounded-full p-2">
+            <div className="shrink-0 bg-blue-100 rounded-full p-2">
               <svg className="w-6 h-6" viewBox="0 0 48 48">
                 <polygon
                   fill="#546e7a"
@@ -71,7 +71,7 @@ const DialogJwt = ({ open, onClose, decoded }) => {
           </div>
           <button
             onClick={onClose}
-            className="text-gray-600 hover:text-gray-800 focus:outline-none cursor-pointer"
+            className="text-gray-600 hover:text-gray-800 focus:outline-hidden cursor-pointer"
             aria-label="Close"
           >
             &times;
@@ -82,7 +82,7 @@ const DialogJwt = ({ open, onClose, decoded }) => {
             <CopyButton textToCopy={jwtText} />
           </div>
           <div className="flex h-full flex-col">
-            <pre className="bg-gray-100 p-2 rounded text-xs text-gray-700 overflow-x-auto overflow-y-auto max-h-[70vh]">
+            <pre className="bg-gray-100 p-2 rounded-sm text-xs text-gray-700 overflow-x-auto overflow-y-auto max-h-[70vh]">
               {jwtText}
             </pre>
             {decoded && (
@@ -103,7 +103,7 @@ const DialogJwt = ({ open, onClose, decoded }) => {
         <div className="mt-4 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 text-sm"
+            className="px-4 py-2 bg-gray-200 rounded-sm hover:bg-gray-300 text-sm"
           >
             Close
           </button>

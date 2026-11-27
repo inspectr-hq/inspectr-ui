@@ -111,7 +111,7 @@ export default function SettingsGuard() {
                     }}
                     disabled={saving || loading}
                     className={cx(
-                      'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2',
+                      'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2',
                       authEnabled
                         ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand'
                         : 'bg-gray-200 dark:bg-gray-700',
@@ -147,7 +147,7 @@ export default function SettingsGuard() {
                 </div>
               </ListItem>
               <ListItem className="py-3 flex justify-between items-start">
-                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong w-40 flex-shrink-0">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong w-40 shrink-0">
                   inspectr-auth-token
                 </span>
                 <div className="flex flex-col items-end space-y-1">
@@ -161,7 +161,7 @@ export default function SettingsGuard() {
                     <button
                       type="button"
                       onClick={handleRenewToken}
-                      className="px-2 py-0.5 rounded bg-inspectr-brand text-white hover:bg-inspectr-brand-emphasis text-xs"
+                      className="px-2 py-0.5 rounded-sm bg-inspectr-brand text-white hover:bg-inspectr-brand-emphasis text-xs"
                     >
                       Renew
                     </button>

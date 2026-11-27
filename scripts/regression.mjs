@@ -53,6 +53,14 @@ await mkdir(output, { recursive: true });
 try {
   await run('Node and production component contracts', 'npm', ['run', 'test:all']);
   await run('Packaged library', 'npm', ['run', 'build']);
+  await run(
+    'Packed ESM, UMD and CSS consumers',
+    process.execPath,
+    ['tests/packaged-consumer.mjs'],
+    {
+      env: { ...process.env, REGRESSION_OUTPUT: output }
+    }
+  );
   await run('Candidate Storybook', 'npm', ['run', 'build-storybook']);
   if (externalReference < 0) {
     const archive = path.join(temporary, 'reference.tar');

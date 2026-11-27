@@ -194,7 +194,7 @@ export default function DialogConnectorForm({
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
+              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-xs focus:border-inspectr-brand focus:outline-hidden focus:ring-1 focus:ring-inspectr-brand"
               placeholder="Custom Connector"
             />
           </div>
@@ -211,7 +211,7 @@ export default function DialogConnectorForm({
               value={serverUrl}
               onChange={(event) => setServerUrl(event.target.value)}
               disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
+              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-xs focus:border-inspectr-brand focus:outline-hidden focus:ring-1 focus:ring-inspectr-brand"
               placeholder="http://localhost:3100"
             />
           </div>
@@ -227,7 +227,7 @@ export default function DialogConnectorForm({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
+              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-xs focus:border-inspectr-brand focus:outline-hidden focus:ring-1 focus:ring-inspectr-brand"
               placeholder="A custom connector for integrating with Inspectr Rules."
             />
           </div>
@@ -238,7 +238,7 @@ export default function DialogConnectorForm({
               checked={Boolean(enabled)}
               onChange={(event) => setEnabled(event.target.checked)}
               disabled={saving}
-              className="h-5 w-5 rounded border-gray-300 text-inspectr-brand focus:ring-inspectr-brand"
+              className="h-5 w-5 rounded-sm border-gray-300 text-inspectr-brand focus:ring-inspectr-brand"
             />
             <label htmlFor="connector-enabled" className="text-sm font-medium text-gray-700">
               Enabled
@@ -275,7 +275,7 @@ export default function DialogConnectorForm({
                         value={authHeaderName}
                         onChange={(event) => setAuthHeaderName(event.target.value)}
                         disabled={saving}
-                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
+                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-xs focus:border-inspectr-brand focus:outline-hidden focus:ring-1 focus:ring-inspectr-brand"
                         placeholder="Authorization"
                       />
                     </div>
@@ -292,7 +292,7 @@ export default function DialogConnectorForm({
                         value={authBearerToken}
                         onChange={(event) => setAuthBearerToken(event.target.value)}
                         disabled={saving}
-                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
+                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-xs focus:border-inspectr-brand focus:outline-hidden focus:ring-1 focus:ring-inspectr-brand"
                         placeholder="Bearer Token"
                       />
                     </div>
@@ -321,7 +321,7 @@ export default function DialogConnectorForm({
                           onChange={(event) => updateHeaderPair(index, 'key', event.target.value)}
                           placeholder="Header name"
                           disabled={saving}
-                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
+                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-xs focus:border-inspectr-brand focus:outline-hidden focus:ring-1 focus:ring-inspectr-brand"
                         />
                         <input
                           type="text"
@@ -329,7 +329,7 @@ export default function DialogConnectorForm({
                           onChange={(event) => updateHeaderPair(index, 'value', event.target.value)}
                           placeholder="Header value"
                           disabled={saving}
-                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
+                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-xs focus:border-inspectr-brand focus:outline-hidden focus:ring-1 focus:ring-inspectr-brand"
                         />
                         <button
                           type="button"

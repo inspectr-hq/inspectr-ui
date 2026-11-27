@@ -15,7 +15,7 @@ const BarList = React.forwardRef(
               <div
                 data-tone={item.color || undefined}
                 className={cn(
-                  'ui-ranked-bar flex h-8 items-center rounded',
+                  'ui-ranked-bar flex h-8 items-center rounded-sm',
                   item.color && 'ui-ranked-bar-tone'
                 )}
                 style={{

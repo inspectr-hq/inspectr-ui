@@ -390,7 +390,7 @@ const RequestDetail = ({
       aria-expanded={!isCollapsed}
       aria-controls={contentId}
       aria-label={isCollapsed ? 'Expand request details' : 'Collapse request details'}
-      className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
+      className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -453,7 +453,7 @@ const RequestDetail = ({
   );
 
   return (
-    <div className="mb-4 p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded shadow dark:shadow-dark-inspectr-shadow relative [container-type:inline-size] [container-name:requestdetail] ">
+    <div className="mb-4 p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded-sm shadow-sm dark:shadow-dark-inspectr-shadow relative [container-type:inline-size] [container-name:requestdetail] ">
       {isCollapsed ? (
         <div className="flex items-center justify-between gap-3">
           {requestLine}
@@ -477,11 +477,11 @@ const RequestDetail = ({
           </div>
         </div>
       )}
-      <div id={contentId} className="flex flex-col space-y-1">
+      <div id={contentId} className="flex flex-col gap-1">
         {!isCollapsed && <div className="mt-2">{requestLine}</div>}
         {!isCollapsed && (
           <>
-            <div className="mt-2 flex items-center text-gray-600 dark:text-dark-inspectr-content">
+            <div className="flex items-center text-gray-600 dark:text-dark-inspectr-content">
               <span onClick={handleCopyUrl} className="cursor-pointer">
                 {operation?.request?.url}
               </span>
@@ -512,7 +512,7 @@ const RequestDetail = ({
                   </Popover.Button>
                 </span>
                 <Popover.Panel className="absolute z-10 mt-2 w-72 -translate-x-1/2 transform px-4 sm:px-0">
-                  <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-white dark:bg-dark-inspectr-background p-3">
+                  <div className="rounded-lg shadow-lg ring-1 ring-black/5 bg-white dark:bg-dark-inspectr-background p-3">
                     <div className="text-sm font-semibold mb-2">Request Size</div>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>Total:</div>

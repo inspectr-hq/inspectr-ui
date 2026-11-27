@@ -49,14 +49,14 @@ export default function DialogImportOperations({ open, onClose }) {
         <div className="flex justify-end space-x-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-sm hover:bg-gray-300"
           >
             Cancel
           </button>
           <button
             onClick={handleImport}
             disabled={!file || importing}
-            className={`px-4 py-2 text-white rounded ${!file || importing ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}`}
+            className={`px-4 py-2 text-white rounded-sm ${!file || importing ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}`}
           >
             {importing ? 'Importing…' : 'Import'}
           </button>

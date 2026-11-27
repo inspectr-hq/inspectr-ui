@@ -28,7 +28,7 @@ const TooltipInfoButton = ({ label, tooltip }) => {
       <button
         type="button"
         aria-label={ariaLabel}
-        className="rounded-full p-1 text-gray-400 transition hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-inspectr-brand dark:text-gray-500 dark:hover:text-gray-300"
+        className="rounded-full p-1 text-gray-400 transition hover:text-gray-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-inspectr-brand dark:text-gray-500 dark:hover:text-gray-300"
       >
         <InfoIcon />
       </button>

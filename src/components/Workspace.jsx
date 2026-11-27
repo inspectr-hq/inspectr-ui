@@ -210,7 +210,7 @@ export function WorkspaceContent() {
         </div>
 
         {/* ——— Content Area ——— */}
-        <div className="flex-grow overflow-auto">
+        <div className="grow overflow-auto">
           {['insights', 'statistics', 'settings', 'usage', 'rules', 'traces'].includes(
             currentNav.slug
           ) ? (

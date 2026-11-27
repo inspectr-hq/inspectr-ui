@@ -121,7 +121,7 @@ export default function SettingsMcpInfo() {
                     onChange={handleTogglePublic}
                     disabled={saving || loading}
                     className={cx(
-                      'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2',
+                      'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2',
                       publicMcpEnabled
                         ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand'
                         : 'bg-gray-200 dark:bg-gray-700',

@@ -11,7 +11,7 @@ const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) 
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'relative flex w-full min-w-[10rem] items-center truncate rounded-lg border border-input bg-background py-2 pl-3 pr-8 text-left text-sm text-secondary-foreground shadow-inspectr-input outline-none transition-colors hover:bg-surface-muted focus:border-primary-subtle focus:ring-2 focus:ring-ring disabled:bg-muted disabled:text-muted-foreground [&>span:first-child]:block [&>span:first-child]:w-[90%] [&>span:first-child]:truncate',
+      'relative flex w-full min-w-[10rem] items-center truncate rounded-lg border border-input bg-background py-2 pl-3 pr-8 text-left text-sm text-secondary-foreground shadow-inspectr-input outline-hidden transition-colors hover:bg-surface-muted focus:border-primary-subtle focus:ring-2 focus:ring-ring disabled:bg-muted disabled:text-muted-foreground [&>span:first-child]:block [&>span:first-child]:w-[90%] [&>span:first-child]:truncate',
       className
     )}
     {...props}
@@ -56,7 +56,7 @@ const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => 
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-default select-none items-center py-2 pl-3 pr-8 text-sm text-muted-foreground outline-none data-[highlighted]:bg-muted data-[state=checked]:text-secondary-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex cursor-default select-none items-center py-2 pl-3 pr-8 text-sm text-muted-foreground outline-hidden data-[highlighted]:bg-muted data-[state=checked]:text-secondary-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className
     )}
     {...props}

@@ -117,8 +117,8 @@ const McpContent = ({ operation }) => {
   }, [hasStructuredContent, hasContentItems]);
 
   return (
-    <div className="space-y-2">
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+    <div className="flex flex-col gap-2">
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 mb-2">
             <h3 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
@@ -133,7 +133,7 @@ const McpContent = ({ operation }) => {
             <button
               type="button"
               onClick={() => toggleSection('mcp')}
-              // className="rounded p-1 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:hover:bg-dark-inspectr-background-subtle"
+              // className="rounded-sm p-1 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-slate-300 dark:hover:bg-dark-inspectr-background-subtle"
               aria-label={openSections.mcp ? 'Collapse MCP section' : 'Expand MCP section'}
             >
               <ChevronIcon open={openSections.mcp} />
@@ -142,7 +142,7 @@ const McpContent = ({ operation }) => {
         </div>
         {openSections.mcp ? (
           <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+            <div className="rounded-sm border border-slate-200 bg-white px-3 py-2 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
               <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
                 {mcp.category ?? 'Name'}
               </div>
@@ -150,7 +150,7 @@ const McpContent = ({ operation }) => {
                 <McpBadge method={mcp.method ?? ''}>{mcp.name ?? '—'}</McpBadge>
               </div>
             </div>
-            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+            <div className="rounded-sm border border-slate-200 bg-white px-3 py-2 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
               <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
                 Method
               </div>
@@ -158,7 +158,7 @@ const McpContent = ({ operation }) => {
                 <McpBadge method={mcp.method ?? ''}>{mcp.method ?? '—'}</McpBadge>
               </div>
             </div>
-            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+            <div className="rounded-sm border border-slate-200 bg-white px-3 py-2 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
               <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
                 Category
               </div>
@@ -186,31 +186,31 @@ const McpContent = ({ operation }) => {
           <McpOutputCard>
             {mcpResponse ? (
               view.type === 'toolsList' && view.tools?.length ? (
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                       Tools ({view.tools.length})
                     </h4>
                   </div>
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     {view.tools.map((tool) => (
                       <ToolCard key={tool.name} tool={tool} />
                     ))}
                   </div>
                 </div>
               ) : view.type === 'promptsList' && view.prompts ? (
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                     Prompts ({view.prompts.length})
                   </h4>
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     {view.prompts.map((prompt) => {
                       const args = prompt.arguments || [];
                       const requiredCount = args.filter((a) => a.required).length;
                       return (
                         <div
                           key={prompt.name}
-                          className="space-y-1 rounded border border-slate-200 bg-white p-3 text-sm shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
+                          className="flex flex-col gap-1 rounded-sm border border-slate-200 bg-white p-3 text-sm shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
@@ -229,7 +229,7 @@ const McpContent = ({ operation }) => {
                             </Badge>
                           </div>
                           {args.length ? (
-                            <div className="space-y-1">
+                            <div className="flex flex-col gap-1">
                               {args.map((arg) => (
                                 <div key={arg.name} className="flex items-start gap-2 text-xs">
                                   <span className="font-mono text-slate-700 dark:text-dark-inspectr-content-strong">
@@ -253,7 +253,7 @@ const McpContent = ({ operation }) => {
                   </div>
                 </div>
               ) : view.type === 'resourcesList' && view.resources ? (
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                     Resources ({view.resources.length})
                   </h4>
@@ -341,10 +341,10 @@ const McpContent = ({ operation }) => {
               defaultOpen={false}
               copyText={rawResponseJson}
               copyShowLabel={false}
-              className="rounded-inspectr-small border border-inspectr-border bg-white shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
+              className="rounded-inspectr-small border border-inspectr-border bg-white shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
               contentClassName="p-0"
             >
-              <pre className="max-h-100 overflow-auto whitespace-pre-wrap px-3 py-2 text-xs text-inspectr-content dark:text-dark-inspectr-content">
+              <pre className="overflow-auto whitespace-pre-wrap px-3 py-2 text-xs text-inspectr-content dark:text-dark-inspectr-content">
                 {rawResponseJson}
               </pre>
             </CollapsibleSection>

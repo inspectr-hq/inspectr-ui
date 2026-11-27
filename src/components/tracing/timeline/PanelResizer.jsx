@@ -10,7 +10,7 @@ export default function PanelResizer({ onMouseDown, onDoubleClick }) {
     >
       <button
         type="button"
-        className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-md border border-gray-300 bg-white/80 px-0 py-2 text-gray-600 shadow-sm backdrop-blur-sm transition hover:bg-white dark:border-dark-inspectr-border dark:bg-dark-inspectr-background/80 dark:text-dark-inspectr-content"
+        className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-md border border-gray-300 bg-white/80 px-0 py-2 text-gray-600 shadow-xs backdrop-blur-sm transition hover:bg-white dark:border-dark-inspectr-border dark:bg-dark-inspectr-background/80 dark:text-dark-inspectr-content"
         title="Drag to resize. Double-click to reset."
         aria-label="Resize panels"
         onMouseDown={(e) => {

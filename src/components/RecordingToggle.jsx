@@ -2,7 +2,7 @@ import React from 'react';
 import NotificationBadge from './NotificationBadge.jsx';
 
 export default function RecordingToggle({ isRecording, recordCount, disabled = false, onClick }) {
-  const buttonClass = `px-2 py-1 rounded text-xs flex items-center border border-green-500 ${
+  const buttonClass = `px-2 py-1 rounded-sm text-xs flex items-center border border-green-500 ${
     isRecording ? 'text-white bg-green-500' : 'text-green-500 hover:text-white hover:bg-green-500'
   }`;
 

@@ -443,7 +443,7 @@ const ResponseContent = ({ operation }) => {
                   <button
                     type="button"
                     onClick={() => setViewMode('source')}
-                    className={`px-2 py-1 text-xs rounded ${
+                    className={`px-2 py-1 text-xs rounded-sm ${
                       viewMode === 'source'
                         ? 'bg-blue-600 dark:bg-blue-700 text-white'
                         : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
@@ -455,7 +455,7 @@ const ResponseContent = ({ operation }) => {
                     <button
                       type="button"
                       onClick={() => setViewMode('events')}
-                      className={`px-2 py-1 text-xs rounded ${
+                      className={`px-2 py-1 text-xs rounded-sm ${
                         viewMode === 'events'
                           ? 'bg-blue-600 dark:bg-blue-700 text-white'
                           : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
@@ -467,7 +467,7 @@ const ResponseContent = ({ operation }) => {
                     <button
                       type="button"
                       onClick={() => setViewMode('preview')}
-                      className={`px-2 py-1 text-xs rounded ${
+                      className={`px-2 py-1 text-xs rounded-sm ${
                         viewMode === 'preview'
                           ? 'bg-blue-600 dark:bg-blue-700 text-white'
                           : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
@@ -480,7 +480,7 @@ const ResponseContent = ({ operation }) => {
                     <button
                       type="button"
                       onClick={() => setViewMode('json')}
-                      className={`px-2 py-1 text-xs rounded ${
+                      className={`px-2 py-1 text-xs rounded-sm ${
                         viewMode === 'json'
                           ? 'bg-blue-600 dark:bg-blue-700 text-white'
                           : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
@@ -495,7 +495,7 @@ const ResponseContent = ({ operation }) => {
                 <button
                   type="button"
                   onClick={handleDownloadResponse}
-                  className="px-2 py-1 text-xs rounded bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-600"
+                  className="px-2 py-1 text-xs rounded-sm bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-600"
                 >
                   Download
                 </button>
@@ -535,7 +535,7 @@ const ResponseContent = ({ operation }) => {
               />
             ) : isSseContent ? (
               isEmptySourcePayload ? (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
+                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                   No payload
                 </div>
               ) : (
@@ -557,7 +557,7 @@ const ResponseContent = ({ operation }) => {
                 />
               )
             ) : isEmptySourcePayload ? (
-              <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
+              <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : viewMode === 'preview' && isHTMLContent ? (
@@ -572,7 +572,7 @@ const ResponseContent = ({ operation }) => {
                   <img alt="Response Preview" src={imagePreviewSrc} className="max-w-none" />
                 </div>
               ) : (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
+                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                   Unable to render image preview
                 </div>
               )

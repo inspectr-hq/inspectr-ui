@@ -331,7 +331,7 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                           return (
                             <Card
                               key={prompt.name}
-                              className="space-y-1 rounded-inspectr-small border border-inspectr-border p-3 shadow-sm dark:border-dark-inspectr-border"
+                              className="space-y-1 rounded-inspectr-small border border-inspectr-border p-3 shadow-xs dark:border-dark-inspectr-border"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">

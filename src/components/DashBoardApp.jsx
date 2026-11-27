@@ -343,7 +343,7 @@ function ComparisonColumn({ label, tag, stats, intervalData, loading }) {
   const hasData = Boolean(stats);
 
   return (
-    <div className="rounded-inspectr-small border border-inspectr-border bg-inspectr-background p-4 shadow-sm dark:border-dark-inspectr-border dark:bg-gray-950">
+    <div className="rounded-inspectr-small border border-inspectr-border bg-inspectr-background p-4 shadow-xs dark:border-dark-inspectr-border dark:bg-gray-950">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
@@ -997,7 +997,7 @@ export default function DashBoardApp({ route }) {
               </Button>
               <button
                 type="button"
-                className="rounded bg-red-500 px-2 py-2 text-xs text-white"
+                className="rounded-sm bg-red-500 px-2 py-2 text-xs text-white"
                 onClick={() => setIsDialogOpen(true)}
               >
                 <span className="sr-only">Clear all operation stats</span>
@@ -1026,14 +1026,14 @@ export default function DashBoardApp({ route }) {
           ) : null}
 
           {showCustomDatePicker && (
-            <div className="absolute top-full right-0 z-10 mt-2 flex flex-wrap items-center gap-2 rounded bg-gray-50 p-3 shadow dark:bg-gray-800">
+            <div className="absolute top-full right-0 z-10 mt-2 flex flex-wrap items-center gap-2 rounded-sm bg-gray-50 p-3 shadow-sm dark:bg-gray-800">
               <div className="flex flex-col">
                 <label className="text-xs text-gray-500 dark:text-gray-400">Start Date</label>
                 <input
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex flex-col">
@@ -1042,7 +1042,7 @@ export default function DashBoardApp({ route }) {
                   type="time"
                   value={customStartTime}
                   onChange={(e) => setCustomStartTime(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex flex-col">
@@ -1051,7 +1051,7 @@ export default function DashBoardApp({ route }) {
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex flex-col">
@@ -1060,7 +1060,7 @@ export default function DashBoardApp({ route }) {
                   type="time"
                   value={customEndTime}
                   onChange={(e) => setCustomEndTime(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex items-end">

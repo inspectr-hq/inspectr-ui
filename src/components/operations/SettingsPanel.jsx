@@ -108,7 +108,7 @@ const SettingsPanel = () => {
                 placeholder="Enter API Endpoint..."
                 value={endpointInput}
                 onChange={(e) => setEndpointInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
               <button
                 onClick={handleSaveEndpoint}
@@ -128,7 +128,7 @@ const SettingsPanel = () => {
                 placeholder="Enter Channel..."
                 value={channelInput}
                 onChange={(e) => setChannelInput(e.target.value)}
-                className="w-full bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
               <button
                 onClick={handleRegister}
@@ -148,7 +148,7 @@ const SettingsPanel = () => {
                 placeholder="Enter Access Code..."
                 value={channelCodeInput}
                 onChange={(e) => setChannelCodeInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
             </div>
           </div>

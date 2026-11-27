@@ -60,8 +60,8 @@ const CopyButton = ({
   );
 
   return (
-    // <div className="flex items-center rounded px-2 font-sans text-xs text-token-text-secondary">
-    <span className="inline-flex items-center rounded font-sans text-xs font-normal leading-none tracking-normal text-token-text-secondary h-4">
+    // <div className="flex items-center rounded-sm px-2 font-sans text-xs text-token-text-secondary">
+    <span className="inline-flex items-center rounded-sm font-sans text-xs font-normal leading-none tracking-normal text-token-text-secondary h-4">
       <span data-state={copied ? 'copied' : 'closed'}>
         <button
           onClick={handleCopy}

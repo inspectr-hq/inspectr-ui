@@ -181,7 +181,7 @@ const SseFramesViewer = ({ frames, raw }) => {
                   <td className="border px-2 py-1">
                     {f.event ? (
                       <span
-                        className={`inline-flex items-center rounded px-2.5 py-0.5 font-mono text-xs font-medium ${badgeClasses(
+                        className={`inline-flex items-center rounded-sm px-2.5 py-0.5 font-mono text-xs font-medium ${badgeClasses(
                           f.event
                         )}`}
                       >
@@ -198,7 +198,7 @@ const SseFramesViewer = ({ frames, raw }) => {
                       </div>
                       {json && (
                         <button
-                          className="self-start shrink-0 px-2 py-1 text-xs rounded bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+                          className="self-start shrink-0 px-2 py-1 text-xs rounded-sm bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
                           title={isOpen ? 'Show raw data' : 'Show formatted JSON'}
                           aria-expanded={isOpen}
                           onClick={() => setShowJson((prev) => ({ ...prev, [key]: !prev[key] }))}

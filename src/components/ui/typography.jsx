@@ -20,7 +20,7 @@ Heading.displayName = 'Heading';
 const Metric = React.forwardRef(({ as: Component = 'p', className, ...props }, ref) => (
   <Component
     ref={ref}
-    className={cn('text-3xl font-semibold leading-9 text-foreground', className)}
+    className={cn('text-3xl font-semibold text-foreground', className)}
     {...props}
   />
 ));

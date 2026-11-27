@@ -235,7 +235,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
 
       {/* Tab Content */}
       <div
-        className="p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded-b shadow dark:shadow-dark-inspectr-shadow flex-1 min-h-0 overflow-y-auto"
+        className="p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded-b shadow-sm dark:shadow-dark-inspectr-shadow flex-1 min-h-0 overflow-y-auto"
         style={{
           ...(isLoaded ? fadeInStyle : hiddenStyle),
           maxHeight: contentMaxHeight

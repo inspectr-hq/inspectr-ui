@@ -100,7 +100,7 @@ try {
   await page.goto(
     `${baseUrl}/iframe.html?id=apps-workspace-workspace--large-operations-with-trace&viewMode=story`
   );
-  const workspaceOperations = page.locator('ul.overflow-y-auto.flex-grow').first();
+  const workspaceOperations = page.locator('ul.overflow-y-auto.grow').first();
   await expect(workspaceOperations.locator(':scope > li')).toHaveCount(101);
   await workspaceOperations.locator('li').filter({ hasText: '/v1/checkouts' }).first().click();
   const workspaceTraceLink = page.getByRole('link', { name: /View trace/ });

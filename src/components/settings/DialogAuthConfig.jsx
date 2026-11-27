@@ -68,7 +68,7 @@ export default function DialogAuthConfig({
               if (error) setError(null);
             }}
             disabled={loading}
-            className="mt-1 block w-full rounded-md shadow-sm border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+            className="mt-1 block w-full rounded-md shadow-xs border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
           />
         </div>
         <div className="mb-4">
@@ -85,21 +85,21 @@ export default function DialogAuthConfig({
             }}
             placeholder="24"
             disabled={loading}
-            className="mt-1 block w-full rounded-md shadow-sm border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+            className="mt-1 block w-full rounded-md shadow-xs border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
           />
         </div>
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         <div className="flex justify-end space-x-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-sm hover:bg-gray-300"
             disabled={loading}
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
-            className={`px-4 py-2 text-white rounded ${
+            className={`px-4 py-2 text-white rounded-sm ${
               loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
             }`}
             disabled={loading}

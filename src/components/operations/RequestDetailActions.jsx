@@ -2,12 +2,12 @@ import React from 'react';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 
 const ButtonBaseClasses =
-  'flex items-center space-x-2 border border-slate-600 dark:border-blue-500 text-slate-700 dark:text-white bg-slate-100 dark:bg-blue-600 rounded focus:outline-none cursor-pointer transition-transform duration-150 ease-in-out active:scale-95 hover:bg-slate-200 dark:hover:bg-blue-700 active:ring active:ring-slate-300 dark:active:ring-blue-400';
+  'flex items-center gap-2 border border-slate-600 dark:border-blue-500 text-slate-700 dark:text-white bg-slate-100 dark:bg-blue-600 rounded-sm focus:outline-hidden cursor-pointer transition-transform duration-150 ease-in-out active:scale-95 hover:bg-slate-200 dark:hover:bg-blue-700 active:ring-3 active:ring-slate-300 dark:active:ring-blue-400';
 const ButtonClasses = `${ButtonBaseClasses} px-2 py-1`;
 const SplitLeftClasses = `${ButtonBaseClasses} px-2 py-1 rounded-r-none border-r-0`;
 const SplitRightClasses = `${ButtonBaseClasses} px-1 py-1 rounded-l-none`;
 const TraceButtonClasses =
-  'flex items-center space-x-2 px-2 py-1 border border-purple-500 text-purple-600 dark:text-purple-200 bg-purple-50 dark:bg-purple-900/30 rounded focus:outline-none cursor-pointer transition-transform duration-150 ease-in-out active:scale-95 hover:bg-purple-100 dark:hover:bg-purple-800/50 active:ring active:ring-purple-200 dark:active:ring-purple-400';
+  'flex items-center gap-2 px-2 py-1 border border-purple-500 text-purple-600 dark:text-purple-200 bg-purple-50 dark:bg-purple-900/30 rounded-sm focus:outline-hidden cursor-pointer transition-transform duration-150 ease-in-out active:scale-95 hover:bg-purple-100 dark:hover:bg-purple-800/50 active:ring-3 active:ring-purple-200 dark:active:ring-purple-400';
 
 const CheckIcon = () => (
   <svg
@@ -190,7 +190,7 @@ export default function RequestDetailActions({
     : 'text-xs hidden [@container(min-width:520px)]:inline';
 
   return (
-    <div className="flex space-x-2">
+    <div className="flex gap-2">
       {hasTrace ? (
         <a
           href={traceHref || '#traces'}
@@ -221,7 +221,7 @@ export default function RequestDetailActions({
           <MenuButton className={SplitRightClasses} aria-label="Select copy action">
             <ChevronDownIcon />
           </MenuButton>
-          <MenuItems className="absolute right-0 top-full z-20 mt-1 w-48 rounded-lg border border-slate-200 bg-white p-1 text-sm text-slate-700 shadow-lg focus:outline-none dark:border-dark-inspectr-border dark:bg-dark-inspectr-background dark:text-dark-inspectr-content">
+          <MenuItems className="absolute right-0 top-full z-20 mt-1 w-48 rounded-lg border border-slate-200 bg-white p-1 text-sm text-slate-700 shadow-lg focus:outline-hidden dark:border-dark-inspectr-border dark:bg-dark-inspectr-background dark:text-dark-inspectr-content">
             <MenuItem>
               <button
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 data-[focus]:bg-slate-100 dark:data-[focus]:bg-dark-inspectr-background-subtle"
@@ -264,7 +264,7 @@ export default function RequestDetailActions({
             <MenuButton className={SplitRightClasses} aria-label="Select replay target">
               <ChevronDownIcon />
             </MenuButton>
-            <MenuItems className="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-white p-1 text-sm text-slate-700 shadow-lg focus:outline-none dark:border-dark-inspectr-border dark:bg-dark-inspectr-background dark:text-dark-inspectr-content">
+            <MenuItems className="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-white p-1 text-sm text-slate-700 shadow-lg focus:outline-hidden dark:border-dark-inspectr-border dark:bg-dark-inspectr-background dark:text-dark-inspectr-content">
               <MenuItem>
                 <button
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-right data-[focus]:bg-slate-100 dark:data-[focus]:bg-dark-inspectr-background-subtle"

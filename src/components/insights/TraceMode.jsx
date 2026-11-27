@@ -118,7 +118,7 @@ export default function TraceMode({
         type="button"
         onClick={() => setSelectedOperationId(operation.id)}
         className={classNames(
-          'w-full rounded-inspectr-small border px-3 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-dark-inspectr-border',
+          'w-full rounded-inspectr-small border px-3 py-3 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-dark-inspectr-border',
           isActiveOperation
             ? 'border-inspectr-brand bg-inspectr-brand-faint ring-0 dark:border-inspectr-brand'
             : 'border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-dark-inspectr-background-subtle'

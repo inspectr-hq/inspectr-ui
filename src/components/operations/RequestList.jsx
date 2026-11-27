@@ -118,10 +118,10 @@ const RequestList = ({
         <span className="font-bold text-xl text-inspectr-content-strong dark:text-dark-inspectr-content-strong [@container(max-width:360px)]:text-base [@container(max-width:310px)]:hidden">
           Requests ({operations.length} of {totalCount})
         </span>
-        <div className="space-x-2 relative">
+        <div className="relative [&>*+*]:ml-2">
           {/* Button to open the side panel */}
           <button
-            className={`relative px-3 py-1 rounded text-xs cursor-pointer ${filtersButtonClass}`}
+            className={`relative px-3 py-1 rounded-sm text-xs cursor-pointer ${filtersButtonClass}`}
             onClick={() => setIsSidePanelOpen(true)}
           >
             <svg
@@ -146,7 +146,7 @@ const RequestList = ({
           </button>
 
           <button
-            className={`px-3 py-1 bg-teal-500 text-white rounded text-xs ${
+            className={`px-3 py-1 bg-teal-500 text-white rounded-sm text-xs ${
               isSyncing ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer'
             }`}
             onClick={syncOperations}
@@ -169,7 +169,7 @@ const RequestList = ({
           </button>
           {allowDeleteActions ? (
             <button
-              className="px-3 py-1 bg-red-500 text-white rounded text-xs cursor-pointer"
+              className="px-3 py-1 bg-red-500 text-white rounded-sm text-xs cursor-pointer"
               onClick={() => setIsDialogOpen(true)}
             >
               <svg
@@ -198,11 +198,11 @@ const RequestList = ({
       >
         <div className="w-16 text-center">Status</div>
         <div className="w-20 text-center">Method</div>
-        <div className="flex-grow text-left flex items-center">
+        <div className="grow text-left flex items-center">
           <span>Path</span>
           <button
             type="button"
-            className={`ml-2 p-1 rounded transition-colors cursor-pointer ${
+            className={`ml-2 p-1 rounded-sm transition-colors cursor-pointer ${
               showQueryParams
                 ? 'text-blue-700 bg-blue-100 hover:bg-blue-200 dark:text-blue-400 dark:bg-blue-900/30 dark:hover:bg-blue-900/50'
                 : 'text-gray-500 hover:bg-gray-300 dark:text-gray-400 dark:hover:bg-gray-700'
@@ -224,7 +224,7 @@ const RequestList = ({
       </div>
 
       <ul
-        className="overflow-y-auto flex-grow"
+        className="overflow-y-auto grow"
         style={{ maxHeight: 'calc(100vh - 40px - 100px - 49px - 64px)' }}
       >
         {loading ? (

@@ -73,7 +73,7 @@ const RequestListItem = ({
           {operation?.method || operation?.request?.method || 'GET'}
         </div>
         <div
-          className="flex-grow truncate text-left text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
+          className="grow truncate text-left text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
           title={fullPath}
         >
           {basePath ? (

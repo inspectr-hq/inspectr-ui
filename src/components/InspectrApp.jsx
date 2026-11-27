@@ -169,8 +169,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
     { throttle: 100 }
   );
   const isOperationsLoading = operationQuery === null;
-  const { results: operations = [], totalCount = 0, error: operationsError } =
-    operationQuery || {};
+  const { results: operations = [], totalCount = 0, error: operationsError } = operationQuery || {};
 
   const tagOptions =
     useLiveQuery(() => eventDB.getAllTagOptions(), [eventDB], [], { throttle: 300 }) || [];
@@ -413,7 +412,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
       className="flex flex-col h-screen bg-white dark:bg-dark-inspectr-background"
       style={{ maxHeight: 'calc(100vh - 64px)' }}
     >
-      <div className="flex flex-grow">
+      <div className="flex grow">
         {/* Left Panel */}
         <div className="overflow-y-auto" style={{ width: `${leftPanelWidth}%` }}>
           <RequestList
@@ -456,7 +455,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
         >
           <button
             type="button"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center px-0 py-2 rounded-md border border-gray-300 bg-white/80 backdrop-blur-sm shadow-sm cursor-col-resize dark:border-dark-inspectr-border dark:bg-dark-inspectr-background/80"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center px-0 py-2 rounded-md border border-gray-300 bg-white/80 backdrop-blur-sm shadow-xs cursor-col-resize dark:border-dark-inspectr-border dark:bg-dark-inspectr-background/80"
             title="Drag to resize. Double-click to reset."
             aria-label="Resize panels"
             onMouseDown={(e) => {

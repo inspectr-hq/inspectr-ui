@@ -56,7 +56,7 @@ const MetaContent = ({ operation }) => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {guardHeaders.length > 0 && (
         <div ref={guardSectionRef}>
           <button className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong">

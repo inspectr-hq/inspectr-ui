@@ -164,7 +164,7 @@ const RequestContent = ({ operation }) => {
               {isJWT(row.value) && (
                 <button
                   onClick={() => handleDecodeJWT(row.value)}
-                  className="ml-2 p-1 text-blue-500 dark:text-blue-400 text-xs border border-slate-600 dark:border-slate-500 rounded cursor-pointer"
+                  className="ml-2 p-1 text-blue-500 dark:text-blue-400 text-xs border border-slate-600 dark:border-slate-500 rounded-sm cursor-pointer"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 48 48">
                     <polygon

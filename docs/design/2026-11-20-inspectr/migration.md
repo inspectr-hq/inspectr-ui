@@ -1,6 +1,6 @@
 # Staged migration and prototype validation
 
-Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Phase 3 is complete locally: owned shadcn/Radix components and direct Recharts compositions replace Tremor. The final regression gate passes all 13 checks, including 114 unchanged visual comparisons and all browser workflows. Phases 4-6 remain pending; the hosted CI run awaits a push.
+Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Phase 3 is complete locally: owned shadcn/Radix components and direct Recharts compositions replace Tremor. Phase 4 is complete locally: Tailwind 4.3.5, shadcn tooling metadata and compatibility utilities pass all 14 regression checks, including 114 unchanged visual comparisons. Phases 5/6 remain pending. The hosted CI run awaits a push.
 
 Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's standard component library. shadcn components will be maintained as owned source under `src/components/ui/`, styled with Inspectr's semantic tokens. Protocol-specific viewers and the trace timeline compose this foundation. The primitive base and compatible dependency versions remain implementation decisions; the move to shadcn/ui is confirmed.
 
@@ -11,7 +11,7 @@ Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's
 | 1 | UI audit, visual directions, architecture and prototype | Direction established; final variant review remains | Selected direction and representative workflows reviewed |
 | 2 | Storybook, component and browser baselines | Complete locally; CI configured, hosted run pending push | Reproducible visual and functional regression gate |
 | 3 | Replace Tremor with shadcn/ui and chart adapters | Complete locally; regression gate passed | No Tremor dependency/imports/styles; behavior and APIs preserved on Tailwind 3 |
-| 4 | Upgrade Tailwind to v4 | Not started | Equivalent visuals/behavior, browser support and packaged consumers verified |
+| 4 | Upgrade Tailwind to v4 | In progress | Equivalent visuals/behavior, browser support and packaged consumers verified |
 | 5 | Implement the approved design system | Prototype proven; production pending | Tokens, typography, spacing, variants and accessibility accepted in Storybook |
 | 6 | Redesign screens incrementally | Prototype only; production pending | Cohesive workflows, reviewed screenshots and passing regressions |
 
@@ -116,7 +116,7 @@ Suggested checkpoints: `refactor(ui): establish shadcn component foundation`, th
 
 ## Phase 4: Tailwind v4
 
-The repository currently uses Tailwind 3.4.19 with Tremor theme extensions and wide dynamic-color safelists. PLAN.md records a previous v4 rollback involving Tremor styling, including removed opacity utilities. Treat that as a known migration risk, not a reason to repeat the combined upgrade.
+The repository migrated from Tailwind 3.4.19 to Tailwind 4.3.5 with CSS-first theme/source configuration and the official Vite integration. `@tailwindcss/forms` remains supported; obsolete PostCSS wiring and the JavaScript Tailwind configuration were removed.
 
 Once Tremor is removed, migrate the existing global CSS and Vite pipeline deliberately. Select one supported Tailwind v4 build integration, remove obsolete PostCSS wiring only after confirming it is unused, map theme utilities with CSS variables, replace dynamic class construction with explicit variant maps or explicit v4 source inclusions, and review renamed/removed utilities, border/ring defaults and Preflight changes.
 
@@ -124,7 +124,7 @@ Tailwind v4 has a newer browser floor; check the official upgrade guide against 
 
 Test generated library CSS, host-page Preflight interactions, source detection and bundled dependency styles. Keep `@inspectr/ui/style.css` and existing package exports working. Global CSS resets must not unexpectedly restyle a consumer's page. Use a clean external consumer fixture in addition to Storybook.
 
-Exit: phase 2's accepted visuals and behaviors remain equivalent on v4, packaged ESM/UMD consumers work, CSS exports resolve, and the browser-support decision is documented.
+Exit: phase 2's accepted visuals and behaviors remain equivalent on v4, packaged ESM/UMD consumers work, CSS exports resolve, and the browser-support decision is documented. Completed locally with 114/114 visual comparisons and all three browser workflow suites passing.
 
 Suggested checkpoint: `build: migrate styling to Tailwind v4`.
 
@@ -133,6 +133,10 @@ Suggested checkpoint: `build: migrate styling to Tailwind v4`.
 Build the selected typography, semantic token values, light/dark palettes, spacing and component variants inside the existing CSS entry. Preserve compatibility with the seven supported embedded tokens and add derived defaults for the expanded system.
 
 Create Storybook foundation and state specimens: action hierarchy, text roles, surfaces, contrast pairs, status and method labels, fields, overlays, focus, disabled/pending/error states, long labels, portal theming and code syntax. Validate fonts actually load and do not depend on a consumer's installed font.
+
+Payload viewer requirements, added 2026-11-27: establish a shared viewer composition for JSON, XML and raw text, with shadcn controls and Inspectr code tokens. Evaluate the official [Code Block](https://ui.shadcn.com/docs/components/base/code-block) for its display surface, toolbar, copy and wrapping affordances. It does not document structural node folding or inline find, so adoption must retain a capable viewer engine. Production currently uses Monaco in request/response, trace and SSE viewers; the prototype's `CodeSurface` is a visual representation, not a feature-complete replacement. Prefer retaining Monaco behind the shared viewer unless an evaluated alternative meets the same requirements. Match the existing Radix foundation when adopting components; a link to Base UI documentation does not imply changing the project's primitive base.
+
+The viewer must support independently folding JSON objects/arrays and XML elements, fold/unfold all, and inline search with highlighted matches, a match count, previous/next navigation and keyboard shortcuts scoped to the focused viewer. Searching must reveal matches within folded regions. Preserve expansion/search state across sibling section toggles, reset appropriately when the selected operation or payload changes, and keep copy actions faithful to the selected raw or formatted representation. Include deep nesting, large payloads, invalid JSON/XML, SSE frames and embedded themes in Storybook and interaction review. XML folding capability must be demonstrated explicitly rather than inferred from syntax highlighting.
 
 Do not recolor each feature independently. Feature-specific colors must derive from semantic roles. Prototype microinteractions can guide the implementation, but their motion must respect reduced motion and must not steal focus during live updates.
 
@@ -148,6 +152,10 @@ Suggested checkpoint: `feat(ui): establish Inspectr design tokens and components
 4. Rules overview and editor, preserving trigger/operator/action schemas and history application.
 5. Mock, connector, authentication, expose and MCP settings.
 6. Insights, Statistics and Usage, preserving meaningful comparisons and data semantics.
+
+Apply the shared payload viewer from phase 5 across request/response, MCP input/output, SSE frame detail and trace inspection. These surfaces must retain node folding and inline find; do not replace them with a static highlighted block that drops inspection capabilities. Review the interaction prototype before broad rollout.
+
+Schedule the Recharts upgrade from the deliberately pinned `2.15.4` as a separate dependency checkpoint alongside the analytics work in step 6. Select a supported target using the official migration guidance at implementation time, confirm React 18 and package-consumer compatibility, then review chart adapters, tooltips, legends, callbacks, sizing and accessibility. Validate charts and interactions in light/dark modes and narrow layouts before accepting visual changes. Keep this upgrade independently reviewable from typography and screen-composition changes.
 
 Use a per-screen adapter or temporary feature gate if needed for side-by-side validation. Preserve hash routes, provider/client contracts, namespace-scoped storage, SSE catch-up guarantees and API capability gates. Do not add a new state library or rewrite transport behavior to achieve visual changes.
 

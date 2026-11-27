@@ -84,7 +84,7 @@ export default function TagFilterDropdown({
         aria-expanded={isOpen}
         aria-labelledby={buttonLabelId}
         className={cx(
-          'inline-flex items-center gap-2 rounded-inspectr-small border border-inspectr-border bg-inspectr-background px-3 py-2 text-sm font-medium text-inspectr-content-strong shadow-inspectr-input transition focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand/60 min-h-[42px]',
+          'inline-flex items-center gap-2 rounded-inspectr-small border border-inspectr-border bg-inspectr-background px-3 py-2 text-sm font-medium text-inspectr-content-strong shadow-inspectr-input transition focus:z-10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand/60 min-h-[42px]',
           fullWidth ? 'w-full justify-start' : '',
           'hover:bg-inspectr-background-subtle disabled:cursor-not-allowed disabled:opacity-70',
           'dark:border-dark-inspectr-border dark:bg-gray-950 dark:text-dark-inspectr-content-strong dark:shadow-dark-inspectr-input dark:hover:bg-gray-950/60'
@@ -108,7 +108,7 @@ export default function TagFilterDropdown({
           aria-orientation="vertical"
           aria-labelledby={buttonLabelId}
           className={cx(
-            'absolute z-50 mt-2 w-64 rounded-md border border-inspectr-border bg-inspectr-background p-2 shadow-xl shadow-black/[2.5%] focus:outline-none dark:border-dark-inspectr-border dark:bg-gray-950',
+            'absolute z-50 mt-2 w-64 rounded-md border border-inspectr-border bg-inspectr-background p-2 shadow-xl shadow-black/[2.5%] focus:outline-hidden dark:border-dark-inspectr-border dark:bg-gray-950',
             fullWidth ? 'left-0 right-auto origin-top-left' : 'right-0 origin-top-right'
           )}
         >
@@ -122,8 +122,8 @@ export default function TagFilterDropdown({
               aria-checked={!hasSelection}
               onClick={() => handleSelect(null)}
               className={cx(
-                'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition',
-                'text-gray-500 hover:bg-inspectr-background-subtle focus:outline-none focus-visible:bg-inspectr-background-subtle dark:text-gray-400 dark:hover:bg-dark-inspectr-background dark:focus-visible:bg-dark-inspectr-background',
+                'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm transition',
+                'text-gray-500 hover:bg-inspectr-background-subtle focus:outline-hidden focus-visible:bg-inspectr-background-subtle dark:text-gray-400 dark:hover:bg-dark-inspectr-background dark:focus-visible:bg-dark-inspectr-background',
                 !hasSelection
                   ? 'font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong'
                   : ''
@@ -157,8 +157,8 @@ export default function TagFilterDropdown({
                     aria-checked={isSelected}
                     onClick={() => handleSelect(tag)}
                     className={cx(
-                      'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition',
-                      'text-inspectr-content-strong hover:bg-inspectr-background-subtle focus:outline-none focus-visible:bg-inspectr-background-subtle dark:text-dark-inspectr-content-strong dark:hover:bg-dark-inspectr-background dark:focus-visible:bg-dark-inspectr-background',
+                      'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm transition',
+                      'text-inspectr-content-strong hover:bg-inspectr-background-subtle focus:outline-hidden focus-visible:bg-inspectr-background-subtle dark:text-dark-inspectr-content-strong dark:hover:bg-dark-inspectr-background dark:focus-visible:bg-dark-inspectr-background',
                       isSelected ? 'font-semibold' : ''
                     )}
                   >

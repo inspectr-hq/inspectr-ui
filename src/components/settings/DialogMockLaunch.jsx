@@ -81,14 +81,14 @@ export default function DialogMockLaunch() {
             <p className="mb-2 text-sm text-gray-700">
               Inspectr lets you serve a mock API based on an OpenAPI spec.
             </p>
-            <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded">
+            <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-sm">
               <p className="text-sm font-medium text-yellow-800">
                 Inspectr is currently running in <strong>proxy</strong> mode.
               </p>
               <p className="mt-2 text-sm text-yellow-800">
                 To switch to mock mode, restart Inspectr with:
               </p>
-              <pre className="mt-2 p-2 bg-gray-100 text-xs rounded overflow-auto">
+              <pre className="mt-2 p-2 bg-gray-100 text-xs rounded-sm overflow-auto">
                 npx @inspectr/inspectr --mock-backend="{url}"
               </pre>
               <CopyButton textToCopy={`npx @inspectr/inspectr --mock-backend=${url}`} />
@@ -100,7 +100,7 @@ export default function DialogMockLaunch() {
             <div className="flex justify-end">
               <button
                 onClick={handleClose}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-sm hover:bg-gray-300"
               >
                 Cancel
               </button>
@@ -132,7 +132,7 @@ export default function DialogMockLaunch() {
                 placeholder="https://example.com/openapi.yaml"
                 disabled={loading}
                 className={
-                  `mt-1 block w-full rounded-md shadow-sm sm:text-sm ` +
+                  `mt-1 block w-full rounded-md shadow-xs sm:text-sm ` +
                   (error
                     ? 'border-red-500 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500'
                     : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500')
@@ -144,14 +144,14 @@ export default function DialogMockLaunch() {
             <div className="flex justify-end space-x-3">
               <button
                 onClick={handleClose}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-sm hover:bg-gray-300"
                 disabled={loading}
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
-                className={`px-4 py-2 text-white rounded ${
+                className={`px-4 py-2 text-white rounded-sm ${
                   loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700'
                 }`}
                 disabled={loading}

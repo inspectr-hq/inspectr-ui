@@ -15,7 +15,7 @@ export default function TagPill({ tag, showRemove = false, onRemove, removeLabel
     <button
       type="button"
       onClick={handleRemove}
-      className="inline-flex size-4 -mr-1.5 p-0.5 items-center justify-center rounded-full text-[11px] font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none dark:text-red-300 dark:hover:bg-red-950"
+      className="inline-flex size-4 -mr-1.5 p-0.5 items-center justify-center rounded-full text-[11px] font-semibold text-red-700 transition hover:bg-red-50 focus:outline-hidden dark:text-red-300 dark:hover:bg-red-950"
       aria-label={`${removeLabel} ${normalized.display}`.trim()}
       title={`${removeLabel} ${normalized.display}`.trim()}
     >

@@ -85,7 +85,7 @@ const RulesBuilderPanel = ({
   return (
     <form
       id={formId}
-      className="space-y-6 rounded-lg border border-gray-200 bg-gray-50 p-4 shadow-sm dark:border-gray-800 dark:bg-[#090E1A]/60 sm:p-6"
+      className="space-y-6 rounded-lg border border-gray-200 bg-gray-50 p-4 shadow-xs dark:border-gray-800 dark:bg-[#090E1A]/60 sm:p-6"
       onSubmit={onSubmit}
     >
       <div className="flex items-center justify-between">
@@ -114,7 +114,7 @@ const RulesBuilderPanel = ({
         value={form.name}
         onChange={(event) => onFieldChange('name', event.target.value)}
         placeholder="E.g. Min. Transaction Amount USD"
-        className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+        className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
       />
 
       <div className="space-y-2">
@@ -130,7 +130,7 @@ const RulesBuilderPanel = ({
           value={form.description}
           onChange={(event) => onFieldChange('description', event.target.value)}
           placeholder="Optional summary for this automation rule"
-          className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+          className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
         />
       </div>
 
@@ -146,7 +146,7 @@ const RulesBuilderPanel = ({
             id="rule-event"
             value={form.event}
             onChange={(event) => onFieldChange('event', event.target.value)}
-            className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+            className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
           >
             {events.length === 0 && <option value="">No events available</option>}
             {events.map((item) => (
@@ -173,7 +173,7 @@ const RulesBuilderPanel = ({
             type="number"
             value={form.priority}
             onChange={(event) => onFieldChange('priority', event.target.value)}
-            className="block w-full max-w-[7rem] rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+            className="block w-full max-w-[7rem] rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
           />
         </div>
         <div className="space-y-2 sm:justify-self-end">
@@ -184,7 +184,7 @@ const RulesBuilderPanel = ({
               type="checkbox"
               checked={form.active}
               onChange={(event) => onFieldChange('active', event.target.checked)}
-              className="size-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-900"
+              className="size-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-900"
             />
             <label htmlFor="rule-active" className="text-sm text-gray-700 dark:text-gray-200">
               Rule is active
@@ -193,7 +193,7 @@ const RulesBuilderPanel = ({
         </div>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-[#090E1A]">
+      <div className="rounded-lg border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-[#090E1A]">
         <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
           <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-50">Rule Flow</h4>
           <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
@@ -244,7 +244,7 @@ const RulesBuilderPanel = ({
                 id="builder-event"
                 value={form.event}
                 onChange={(event) => onFieldChange('event', event.target.value)}
-                className="mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+                className="mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-[#090E1A] dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
               >
                 {events.map((item) => (
                   <option key={item.type} value={item.type}>
@@ -269,7 +269,7 @@ const RulesBuilderPanel = ({
                   id="expression-type"
                   value={form.expressionType}
                   onChange={(event) => onFieldChange('expressionType', event.target.value)}
-                  className="rounded-md border border-gray-300 bg-white px-3 py-2 text-xs text-gray-700 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+                  className="rounded-md border border-gray-300 bg-white px-3 py-2 text-xs text-gray-700 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
                 >
                   {aggregatorOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -290,7 +290,7 @@ const RulesBuilderPanel = ({
               return (
                 <div
                   key={index}
-                  className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+                  className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900"
                 >
                   <div className="flex items-start gap-4 px-4 py-4">
                     <div className="flex flex-col items-center gap-2">
@@ -361,7 +361,7 @@ const RulesBuilderPanel = ({
                                 onConditionChange(index, 'valueType', event.target.value)
                               }
                               disabled={!valueRequired}
-                              className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+                              className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
                             >
                               {valueTypeOptions.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -432,7 +432,7 @@ const RulesBuilderPanel = ({
               <button
                 type="button"
                 onClick={onAddAction}
-                className="inline-flex items-center gap-2 rounded-md border border-transparent bg-blue-500 px-3 py-2 text-xs font-medium text-white transition hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-500"
+                className="inline-flex items-center gap-2 rounded-md border border-transparent bg-blue-500 px-3 py-2 text-xs font-medium text-white transition hover:bg-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-500"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -461,7 +461,7 @@ const RulesBuilderPanel = ({
               };
               const isImpacted = !matchedDefinition && Boolean(action.type);
               const cardClassName = [
-                'overflow-hidden rounded-lg border bg-white shadow-sm dark:bg-gray-900',
+                'overflow-hidden rounded-lg border bg-white shadow-xs dark:bg-gray-900',
                 isImpacted
                   ? 'border-amber-300 dark:border-amber-500/40'
                   : 'border-gray-200 dark:border-gray-800'
@@ -507,7 +507,7 @@ const RulesBuilderPanel = ({
                           <select
                             value={action.type}
                             onChange={(event) => onActionTypeChange(action.id, event.target.value)}
-                            className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
+                            className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"
                           >
                             {actionsCatalog.length === 0 && (
                               <option value="">No actions available</option>
@@ -566,7 +566,7 @@ const RulesBuilderPanel = ({
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            className="mt-0.5 size-4 flex-shrink-0"
+                            className="mt-0.5 size-4 shrink-0"
                             aria-hidden="true"
                           >
                             <path d="M10.29 3.86 1.82 18a1 1 0 0 0 .86 1.5h18.64a1 1 0 0 0 .86-1.5L13.71 3.86a1 1 0 0 0-1.72 0Z" />
@@ -767,7 +767,7 @@ const RulesBuilderPanel = ({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-blue-500 dark:hover:bg-blue-400"
+            className="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-blue-500 dark:hover:bg-blue-400"
           >
             {saving ? 'Saving…' : isEditing ? 'Update Rule' : 'Save Rule'}
           </button>

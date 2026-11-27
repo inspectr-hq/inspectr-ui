@@ -166,11 +166,11 @@ export default function SettingsExpose() {
                 checked={form.enabled}
                 onChange={(value) => setForm((prev) => ({ ...prev, enabled: value }))}
                 disabled={saving || loading || !canSave}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${form.enabled ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand' : 'bg-gray-200 dark:bg-gray-700'}`}
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 ${form.enabled ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand' : 'bg-gray-200 dark:bg-gray-700'}`}
               >
                 <span className="sr-only">Toggle expose</span>
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition duration-200 ease-in-out ${
                     form.enabled ? 'translate-x-4' : 'translate-x-0'
                   }`}
                 />
@@ -186,7 +186,7 @@ export default function SettingsExpose() {
                 onChange={(e) => setForm((prev) => ({ ...prev, channel: e.target.value }))}
                 disabled={saving || loading || !canSave}
                 placeholder="hello-world"
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
             </div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-4">
@@ -199,7 +199,7 @@ export default function SettingsExpose() {
                 onChange={(e) => setForm((prev) => ({ ...prev, channel_code: e.target.value }))}
                 disabled={saving || loading || !canSave}
                 placeholder="12345ABC"
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
             </div>
           </div>
@@ -214,7 +214,7 @@ export default function SettingsExpose() {
                 })
               }
               disabled={!canSave || saving || !isDirty}
-              className="px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
+              className="px-4 py-2 rounded-sm border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
             >
               Cancel
             </button>
@@ -222,7 +222,7 @@ export default function SettingsExpose() {
               type="button"
               onClick={handleSave}
               disabled={!canSave || saving || !isDirty}
-              className={`px-4 py-2 rounded text-white ${
+              className={`px-4 py-2 rounded-sm text-white ${
                 saving
                   ? 'bg-gray-400'
                   : persistedEnabled

@@ -29,7 +29,7 @@ export default function TraceGroupRow({
     <div
       key={group.id}
       className={cn(
-        'rounded-inspectr-small border border-transparent bg-white/60 shadow-sm transition dark:bg-dark-inspectr-background',
+        'rounded-inspectr-small border border-transparent bg-white/60 shadow-xs transition dark:bg-dark-inspectr-background',
         isGroupSelected
           ? 'border-inspectr-brand shadow-inspectr-card dark:border-inspectr-brand'
           : 'hover:border-slate-200 hover:shadow-inspectr-card dark:hover:border-slate-700'
@@ -38,7 +38,7 @@ export default function TraceGroupRow({
       <button
         type="button"
         onClick={() => onToggle(group.id)}
-        className="flex w-full items-center gap-3 px-3 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+        className="flex w-full items-center gap-3 px-3 py-2 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
       >
         <div
           className={classNames(

@@ -34,7 +34,7 @@ export default function TraceOperationRow({
       type="button"
       onClick={onSelect}
       className={classNames(
-        'flex w-full items-center gap-3 rounded-inspectr-small px-0 py-1.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        'flex w-full items-center gap-3 rounded-inspectr-small px-0 py-1.5 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2',
         isSelected
           ? 'bg-inspectr-brand-faint text-inspectr-content-strong ring-0 dark:bg-inspectr-brand-faint/40'
           : 'hover:bg-slate-100 dark:hover:bg-dark-inspectr-background-subtle'

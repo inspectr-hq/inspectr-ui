@@ -147,7 +147,7 @@ export default function DashBoardBarChart({ title = 'Traffic Volume', data, valu
   ];
 
   return (
-    <Card className="mt-4 h-120 rounded-inspectr-small p-2">
+    <Card className="mt-4 rounded-inspectr-small p-2">
       <h3 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
         {title}
       </h3>
@@ -158,7 +158,7 @@ export default function DashBoardBarChart({ title = 'Traffic Volume', data, valu
             className="rounded-inspectr-small border border-inspectr-border px-3 py-2 text-left dark:border-dark-inspectr-border"
           >
             <div className="flex items-center space-x-1.5">
-              <span className={classNames(tab.color, 'size-2.5 rounded-sm')} aria-hidden="true" />
+              <span className={classNames(tab.color, 'size-2.5 rounded-xs')} aria-hidden="true" />
               <p className="text-inspectr-label text-inspectr-content dark:text-dark-inspectr-content">
                 {tab.name}
               </p>

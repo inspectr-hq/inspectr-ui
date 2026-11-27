@@ -396,7 +396,7 @@ export default function TimelineMode({ operations }) {
                         setCustomStartDate(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                     <input
                       type="time"
@@ -405,7 +405,7 @@ export default function TimelineMode({ operations }) {
                         setCustomStartTime(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                   </div>
                 </div>
@@ -419,7 +419,7 @@ export default function TimelineMode({ operations }) {
                         setCustomEndDate(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                     <input
                       type="time"
@@ -428,21 +428,21 @@ export default function TimelineMode({ operations }) {
                         setCustomEndTime(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                   </div>
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    className="rounded border border-inspectr-border px-2 py-1 text-xs font-medium text-inspectr-content hover:bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
+                    className="rounded-sm border border-inspectr-border px-2 py-1 text-xs font-medium text-inspectr-content hover:bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
                     onClick={() => setShowCustomPicker(false)}
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
-                    className="rounded bg-inspectr-brand px-3 py-1 text-xs font-medium text-white hover:bg-inspectr-brand-emphasis"
+                    className="rounded-sm bg-inspectr-brand px-3 py-1 text-xs font-medium text-white hover:bg-inspectr-brand-emphasis"
                     onClick={handleApplyCustomRange}
                   >
                     Apply range
@@ -465,7 +465,7 @@ export default function TimelineMode({ operations }) {
           <label className="flex items-center gap-2 text-xs font-medium text-inspectr-content dark:text-dark-inspectr-content">
             <input
               type="checkbox"
-              className="size-4 rounded border-inspectr-border text-inspectr-brand focus:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+              className="size-4 rounded-sm border-inspectr-border text-inspectr-brand focus:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
               checked={groupByTags}
               disabled={!canGroupByTags}
               onChange={(event) => setGroupByTags(event.target.checked)}
@@ -623,7 +623,7 @@ export default function TimelineMode({ operations }) {
                                   ))}
                               </div>
                               <div
-                                className={`absolute inset-y-1 z-10 flex items-center overflow-hidden rounded ${colorClass} text-[10px] font-semibold uppercase tracking-wide text-white shadow-sm`}
+                                className={`absolute inset-y-1 z-10 flex items-center overflow-hidden rounded-sm ${colorClass} text-[10px] font-semibold uppercase tracking-wide text-white shadow-xs`}
                                 style={{ left: `${left}%`, width: widthValue, transform }}
                                 title={tooltip}
                               >

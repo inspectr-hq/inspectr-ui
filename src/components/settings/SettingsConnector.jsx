@@ -119,7 +119,7 @@ const ActionsList = ({ actions }) => {
       {actions.map((action) => (
         <div
           key={action?.type || action?.label}
-          className="rounded border border-inspectr-border p-3"
+          className="rounded-sm border border-inspectr-border p-3"
         >
           <p className="text-sm font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {action?.label || action?.type || 'Action'}
@@ -189,7 +189,7 @@ const ExpandableSection = ({ title, defaultOpen = false, children }) => (
   <Disclosure defaultOpen={defaultOpen}>
     {({ open }) => (
       <div className="rounded-lg border border-inspectr-border bg-white dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
-        <Disclosure.Button className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold bg-gray-100 text-inspectr-content-strong transition hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:text-dark-inspectr-content-strong dark:hover:bg-dark-inspectr-background-muted">
+        <Disclosure.Button className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold bg-gray-100 text-inspectr-content-strong transition hover:bg-gray-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:text-dark-inspectr-content-strong dark:hover:bg-dark-inspectr-background-muted">
           <span>{title}</span>
           <ChevronIcon open={open} />
         </Disclosure.Button>
@@ -518,7 +518,7 @@ export default function SettingsConnector() {
                 return (
                   <div
                     key={id}
-                    className="rounded-lg border border-inspectr-border bg-white p-4 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background"
+                    className="rounded-lg border border-inspectr-border bg-white p-4 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background"
                   >
                     <div className="grid gap-3 sm:grid-cols-2">
                       {/* Left column (row 1): name + description */}
@@ -616,7 +616,7 @@ export default function SettingsConnector() {
                               onChange={() => handleToggleEnabled(connector)}
                               disabled={isBusy}
                               className={cx(
-                                'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
+                                'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
                                 record.enabled
                                   ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand'
                                   : 'bg-gray-200 dark:bg-gray-700'

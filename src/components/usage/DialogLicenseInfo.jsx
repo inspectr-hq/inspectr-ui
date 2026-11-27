@@ -104,7 +104,7 @@ export default function DialogLicenseInfo({ open, onClose, license, onRefresh })
 
         {/* Summary */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+          <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-xs uppercase text-gray-500">Status</p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-50 flex items-center">
               <span className={`inline-block w-2 h-2 rounded-full mr-2 ${statusDot}`} />
@@ -114,38 +114,38 @@ export default function DialogLicenseInfo({ open, onClose, license, onRefresh })
               )}
             </p>
           </div>
-          <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+          <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-xs uppercase text-gray-500">Plan</p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-50">{summaryPlan}</p>
           </div>
-          <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+          <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-xs uppercase text-gray-500">Issued By</p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-50">{issuedBy || '—'}</p>
           </div>
-          <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+          <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-xs uppercase text-gray-500">License Key</p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-50">{subject || '—'}</p>
           </div>
-          <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+          <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-xs uppercase text-gray-500">Last Updated</p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
               {fmtIso(updatedAt) || '—'}
             </p>
           </div>
-          <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+          <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-xs uppercase text-gray-500">Starts</p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
               {fmtIso(startsAt) || '—'}
             </p>
           </div>
-          <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+          <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-xs uppercase text-gray-500">Expires</p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
               {fmtIso(expiresAt) || '—'}
             </p>
           </div>
           {graceUntil && (
-            <div className="rounded border border-gray-200 dark:border-gray-800 p-3">
+            <div className="rounded-sm border border-gray-200 dark:border-gray-800 p-3">
               <p className="text-xs uppercase text-gray-500">Grace Until</p>
               <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
                 {fmtIso(graceUntil)}
@@ -165,7 +165,10 @@ export default function DialogLicenseInfo({ open, onClose, license, onRefresh })
               const title = name.toUpperCase();
               const usage = usageFeatures?.[name] || {};
               return (
-                <div key={name} className="rounded border border-gray-200 dark:border-gray-800 p-3">
+                <div
+                  key={name}
+                  className="rounded-sm border border-gray-200 dark:border-gray-800 p-3"
+                >
                   <p className="text-xs uppercase text-gray-500 mb-1">{title}</p>
                   <div className="text-xs text-gray-700 dark:text-gray-300 space-y-1">
                     {'effective_enabled' in info && (
@@ -202,7 +205,7 @@ export default function DialogLicenseInfo({ open, onClose, license, onRefresh })
         </div>
 
         {/* Refresh */}
-        <div className="mt-2 rounded border border-gray-200 dark:border-gray-800 p-3">
+        <div className="mt-2 rounded-sm border border-gray-200 dark:border-gray-800 p-3">
           <p className="text-sm font-semibold text-gray-900 dark:text-gray-50">Refresh License</p>
           <p className="mt-1 text-xs text-gray-500">
             Enter a license key to update the license details.
@@ -213,13 +216,13 @@ export default function DialogLicenseInfo({ open, onClose, license, onRefresh })
               value={key}
               onChange={(e) => setKey(e.target.value)}
               placeholder="INSPECTR-..."
-              className="flex-1 rounded border border-gray-300 dark:border-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 rounded-sm border border-gray-300 dark:border-gray-800 px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               disabled={loading}
             />
             <button
               type="button"
               onClick={handleRefresh}
-              className={`px-4 py-2 text-white rounded ${
+              className={`px-4 py-2 text-white rounded-sm ${
                 loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
               }`}
               disabled={loading}

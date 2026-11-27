@@ -167,17 +167,17 @@ export default function RuleApplyHistoryDialog({
     return (
       <li
         key={idx}
-        className="rounded border border-gray-200 bg-white p-3 text-xs dark:border-gray-800 dark:bg-gray-900"
+        className="rounded-sm border border-gray-200 bg-white p-3 text-xs dark:border-gray-800 dark:bg-gray-900"
       >
         <div className="flex flex-wrap items-center gap-2">
           {method && (
-            <span className="inline-flex items-center rounded bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+            <span className="inline-flex items-center rounded-sm bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
               {method}
             </span>
           )}
           {path && <span className="truncate text-gray-800 dark:text-gray-200">{path}</span>}
           {status != null && (
-            <span className="ml-auto inline-flex items-center rounded bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+            <span className="ml-auto inline-flex items-center rounded-sm bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
               {String(status)}
             </span>
           )}
@@ -245,7 +245,7 @@ export default function RuleApplyHistoryDialog({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                    className="rounded-sm border border-gray-300 px-2 py-1 text-xs font-medium text-gray-600 transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                   >
                     Clear filters
                   </button>
@@ -253,7 +253,7 @@ export default function RuleApplyHistoryDialog({
                 <button
                   type="button"
                   onClick={() => setAreFiltersVisible((prev) => !prev)}
-                  className="rounded border border-transparent bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                  className="rounded-sm border border-transparent bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                 >
                   {areFiltersVisible ? 'Hide filters' : 'Show filters'}
                 </button>
@@ -269,7 +269,7 @@ export default function RuleApplyHistoryDialog({
                     name="since"
                     value={filters.since}
                     onChange={handleChange}
-                    className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                    className="mt-1 w-full rounded-sm border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
                   />
                 </label>
                 <label className="text-xs text-gray-700 dark:text-gray-300">
@@ -279,7 +279,7 @@ export default function RuleApplyHistoryDialog({
                     name="until"
                     value={filters.until}
                     onChange={handleChange}
-                    className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                    className="mt-1 w-full rounded-sm border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
                   />
                 </label>
                 <div className="text-xs text-gray-700 dark:text-gray-300">
@@ -314,7 +314,7 @@ export default function RuleApplyHistoryDialog({
                     placeholder="/api/users"
                     value={filters.path}
                     onChange={handleChange}
-                    className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                    className="mt-1 w-full rounded-sm border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
                   />
                 </label>
                 <label className="text-xs text-gray-700 dark:text-gray-300">
@@ -325,7 +325,7 @@ export default function RuleApplyHistoryDialog({
                     placeholder="api.example.com"
                     value={filters.host}
                     onChange={handleChange}
-                    className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                    className="mt-1 w-full rounded-sm border border-gray-300 bg-white p-2 text-sm dark:border-gray-700 dark:bg-gray-900"
                   />
                 </label>
                 <div className="text-xs text-gray-700 dark:text-gray-300">
@@ -355,7 +355,7 @@ export default function RuleApplyHistoryDialog({
           </div>
 
           {isApplyResult && !applying && !error && (
-            <div className="mt-3 rounded border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">
+            <div className="mt-3 rounded-sm border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">
               Rule applied to historical operations. Review the results below.
             </div>
           )}
@@ -375,7 +375,7 @@ export default function RuleApplyHistoryDialog({
               type="button"
               onClick={() => onApply(buildPayload())}
               disabled={applying}
-              className="inline-flex items-center rounded-md border border-transparent bg-blue-500 px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-blue-600 dark:hover:bg-blue-500"
+              className="inline-flex items-center rounded-md border border-transparent bg-blue-500 px-3 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               {applying ? 'Applying…' : 'Apply now'}
             </button>
@@ -397,7 +397,7 @@ export default function RuleApplyHistoryDialog({
                 {previewStats.map((stat) => (
                   <div
                     key={stat.key}
-                    className="flex items-center justify-between rounded border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900"
+                    className="flex items-center justify-between rounded-sm border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900"
                   >
                     <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
                       {stat.label}

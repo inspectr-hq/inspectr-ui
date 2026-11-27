@@ -70,7 +70,7 @@ export default function DashBoardDonutChart({
   }
 
   return (
-    <Card className="mt-4 h-120 rounded-inspectr-small p-2">
+    <Card className="mt-4 rounded-inspectr-small p-2">
       <h3 className="text-inspectr-default font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
         {title}
       </h3>
@@ -93,7 +93,7 @@ export default function DashBoardDonutChart({
           <ul role="list" className="space-y-3">
             {transformedData.map((item) => (
               <li key={item.name} className="flex space-x-3">
-                <span className={classNames(item.borderColor, 'w-1 shrink-0 rounded')} />
+                <span className={classNames(item.borderColor, 'w-1 shrink-0 rounded-sm')} />
                 <div>
                   <p className="text-inspectr-default font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     {formatter(item.amount)} <span className="font-normal">({item.share})</span>

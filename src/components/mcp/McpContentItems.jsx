@@ -43,7 +43,7 @@ const ContentItem = ({ item, index }) => {
   switch (item?.type) {
     case 'text':
       return (
-        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
           <div className="flex items-center justify-between">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
               {keyLabel} · Text
@@ -57,7 +57,7 @@ const ContentItem = ({ item, index }) => {
       );
     case 'image':
       return (
-        <div className="space-y-2 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+        <div className="space-y-2 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
           <div className="flex items-center justify-between">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
               {keyLabel} · Image
@@ -75,7 +75,7 @@ const ContentItem = ({ item, index }) => {
             <img
               src={dataUri(item.mimeType, item.data)}
               alt={item.description || 'MCP image content'}
-              className="max-h-64 w-auto rounded"
+              className="max-h-64 w-auto rounded-sm"
             />
           ) : (
             <div className="text-sm text-slate-600 dark:text-dark-inspectr-content">
@@ -86,7 +86,7 @@ const ContentItem = ({ item, index }) => {
       );
     case 'audio':
       return (
-        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
           <div className="flex items-center justify-between">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
               {keyLabel} · Audio
@@ -114,7 +114,7 @@ const ContentItem = ({ item, index }) => {
       );
     case 'resource_link':
       return (
-        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
           <div className="flex items-center justify-between">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
               {keyLabel} · Resource link
@@ -144,7 +144,7 @@ const ContentItem = ({ item, index }) => {
     case 'resource': {
       const resource = item.resource || item;
       return (
-        <div className="space-y-2 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+        <div className="space-y-2 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
           <div className="flex items-center justify-between">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
               {keyLabel} · Resource

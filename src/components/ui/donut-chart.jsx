@@ -74,7 +74,7 @@ const DonutChart = React.forwardRef(
             stroke=""
             strokeLinejoin="round"
             className={cn(
-              'stroke-background outline-none',
+              'stroke-background outline-hidden',
               onValueChange ? 'cursor-pointer' : 'cursor-default'
             )}
             dataKey={category}

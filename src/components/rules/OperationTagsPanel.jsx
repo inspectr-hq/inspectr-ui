@@ -112,7 +112,7 @@ export default function OperationTagsPanel({ onTagsUpdate }) {
   };
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <section className="rounded-lg border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 px-4 py-4 dark:border-gray-800">
         <div>
           <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
@@ -128,7 +128,7 @@ export default function OperationTagsPanel({ onTagsUpdate }) {
             onClick={refreshTags}
             title="Refresh tags"
             disabled={isRefreshing || loading}
-            className="inline-flex items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-70 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900"
+            className="inline-flex items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 shadow-xs transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-70 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900"
           >
             {isRefreshing ? 'Refreshing…' : 'Refresh'}
           </button>

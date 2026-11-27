@@ -97,7 +97,7 @@ const TraceTimelineFilterPanel = ({
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-600 dark:text-dark-inspectr-content hover:text-gray-800 dark:hover:text-dark-inspectr-content-strong focus:outline-none cursor-pointer border rounded px-1"
+            className="text-gray-600 dark:text-dark-inspectr-content hover:text-gray-800 dark:hover:text-dark-inspectr-content-strong focus:outline-hidden cursor-pointer border rounded-sm px-1"
             aria-label="Close"
           >
             &times;
@@ -245,7 +245,7 @@ const TraceTimelineFilterPanel = ({
                         onChange={(e) =>
                           setFilters((prev) => ({ ...prev, tokenMin: e.target.value }))
                         }
-                        className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                       <input
                         type="number"
@@ -254,7 +254,7 @@ const TraceTimelineFilterPanel = ({
                         onChange={(e) =>
                           setFilters((prev) => ({ ...prev, tokenMax: e.target.value }))
                         }
-                        className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                     </div>
                   </div>
@@ -312,7 +312,7 @@ const TraceTimelineFilterPanel = ({
                     placeholder="e.g. /mcp"
                     value={filters.path || ''}
                     onChange={(e) => setFilters((prev) => ({ ...prev, path: e.target.value }))}
-                    className="block w-full border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="block w-full border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   />
                 </div>
               </div>
@@ -368,7 +368,7 @@ const TraceTimelineFilterPanel = ({
                       onChange={(e) =>
                         setFilters((prev) => ({ ...prev, durationMin: e.target.value }))
                       }
-                      className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                     <input
                       type="number"
@@ -377,7 +377,7 @@ const TraceTimelineFilterPanel = ({
                       onChange={(e) =>
                         setFilters((prev) => ({ ...prev, durationMax: e.target.value }))
                       }
-                      className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
                 </div>

@@ -22,7 +22,7 @@ const McpInputCard = ({ title = 'Input', validation, children }) => {
           </div>
         ) : null
       }
-      className="rounded-inspectr-small border border-inspectr-border bg-white shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
+      className="rounded-inspectr-small border border-inspectr-border bg-white shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
       withBorderTop={false}
     >
       {open ? (

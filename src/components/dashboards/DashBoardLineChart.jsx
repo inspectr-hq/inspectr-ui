@@ -33,7 +33,7 @@ export default function DashBoardLineChart({
   const formatWithUnit = (number) => valueFormatter(number, metricUnit);
 
   return (
-    <Card className="mt-4 h-120 rounded-inspectr-small p-2">
+    <Card className="mt-4 rounded-inspectr-small p-2">
       <h3 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
         {title}
       </h3>

@@ -1032,7 +1032,7 @@ function TableModeContent({ operations }) {
                             setCustomStartDate(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                         <input
                           type="time"
@@ -1041,7 +1041,7 @@ function TableModeContent({ operations }) {
                             setCustomStartTime(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                       </div>
                     </div>
@@ -1055,7 +1055,7 @@ function TableModeContent({ operations }) {
                             setCustomEndDate(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                         <input
                           type="time"
@@ -1064,7 +1064,7 @@ function TableModeContent({ operations }) {
                             setCustomEndTime(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
+                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                       </div>
                     </div>
@@ -1078,14 +1078,14 @@ function TableModeContent({ operations }) {
                           setShowCustomPicker(false);
                           setRangeError('');
                         }}
-                        className="rounded border border-inspectr-border px-2 py-1 text-xs text-inspectr-content hover:bg-gray-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
+                        className="rounded-sm border border-inspectr-border px-2 py-1 text-xs text-inspectr-content hover:bg-gray-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={handleApplyCustomRange}
-                        className="rounded bg-inspectr-brand px-3 py-1 text-xs font-semibold text-inspectr-brand-inverted hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:hover:bg-dark-inspectr-brand-emphasis"
+                        className="rounded-sm bg-inspectr-brand px-3 py-1 text-xs font-semibold text-inspectr-brand-inverted hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:hover:bg-dark-inspectr-brand-emphasis"
                       >
                         Apply
                       </button>
@@ -1106,15 +1106,15 @@ function TableModeContent({ operations }) {
           </div>
         </div>
         {!hasValidRange ? (
-          <div className="mt-6 rounded border border-dashed border-rose-500/60 bg-rose-50 py-6 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
+          <div className="mt-6 rounded-sm border border-dashed border-rose-500/60 bg-rose-50 py-6 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
             Adjust the date range to view request trends.
           </div>
         ) : chartState.loading ? (
-          <div className="mt-8 rounded border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
+          <div className="mt-8 rounded-sm border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
             Loading chart data…
           </div>
         ) : chartState.error ? (
-          <div className="mt-8 rounded border border-dashed border-rose-500/60 bg-rose-50 py-12 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
+          <div className="mt-8 rounded-sm border border-dashed border-rose-500/60 bg-rose-50 py-12 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
             {chartState.error}
           </div>
         ) : barChartData.length > 0 ? (
@@ -1129,7 +1129,7 @@ function TableModeContent({ operations }) {
             valueFormatter={(value) => value.toLocaleString()}
           />
         ) : (
-          <div className="mt-8 rounded border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
+          <div className="mt-8 rounded-sm border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
             No data to visualize for the selected filters.
           </div>
         )}
@@ -1169,7 +1169,7 @@ function TableModeContent({ operations }) {
                         key={item.value}
                         type="button"
                         onClick={() => toggleFilter(group.key, item.value)}
-                        className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-sm transition ${
+                        className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm transition ${
                           isSelected
                             ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100'
                             : 'text-inspectr-content hover:bg-gray-100 dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted'
@@ -1218,7 +1218,7 @@ function TableModeContent({ operations }) {
             <div className="h-full min-h-0 overflow-x-auto">
               <div className="h-full min-h-0 overflow-y-auto">
                 <Table className="min-w-full">
-                  <TableHead className="sticky top-0 z-10 bg-white shadow-sm dark:bg-dark-inspectr-background">
+                  <TableHead className="sticky top-0 z-10 bg-white shadow-xs dark:bg-dark-inspectr-background">
                     <TableRow>
                       <TableHeaderCell>Timestamp</TableHeaderCell>
                       <TableHeaderCell>Status</TableHeaderCell>
@@ -1305,7 +1305,7 @@ function TableModeContent({ operations }) {
                   type="button"
                   onClick={() => setTablePage((prev) => Math.max(1, prev - 1))}
                   disabled={!canGoPrevious || tableLoading}
-                  className="rounded border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
+                  className="rounded-sm border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Previous
                 </button>
@@ -1318,7 +1318,7 @@ function TableModeContent({ operations }) {
                     })
                   }
                   disabled={!canGoNext || tableLoading}
-                  className="rounded border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
+                  className="rounded-sm border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Next
                 </button>
