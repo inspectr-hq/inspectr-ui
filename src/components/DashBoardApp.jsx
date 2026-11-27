@@ -3,14 +3,14 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Select,
   SelectItem,
-  Button,
-  TabGroup,
-  TabList,
-  Tab,
-  TabPanels,
-  TabPanel,
-  Card
-} from '@tremor/react';
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup
+} from './ui/select';
+import { Button } from './ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/tabs';
+import { Card } from './ui/card';
 import { useInspectr } from '../context/InspectrContext';
 
 import DashBoardKpi from './dashboards/DashBoardKpi.jsx';
@@ -316,8 +316,8 @@ function buildMcpSeriesData(buckets, limit = 5) {
 function McpTrendCard({ title, data, keys, highlightLabel, highlightValue }) {
   if (!Array.isArray(data) || data.length === 0 || !Array.isArray(keys) || keys.length === 0) {
     return (
-      <Card className="mt-4 rounded-tremor-small p-2">
-        <h3 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+      <Card className="mt-4 rounded-inspectr-small p-2">
+        <h3 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
           {title}
         </h3>
         <div className="p-6">
@@ -343,10 +343,10 @@ function ComparisonColumn({ label, tag, stats, intervalData, loading }) {
   const hasData = Boolean(stats);
 
   return (
-    <div className="rounded-tremor-small border border-tremor-border bg-tremor-background p-4 shadow-sm dark:border-dark-tremor-border dark:bg-gray-950">
+    <div className="rounded-inspectr-small border border-inspectr-border bg-inspectr-background p-4 shadow-sm dark:border-dark-inspectr-border dark:bg-gray-950">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {label}
           </p>
           <div className="mt-1">
@@ -913,7 +913,7 @@ export default function DashBoardApp({ route }) {
     <>
       <header>
         <div className="sm:flex sm:items-center sm:justify-between">
-          <h3 className="text-tremor-title font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h3 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Inspectr Statistics
           </h3>
           <div className="mt-2 text-sm text-gray-600 dark:text-gray-400 sm:mt-0">
@@ -923,14 +923,14 @@ export default function DashBoardApp({ route }) {
         </div>
       </header>
 
-      <TabGroup index={tabIndex} onIndexChange={handleTabChange}>
+      <Tabs value={String(tabIndex)} onValueChange={(value) => handleTabChange(Number(value))}>
         <div className="relative mt-4">
           <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <TabList className="w-auto">
-                <Tab>Overview</Tab>
-                <Tab>Compare</Tab>
-              </TabList>
+              <TabsList className="w-auto">
+                <TabsTrigger value="0">Overview</TabsTrigger>
+                <TabsTrigger value="1">Compare</TabsTrigger>
+              </TabsList>
               {viewMode === 'overview' ? (
                 <TagFilterDropdown
                   tags={availableTags}
@@ -977,17 +977,21 @@ export default function DashBoardApp({ route }) {
                 onSelect={handleDateRangeSelect}
                 onCustomClick={handleCustomDateClick}
               />
-              <Select
-                className="w-full sm:w-fit [&>button]:rounded-tremor-small"
-                enableClear={false}
-                value={group}
-                onValueChange={(value) => setGroup(value)}
-              >
-                <SelectItem value="hour">Hourly</SelectItem>
-                <SelectItem value="day">Daily</SelectItem>
-                <SelectItem value="week">Weekly</SelectItem>
-                <SelectItem value="month">Monthly</SelectItem>
-              </Select>
+              <div className="min-w-[10rem] text-sm w-full sm:w-fit [&>button]:rounded-inspectr-small">
+                <Select value={group} onValueChange={(value) => setGroup(value)}>
+                  <SelectTrigger aria-label="Statistics interval">
+                    <SelectValue placeholder="Select..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="hour">Hourly</SelectItem>
+                      <SelectItem value="day">Daily</SelectItem>
+                      <SelectItem value="week">Weekly</SelectItem>
+                      <SelectItem value="month">Monthly</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
               <Button onClick={handleRefresh} disabled={currentLoading}>
                 {currentLoading ? 'Loading' : 'Refresh'}
               </Button>
@@ -1029,7 +1033,7 @@ export default function DashBoardApp({ route }) {
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-tremor-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex flex-col">
@@ -1038,7 +1042,7 @@ export default function DashBoardApp({ route }) {
                   type="time"
                   value={customStartTime}
                   onChange={(e) => setCustomStartTime(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-tremor-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex flex-col">
@@ -1047,7 +1051,7 @@ export default function DashBoardApp({ route }) {
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-tremor-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex flex-col">
@@ -1056,7 +1060,7 @@ export default function DashBoardApp({ route }) {
                   type="time"
                   value={customEndTime}
                   onChange={(e) => setCustomEndTime(e.target.value)}
-                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-tremor-brand dark:border-gray-600 dark:bg-gray-700"
+                  className="rounded border px-2 py-1 focus:outline-none focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
                 />
               </div>
               <div className="flex items-end">
@@ -1068,8 +1072,8 @@ export default function DashBoardApp({ route }) {
           )}
         </div>
 
-        <TabPanels>
-          <TabPanel>
+        <div className="w-full">
+          <TabsContent value="0">
             {primaryError ? (
               <p className="mt-4 text-red-600 dark:text-red-400">Error: {primaryError}</p>
             ) : null}
@@ -1077,7 +1081,7 @@ export default function DashBoardApp({ route }) {
             {mcpLoading || mcpError || hasMcpUsage ? (
               <section className="mt-10">
                 <div className="flex items-center justify-between gap-3">
-                  <h4 className="text-tremor-title font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <h4 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     MCP Usage
                   </h4>
                   {mcpLoading ? (
@@ -1140,8 +1144,8 @@ export default function DashBoardApp({ route }) {
                 ) : null}
               </section>
             ) : null}
-          </TabPanel>
-          <TabPanel>
+          </TabsContent>
+          <TabsContent value="1">
             {compareError ? (
               <p className="mt-4 text-red-600 dark:text-red-400">
                 Comparison error: {compareError}
@@ -1165,9 +1169,9 @@ export default function DashBoardApp({ route }) {
                 />
               </div>
             </main>
-          </TabPanel>
-        </TabPanels>
-      </TabGroup>
+          </TabsContent>
+        </div>
+      </Tabs>
 
       {/* Clear All Dialog */}
       <DialogConfirmClearAll

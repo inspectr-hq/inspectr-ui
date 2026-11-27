@@ -47,7 +47,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-tremor-content transition-transform dark:text-dark-tremor-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
     aria-hidden="true"
   >
     <path
@@ -152,13 +152,13 @@ const RequestContent = ({ operation }) => {
       const authLabel = isHeaders ? getAuthLabelForHeader(row.name, row.value) : null;
       return (
         <tr key={row.name}>
-          <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-slate-500 dark:text-dark-tremor-content text-xs">
+          <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
             <div className="flex items-center">
               <span>{row.name}</span>
               {authLabel && <AuthBadge label={authLabel} />}
             </div>
           </td>
-          <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-xs dark:text-dark-tremor-content">
+          <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs dark:text-dark-inspectr-content">
             <div className="flex flex-wrap items-center">
               <span className="min-w-0 break-all flex-1">{row.value}</span>
               {isJWT(row.value) && (
@@ -236,12 +236,12 @@ const RequestContent = ({ operation }) => {
     <div className="flex min-h-full flex-col">
       {/* Query Parameters Section */}
       <div
-        className={`mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showQueryParams ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
+        className={`mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
+          showQueryParams ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
         }`}
       >
         <button
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong cursor-pointer flex items-center justify-between"
+          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong cursor-pointer flex items-center justify-between"
           onClick={() => setShowQueryParams(!showQueryParams)}
           type="button"
         >
@@ -249,14 +249,14 @@ const RequestContent = ({ operation }) => {
           <ChevronIcon open={showQueryParams} />
         </button>
         {showQueryParams && (
-          <div className="p-0 border-t border-tremor-border dark:border-dark-tremor-border">
-            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+          <div className="p-0 border-t border-inspectr-border dark:border-dark-inspectr-border">
+            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-sm text-left font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-sm text-left font-semibold text-gray-700 dark:text-white">
                     Key
                   </th>
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-sm text-left font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-sm text-left font-semibold text-gray-700 dark:text-white">
                     Value
                   </th>
                 </tr>
@@ -269,13 +269,13 @@ const RequestContent = ({ operation }) => {
 
       {/* Request Headers Section */}
       <div
-        className={`mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showRequestHeaders ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
+        className={`mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
+          showRequestHeaders ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
         }`}
         ref={headersSectionRef}
       >
         <button
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong cursor-pointer flex items-center justify-between"
+          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong cursor-pointer flex items-center justify-between"
           onClick={() => setShowRequestHeaders(!showRequestHeaders)}
           type="button"
         >
@@ -284,13 +284,13 @@ const RequestContent = ({ operation }) => {
         </button>
         {showRequestHeaders && (
           <div className="p-0">
-            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Header
                   </th>
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Value
                   </th>
                 </tr>
@@ -305,11 +305,11 @@ const RequestContent = ({ operation }) => {
       <div
         className={`${
           showRequestBody ? 'flex flex-1 flex-col min-h-[320px]' : ''
-        } mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showRequestBody ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
-        } bg-white dark:bg-dark-tremor-background-subtle`}
+        } mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
+          showRequestBody ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
+        } bg-white dark:bg-dark-inspectr-background-subtle`}
       >
-        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong flex items-center justify-between gap-2">
+        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setShowRequestBody(!showRequestBody)}
@@ -333,10 +333,10 @@ const RequestContent = ({ operation }) => {
         {showRequestBody ? (
           <div
             ref={requestBodyContentRef}
-            className="border-t border-tremor-border dark:border-dark-tremor-border flex flex-1 min-h-[320px] flex-col"
+            className="border-t border-inspectr-border dark:border-dark-inspectr-border flex flex-1 min-h-[320px] flex-col"
           >
             {isEmptyPayload ? (
-              <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content">
+              <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : (

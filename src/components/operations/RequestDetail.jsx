@@ -390,7 +390,7 @@ const RequestDetail = ({
       aria-expanded={!isCollapsed}
       aria-controls={contentId}
       aria-label={isCollapsed ? 'Expand request details' : 'Collapse request details'}
-      className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-subtle"
+      className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -444,7 +444,7 @@ const RequestDetail = ({
       >
         {operation?.response?.status}
       </span>
-      <span className="text-sm dark:text-dark-tremor-content">
+      <span className="text-sm dark:text-dark-inspectr-content">
         {operation?.response?.status_text}
       </span>
       {isCollapsed && <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />}
@@ -453,7 +453,7 @@ const RequestDetail = ({
   );
 
   return (
-    <div className="mb-4 p-4 bg-white dark:bg-dark-tremor-background border border-gray-300 dark:border-dark-tremor-border rounded shadow dark:shadow-dark-tremor-shadow relative [container-type:inline-size] [container-name:requestdetail] ">
+    <div className="mb-4 p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded shadow dark:shadow-dark-inspectr-shadow relative [container-type:inline-size] [container-name:requestdetail] ">
       {isCollapsed ? (
         <div className="flex items-center justify-between gap-3">
           {requestLine}
@@ -465,7 +465,7 @@ const RequestDetail = ({
       ) : (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="font-bold text-xl text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <h2 className="font-bold text-xl text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Request Details
             </h2>
             <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />
@@ -481,13 +481,13 @@ const RequestDetail = ({
         {!isCollapsed && <div className="mt-2">{requestLine}</div>}
         {!isCollapsed && (
           <>
-            <div className="mt-2 flex items-center text-gray-600 dark:text-dark-tremor-content">
+            <div className="mt-2 flex items-center text-gray-600 dark:text-dark-inspectr-content">
               <span onClick={handleCopyUrl} className="cursor-pointer">
                 {operation?.request?.url}
               </span>
               <CopyButton textToCopy={operation.request.url} showLabel={false} />
             </div>
-            <div className="text-gray-500 dark:text-dark-tremor-content text-xs">
+            <div className="text-gray-500 dark:text-dark-inspectr-content text-xs">
               Received on{' '}
               <span className="font-semibold">
                 {formatTimestamp(operation?.request?.timestamp)}
@@ -512,7 +512,7 @@ const RequestDetail = ({
                   </Popover.Button>
                 </span>
                 <Popover.Panel className="absolute z-10 mt-2 w-72 -translate-x-1/2 transform px-4 sm:px-0">
-                  <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-white dark:bg-dark-tremor-background p-3">
+                  <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-white dark:bg-dark-inspectr-background p-3">
                     <div className="text-sm font-semibold mb-2">Request Size</div>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>Total:</div>
@@ -555,7 +555,7 @@ const RequestDetail = ({
 
       {!isCollapsed && hasTags && (
         <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-tremor-content">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
             Tags
           </p>
           <div className="mt-2 flex flex-wrap gap-2">

@@ -1,7 +1,7 @@
 // src/components/mcp/CollapsibleSection.jsx
 
 import React, { useEffect, useState } from 'react';
-import { Text } from '@tremor/react';
+import { Text } from '../ui/typography';
 import CopyButton from '../CopyButton.jsx';
 
 const ChevronIcon = ({ open, className = '' }) => (
@@ -9,7 +9,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-tremor-content transition-transform dark:text-dark-tremor-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
     aria-hidden="true"
   >
     <path
@@ -49,7 +49,7 @@ const CollapsibleSection = ({
 
   return (
     <div
-      className={`rounded-tremor-small border border-slate-200 dark:border-dark-tremor-border ${className}`}
+      className={`rounded-inspectr-small border border-slate-200 dark:border-dark-inspectr-border ${className}`}
     >
       <div
         role="button"
@@ -61,9 +61,9 @@ const CollapsibleSection = ({
             toggle();
           }
         }}
-        className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong"
+        className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
       >
-        <Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
           {title}
         </Text>
         <span className="flex items-center gap-2">
@@ -74,7 +74,7 @@ const CollapsibleSection = ({
       </div>
       {open ? (
         withBorderTop ? (
-          <div className={`border-t border-tremor-border ${contentClassName}`}>{children}</div>
+          <div className={`border-t border-inspectr-border ${contentClassName}`}>{children}</div>
         ) : (
           children
         )

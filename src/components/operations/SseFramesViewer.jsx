@@ -102,7 +102,7 @@ const SseFramesViewer = ({ frames, raw }) => {
 
   return (
     <div className="overflow-auto h-full">
-      <table className="w-full border-collapse border border-slate-200 dark:border-dark-tremor-border">
+      <table className="w-full border-collapse border border-slate-200 dark:border-dark-inspectr-border">
         <colgroup>
           {[
             <col key="id" className="w-1/6" />,
@@ -113,9 +113,9 @@ const SseFramesViewer = ({ frames, raw }) => {
         </colgroup>
 
         <thead>
-          <tr className="bg-gray-100 dark:bg-dark-tremor-background-subtle">
+          <tr className="bg-gray-100 dark:bg-dark-inspectr-background-subtle">
             <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle cursor-pointer select-none"
+              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-inspectr-background-subtle cursor-pointer select-none"
               onClick={() => handleSort('id')}
               aria-sort={
                 sortKey === 'id' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
@@ -126,7 +126,7 @@ const SseFramesViewer = ({ frames, raw }) => {
               </span>
             </th>
             <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle cursor-pointer select-none"
+              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-inspectr-background-subtle cursor-pointer select-none"
               onClick={() => handleSort('type')}
               aria-sort={
                 sortKey === 'type' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
@@ -137,7 +137,7 @@ const SseFramesViewer = ({ frames, raw }) => {
               </span>
             </th>
             <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle cursor-pointer select-none"
+              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-inspectr-background-subtle cursor-pointer select-none"
               onClick={() => handleSort('data')}
               aria-sort={
                 sortKey === 'data' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
@@ -148,7 +148,7 @@ const SseFramesViewer = ({ frames, raw }) => {
               </span>
             </th>
             <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle whitespace-nowrap cursor-pointer select-none"
+              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-inspectr-background-subtle whitespace-nowrap cursor-pointer select-none"
               onClick={() => handleSort('time')}
               aria-sort={
                 sortKey === 'time' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
@@ -175,7 +175,7 @@ const SseFramesViewer = ({ frames, raw }) => {
               <React.Fragment key={key}>
                 {/* Main row */}
                 <tr className="align-top">
-                  <td className="border px-2 py-1 font-mono text-xs text-slate-500 dark:text-dark-tremor-content">
+                  <td className="border px-2 py-1 font-mono text-xs text-slate-500 dark:text-dark-inspectr-content">
                     {f.id || ''}
                   </td>
                   <td className="border px-2 py-1">
@@ -191,7 +191,7 @@ const SseFramesViewer = ({ frames, raw }) => {
                       ''
                     )}
                   </td>
-                  <td className="border px-2 py-1 font-mono text-xs whitespace-pre-wrap break-all dark:text-dark-tremor-content">
+                  <td className="border px-2 py-1 font-mono text-xs whitespace-pre-wrap break-all dark:text-dark-inspectr-content">
                     <div className="flex items-start gap-2">
                       <div className="flex-1 min-w-0">
                         <div className="break-all whitespace-pre-wrap pr-1">{collapsedRaw}</div>
@@ -209,7 +209,7 @@ const SseFramesViewer = ({ frames, raw }) => {
                     </div>
                   </td>
                   {/* Time column */}
-                  <td className="border px-2 py-1 font-mono text-xs text-slate-500 dark:text-dark-tremor-content whitespace-nowrap w-[12ch]">
+                  <td className="border px-2 py-1 font-mono text-xs text-slate-500 dark:text-dark-inspectr-content whitespace-nowrap w-[12ch]">
                     {renderTimestamp(f)}
                   </td>
                 </tr>
@@ -218,7 +218,7 @@ const SseFramesViewer = ({ frames, raw }) => {
                 {json && isOpen && (
                   <tr>
                     <td
-                      className="border px-2 py-2 bg-slate-50 dark:bg-dark-tremor-background-subtle"
+                      className="border px-2 py-2 bg-slate-50 dark:bg-dark-inspectr-background-subtle"
                       colSpan={4}
                     >
                       <Editor

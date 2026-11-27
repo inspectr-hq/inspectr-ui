@@ -1,6 +1,7 @@
 // src/components/settings/SettingsMcpInfo.jsx
 import React, { useCallback, useEffect, useState } from 'react';
-import { Divider, List, ListItem } from '@tremor/react';
+import { Separator as Divider } from '../ui/separator';
+import { List, ListItem } from '../ui/list';
 import { Switch } from '@headlessui/react';
 
 import { useInspectr } from '../../context/InspectrContext';
@@ -73,7 +74,7 @@ export default function SettingsMcpInfo() {
       ? 'Activating public MCP access…'
       : '-';
 
-  const urlValueClasses = 'text-tremor-content dark:text-dark-tremor-content break-all text-sm';
+  const urlValueClasses = 'text-inspectr-content dark:text-dark-inspectr-content break-all text-sm';
 
   const isPublicUrlCopyable = Boolean(publicUrl);
 
@@ -81,22 +82,22 @@ export default function SettingsMcpInfo() {
     <>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
         <div>
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             MCP Server (Preview)
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Connection details for the built-in MCP server for Inspectr.
           </p>
         </div>
         <div className="sm:max-w-3xl md:col-span-2">
-          {loading && <p className="mt-2 text-tremor-default">Loading MCP server info…</p>}
+          {loading && <p className="mt-2 text-inspectr-default">Loading MCP server info…</p>}
           {error && (
-            <p className="mt-2 text-tremor-default text-red-600 dark:text-red-400">{error}</p>
+            <p className="mt-2 text-inspectr-default text-red-600 dark:text-red-400">{error}</p>
           )}
           {info ? (
-            <List className="mt-4 divide-y divide-tremor-border dark:divide-dark-tremor-border">
+            <List className="mt-4 divide-y divide-inspectr-border dark:divide-dark-inspectr-border">
               <ListItem className="py-3 flex items-center justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   Status
                 </span>
                 <BadgeIndicator filled variant={serverEnabled ? 'success' : 'neutral'}>
@@ -106,7 +107,7 @@ export default function SettingsMcpInfo() {
 
               <ListItem className="py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Public access
                   </span>
                   <TooltipInfoButton
@@ -120,9 +121,9 @@ export default function SettingsMcpInfo() {
                     onChange={handleTogglePublic}
                     disabled={saving || loading}
                     className={cx(
-                      'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand focus-visible:ring-offset-2',
+                      'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2',
                       publicMcpEnabled
-                        ? 'bg-tremor-brand dark:bg-dark-tremor-brand'
+                        ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand'
                         : 'bg-gray-200 dark:bg-gray-700',
                       saving || loading ? 'opacity-60 cursor-not-allowed' : ''
                     )}
@@ -136,7 +137,7 @@ export default function SettingsMcpInfo() {
                       )}
                     />
                   </Switch>
-                  <span className="text-sm font-medium text-tremor-content dark:text-dark-tremor-content">
+                  <span className="text-sm font-medium text-inspectr-content dark:text-dark-inspectr-content">
                     {publicMcpEnabled ? 'Enabled' : 'Local only'}
                   </span>
                   {saving && (
@@ -147,7 +148,7 @@ export default function SettingsMcpInfo() {
 
               <ListItem className="py-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Local URL
                   </span>
                   <TooltipInfoButton
@@ -163,7 +164,7 @@ export default function SettingsMcpInfo() {
 
               <ListItem className="py-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Public URL
                   </span>
                   <TooltipInfoButton

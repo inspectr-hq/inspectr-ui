@@ -1,7 +1,10 @@
 // src/components/insights/EndpointCard.jsx
 
 import React, { useMemo } from 'react';
-import { Badge, Card, LineChart, Metric, Text, Title } from '@tremor/react';
+import { LineChart } from '../ui/cartesian-chart';
+import { Badge } from '../ui/badge';
+import { Card } from '../ui/card';
+import { Metric, Text, Heading as Title } from '../ui/typography';
 import MethodBadge from './MethodBadge.jsx';
 import StatusBadge from './StatusBadge.jsx';
 
@@ -36,24 +39,24 @@ export default function EndpointCard({ endpoint }) {
   const showErrorState = seriesError && !chartData.length;
 
   return (
-    <Card className="h-full rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border">
+    <Card className="h-full rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <MethodBadge method={method} />
-              <Title className="text-lg text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <Title className="text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {path}
               </Title>
             </div>
             {host ? (
-              <Text className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+              <Text className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                 {host}
               </Text>
             ) : null}
           </div>
           <div className="flex items-center gap-2">
-            <Badge color="slate">Requests {numberFmt.format(count)}</Badge>
+            <Badge tone="slate">Requests {numberFmt.format(count)}</Badge>
             <StatusBadge status={latestStatus} />
           </div>
         </div>
@@ -61,7 +64,7 @@ export default function EndpointCard({ endpoint }) {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
           <div className="lg:col-span-3">
             {showLoadingState ? (
-              <div className="flex h-36 items-center justify-center rounded-md border border-dashed border-tremor-border text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content">
+              <div className="flex h-36 items-center justify-center rounded-md border border-dashed border-inspectr-border text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
                 Loading series…
               </div>
             ) : showErrorState ? (
@@ -79,14 +82,14 @@ export default function EndpointCard({ endpoint }) {
                 className="h-36"
               />
             ) : (
-              <div className="flex h-36 items-center justify-center rounded-md border border-dashed border-tremor-border text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content">
+              <div className="flex h-36 items-center justify-center rounded-md border border-dashed border-inspectr-border text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
                 No recent series data
               </div>
             )}
           </div>
-          <div className="flex flex-col justify-between gap-4 rounded-tremor-small bg-gray-50 p-4 dark:bg-dark-tremor-background">
+          <div className="flex flex-col justify-between gap-4 rounded-inspectr-small bg-gray-50 p-4 dark:bg-dark-inspectr-background">
             <div>
-              <Text className="text-sm text-tremor-content dark:text-dark-tremor-content">
+              <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
                 Success rate
               </Text>
               <div className="mt-1 flex items-center gap-2">
@@ -100,13 +103,13 @@ export default function EndpointCard({ endpoint }) {
             </div>
 
             <div>
-              <Text className="text-sm text-tremor-content dark:text-dark-tremor-content">
+              <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
                 Avg duration
               </Text>
               <Metric className="!text-xl">
                 {averageDuration ? `${averageDuration}ms` : 'N/A'}
               </Metric>
-              <Text className="mt-1 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+              <Text className="mt-1 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                 p95 {p95Duration ? `${p95Duration}ms` : 'N/A'}
               </Text>
             </div>

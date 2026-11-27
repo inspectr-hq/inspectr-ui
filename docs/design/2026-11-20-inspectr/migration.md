@@ -1,6 +1,6 @@
 # Staged migration and prototype validation
 
-Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Production component migration (phases 3-6) has not started.
+Status, 2026-11-27: Phase 1 established the Signal Workbench direction and isolated prototype; the main trace view is provisionally accepted and request-variant review continues. Phase 2 is implemented and verified locally, with CI configured. Phase 3 is complete locally: owned shadcn/Radix components and direct Recharts compositions replace Tremor. The final regression gate passes all 13 checks, including 114 unchanged visual comparisons and all browser workflows. Phases 4-6 remain pending; the hosted CI run awaits a push.
 
 Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's standard component library. shadcn components will be maintained as owned source under `src/components/ui/`, styled with Inspectr's semantic tokens. Protocol-specific viewers and the trace timeline compose this foundation. The primitive base and compatible dependency versions remain implementation decisions; the move to shadcn/ui is confirmed.
 
@@ -10,7 +10,7 @@ Component-library decision: replace `@tremor/react` with shadcn/ui as Inspectr's
 | --- | --- | --- | --- |
 | 1 | UI audit, visual directions, architecture and prototype | Direction established; final variant review remains | Selected direction and representative workflows reviewed |
 | 2 | Storybook, component and browser baselines | Complete locally; CI configured, hosted run pending push | Reproducible visual and functional regression gate |
-| 3 | Replace Tremor with shadcn/ui and chart adapters | Not started in production | No Tremor dependency/imports/styles; behavior and APIs preserved on Tailwind 3 |
+| 3 | Replace Tremor with shadcn/ui and chart adapters | Complete locally; regression gate passed | No Tremor dependency/imports/styles; behavior and APIs preserved on Tailwind 3 |
 | 4 | Upgrade Tailwind to v4 | Not started | Equivalent visuals/behavior, browser support and packaged consumers verified |
 | 5 | Implement the approved design system | Prototype proven; production pending | Tokens, typography, spacing, variants and accessibility accepted in Storybook |
 | 6 | Redesign screens incrementally | Prototype only; production pending | Cohesive workflows, reviewed screenshots and passing regressions |

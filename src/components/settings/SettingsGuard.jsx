@@ -1,6 +1,7 @@
 // src/components/settings/SettingsGuard.jsx
 import React, { useEffect, useState } from 'react';
-import { Divider, List, ListItem } from '@tremor/react';
+import { Separator as Divider } from '../ui/separator';
+import { List, ListItem } from '../ui/list';
 import { Switch } from '@headlessui/react';
 import { useInspectr } from '../../context/InspectrContext';
 import DialogAuthConfig from './DialogAuthConfig.jsx';
@@ -72,17 +73,17 @@ export default function SettingsGuard() {
     <>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3 items-start">
         <div className="self-start">
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Backend Authentication Guard
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Use one of the following API Keys to authenticate requests to your backend.
           </p>
           <div className="mt-4">
             <button
               type="button"
               onClick={() => setAuthDialogOpen(true)}
-              className="whitespace-nowrap rounded-tremor-default bg-tremor-brand px-4 py-2.5 text-tremor-default font-medium text-tremor-brand-inverted shadow-tremor-input hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:shadow-dark-tremor-input dark:hover:bg-dark-tremor-brand-emphasis"
+              className="whitespace-nowrap rounded-inspectr-default bg-inspectr-brand px-4 py-2.5 text-inspectr-default font-medium text-inspectr-brand-inverted shadow-inspectr-input hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:shadow-dark-inspectr-input dark:hover:bg-dark-inspectr-brand-emphasis"
             >
               Configure Authentication
             </button>
@@ -90,10 +91,10 @@ export default function SettingsGuard() {
         </div>
         <div className="sm:max-w-3xl md:col-span-2 space-y-4">
           {authInfo && (
-            <List className="mt-4 divide-y divide-tremor-border dark:divide-dark-tremor-border">
+            <List className="mt-4 divide-y divide-inspectr-border dark:divide-dark-inspectr-border">
               <ListItem className="py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Guard Protection
                   </span>
                   <TooltipInfoButton
@@ -110,9 +111,9 @@ export default function SettingsGuard() {
                     }}
                     disabled={saving || loading}
                     className={cx(
-                      'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand focus-visible:ring-offset-2',
+                      'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2',
                       authEnabled
-                        ? 'bg-tremor-brand dark:bg-dark-tremor-brand'
+                        ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand'
                         : 'bg-gray-200 dark:bg-gray-700',
                       saving || loading ? 'opacity-60 cursor-not-allowed' : ''
                     )}
@@ -126,7 +127,7 @@ export default function SettingsGuard() {
                       )}
                     />
                   </Switch>
-                  <span className="text-sm font-medium text-tremor-content dark:text-dark-tremor-content">
+                  <span className="text-sm font-medium text-inspectr-content dark:text-dark-inspectr-content">
                     {authEnabled ? 'Enabled' : 'Disabled'}
                   </span>
                   {saving && (
@@ -135,23 +136,23 @@ export default function SettingsGuard() {
                 </div>
               </ListItem>
               <ListItem className="py-3 flex justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong min-w-10">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong min-w-10">
                   inspectr-auth-key
                 </span>
                 <div className="flex items-center space-x-2">
-                  <span className="text-tremor-content dark:text-dark-tremor-content break-all">
+                  <span className="text-inspectr-content dark:text-dark-inspectr-content break-all">
                     {authInfo.auth_key || '-'}
                   </span>
                   <CopyButton textToCopy={authInfo.auth_key || ''} showLabel={false} />
                 </div>
               </ListItem>
               <ListItem className="py-3 flex justify-between items-start">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong w-40 flex-shrink-0">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong w-40 flex-shrink-0">
                   inspectr-auth-token
                 </span>
                 <div className="flex flex-col items-end space-y-1">
                   <div className="flex items-center space-x-2">
-                    <span className="text-tremor-content dark:text-dark-tremor-content break-all">
+                    <span className="text-inspectr-content dark:text-dark-inspectr-content break-all">
                       {authInfo.auth_token || '-'}
                     </span>
                     <CopyButton textToCopy={authInfo.auth_token || ''} showLabel={false} />
@@ -160,7 +161,7 @@ export default function SettingsGuard() {
                     <button
                       type="button"
                       onClick={handleRenewToken}
-                      className="px-2 py-0.5 rounded bg-tremor-brand text-white hover:bg-tremor-brand-emphasis text-xs"
+                      className="px-2 py-0.5 rounded bg-inspectr-brand text-white hover:bg-inspectr-brand-emphasis text-xs"
                     >
                       Renew
                     </button>
@@ -168,10 +169,10 @@ export default function SettingsGuard() {
                 </div>
               </ListItem>
               <ListItem className="py-3 flex justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   inspectr-auth-token Expiration
                 </span>
-                <span className="text-tremor-content dark:text-dark-tremor-content">
+                <span className="text-inspectr-content dark:text-dark-inspectr-content">
                   {authInfo.auth_token_expiration
                     ? new Date(authInfo.auth_token_expiration).toLocaleString()
                     : '-'}

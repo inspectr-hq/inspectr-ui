@@ -15,7 +15,8 @@ import {
 import McpBadge from '../mcp/McpBadge.jsx';
 import McpIndicator from './McpIndicator.jsx';
 import ToolCard from '../mcp/ToolCard.jsx';
-import { Badge, Tab, TabGroup, TabList, TabPanel, TabPanels } from '@tremor/react';
+import { TabsTrigger, Tabs, TabsList, TabsContent } from '../ui/tabs';
+import { Badge } from '../ui/badge';
 import McpContentItems from '../mcp/McpContentItems.jsx';
 import McpTokensCard from '../mcp/McpTokensCard.jsx';
 import CollapsibleSection from '../mcp/CollapsibleSection.jsx';
@@ -25,7 +26,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-tremor-content transition-transform dark:text-dark-tremor-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
     aria-hidden="true"
   >
     <path
@@ -46,7 +47,7 @@ const McpContent = ({ operation }) => {
     {};
   if (!isMcp) {
     return (
-      <div className="text-sm text-gray-500 dark:text-dark-tremor-content">No MCP metadata</div>
+      <div className="text-sm text-gray-500 dark:text-dark-inspectr-content">No MCP metadata</div>
     );
   }
 
@@ -117,13 +118,13 @@ const McpContent = ({ operation }) => {
 
   return (
     <div className="space-y-2">
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 mb-2">
-            <h3 className="text-sm font-semibold text-slate-800 dark:text-dark-tremor-content-strong">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
               MCP
             </h3>
-            <Badge color={isError ? 'rose' : 'emerald'} size="xs">
+            <Badge tone={isError ? 'rose' : 'emerald'} size="xs">
               {isError ? 'Error' : 'Success'}
             </Badge>
           </div>
@@ -132,7 +133,7 @@ const McpContent = ({ operation }) => {
             <button
               type="button"
               onClick={() => toggleSection('mcp')}
-              // className="rounded p-1 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:hover:bg-dark-tremor-background-subtle"
+              // className="rounded p-1 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:hover:bg-dark-inspectr-background-subtle"
               aria-label={openSections.mcp ? 'Collapse MCP section' : 'Expand MCP section'}
             >
               <ChevronIcon open={openSections.mcp} />
@@ -141,27 +142,27 @@ const McpContent = ({ operation }) => {
         </div>
         {openSections.mcp ? (
           <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
-              <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-tremor-content">
+            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+              <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
                 {mcp.category ?? 'Name'}
               </div>
-              <div className="mt-1 text-sm font-semibold text-slate-800 dark:text-dark-tremor-content-strong break-all">
+              <div className="mt-1 text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong break-all">
                 <McpBadge method={mcp.method ?? ''}>{mcp.name ?? '—'}</McpBadge>
               </div>
             </div>
-            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
-              <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-tremor-content">
+            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+              <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
                 Method
               </div>
-              <div className="mt-1 text-sm font-semibold text-slate-800 dark:text-dark-tremor-content-strong break-all">
+              <div className="mt-1 text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong break-all">
                 <McpBadge method={mcp.method ?? ''}>{mcp.method ?? '—'}</McpBadge>
               </div>
             </div>
-            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
-              <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-tremor-content">
+            <div className="rounded border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+              <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
                 Category
               </div>
-              <div className="mt-1 text-sm font-semibold text-slate-800 dark:text-dark-tremor-content-strong break-all">
+              <div className="mt-1 text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong break-all">
                 <McpBadge color="slate">{mcp.category ?? '—'}</McpBadge>
               </div>
             </div>
@@ -178,7 +179,7 @@ const McpContent = ({ operation }) => {
               <ArgumentsTable args={mcpRequest.params.arguments} />
             </McpInputCard>
           ) : null}
-          {/*<div className="text-sm text-slate-500 dark:text-dark-tremor-content">*/}
+          {/*<div className="text-sm text-slate-500 dark:text-dark-inspectr-content">*/}
           {/*  No MCP input*/}
           {/*</div>*/}
 
@@ -187,7 +188,7 @@ const McpContent = ({ operation }) => {
               view.type === 'toolsList' && view.tools?.length ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-tremor-content-strong">
+                    <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                       Tools ({view.tools.length})
                     </h4>
                   </div>
@@ -199,7 +200,7 @@ const McpContent = ({ operation }) => {
                 </div>
               ) : view.type === 'promptsList' && view.prompts ? (
                 <div className="space-y-2">
-                  <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-tremor-content-strong">
+                  <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                     Prompts ({view.prompts.length})
                   </h4>
                   <div className="space-y-2">
@@ -209,20 +210,20 @@ const McpContent = ({ operation }) => {
                       return (
                         <div
                           key={prompt.name}
-                          className="space-y-1 rounded border border-slate-200 bg-white p-3 text-sm shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle"
+                          className="space-y-1 rounded border border-slate-200 bg-white p-3 text-sm shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="font-semibold text-slate-800 dark:text-dark-tremor-content-strong">
+                              <div className="font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                                 {prompt.title || prompt.name}
                               </div>
                               {prompt.description ? (
-                                <div className="text-xs text-slate-600 dark:text-dark-tremor-content">
+                                <div className="text-xs text-slate-600 dark:text-dark-inspectr-content">
                                   {prompt.description}
                                 </div>
                               ) : null}
                             </div>
-                            <Badge color="slate" size="xs">
+                            <Badge tone="slate" size="xs">
                               {args.length} args
                               {requiredCount ? ` (${requiredCount} required)` : ''}
                             </Badge>
@@ -231,14 +232,14 @@ const McpContent = ({ operation }) => {
                             <div className="space-y-1">
                               {args.map((arg) => (
                                 <div key={arg.name} className="flex items-start gap-2 text-xs">
-                                  <span className="font-mono text-slate-700 dark:text-dark-tremor-content-strong">
+                                  <span className="font-mono text-slate-700 dark:text-dark-inspectr-content-strong">
                                     {arg.name}
                                   </span>
-                                  <span className="flex-1 text-slate-700 dark:text-dark-tremor-content">
+                                  <span className="flex-1 text-slate-700 dark:text-dark-inspectr-content">
                                     {arg.description || 'No description'}
                                   </span>
                                   {arg.required ? (
-                                    <Badge color="rose" size="xs">
+                                    <Badge tone="rose" size="xs">
                                       required
                                     </Badge>
                                   ) : null}
@@ -253,32 +254,32 @@ const McpContent = ({ operation }) => {
                 </div>
               ) : view.type === 'resourcesList' && view.resources ? (
                 <div className="space-y-2">
-                  <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-tremor-content-strong">
+                  <h4 className="text-sm font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                     Resources ({view.resources.length})
                   </h4>
-                  <div className="divide-y divide-slate-200 text-sm dark:divide-dark-tremor-border">
+                  <div className="divide-y divide-slate-200 text-sm dark:divide-dark-inspectr-border">
                     {view.resources.map((res) => (
                       <div key={res.uri} className="flex flex-wrap items-center gap-2 py-2">
                         <div className="min-w-0 flex-1">
-                          <div className="font-semibold text-slate-800 dark:text-dark-tremor-content-strong">
+                          <div className="font-semibold text-slate-800 dark:text-dark-inspectr-content-strong">
                             {res.title || res.name || res.uri}
                           </div>
-                          <div className="text-xs text-slate-600 dark:text-dark-tremor-content">
+                          <div className="text-xs text-slate-600 dark:text-dark-inspectr-content">
                             {res.uri}
                           </div>
                           {res.description ? (
-                            <div className="text-xs text-slate-700 dark:text-dark-tremor-content">
+                            <div className="text-xs text-slate-700 dark:text-dark-inspectr-content">
                               {res.description}
                             </div>
                           ) : null}
                         </div>
                         {res.mimeType ? (
-                          <Badge color="slate" size="xs">
+                          <Badge tone="slate" size="xs">
                             {res.mimeType}
                           </Badge>
                         ) : null}
                         {res.size ? (
-                          <Badge color="slate" size="xs">
+                          <Badge tone="slate" size="xs">
                             {`${(res.size / 1024).toFixed(1)} KB`}
                           </Badge>
                         ) : null}
@@ -289,20 +290,18 @@ const McpContent = ({ operation }) => {
               ) : view.type === 'structured' || view.type === 'content' || hasContentItems ? (
                 (() => {
                   const activeKey = tabs.find((t) => t.key === resultTab)?.key || tabs[0].key;
-                  const activeIndex = tabs.findIndex((t) => t.key === activeKey);
                   return (
-                    <TabGroup
-                      index={activeIndex}
-                      onIndexChange={(idx) => setResultTab(tabs[idx]?.key || 'raw')}
-                    >
-                      <TabList>
+                    <Tabs value={activeKey} onValueChange={setResultTab}>
+                      <TabsList>
                         {tabs.map((tab) => (
-                          <Tab key={tab.key}>{tab.label}</Tab>
+                          <TabsTrigger value={tab.key} key={tab.key}>
+                            {tab.label}
+                          </TabsTrigger>
                         ))}
-                      </TabList>
-                      <TabPanels>
+                      </TabsList>
+                      <div className="w-full">
                         {tabs.map((tab) => (
-                          <TabPanel key={tab.key}>
+                          <TabsContent value={tab.key} key={tab.key}>
                             {tab.key === 'structured' ? (
                               <StructuredBlock
                                 data={view.structuredContent}
@@ -321,17 +320,17 @@ const McpContent = ({ operation }) => {
                             {tab.key === 'raw' ? (
                               <StructuredBlock data={view.raw} title="Raw Output" />
                             ) : null}
-                          </TabPanel>
+                          </TabsContent>
                         ))}
-                      </TabPanels>
-                    </TabGroup>
+                      </div>
+                    </Tabs>
                   );
                 })()
               ) : (
                 <StructuredBlock data={view.raw} />
               )
             ) : (
-              <div className="text-sm text-slate-500 dark:text-dark-tremor-content">
+              <div className="text-sm text-slate-500 dark:text-dark-inspectr-content">
                 No MCP output
               </div>
             )}
@@ -342,10 +341,10 @@ const McpContent = ({ operation }) => {
               defaultOpen={false}
               copyText={rawResponseJson}
               copyShowLabel={false}
-              className="rounded-tremor-small border border-tremor-border bg-white shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle"
+              className="rounded-inspectr-small border border-inspectr-border bg-white shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
               contentClassName="p-0"
             >
-              <pre className="max-h-100 overflow-auto whitespace-pre-wrap px-3 py-2 text-xs text-tremor-content dark:text-dark-tremor-content">
+              <pre className="max-h-100 overflow-auto whitespace-pre-wrap px-3 py-2 text-xs text-inspectr-content dark:text-dark-inspectr-content">
                 {rawResponseJson}
               </pre>
             </CollapsibleSection>

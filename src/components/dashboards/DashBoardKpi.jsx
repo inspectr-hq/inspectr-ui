@@ -1,6 +1,6 @@
 // src/components/DashBoardKpi.jsx
 
-import { Card } from '@tremor/react';
+import { Card } from '../ui/card';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -76,7 +76,7 @@ export default function DashBoardKpi({ overall }) {
       {kpiData.map((item) => (
         <Card key={item.name}>
           <div className="flex items-center justify-between">
-            <dt className="text-tremor-default font-medium text-tremor-content dark:text-dark-tremor-content">
+            <dt className="text-inspectr-default font-medium text-inspectr-content dark:text-dark-inspectr-content">
               {item.name}
             </dt>
             {item.change && (
@@ -85,14 +85,14 @@ export default function DashBoardKpi({ overall }) {
                   item.changeType === 'positive'
                     ? 'bg-emerald-100 text-emerald-800 ring-emerald-600/10 dark:bg-emerald-400/10 dark:text-emerald-500 dark:ring-emerald-400/20'
                     : 'bg-red-100 text-red-800 ring-red-600/10 dark:bg-red-400/10 dark:text-red-500 dark:ring-red-400/20',
-                  'inline-flex items-center rounded-tremor-small px-2 py-1 text-tremor-label font-medium ring-1 ring-inset'
+                  'inline-flex items-center rounded-inspectr-small px-2 py-1 text-inspectr-label font-medium ring-1 ring-inset'
                 )}
               >
                 {item.change}
               </span>
             )}
           </div>
-          <dd className="text-tremor-metric font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <dd className="text-inspectr-metric font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {item.stat}
           </dd>
         </Card>

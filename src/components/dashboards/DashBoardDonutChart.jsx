@@ -1,6 +1,7 @@
 // src/components/DashBoardDonutChart.jsx
 
-import { Card, DonutChart } from '@tremor/react';
+import { DonutChart } from '../ui/donut-chart';
+import { Card } from '../ui/card';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -69,12 +70,12 @@ export default function DashBoardDonutChart({
   }
 
   return (
-    <Card className="mt-4 h-120 rounded-tremor-small p-2">
-      <h3 className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+    <Card className="mt-4 h-120 rounded-inspectr-small p-2">
+      <h3 className="text-inspectr-default font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
         {title}
       </h3>
       {description && (
-        <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+        <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
           {description}
         </p>
       )}
@@ -94,10 +95,10 @@ export default function DashBoardDonutChart({
               <li key={item.name} className="flex space-x-3">
                 <span className={classNames(item.borderColor, 'w-1 shrink-0 rounded')} />
                 <div>
-                  <p className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <p className="text-inspectr-default font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     {formatter(item.amount)} <span className="font-normal">({item.share})</span>
                   </p>
-                  <p className="mt-0.5 whitespace-nowrap text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+                  <p className="mt-0.5 whitespace-nowrap text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                     {item.name}
                   </p>
                 </div>

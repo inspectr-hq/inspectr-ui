@@ -1,16 +1,16 @@
 // src/components/insights/TableMode.jsx
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { BarChart } from '../ui/cartesian-chart';
+import { Card } from '../ui/card';
 import {
-  BarChart,
-  Card,
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeaderCell,
+  TableHeader as TableHead,
+  TableHead as TableHeaderCell,
   TableRow
-} from '@tremor/react';
+} from '../ui/table';
 import EmptyState from './EmptyState.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { getMethodTextClass } from '../../utils/getMethodClass.js';
@@ -997,16 +997,16 @@ function TableModeContent({ operations }) {
 
   return (
     <div className="space-y-6">
-      <Card className="rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border">
+      <Card className="rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-2">
-            <h3 className="text-base font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <h3 className="text-base font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Requests by status code
             </h3>
-            <p className="mt-1 text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <p className="mt-1 text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               Daily request volume stacked per HTTP response code.
             </p>
-            <p className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <p className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               Range: {rangeSummary}
             </p>
           </div>
@@ -1018,8 +1018,8 @@ function TableModeContent({ operations }) {
                 onCustomClick={handleCustomToggle}
               />
               {showCustomPicker ? (
-                <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-md border border-tremor-border bg-tremor-background p-3 shadow-xl dark:border-dark-tremor-border dark:bg-gray-950">
-                  <div className="flex flex-col gap-3 text-xs text-tremor-content dark:text-dark-tremor-content">
+                <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-md border border-inspectr-border bg-inspectr-background p-3 shadow-xl dark:border-dark-inspectr-border dark:bg-gray-950">
+                  <div className="flex flex-col gap-3 text-xs text-inspectr-content dark:text-dark-inspectr-content">
                     <div className="flex flex-col gap-1">
                       <span className="text-[11px] font-semibold uppercase tracking-wide">
                         Start
@@ -1032,7 +1032,7 @@ function TableModeContent({ operations }) {
                             setCustomStartDate(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                         <input
                           type="time"
@@ -1041,7 +1041,7 @@ function TableModeContent({ operations }) {
                             setCustomStartTime(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                       </div>
                     </div>
@@ -1055,7 +1055,7 @@ function TableModeContent({ operations }) {
                             setCustomEndDate(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                         <input
                           type="time"
@@ -1064,7 +1064,7 @@ function TableModeContent({ operations }) {
                             setCustomEndTime(event.target.value);
                             setRangeError('');
                           }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                          className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                         />
                       </div>
                     </div>
@@ -1078,14 +1078,14 @@ function TableModeContent({ operations }) {
                           setShowCustomPicker(false);
                           setRangeError('');
                         }}
-                        className="rounded border border-tremor-border px-2 py-1 text-xs text-tremor-content hover:bg-gray-100 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
+                        className="rounded border border-inspectr-border px-2 py-1 text-xs text-inspectr-content hover:bg-gray-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={handleApplyCustomRange}
-                        className="rounded bg-tremor-brand px-3 py-1 text-xs font-semibold text-tremor-brand-inverted hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:hover:bg-dark-tremor-brand-emphasis"
+                        className="rounded bg-inspectr-brand px-3 py-1 text-xs font-semibold text-inspectr-brand-inverted hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:hover:bg-dark-inspectr-brand-emphasis"
                       >
                         Apply
                       </button>
@@ -1094,12 +1094,12 @@ function TableModeContent({ operations }) {
                 </div>
               ) : null}
             </div>
-            <div className="text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <div className="text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               {visibleRequests.toLocaleString()} of {rangeTotalRequests.toLocaleString()} requests
               in range visible
             </div>
             {operationsWithinRange.length !== operations.length ? (
-              <div className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+              <div className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                 {operations.length.toLocaleString()} total requests loaded
               </div>
             ) : null}
@@ -1110,7 +1110,7 @@ function TableModeContent({ operations }) {
             Adjust the date range to view request trends.
           </div>
         ) : chartState.loading ? (
-          <div className="mt-8 rounded border border-dashed border-tremor-border bg-white py-12 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:bg-dark-tremor-background">
+          <div className="mt-8 rounded border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
             Loading chart data…
           </div>
         ) : chartState.error ? (
@@ -1129,7 +1129,7 @@ function TableModeContent({ operations }) {
             valueFormatter={(value) => value.toLocaleString()}
           />
         ) : (
-          <div className="mt-8 rounded border border-dashed border-tremor-border bg-white py-12 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:bg-dark-tremor-background">
+          <div className="mt-8 rounded border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
             No data to visualize for the selected filters.
           </div>
         )}
@@ -1138,11 +1138,11 @@ function TableModeContent({ operations }) {
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
         <Card
           ref={filterCardRef}
-          className="flex h-full flex-col rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border"
+          className="flex h-full flex-col rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border"
           style={{ minHeight: DEFAULT_PANEL_HEIGHT }}
         >
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <span className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Filters
             </span>
             {activeFilterCount > 0 && (
@@ -1158,7 +1158,7 @@ function TableModeContent({ operations }) {
           <div className="mt-4 space-y-6">
             {filterGroups.map((group) => (
               <div key={group.key}>
-                <span className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+                <span className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                   {group.label}
                 </span>
                 <div className="mt-2 space-y-1">
@@ -1172,19 +1172,19 @@ function TableModeContent({ operations }) {
                         className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-sm transition ${
                           isSelected
                             ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100'
-                            : 'text-tremor-content hover:bg-gray-100 dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted'
+                            : 'text-inspectr-content hover:bg-gray-100 dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted'
                         }`}
                         title={item.label}
                       >
                         <span className="truncate">{item.label}</span>
-                        <span className="ml-3 text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+                        <span className="ml-3 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                           {item.count.toLocaleString()}
                         </span>
                       </button>
                     );
                   })}
                   {group.items.length === 0 && (
-                    <div className="px-2 py-2 text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+                    <div className="px-2 py-2 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                       No data available
                     </div>
                   )}
@@ -1195,14 +1195,14 @@ function TableModeContent({ operations }) {
         </Card>
 
         <Card
-          className="flex h-full flex-col rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border"
+          className="flex h-full flex-col rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border"
           style={{ minHeight: tableCardHeight, maxHeight: tableCardHeight }}
         >
-          <div className="flex flex-col gap-2 border-b border-tremor-border px-4 py-3 dark:border-dark-tremor-border lg:flex-row lg:items-center lg:justify-between">
-            <p className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <div className="flex flex-col gap-2 border-b border-inspectr-border px-4 py-3 dark:border-dark-inspectr-border lg:flex-row lg:items-center lg:justify-between">
+            <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Request details
             </p>
-            <p className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <p className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               {tableLoading
                 ? 'Loading…'
                 : `${tableRows.length.toLocaleString()} results${
@@ -1218,7 +1218,7 @@ function TableModeContent({ operations }) {
             <div className="h-full min-h-0 overflow-x-auto">
               <div className="h-full min-h-0 overflow-y-auto">
                 <Table className="min-w-full">
-                  <TableHead className="sticky top-0 z-10 bg-white shadow-sm dark:bg-dark-tremor-background">
+                  <TableHead className="sticky top-0 z-10 bg-white shadow-sm dark:bg-dark-inspectr-background">
                     <TableRow>
                       <TableHeaderCell>Timestamp</TableHeaderCell>
                       <TableHeaderCell>Status</TableHeaderCell>
@@ -1233,7 +1233,7 @@ function TableModeContent({ operations }) {
                       <TableRow>
                         <TableCell
                           colSpan={6}
-                          className="py-10 text-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle"
+                          className="py-10 text-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle"
                         >
                           Select a valid date range to view operations.
                         </TableCell>
@@ -1242,7 +1242,7 @@ function TableModeContent({ operations }) {
                       <TableRow>
                         <TableCell
                           colSpan={6}
-                          className="py-10 text-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle"
+                          className="py-10 text-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle"
                         >
                           Loading operations…
                         </TableCell>
@@ -1260,7 +1260,7 @@ function TableModeContent({ operations }) {
                       <TableRow>
                         <TableCell
                           colSpan={6}
-                          className="py-10 text-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle"
+                          className="py-10 text-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle"
                         >
                           No operations match the selected filters.
                         </TableCell>
@@ -1292,7 +1292,7 @@ function TableModeContent({ operations }) {
               </div>
             </div>
           </div>
-          <div className="border-t border-tremor-border px-4 py-3 text-xs text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content-subtle">
+          <div className="border-t border-inspectr-border px-4 py-3 text-xs text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content-subtle">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <span>
                 Page {tableCurrentPage.toLocaleString()} of {tableTotalPages.toLocaleString()}
@@ -1305,7 +1305,7 @@ function TableModeContent({ operations }) {
                   type="button"
                   onClick={() => setTablePage((prev) => Math.max(1, prev - 1))}
                   disabled={!canGoPrevious || tableLoading}
-                  className="rounded border border-tremor-border px-3 py-1 text-xs font-medium text-tremor-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
+                  className="rounded border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Previous
                 </button>
@@ -1318,7 +1318,7 @@ function TableModeContent({ operations }) {
                     })
                   }
                   disabled={!canGoNext || tableLoading}
-                  className="rounded border border-tremor-border px-3 py-1 text-xs font-medium text-tremor-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
+                  className="rounded border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Next
                 </button>

@@ -109,3 +109,116 @@
     }
   }
 }
+
+/* Owned shadcn tokens, equivalent to the current production palette.
+   Keep media-driven dark mode until the separate theme-system migration. */
+:root {
+  --background: 0 0% 100%;
+  --foreground: 220.90909090909088 39.28571428571429% 10.980392156862745%;
+  --card: 0 0% 100%;
+  --card-foreground: 220.90909090909088 39.28571428571429% 10.980392156862745%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220.90909090909088 39.28571428571429% 10.980392156862745%;
+  --primary: 217.21925133689842 91.21951219512195% 59.80392156862745%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 219.99999999999966 14.285714285714343% 95.88235294117646%;
+  --secondary-foreground: 216.9230769230769 19.117647058823525% 26.666666666666668%;
+  --muted: 219.99999999999966 14.285714285714343% 95.88235294117646%;
+  --muted-foreground: 220 8.936170212765955% 46.07843137254902%;
+  --accent: 219.99999999999966 14.285714285714343% 95.88235294117646%;
+  --accent-foreground: 220.90909090909088 39.28571428571429% 10.980392156862745%;
+  --destructive: 0 84.23645320197043% 60.19607843137255%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 13.043478260869518% 90.98039215686275%;
+  --input: 220 13.043478260869518% 90.98039215686275%;
+  --ring: 213.33333333333337 96.92307692307693% 87.25490196078431%;
+}
+[data-slot='badge'] {
+  --badge-rgb: 239 246 255;
+  --badge-foreground-rgb: 29 78 216;
+  --badge-ring-rgb: 59 130 246;
+  --badge-opacity: 1;
+  --badge-ring-opacity: 0.2;
+}
+[data-slot='badge'][data-tone] {
+  --badge-opacity: 0.1;
+  --badge-ring-opacity: 0.2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 220.90909090909088 39.28571428571429% 10.980392156862745%;
+    --foreground: 210 19.999999999999886% 98.0392156862745%;
+    --card: 220.90909090909088 39.28571428571429% 10.980392156862745%;
+    --card-foreground: 210 19.999999999999886% 98.0392156862745%;
+    --popover: 220.90909090909088 39.28571428571429% 10.980392156862745%;
+    --popover-foreground: 210 19.999999999999886% 98.0392156862745%;
+    --primary: 217.21925133689842 91.21951219512195% 59.80392156862745%;
+    --primary-foreground: 226.22950819672133 57.00934579439251% 20.980392156862745%;
+    --secondary: 215 27.906976744186046% 16.862745098039216%;
+    --secondary-foreground: 220 13.043478260869518% 90.98039215686275%;
+    --muted: 215 27.906976744186046% 16.862745098039216%;
+    --muted-foreground: 220 8.936170212765955% 46.07843137254902%;
+    --accent: 215 27.906976744186046% 16.862745098039216%;
+    --accent-foreground: 210 19.999999999999886% 98.0392156862745%;
+    --destructive: 0 84.23645320197043% 60.19607843137255%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 27.906976744186046% 16.862745098039216%;
+    --input: 215 27.906976744186046% 16.862745098039216%;
+    --ring: 226.22950819672133 57.00934579439251% 20.980392156862745%;
+  }
+  [data-slot='badge'] {
+    --badge-rgb: 23 37 84;
+    --badge-foreground-rgb: 59 130 246;
+    --badge-ring-rgb: 30 64 175;
+    --badge-opacity: 0.5;
+  }
+  [data-slot='badge'][data-tone] {
+    --badge-opacity: 0.05;
+    --badge-ring-opacity: 0.6;
+  }
+}
+
+:root {
+  --surface-muted: 210 20% 98%;
+  --subtle-foreground: 218 11% 65%;
+  --primary-emphasis: 224.27807486631016 76.3265306122449% 48.03921568627451%;
+  --primary-subtle: 213.11688311688312 93.90243902439025% 67.84313725490196%;
+  --primary-faint: 213.75 100% 96.86274509803921%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-muted: 222.5 38.70967741935483% 12.156862745098039%;
+    --subtle-foreground: 215.29411764705884 13.821138211382111% 34.11764705882353%;
+    --primary-emphasis: 213.11688311688312 93.90243902439025% 67.84313725490196%;
+    --primary-subtle: 225.9310344827586 70.73170731707317% 40.19607843137255%;
+    --primary-faint: 226 57.692307692307686% 10.196078431372548%;
+  }
+}
+.ui-select-content {
+  z-index: 50;
+}
+
+.ui-progress {
+  background-color: rgb(var(--progress-rgb) / 0.2);
+}
+.ui-ranked-bar {
+  background-color: rgb(96 165 250 / 0.4);
+}
+.ui-ranked-bar-tone {
+  background-color: rgb(var(--bar-rgb) / 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  .ui-progress {
+    background-color: rgb(var(--progress-rgb) / 0.2);
+  }
+  .ui-ranked-bar {
+    background-color: rgb(30 64 175 / 0.6);
+  }
+  .ui-ranked-bar-tone {
+    background-color: rgb(var(--bar-rgb) / 0.4);
+  }
+  /* Retain Tremor's opaque dark ingress yellow until the design-system phase. */
+  .ui-ranked-bar-tone[data-tone='yellow'] {
+    background-color: rgb(var(--bar-rgb) / 1);
+  }
+}

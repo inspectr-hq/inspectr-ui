@@ -22,9 +22,9 @@ export default function DateRangeButtons({
           type="button"
           className={joinClassNames(
             idx === 0 ? 'rounded-l' : idx === options.length - 1 ? '-ml-px rounded-r' : '-ml-px',
-            'border px-3 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand/60',
+            'border px-3 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand/60',
             selectedRange === item.label
-              ? 'bg-tremor-brand text-tremor-brand-inverted dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted'
+              ? 'bg-inspectr-brand text-inspectr-brand-inverted dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
           )}
         >
@@ -37,9 +37,9 @@ export default function DateRangeButtons({
         type="button"
         className={joinClassNames(
           '-ml-px rounded-r',
-          'border px-3 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand/60',
+          'border px-3 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand/60',
           selectedRange === 'Custom'
-            ? 'bg-tremor-brand text-tremor-brand-inverted dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted'
+            ? 'bg-inspectr-brand text-inspectr-brand-inverted dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted'
             : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
         )}
       >

@@ -1,6 +1,7 @@
 // src/components/DashBoardLineChart.jsx
 
-import { AreaChart, Card } from '@tremor/react';
+import { AreaChart } from '../ui/cartesian-chart';
+import { Card } from '../ui/card';
 
 function valueFormatter(number, unit) {
   // For milliseconds
@@ -32,15 +33,15 @@ export default function DashBoardLineChart({
   const formatWithUnit = (number) => valueFormatter(number, metricUnit);
 
   return (
-    <Card className="mt-4 h-120 rounded-tremor-small p-2">
-      <h3 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+    <Card className="mt-4 h-120 rounded-inspectr-small p-2">
+      <h3 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
         {title}
       </h3>
       <div className="p-6">
-        <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+        <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
           {highlightLabel}
         </p>
-        <p className="text-2xl font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+        <p className="text-2xl font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
           {highlightValue}
           {metricUnit ? ` ${metricUnit}` : ''}
         </p>

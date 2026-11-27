@@ -1,7 +1,7 @@
 // src/components/insights/TimelineMode.jsx
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Card } from '@tremor/react';
+import { Card } from '../ui/card';
 import TagPill from '../TagPill.jsx';
 import TagFilterDropdown from '../TagFilterDropdown.jsx';
 import DateRangeButtons from '../DateRangeButtons.jsx';
@@ -384,8 +384,8 @@ export default function TimelineMode({ operations }) {
             onCustomClick={handleCustomClick}
           />
           {showCustomPicker ? (
-            <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-md border border-tremor-border bg-tremor-background p-3 shadow-xl dark:border-dark-tremor-border dark:bg-gray-950">
-              <div className="flex flex-col gap-3 text-xs text-tremor-content dark:text-dark-tremor-content">
+            <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-md border border-inspectr-border bg-inspectr-background p-3 shadow-xl dark:border-dark-inspectr-border dark:bg-gray-950">
+              <div className="flex flex-col gap-3 text-xs text-inspectr-content dark:text-dark-inspectr-content">
                 <div className="flex flex-col gap-1">
                   <span className="text-[11px] font-semibold uppercase tracking-wide">Start</span>
                   <div className="flex gap-2">
@@ -396,7 +396,7 @@ export default function TimelineMode({ operations }) {
                         setCustomStartDate(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                     <input
                       type="time"
@@ -405,7 +405,7 @@ export default function TimelineMode({ operations }) {
                         setCustomStartTime(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                   </div>
                 </div>
@@ -419,7 +419,7 @@ export default function TimelineMode({ operations }) {
                         setCustomEndDate(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                     <input
                       type="time"
@@ -428,21 +428,21 @@ export default function TimelineMode({ operations }) {
                         setCustomEndTime(event.target.value);
                         setRangeError('');
                       }}
-                      className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+                      className="w-full rounded border border-inspectr-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
                     />
                   </div>
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    className="rounded border border-tremor-border px-2 py-1 text-xs font-medium text-tremor-content hover:bg-tremor-background-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-subtle"
+                    className="rounded border border-inspectr-border px-2 py-1 text-xs font-medium text-inspectr-content hover:bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
                     onClick={() => setShowCustomPicker(false)}
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
-                    className="rounded bg-tremor-brand px-3 py-1 text-xs font-medium text-white hover:bg-tremor-brand-emphasis"
+                    className="rounded bg-inspectr-brand px-3 py-1 text-xs font-medium text-white hover:bg-inspectr-brand-emphasis"
                     onClick={handleApplyCustomRange}
                   >
                     Apply range
@@ -462,10 +462,10 @@ export default function TimelineMode({ operations }) {
           />
         </div>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-xs font-medium text-tremor-content dark:text-dark-tremor-content">
+          <label className="flex items-center gap-2 text-xs font-medium text-inspectr-content dark:text-dark-inspectr-content">
             <input
               type="checkbox"
-              className="size-4 rounded border-tremor-border text-tremor-brand focus:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
+              className="size-4 rounded border-inspectr-border text-inspectr-brand focus:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
               checked={groupByTags}
               disabled={!canGroupByTags}
               onChange={(event) => setGroupByTags(event.target.checked)}
@@ -474,12 +474,12 @@ export default function TimelineMode({ operations }) {
           </label>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
         <span>{rangeSummary}</span>
         <span>{filteredOperations.length} operations</span>
       </div>
       {rangeError ? <p className="text-xs text-rose-600 dark:text-rose-400">{rangeError}</p> : null}
-      <Card className="rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border">
+      <Card className="rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
         {!hasValidRange ? (
           <EmptyState message="Select a valid time range to view the timeline." />
         ) : rows.length === 0 ? (
@@ -491,7 +491,7 @@ export default function TimelineMode({ operations }) {
               <div className="w-full md:w-2/3 lg:w-4/5">
                 <div className="relative h-20">
                   <div className="absolute inset-x-0 top-0 h-7">
-                    <div className="relative h-full overflow-hidden rounded-tremor-small border border-tremor-border bg-tremor-background-subtle dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
+                    <div className="relative h-full overflow-hidden rounded-inspectr-small border border-inspectr-border bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
                       {daySegments.map((segment, index) => {
                         const left = clampPercent(segment.leftPercent);
                         const cappedWidth = Math.min(Math.max(segment.widthPercent, 0), 100 - left);
@@ -502,9 +502,9 @@ export default function TimelineMode({ operations }) {
                         return (
                           <div
                             key={segment.key}
-                            className={`absolute flex h-full items-center justify-center px-2 text-[10px] font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content-subtle ${
+                            className={`absolute flex h-full items-center justify-center px-2 text-[10px] font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle ${
                               index > 0
-                                ? 'border-l border-tremor-border dark:border-dark-tremor-border'
+                                ? 'border-l border-inspectr-border dark:border-dark-inspectr-border'
                                 : ''
                             }`}
                             style={{ left: `${left}%`, width: `${width}%` }}
@@ -517,20 +517,20 @@ export default function TimelineMode({ operations }) {
                   </div>
                   <div className="absolute inset-x-0 bottom-6">
                     <div className="relative h-8">
-                      <div className="absolute inset-x-0 bottom-0 border-t border-dashed border-tremor-border dark:border-dark-tremor-border" />
+                      <div className="absolute inset-x-0 bottom-0 border-t border-dashed border-inspectr-border dark:border-dark-inspectr-border" />
                       {timelineTicks.map((tick) => (
                         <div
                           key={tick.key}
-                          className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center text-[11px] font-medium text-tremor-content-subtle dark:text-dark-tremor-content"
+                          className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center text-[11px] font-medium text-inspectr-content-subtle dark:text-dark-inspectr-content"
                           style={{ left: `${clampPercent(tick.percent)}%` }}
                         >
                           <span className="mb-1 whitespace-nowrap">{tick.label}</span>
-                          <span className="block h-2 border-l border-tremor-border dark:border-dark-tremor-border" />
+                          <span className="block h-2 border-l border-inspectr-border dark:border-dark-inspectr-border" />
                         </div>
                       ))}
                     </div>
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 flex justify-between text-[10px] text-tremor-content-subtle dark:text-dark-tremor-content">
+                  <div className="absolute inset-x-0 bottom-0 flex justify-between text-[10px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
                     <span>{startLabel || formatAxisTimestamp(startMs)}</span>
                     <span>{endLabel || formatAxisTimestamp(endMs)}</span>
                   </div>
@@ -540,23 +540,23 @@ export default function TimelineMode({ operations }) {
             <div className="space-y-4">
               {rows.map((row) => (
                 <div key={row.key} className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <div className="flex items-center justify-between text-xs text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     <div className="flex items-center gap-2">
                       {groupByTags ? (
                         row.label ? (
                           <TagPill tag={row.label} />
                         ) : (
-                          <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-600 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content">
+                          <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-600 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content">
                             Untagged
                           </span>
                         )
                       ) : (
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
                           All operations
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-tremor-content-subtle dark:text-dark-tremor-content">
+                    <span className="text-[11px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
                       {row.operations.length} ops
                     </span>
                   </div>
@@ -590,25 +590,25 @@ export default function TimelineMode({ operations }) {
                               >
                                 {operation.method}
                               </span>
-                              <span className="max-w-md truncate text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+                              <span className="max-w-md truncate text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                                 {operation.path || '/'}
                               </span>
-                              <span className="max-w-md truncate text-[11px] text-tremor-content-subtle dark:text-dark-tremor-content">
+                              <span className="max-w-md truncate text-[11px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
                                 ({formatDuration(operation.duration)})
                               </span>
                             </div>
-                            <div className="text-[11px] text-tremor-content-subtle dark:text-dark-tremor-content">
+                            <div className="text-[11px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
                               {formatTimestamp(operation.timestamp)}
                             </div>
                           </div>
 
                           <div className="w-full md:w-2/3 lg:w-4/5">
-                            <div className="relative h-10 overflow-hidden rounded-tremor-small border border-dashed border-tremor-border bg-tremor-background-subtle dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
+                            <div className="relative h-10 overflow-hidden rounded-inspectr-small border border-dashed border-inspectr-border bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
                               <div className="absolute inset-0 pointer-events-none">
                                 {daySegments.slice(1).map((segment) => (
                                   <div
                                     key={`day-boundary-${segment.key}`}
-                                    className="absolute top-0 bottom-0 border-l border-tremor-border dark:border-dark-tremor-border"
+                                    className="absolute top-0 bottom-0 border-l border-inspectr-border dark:border-dark-inspectr-border"
                                     style={{ left: `${segment.leftPercent}%` }}
                                   />
                                 ))}
@@ -617,7 +617,7 @@ export default function TimelineMode({ operations }) {
                                   .map((tick) => (
                                     <div
                                       key={`grid-${tick.key}`}
-                                      className="absolute top-1 bottom-1 border-l border-tremor-border opacity-40 dark:border-dark-tremor-border dark:opacity-50"
+                                      className="absolute top-1 bottom-1 border-l border-inspectr-border opacity-40 dark:border-dark-inspectr-border dark:opacity-50"
                                       style={{ left: `${clampPercent(tick.percent)}%` }}
                                     />
                                   ))}

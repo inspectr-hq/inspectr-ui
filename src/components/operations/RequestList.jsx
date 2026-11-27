@@ -115,7 +115,7 @@ const RequestList = ({
   return (
     <div className="flex flex-col h-full relative">
       <div className="p-4 flex justify-between items-center [container-type:inline-size] [container-name:requestHeader]">
-        <span className="font-bold text-xl text-tremor-content-strong dark:text-dark-tremor-content-strong [@container(max-width:360px)]:text-base [@container(max-width:310px)]:hidden">
+        <span className="font-bold text-xl text-inspectr-content-strong dark:text-dark-inspectr-content-strong [@container(max-width:360px)]:text-base [@container(max-width:310px)]:hidden">
           Requests ({operations.length} of {totalCount})
         </span>
         <div className="space-x-2 relative">
@@ -193,7 +193,7 @@ const RequestList = ({
 
       {/* Table Header */}
       <div
-        className="flex items-center bg-gray-200 dark:bg-dark-tremor-background-subtle p-2 border-b border-gray-300 dark:border-dark-tremor-border text-sm font-bold text-tremor-content-strong dark:text-dark-tremor-content-strong cursor-pointer [container-type:inline-size] [container-name:requestlist]"
+        className="flex items-center bg-gray-200 dark:bg-dark-inspectr-background-subtle p-2 border-b border-gray-300 dark:border-dark-inspectr-border text-sm font-bold text-inspectr-content-strong dark:text-dark-inspectr-content-strong cursor-pointer [container-type:inline-size] [container-name:requestlist]"
         onClick={() => setIsSidePanelOpen(true)}
       >
         <div className="w-16 text-center">Status</div>

@@ -1,6 +1,6 @@
 // src/components/settings/SettingsConnector.jsx
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Divider } from '@tremor/react';
+import { Separator as Divider } from '../ui/separator';
 import { Disclosure, Switch } from '@headlessui/react';
 import { useInspectr } from '../../context/InspectrContext';
 import DialogConnectorForm from './DialogConnectorForm.jsx';
@@ -92,16 +92,16 @@ const HeadersList = ({ headers }) => {
   }, [headers]);
 
   if (entries.length === 0)
-    return <p className="text-sm text-tremor-content">No headers configured.</p>;
+    return <p className="text-sm text-inspectr-content">No headers configured.</p>;
 
   return (
     <dl className="mt-1 space-y-1">
       {entries.map(([key, value]) => (
         <div key={key} className="grid grid-cols-[120px_1fr] gap-2 text-sm">
-          <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {key}
           </dt>
-          <dd className="break-all text-tremor-content dark:text-dark-tremor-content">
+          <dd className="break-all text-inspectr-content dark:text-dark-inspectr-content">
             {String(value ?? '')}
           </dd>
         </div>
@@ -112,24 +112,24 @@ const HeadersList = ({ headers }) => {
 
 const ActionsList = ({ actions }) => {
   if (!Array.isArray(actions) || actions.length === 0) {
-    return <p className="text-sm text-tremor-content">No actions exposed.</p>;
+    return <p className="text-sm text-inspectr-content">No actions exposed.</p>;
   }
   return (
     <div className="space-y-2">
       {actions.map((action) => (
         <div
           key={action?.type || action?.label}
-          className="rounded border border-tremor-border p-3"
+          className="rounded border border-inspectr-border p-3"
         >
-          <p className="text-sm font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <p className="text-sm font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {action?.label || action?.type || 'Action'}
           </p>
-          <p className="mt-1 text-sm text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
             {action?.description || 'No description provided.'}
           </p>
           {Array.isArray(action?.params) && action.params.length > 0 && (
-            <div className="mt-2 text-xs text-tremor-content dark:text-dark-tremor-content">
-              <p className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <div className="mt-2 text-xs text-inspectr-content dark:text-dark-inspectr-content">
+              <p className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Parameters
               </p>
               <ul className="mt-1 space-y-1 list-disc pl-5">
@@ -174,7 +174,7 @@ const ChevronIcon = ({ open }) => (
     viewBox="0 0 20 20"
     aria-hidden="true"
     className={cx(
-      'h-4 w-4 text-tremor-content-subtle transition-transform duration-200 dark:text-dark-tremor-content-subtle',
+      'h-4 w-4 text-inspectr-content-subtle transition-transform duration-200 dark:text-dark-inspectr-content-subtle',
       open ? '-rotate-180' : 'rotate-0'
     )}
   >
@@ -188,12 +188,12 @@ const ChevronIcon = ({ open }) => (
 const ExpandableSection = ({ title, defaultOpen = false, children }) => (
   <Disclosure defaultOpen={defaultOpen}>
     {({ open }) => (
-      <div className="rounded-lg border border-tremor-border bg-white dark:border-dark-tremor-border dark:bg-dark-tremor-background">
-        <Disclosure.Button className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold bg-gray-100 text-tremor-content-strong transition hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:text-dark-tremor-content-strong dark:hover:bg-dark-tremor-background-muted">
+      <div className="rounded-lg border border-inspectr-border bg-white dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
+        <Disclosure.Button className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold bg-gray-100 text-inspectr-content-strong transition hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:text-dark-inspectr-content-strong dark:hover:bg-dark-inspectr-background-muted">
           <span>{title}</span>
           <ChevronIcon open={open} />
         </Disclosure.Button>
-        <Disclosure.Panel className="mt-4 px-4 pb-4 text-sm text-tremor-content dark:text-dark-tremor-content">
+        <Disclosure.Panel className="mt-4 px-4 pb-4 text-sm text-inspectr-content dark:text-dark-inspectr-content">
           {children}
         </Disclosure.Panel>
       </div>
@@ -213,7 +213,7 @@ const ConnectorMeta = ({ connector }) => {
       <ExpandableSection title="Connector Details" defaultOpen>
         <dl className="grid gap-y-2 sm:grid-cols-2">
           <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Status
             </dt>
             <dd className="space-y-1">
@@ -227,38 +227,38 @@ const ConnectorMeta = ({ connector }) => {
                   {statusMeta.label}
                 </BadgeIndicator>
               </div>
-              <p className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+              <p className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                 {statusMeta.description}
               </p>
             </dd>
           </div>
           <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Source
             </dt>
             <dd>{record.source || '-'}</dd>
           </div>
           <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Created
             </dt>
             <dd>{formatDateTime(record.created_at)}</dd>
           </div>
           <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Updated
             </dt>
             <dd>{formatDateTime(record.updated_at)}</dd>
           </div>
           <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Last sync
             </dt>
             <dd>{formatDateTime(connector?.last_sync)}</dd>
           </div>
           {connector?.last_error && (
             <div className="sm:col-span-2">
-              <dt className="font-medium text-tremor-content-strong text-red-600 dark:text-red-400">
+              <dt className="font-medium text-inspectr-content-strong text-red-600 dark:text-red-400">
                 Last error
               </dt>
               <dd className="text-red-600 dark:text-red-400">{connector.last_error}</dd>
@@ -266,7 +266,7 @@ const ConnectorMeta = ({ connector }) => {
           )}
         </dl>
         <div className="mt-4">
-          <p className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Headers
           </p>
           <HeadersList headers={record.headers} />
@@ -276,37 +276,37 @@ const ConnectorMeta = ({ connector }) => {
         {info && Object.keys(info).length > 0 ? (
           <dl className="space-y-2">
             <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Name
               </dt>
               <dd>{info.name || '-'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Version
               </dt>
               <dd>{info.version || '-'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Protocol version
               </dt>
               <dd>{info.protocol_version ?? '-'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Maintainer
               </dt>
               <dd>{info.maintainer || '-'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Description
               </dt>
               <dd>{info.description || '-'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Supported events
               </dt>
               <dd>
@@ -316,7 +316,7 @@ const ConnectorMeta = ({ connector }) => {
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <dt className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Supported models
               </dt>
               <dd>
@@ -476,34 +476,34 @@ export default function SettingsConnector() {
     <>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3 items-start">
         <div>
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Connectors (Preview)
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Manage outbound connectors to forward Inspectr events to other services.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={handleCreate}
-              className="rounded-tremor-default bg-tremor-brand px-4 py-2.5 text-tremor-default font-medium text-tremor-brand-inverted shadow-tremor-input hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:shadow-dark-tremor-input dark:hover:bg-dark-tremor-brand-emphasis"
+              className="rounded-inspectr-default bg-inspectr-brand px-4 py-2.5 text-inspectr-default font-medium text-inspectr-brand-inverted shadow-inspectr-input hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:shadow-dark-inspectr-input dark:hover:bg-dark-inspectr-brand-emphasis"
             >
               Create connector
             </button>
             <button
               type="button"
               onClick={fetchConnectors}
-              className="rounded-tremor-default border border-tremor-border px-4 py-2.5 text-tremor-default font-medium text-tremor-content hover:bg-tremor-background-muted dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
+              className="rounded-inspectr-default border border-inspectr-border px-4 py-2.5 text-inspectr-default font-medium text-inspectr-content hover:bg-inspectr-background-muted dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
             >
               Refresh
             </button>
           </div>
         </div>
         <div className="sm:max-w-4xl md:col-span-2">
-          {loading && <p className="text-tremor-default">Loading connectors…</p>}
+          {loading && <p className="text-inspectr-default">Loading connectors…</p>}
           {!loading && error && <p className="text-sm text-red-600">{error}</p>}
           {!loading && !error && !hasConnectors && (
-            <div className="rounded-lg border border-dashed border-tremor-border p-6 text-center text-sm text-tremor-content dark:border-dark-tremor-border dark:text-dark-tremor-content">
+            <div className="rounded-lg border border-dashed border-inspectr-border p-6 text-center text-sm text-inspectr-content dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
               No connectors yet. Create one to start forwarding events.
             </div>
           )}
@@ -518,15 +518,15 @@ export default function SettingsConnector() {
                 return (
                   <div
                     key={id}
-                    className="rounded-lg border border-tremor-border bg-white p-4 shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background"
+                    className="rounded-lg border border-inspectr-border bg-white p-4 shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background"
                   >
                     <div className="grid gap-3 sm:grid-cols-2">
                       {/* Left column (row 1): name + description */}
                       <div className="flex flex-col gap-1">
-                        <p className="text-base font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                        <p className="text-base font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                           {record.name || 'Unnamed connector'}
                         </p>
-                        <p className="text-sm text-tremor-content dark:text-dark-tremor-content">
+                        <p className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
                           {record.description || 'No description provided.'}
                         </p>
                       </div>
@@ -538,7 +538,7 @@ export default function SettingsConnector() {
                           onClick={() =>
                             setExpandedId((prev) => (prev === record.id ? null : record.id))
                           }
-                          className="rounded-md border border-tremor-border px-3 py-2 text-sm font-medium text-tremor-content hover:bg-tremor-background-muted dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted disabled:cursor-not-allowed disabled:opacity-70"
+                          className="rounded-md border border-inspectr-border px-3 py-2 text-sm font-medium text-inspectr-content hover:bg-inspectr-background-muted dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted disabled:cursor-not-allowed disabled:opacity-70"
                           disabled={isBusy}
                         >
                           {expandedId === record.id ? 'Details' : 'Details'}
@@ -546,7 +546,7 @@ export default function SettingsConnector() {
                         <button
                           type="button"
                           onClick={() => handleEdit(connector)}
-                          className="rounded-md border border-tremor-border px-3 py-2 text-sm font-medium text-tremor-content hover:bg-tremor-background-muted dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted disabled:cursor-not-allowed disabled:opacity-70"
+                          className="rounded-md border border-inspectr-border px-3 py-2 text-sm font-medium text-inspectr-content hover:bg-inspectr-background-muted dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted disabled:cursor-not-allowed disabled:opacity-70"
                           disabled={isBusy}
                         >
                           Edit
@@ -564,11 +564,11 @@ export default function SettingsConnector() {
                       {/* Row 2: server URL (left) + last sync (right) */}
                       <div className="sm:col-span-2">
                         <div className="flex items-center justify-between text-xs">
-                          <p className="uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+                          <p className="uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                             {record.server_url || '—'}
                           </p>
                           {connector?.last_sync && (
-                            <p className="text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+                            <p className="text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                               Last sync: {formatDateTime(connector.last_sync)}
                             </p>
                           )}
@@ -587,7 +587,7 @@ export default function SettingsConnector() {
 
                       {/* Row 3: connection + status + toggle (full width) */}
                       <div className="sm:col-span-2">
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-tremor-content dark:text-dark-tremor-content">
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-inspectr-content dark:text-dark-inspectr-content">
                           {/* Connection (dot + badge) */}
                           <div className="flex items-center gap-2">
                             <span>Connection</span>
@@ -616,9 +616,9 @@ export default function SettingsConnector() {
                               onChange={() => handleToggleEnabled(connector)}
                               disabled={isBusy}
                               className={cx(
-                                'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
+                                'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
                                 record.enabled
-                                  ? 'bg-tremor-brand dark:bg-dark-tremor-brand'
+                                  ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand'
                                   : 'bg-gray-200 dark:bg-gray-700'
                               )}
                             >

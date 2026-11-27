@@ -52,7 +52,7 @@ const RequestListItem = ({
   return (
     <li
       ref={selected ? selectedOperationRef : null}
-      className={`flex items-center cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-tremor-background-subtle ${baseBorderClass} ${selected ? selectedClass : 'border-transparent'}`}
+      className={`flex items-center cursor-pointer hover:bg-gray-200 dark:hover:bg-dark-inspectr-background-subtle ${baseBorderClass} ${selected ? selectedClass : 'border-transparent'}`}
       onClick={() => {
         handleSelect(operation);
       }}
@@ -73,7 +73,7 @@ const RequestListItem = ({
           {operation?.method || operation?.request?.method || 'GET'}
         </div>
         <div
-          className="flex-grow truncate text-left text-tremor-content-strong dark:text-dark-tremor-content-strong"
+          className="flex-grow truncate text-left text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
           title={fullPath}
         >
           {basePath ? (
@@ -85,7 +85,7 @@ const RequestListItem = ({
             fullPath
           )}
         </div>
-        <div className="w-20 text-gray-900 dark:text-dark-tremor-content text-center text-xs hidden [@container(min-width:440px)]:inline">
+        <div className="w-20 text-gray-900 dark:text-dark-inspectr-content text-center text-xs hidden [@container(min-width:440px)]:inline">
           {operation?.time
             ? formatTime(operation.time)
             : operation?.request?.timestamp
@@ -100,7 +100,7 @@ const RequestListItem = ({
         {/*    {operation?.request?.timestamp ? formatTime(operation.request.timestamp) : 'N/A'}*/}
         {/*  </div>*/}
         {/*</div>*/}
-        <div className="w-16 text-gray-500 dark:text-dark-tremor-content text-center text-xs hidden [@container(min-width:520px)]:inline">
+        <div className="w-16 text-gray-500 dark:text-dark-inspectr-content text-center text-xs hidden [@container(min-width:520px)]:inline">
           {formatDuration(operation?.duration ?? operation?.timing?.duration)}
         </div>
         {typeof onRemove === 'function' ? (

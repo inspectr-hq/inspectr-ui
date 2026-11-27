@@ -9,11 +9,11 @@ export default function NoDataPlaceholder({ className = '' }) {
   return (
     <div
       className={joinClassNames(
-        'flex items-center justify-center w-full h-full border border-dashed rounded-tremor-default border-tremor-border dark:border-dark-tremor-border',
+        'flex items-center justify-center w-full h-full border border-dashed rounded-inspectr-default border-inspectr-border dark:border-dark-inspectr-border',
         className
       )}
     >
-      <p className="text-tremor-content text-tremor-default dark:text-dark-tremor-content">
+      <p className="text-inspectr-content text-inspectr-default dark:text-dark-inspectr-content">
         No data
       </p>
     </div>

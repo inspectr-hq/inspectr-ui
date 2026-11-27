@@ -1,6 +1,7 @@
 // src/components/settings/SettingsMock.jsx
 import React, { useEffect, useState } from 'react';
-import { Divider, List, ListItem } from '@tremor/react';
+import { Separator as Divider } from '../ui/separator';
+import { List, ListItem } from '../ui/list';
 import { useInspectr } from '../../context/InspectrContext';
 import DialogMockConfig from './DialogMockConfig.jsx';
 import BadgeIndicator from '../BadgeIndicator.jsx';
@@ -38,27 +39,27 @@ export default function SettingsMock() {
     <>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
         <div>
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Mock Details
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Information about your mock configuration.
           </p>
           <div className="mt-4">
             <button
               onClick={() => setMockDialogOpen(true)}
-              className="whitespace-nowrap rounded-tremor-default bg-tremor-brand px-4 py-2.5 text-tremor-default font-medium text-tremor-brand-inverted shadow-tremor-input hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:shadow-dark-tremor-input dark:hover:bg-dark-tremor-brand-emphasis"
+              className="whitespace-nowrap rounded-inspectr-default bg-inspectr-brand px-4 py-2.5 text-inspectr-default font-medium text-inspectr-brand-inverted shadow-inspectr-input hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:shadow-dark-inspectr-input dark:hover:bg-dark-inspectr-brand-emphasis"
             >
               Set OpenAPI
             </button>
           </div>
         </div>
         <div className="sm:max-w-3xl md:col-span-2">
-          {!mockInfo && <p className="mt-2 text-tremor-default">Loading mock info…</p>}
+          {!mockInfo && <p className="mt-2 text-inspectr-default">Loading mock info…</p>}
           {mockInfo && (
-            <List className="mt-4 divide-y divide-tremor-border dark:divide-dark-tremor-border">
+            <List className="mt-4 divide-y divide-inspectr-border dark:divide-dark-inspectr-border">
               <ListItem className="py-3 flex justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   Status
                 </span>
                 <BadgeIndicator filled="true">
@@ -66,20 +67,20 @@ export default function SettingsMock() {
                 </BadgeIndicator>
               </ListItem>
               <ListItem className="py-3 flex justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   OpenAPI Spec
                 </span>
                 <a
                   href={mockInfo.openapi}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-tremor-content dark:text-dark-tremor-content"
+                  className="underline text-inspectr-content dark:text-dark-inspectr-content"
                 >
                   {mockInfo.openapi}
                 </a>
               </ListItem>
               <ListItem className="py-3 flex justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   Examples
                 </span>
                 <BadgeIndicator variant="neutral">{mockInfo?.examples}</BadgeIndicator>

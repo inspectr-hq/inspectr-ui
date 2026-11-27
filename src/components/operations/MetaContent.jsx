@@ -49,7 +49,7 @@ const MetaContent = ({ operation }) => {
 
   if (guardHeaders.length === 0 && directiveHeaders.length === 0) {
     return (
-      <div className="text-gray-500 dark:text-dark-tremor-content text-sm">
+      <div className="text-gray-500 dark:text-dark-inspectr-content text-sm">
         No Inspectr metadata
       </div>
     );
@@ -59,16 +59,16 @@ const MetaContent = ({ operation }) => {
     <div className="space-y-4">
       {guardHeaders.length > 0 && (
         <div ref={guardSectionRef}>
-          <button className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong">
+          <button className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong">
             Guard ({(guardHeaders ?? []).length})
           </button>
-          <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+          <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
             <thead>
               <tr className="bg-gray-100 dark:bg-blue-900/30">
-                <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-left font-semibold text-gray-700 dark:text-white">
+                <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left font-semibold text-gray-700 dark:text-white">
                   API Key
                 </th>
-                <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-left font-semibold text-gray-700 dark:text-white">
+                <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left font-semibold text-gray-700 dark:text-white">
                   Value
                 </th>
               </tr>
@@ -80,14 +80,14 @@ const MetaContent = ({ operation }) => {
                 const rowHighlight = highlight && highlight === h.name;
                 return (
                   <tr key={h.name} className={rowHighlight ? 'bg-blue-50 dark:bg-blue-950/30' : ''}>
-                    <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-slate-500 dark:text-dark-tremor-content text-xs">
+                    <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
                       <div className="flex items-center">
                         <span>{h.name}</span>
                         {showToken && <AuthBadge label="Guard Token" />}
                         {showKey && <AuthBadge label="Guard Key" />}
                       </div>
                     </td>
-                    <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-xs break-all dark:text-dark-tremor-content">
+                    <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs break-all dark:text-dark-inspectr-content">
                       {h.value}
                     </td>
                   </tr>
@@ -99,16 +99,16 @@ const MetaContent = ({ operation }) => {
       )}
       {directiveHeaders.length > 0 && (
         <div>
-          <button className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong">
+          <button className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong">
             Directives ({(directiveHeaders ?? []).length})
           </button>
-          <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+          <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
             <thead>
               <tr className="bg-gray-100 dark:bg-blue-900/30">
-                <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-left font-semibold text-gray-700 dark:text-white">
+                <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left font-semibold text-gray-700 dark:text-white">
                   Directive
                 </th>
-                <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-left font-semibold text-gray-700 dark:text-white">
+                <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left font-semibold text-gray-700 dark:text-white">
                   Value
                 </th>
               </tr>
@@ -116,10 +116,10 @@ const MetaContent = ({ operation }) => {
             <tbody>
               {directiveHeaders.map((h) => (
                 <tr key={h.name}>
-                  <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-slate-500 dark:text-dark-tremor-content text-xs">
+                  <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
                     {h.name}
                   </td>
-                  <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-xs break-all dark:text-dark-tremor-content">
+                  <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs break-all dark:text-dark-inspectr-content">
                     {h.value}
                   </td>
                 </tr>

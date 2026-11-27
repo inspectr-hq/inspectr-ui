@@ -59,7 +59,7 @@ const SettingsPanel = () => {
     <div className="fixed bottom-0 left-0 w-full">
       {/* Bottom Panel */}
       <div
-        className="flex items-center justify-between bg-gray-200 dark:bg-dark-tremor-background-subtle px-4 py-2 w-full cursor-pointer select-none"
+        className="flex items-center justify-between bg-gray-200 dark:bg-dark-inspectr-background-subtle px-4 py-2 w-full cursor-pointer select-none"
         onClick={() => setIsOpen((prev) => !prev)}
       >
         {/* Connection Status Indicator */}
@@ -81,7 +81,7 @@ const SettingsPanel = () => {
           onClick={(event) => event.stopPropagation()}
         >
           <img src={logo} alt="Inspectr Logo" className="h-6" />
-          <span className="text-gray-700 dark:text-dark-tremor-content font-semibold text-sm">
+          <span className="text-gray-700 dark:text-dark-inspectr-content font-semibold text-sm">
             Inspectr
           </span>
         </a>
@@ -89,18 +89,18 @@ const SettingsPanel = () => {
 
       {/* Configuration Panel */}
       <div
-        className={`bg-gray-100 dark:bg-dark-tremor-background border-t border-gray-300 dark:border-dark-tremor-border transition-all duration-300 overflow-hidden ${
+        className={`bg-gray-100 dark:bg-dark-inspectr-background border-t border-gray-300 dark:border-dark-inspectr-border transition-all duration-300 overflow-hidden ${
           isOpen ? 'max-h-96 opacity-100 py-4' : 'max-h-0 opacity-0 py-0'
         }`}
       >
         <div className="px-6">
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-tremor-content-strong mb-4">
+          <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-inspectr-content-strong mb-4">
             Configuration
           </h2>
           <div className="grid grid-cols-3 gap-6">
             {/* Column 1: API Endpoint */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Inspectr API Endpoint
               </label>
               <input
@@ -108,7 +108,7 @@ const SettingsPanel = () => {
                 placeholder="Enter API Endpoint..."
                 value={endpointInput}
                 onChange={(e) => setEndpointInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
               <button
                 onClick={handleSaveEndpoint}
@@ -120,7 +120,7 @@ const SettingsPanel = () => {
 
             {/* Column 2: Access Code */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Channel
               </label>
               <input
@@ -128,7 +128,7 @@ const SettingsPanel = () => {
                 placeholder="Enter Channel..."
                 value={channelInput}
                 onChange={(e) => setChannelInput(e.target.value)}
-                className="w-full bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
               <button
                 onClick={handleRegister}
@@ -140,7 +140,7 @@ const SettingsPanel = () => {
 
             {/* Column 3: Channel */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Access Code
               </label>
               <input
@@ -148,7 +148,7 @@ const SettingsPanel = () => {
                 placeholder="Enter Access Code..."
                 value={channelCodeInput}
                 onChange={(e) => setChannelCodeInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
             </div>
           </div>

@@ -1,7 +1,8 @@
 // src/components/tracing/timeline/TraceTimelineHeader.jsx
 
 import React from 'react';
-import { Badge, Flex, Title } from '@tremor/react';
+import { Badge } from '../../ui/badge';
+import { Heading as Title } from '../../ui/typography';
 
 const TraceIcon = ({ className = '', ...props }) => (
   <svg
@@ -55,9 +56,9 @@ export default function TraceTimelineHeader({
   const filtersBadgeClass = activeFiltersCount > 0 ? 'bg-green-700' : 'bg-blue-700';
 
   return (
-    <Flex justifyContent="between" alignItems="start">
+    <div className="flex w-full flex-row justify-between items-start">
       <div>
-        <Title className="flex items-center gap-2 text-lg text-tremor-content-strong dark:text-dark-tremor-content-strong">
+        <Title className="flex items-center gap-2 text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
           <TraceIcon className="h-4 w-4" />
           <span>Trace timeline</span>
         </Title>
@@ -85,23 +86,23 @@ export default function TraceTimelineHeader({
           onClick={onRefresh}
           disabled={isRefreshing}
           title="Refresh trace"
-          className="inline-flex items-center gap-2 rounded border border-tremor-border px-3 py-1.5 text-xs font-medium text-tremor-content-strong shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70 dark:border-dark-tremor-border dark:text-dark-tremor-content-strong dark:hover:bg-dark-tremor-background-subtle"
+          className="inline-flex items-center gap-2 rounded border border-inspectr-border px-3 py-1.5 text-xs font-medium text-inspectr-content-strong shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70 dark:border-dark-inspectr-border dark:text-dark-inspectr-content-strong dark:hover:bg-dark-inspectr-background-subtle"
         >
           {isRefreshing ? 'Refreshing…' : 'Refresh'}
         </button>
         {traceSources?.length ? (
           <div className="flex flex-wrap gap-2">
             {traceSources.map((source) => (
-              <Badge key={source} color="blue">
+              <Badge key={source} tone="blue">
                 {source}
               </Badge>
             ))}
           </div>
         ) : null}
-        <Badge color={hasError ? 'rose' : 'slate'}>
+        <Badge tone={hasError ? 'rose' : 'slate'}>
           {`${operationCount} ${operationCount === 1 ? 'step' : 'steps'}`}
         </Badge>
       </div>
-    </Flex>
+    </div>
   );
 }

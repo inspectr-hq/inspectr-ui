@@ -7,7 +7,11 @@ import mcpIcon from '../assets/icons/mcp.svg';
 import toolsIcon from '../assets/icons/tools.svg';
 import resourcesIcon from '../assets/icons/resources.svg';
 import promptsIcon from '../assets/icons/prompts.svg';
-import { Card, Title, Text, Metric, ProgressBar, BarList, Button } from '@tremor/react';
+import { Progress } from './ui/progress';
+import { BarList } from './ui/bar-list';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { Heading as Title, Text, Metric } from './ui/typography';
 import useFeaturePreview from '../hooks/useFeaturePreview.jsx';
 import { useInspectr } from '../context/InspectrContext';
 import DialogLicense from './usage/DialogLicense.jsx';
@@ -241,7 +245,7 @@ const UsageApp = () => {
     <div className="grid grid-cols-1 gap-4">
       <header>
         <div className="sm:flex sm:items-center sm:justify-between">
-          <h3 className="text-tremor-title font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h3 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Usage Overview
           </h3>
           <div className="mt-2 sm:mt-0">
@@ -390,34 +394,34 @@ const UsageApp = () => {
         <Text className="mt-1 text-gray-500">Usage metrics for core Inspectr features.</Text>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Registrations
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {featuresTotals.registrations ?? featuresRaw.registration_requests ?? 0}
             </p>
           </div>
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Token refresh
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {featuresTotals.token_refresh ?? featuresRaw.token_refresh_requests ?? 0}
             </p>
           </div>
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Launches
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {featuresTotals.launches ?? 0}
             </p>
           </div>
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Ingress registrations
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {featuresTotals.ingress_registrations ?? 0}
             </p>
           </div>
@@ -441,34 +445,34 @@ const UsageApp = () => {
         </Text>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Active connections
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {connections.active ?? 0}
             </p>
           </div>
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Reconnect attempts
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {connections.reconnect_attempts ?? 0}
             </p>
           </div>
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Total connections
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {connections.total_connections ?? 0}
             </p>
           </div>
           <div>
-            <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+            <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
               Total disconnections
             </p>
-            <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {connections.total_disconnections ?? 0}
             </p>
           </div>
@@ -522,7 +526,7 @@ const UsageApp = () => {
         {rulesLimit !== null && (
           <div className="mt-6">
             <Text className="mb-2">Definitions usage</Text>
-            <ProgressBar value={rulesPercent} color="indigo" />
+            <Progress aria-label="Rules usage" value={rulesPercent} tone="indigo" />
             <Text className="mt-2">
               {rulesUsed} of {rulesLimit} rules defined
             </Text>
@@ -532,34 +536,34 @@ const UsageApp = () => {
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 Rules executed
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {rulesTotals.actions_executed ?? rulesMetrics.actions_executed ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 Actions triggered
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {rulesTotals.actions_triggered ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 Historically operations processed
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {rulesTotals.apply_processed ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 Historically operations updated
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {rulesTotals.apply_updated ?? 0}
               </p>
             </div>
@@ -567,7 +571,7 @@ const UsageApp = () => {
 
           {/* Right column: Actions by type */}
           <div>
-            <h4 className="text-tremor-title font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong mb-2">
+            <h4 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong mb-2">
               Actions by type
             </h4>
             <BarList
@@ -628,7 +632,7 @@ const UsageApp = () => {
         {licenseLimit && (
           <div className="mt-6">
             <Text className="mb-2">Remaining usage</Text>
-            <ProgressBar value={mcpPercent} color="blue" />
+            <Progress aria-label="MCP usage" value={mcpPercent} tone="blue" />
             <Text className="mt-2">
               {mcpUsed} of {licenseLimit} uses
             </Text>
@@ -645,11 +649,11 @@ const UsageApp = () => {
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Group 1 (left): Artifacts */}
           <div className="grid grid-cols-1 gap-4">
-            <h4 className="text-tremor-title font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <h4 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Usage
             </h4>
             <div>
-              <p className="flex items-center text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="flex items-center text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 <img
                   src={toolsIcon}
                   width={16}
@@ -660,12 +664,12 @@ const UsageApp = () => {
                 />
                 Total tools
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {mcpTotals.tools ?? 0}
               </p>
             </div>
             <div>
-              <p className="flex items-center text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="flex items-center text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 <img
                   src={resourcesIcon}
                   width={16}
@@ -676,12 +680,12 @@ const UsageApp = () => {
                 />
                 Total resources
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {mcpTotals.resources ?? 0}
               </p>
             </div>
             <div>
-              <p className="flex items-center text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="flex items-center text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 <img
                   src={promptsIcon}
                   width={16}
@@ -692,7 +696,7 @@ const UsageApp = () => {
                 />
                 Total prompts
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {mcpTotals.prompts ?? 0}
               </p>
             </div>
@@ -700,22 +704,22 @@ const UsageApp = () => {
 
           {/* Group 2 (right): Traffic */}
           <div className="grid grid-cols-1 gap-4">
-            <h4 className="text-tremor-title font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <h4 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Traffic
             </h4>
             <div>
-              <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 Total requests
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {mcpTotals.requests ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+              <p className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
                 Total responses
               </p>
-              <p className="font-semibold text-tremor-metric text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <p className="font-semibold text-inspectr-metric text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {mcpTotals.responses ?? 0}
               </p>
             </div>

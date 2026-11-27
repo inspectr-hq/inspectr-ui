@@ -1,21 +1,21 @@
 // src/utils/monacoTheme.js
 
 /**
- * Defines a custom Monaco Editor theme that matches the Tremor dark mode colors.
+ * Defines a custom Monaco Editor theme that matches the Inspectr dark mode colors.
  * This theme is based on the VS Dark theme but with colors adjusted to match
- * the Tremor dark mode palette.
+ * the Inspectr dark mode palette.
  *
  * @param {Object} monaco - The Monaco Editor instance
  */
 export const defineMonacoThemes = (monaco) => {
-  monaco.editor.defineTheme('tremor-dark', {
+  monaco.editor.defineTheme('inspectr-dark', {
     base: 'vs-dark',
     inherit: true,
     rules: [],
     colors: {
       // Background colors
-      'editor.background': '#334155', // Match dark-tremor-background-subtle
-      'editor.foreground': '#e1e7ef' // Match dark-tremor-content
+      'editor.background': '#334155', // Match dark-inspectr-background-subtle
+      'editor.foreground': '#e1e7ef' // Match dark-inspectr-content
 
       // Editor UI colors
       // 'editorCursor.foreground': '#e1e7ef',
@@ -54,7 +54,7 @@ export const getMonacoTheme = () => {
     const hasDarkClass = document.documentElement.classList.contains('dark');
 
     if (isDarkMode || hasDarkClass) {
-      return 'tremor-dark';
+      return 'inspectr-dark';
     }
   }
 

@@ -1,7 +1,7 @@
 // src/components/tracing/TraceTimelineMode.jsx
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Card } from '@tremor/react';
+import { Card } from '../ui/card';
 import TraceOperationDetail from './TraceOperationDetail.jsx';
 import TraceOperationMcpDetail from './TraceOperationMcpDetail.jsx';
 import { pickAgentLabel } from './traceUtils.js';
@@ -569,7 +569,7 @@ export default function TraceTimelineMode({
     >
       <Card
         id="trace-timeline"
-        className="w-full overflow-y-auto rounded-tremor-small border border-tremor-border p-6 dark:border-dark-tremor-border"
+        className="w-full overflow-y-auto rounded-inspectr-small border border-inspectr-border p-6 dark:border-dark-inspectr-border"
         style={{ width: `${timelineWidth}%`, maxHeight: PANEL_MAX_HEIGHT }}
       >
         <TraceTimelineHeader
@@ -594,7 +594,7 @@ export default function TraceTimelineMode({
           />
 
           {traceDetailError ? (
-            <Card className="rounded-tremor-small border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
+            <Card className="rounded-inspectr-small border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
               Failed to load trace details: {traceDetailError.message || 'Unexpected error'}
             </Card>
           ) : null}
@@ -602,7 +602,7 @@ export default function TraceTimelineMode({
           <div className="space-y-3">
             {/*{renderTraceSummaryBar()}*/}
             {/*{renderTimelineTrack()}*/}
-            {/*<div className="relative hidden h-8 w-full items-center justify-between rounded-tremor-small border border-dashed border-slate-200 px-3 text-xs text-tremor-content-subtle dark:border-slate-700 dark:text-dark-tremor-content lg:flex">*/}
+            {/*<div className="relative hidden h-8 w-full items-center justify-between rounded-inspectr-small border border-dashed border-slate-200 px-3 text-xs text-inspectr-content-subtle dark:border-slate-700 dark:text-dark-inspectr-content lg:flex">*/}
             {/*  {timelineTicks.map((tick) => (*/}
             {/*    <div key={tick.id} className="relative flex-1">*/}
             {/*      <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap">*/}
@@ -630,7 +630,7 @@ export default function TraceTimelineMode({
                 />
               ))
             ) : (
-              <Card className="rounded-tremor-small border border-dashed border-tremor-border p-6 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content">
+              <Card className="rounded-inspectr-small border border-dashed border-inspectr-border p-6 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
                 No operations recorded for this trace.
               </Card>
             )}
@@ -655,7 +655,7 @@ export default function TraceTimelineMode({
 
       <Card
         id="trace-details"
-        className="w-full overflow-y-auto rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border"
+        className="w-full overflow-y-auto rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border"
         style={{ width: `${100 - timelineWidth}%`, maxHeight: PANEL_MAX_HEIGHT }}
       >
         {isMcpOperation(selectedFilteredOperation) ? (

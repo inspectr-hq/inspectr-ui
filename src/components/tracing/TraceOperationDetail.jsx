@@ -1,7 +1,8 @@
 // src/components/tracing/TraceOperationDetail.jsx
 
 import React, { useMemo } from 'react';
-import { Badge, Text, Title } from '@tremor/react';
+import { Badge } from '../ui/badge';
+import { Text, Heading as Title } from '../ui/typography';
 import Editor from '@monaco-editor/react';
 import StatusBadge from '../insights/StatusBadge.jsx';
 import { formatDuration } from '../../utils/formatters.js';
@@ -122,7 +123,7 @@ export default function TraceOperationDetail({ operation, isLoading }) {
 
   if (!operation) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content">
+      <div className="flex h-full items-center justify-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content">
         {isLoading ? 'Loading trace details…' : 'Select an Operation span to inspect its details.'}
       </div>
     );
@@ -134,17 +135,17 @@ export default function TraceOperationDetail({ operation, isLoading }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <MethodBadge method={operation.method} />
-            <Title className="text-lg text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <Title className="text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {`${operation.path || operation.url || 'Operation'}`}
             </Title>
           </div>
-          <Text className="mt-1 text-sm text-tremor-content dark:text-dark-tremor-content">
+          <Text className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
             {operation.host || operation.request?.server || 'Unspecified host'}
           </Text>
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={operation.status} />
-          <Badge color="blue">{formatDuration(operation.duration)}</Badge>
+          <Badge tone="blue">{formatDuration(operation.duration)}</Badge>
         </div>
       </div>
 
@@ -213,14 +214,14 @@ export default function TraceOperationDetail({ operation, isLoading }) {
         {/* Tags */}
         {tags.length ? (
           <div>
-            <Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
+            <Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
               Tags
             </Text>
             <div className="mt-2 flex flex-wrap gap-2">
               {tags.map((tag) => (
                 <span
                   key={tag.token}
-                  className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content"
+                  className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content"
                 >
                   {tag.display}
                 </span>
@@ -236,10 +237,10 @@ export default function TraceOperationDetail({ operation, isLoading }) {
               <div className="mt-2 space-y-3">
                 {basicMetaEntries.map((entry) => (
                   <div key={entry.key}>
-                    <Text className="text-xs font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                    <Text className="text-xs font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                       {entry.key}
                     </Text>
-                    <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-tremor-small bg-gray-900 px-3 py-2 text-xs text-gray-100 dark:bg-gray-800 dark:text-gray-100">
+                    <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-inspectr-small bg-gray-900 px-3 py-2 text-xs text-gray-100 dark:bg-gray-800 dark:text-gray-100">
                       {entry.value}
                     </pre>
                   </div>
@@ -255,19 +256,19 @@ export default function TraceOperationDetail({ operation, isLoading }) {
             resetKey={operation?.id}
             defaultOpen={false}
           >
-            <div className="divide-y divide-tremor-border text-sm dark:divide-dark-tremor-border">
+            <div className="divide-y divide-inspectr-border text-sm dark:divide-dark-inspectr-border">
               {operation.traceInfo?.generic && genericTraceEntries.length ? (
                 <div className="px-3 py-2">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
                     Trace metadata
                   </Text>
                   <div className="mt-2 space-y-3">
                     {genericTraceEntries.map((entry) => (
                       <div key={entry.key}>
-                        <Text className="text-xs font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                        <Text className="text-xs font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                           {entry.key}
                         </Text>
-                        <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-tremor-small bg-gray-900 px-3 py-2 text-xs text-gray-100 dark:bg-gray-800 dark:text-gray-100">
+                        <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-inspectr-small bg-gray-900 px-3 py-2 text-xs text-gray-100 dark:bg-gray-800 dark:text-gray-100">
                           {entry.value}
                         </pre>
                       </div>
@@ -277,10 +278,10 @@ export default function TraceOperationDetail({ operation, isLoading }) {
               ) : null}
               {advancedMetaEntries.map((entry) => (
                 <div key={entry.key} className="px-3 py-2">
-                  <Text className="text-xs font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <Text className="text-xs font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     {entry.key}
                   </Text>
-                  <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-tremor-small bg-gray-900 px-3 py-2 text-xs text-gray-100 dark:bg-gray-800 dark:text-gray-100">
+                  <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-inspectr-small bg-gray-900 px-3 py-2 text-xs text-gray-100 dark:bg-gray-800 dark:text-gray-100">
                     {entry.value}
                   </pre>
                 </div>

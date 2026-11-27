@@ -1,6 +1,7 @@
 // 'use client';
 
-import { BarChart, Card } from '@tremor/react';
+import { BarChart } from '../ui/cartesian-chart';
+import { Card } from '../ui/card';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -146,23 +147,23 @@ export default function DashBoardBarChart({ title = 'Traffic Volume', data, valu
   ];
 
   return (
-    <Card className="mt-4 h-120 rounded-tremor-small p-2">
-      <h3 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+    <Card className="mt-4 h-120 rounded-inspectr-small p-2">
+      <h3 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
         {title}
       </h3>
       <ul role="list" className="mt-6 grid gap-3 sm:grid-cols-4 md:grid-cols-4">
         {tabs.map((tab) => (
           <li
             key={tab.name}
-            className="rounded-tremor-small border border-tremor-border px-3 py-2 text-left dark:border-dark-tremor-border"
+            className="rounded-inspectr-small border border-inspectr-border px-3 py-2 text-left dark:border-dark-inspectr-border"
           >
             <div className="flex items-center space-x-1.5">
               <span className={classNames(tab.color, 'size-2.5 rounded-sm')} aria-hidden="true" />
-              <p className="text-tremor-label text-tremor-content dark:text-dark-tremor-content">
+              <p className="text-inspectr-label text-inspectr-content dark:text-dark-inspectr-content">
                 {tab.name}
               </p>
             </div>
-            <p className="mt-0.5 font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <p className="mt-0.5 font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {formatter(tab.value)}
             </p>
           </li>

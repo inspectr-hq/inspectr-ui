@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Divider, List, ListItem } from '@tremor/react';
+import { Separator as Divider } from '../ui/separator';
+import { List, ListItem } from '../ui/list';
 import { Switch } from '@headlessui/react';
 
 import { useInspectr } from '../../context/InspectrContext';
@@ -92,26 +93,26 @@ export default function SettingsExpose() {
     <>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
         <div>
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Expose settings
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Control whether Inspectr exposes the proxy endpoint publicly and configure the channel
             credentials.
           </p>
         </div>
         <div className="sm:max-w-3xl md:col-span-2">
-          {loading && <p className="text-sm text-tremor-default">Loading expose settings…</p>}
+          {loading && <p className="text-sm text-inspectr-default">Loading expose settings…</p>}
           {error && (
             <div className="mt-1 space-y-2 text-sm text-red-600 dark:text-red-400">
               <p>{error}</p>
             </div>
           )}
           {!loading && settings && (
-            <List className="mt-2 divide-y divide-tremor-border dark:divide-dark-tremor-border">
+            <List className="mt-2 divide-y divide-inspectr-border dark:divide-dark-inspectr-border">
               <ListItem className="py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Status
                   </span>
                   <TooltipInfoButton
@@ -125,23 +126,23 @@ export default function SettingsExpose() {
               </ListItem>
               <ListItem className="py-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Local URL
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-tremor-content break-all">{localUrl}</span>
+                  <span className="text-sm text-inspectr-content break-all">{localUrl}</span>
                   {localUrl !== '-' && <CopyButton textToCopy={localUrl} showLabel={false} />}
                 </div>
               </ListItem>
               <ListItem className="py-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Public URL
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-tremor-content break-all">
+                  <span className="text-sm text-inspectr-content break-all">
                     {publicUrl || 'Not available'}
                   </span>
                   {publicUrl && <CopyButton textToCopy={publicUrl} showLabel={false} />}
@@ -153,7 +154,7 @@ export default function SettingsExpose() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-4">
               <div className="flex items-center gap-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content">
+                <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content">
                   Enable expose toggle
                 </label>
                 <TooltipInfoButton
@@ -165,7 +166,7 @@ export default function SettingsExpose() {
                 checked={form.enabled}
                 onChange={(value) => setForm((prev) => ({ ...prev, enabled: value }))}
                 disabled={saving || loading || !canSave}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${form.enabled ? 'bg-tremor-brand dark:bg-dark-tremor-brand' : 'bg-gray-200 dark:bg-gray-700'}`}
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${form.enabled ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand' : 'bg-gray-200 dark:bg-gray-700'}`}
               >
                 <span className="sr-only">Toggle expose</span>
                 <span
@@ -176,7 +177,7 @@ export default function SettingsExpose() {
               </Switch>
             </div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-4">
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Channel
               </label>
               <input
@@ -185,11 +186,11 @@ export default function SettingsExpose() {
                 onChange={(e) => setForm((prev) => ({ ...prev, channel: e.target.value }))}
                 disabled={saving || loading || !canSave}
                 placeholder="hello-world"
-                className="w-full border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
             </div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-4">
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Channel code
               </label>
               <input
@@ -198,7 +199,7 @@ export default function SettingsExpose() {
                 onChange={(e) => setForm((prev) => ({ ...prev, channel_code: e.target.value }))}
                 disabled={saving || loading || !canSave}
                 placeholder="12345ABC"
-                className="w-full border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
             </div>
           </div>
@@ -213,7 +214,7 @@ export default function SettingsExpose() {
                 })
               }
               disabled={!canSave || saving || !isDirty}
-              className="px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-subtle"
+              className="px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
             >
               Cancel
             </button>

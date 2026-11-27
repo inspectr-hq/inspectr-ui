@@ -1,7 +1,9 @@
 // src/components/insights/OperationCard.jsx
 
 import React from 'react';
-import { Badge, Card, Text, Title } from '@tremor/react';
+import { Badge } from '../ui/badge';
+import { Card } from '../ui/card';
+import { Text, Heading as Title } from '../ui/typography';
 import MethodBadge from './MethodBadge.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import TagPill from '../TagPill.jsx';
@@ -10,7 +12,7 @@ import { formatDuration, formatTimestamp } from '../../utils/formatters.js';
 
 export default function OperationCard({ operation }) {
   return (
-    <Card className="h-full rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border">
+    <Card className="h-full rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -20,21 +22,21 @@ export default function OperationCard({ operation }) {
                 {operation.method}
               </Text>
             </div>
-            <Title className="text-base text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <Title className="text-base text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {operation.path}
             </Title>
-            <Text className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+            <Text className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
               {formatTimestamp(operation.timestamp)}
             </Text>
             {operation.host ? (
-              <Text className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+              <Text className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                 Host {operation.host}
               </Text>
             ) : null}
           </div>
           <div className="flex flex-col items-end gap-2">
             <StatusBadge status={operation.status} />
-            <Badge color="blue">{formatDuration(operation.duration)}</Badge>
+            <Badge tone="blue">{formatDuration(operation.duration)}</Badge>
           </div>
         </div>
 
@@ -44,7 +46,7 @@ export default function OperationCard({ operation }) {
               <TagPill key={tag.token} tag={tag} />
             ))}
             {operation.tags.length > 6 ? (
-              <span className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+              <span className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                 +{operation.tags.length - 6} more
               </span>
             ) : null}

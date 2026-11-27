@@ -86,18 +86,18 @@ const TraceTimelineFilterPanel = ({
       )}
 
       <div
-        className={`fixed top-0 left-0 h-full w-[420px] max-w-full bg-white dark:bg-dark-tremor-background shadow-xl dark:shadow-dark-tremor-shadow transform transition-transform duration-300 flex flex-col
+        className={`fixed top-0 left-0 h-full w-[420px] max-w-full bg-white dark:bg-dark-inspectr-background shadow-xl dark:shadow-dark-inspectr-shadow transform transition-transform duration-300 flex flex-col
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
       `}
         style={{ zIndex: 9999 }}
       >
-        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-300 dark:border-dark-tremor-border bg-gray-50 dark:bg-dark-tremor-background-subtle">
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-tremor-content-strong">
+        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-300 dark:border-dark-inspectr-border bg-gray-50 dark:bg-dark-inspectr-background-subtle">
+          <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-inspectr-content-strong">
             Filters
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-600 dark:text-dark-tremor-content hover:text-gray-800 dark:hover:text-dark-tremor-content-strong focus:outline-none cursor-pointer border rounded px-1"
+            className="text-gray-600 dark:text-dark-inspectr-content hover:text-gray-800 dark:hover:text-dark-inspectr-content-strong focus:outline-none cursor-pointer border rounded px-1"
             aria-label="Close"
           >
             &times;
@@ -106,12 +106,12 @@ const TraceTimelineFilterPanel = ({
 
         <div className="p-4 overflow-y-auto flex-1 min-h-0">
           <section className="mb-6">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-200 dark:border-dark-tremor-border">
-              <h3 className="text-xs font-bold text-gray-600 dark:text-dark-tremor-content uppercase tracking-wide">
+            <div className="flex items-center justify-between pb-2 border-b border-gray-200 dark:border-dark-inspectr-border">
+              <h3 className="text-xs font-bold text-gray-600 dark:text-dark-inspectr-content uppercase tracking-wide">
                 Filters
               </h3>
               <div className="flex items-center gap-3">
-                <label className="flex items-center gap-1 text-[11px] font-medium text-gray-600 dark:text-dark-tremor-content-subtle">
+                <label className="flex items-center gap-1 text-[11px] font-medium text-gray-600 dark:text-dark-inspectr-content-subtle">
                   <input
                     type="checkbox"
                     className="h-3 w-3"
@@ -133,7 +133,7 @@ const TraceTimelineFilterPanel = ({
               {showMcpSection ? (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-tremor-content-subtle">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-inspectr-content-subtle">
                       MCP
                     </h4>
                     <button
@@ -155,7 +155,7 @@ const TraceTimelineFilterPanel = ({
                   </div>
                   {showMcpToolFilter && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                         MCP Tool
                       </label>
                       <TagsInput
@@ -171,7 +171,7 @@ const TraceTimelineFilterPanel = ({
                   )}
                   {showMcpResourceFilter && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                         MCP Resource
                       </label>
                       <TagsInput
@@ -187,7 +187,7 @@ const TraceTimelineFilterPanel = ({
                   )}
                   {showMcpPromptFilter && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                         MCP Prompt
                       </label>
                       <TagsInput
@@ -203,7 +203,7 @@ const TraceTimelineFilterPanel = ({
                   )}
                   {showMcpMethodFilter && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                         MCP Method
                       </label>
                       <TagsInput
@@ -219,7 +219,7 @@ const TraceTimelineFilterPanel = ({
                   )}
                   {showMcpCategoryFilter && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                         MCP Category
                       </label>
                       <TagsInput
@@ -234,7 +234,7 @@ const TraceTimelineFilterPanel = ({
                     </div>
                   )}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                       Total Tokens
                     </label>
                     <div className="flex space-x-2">
@@ -245,7 +245,7 @@ const TraceTimelineFilterPanel = ({
                         onChange={(e) =>
                           setFilters((prev) => ({ ...prev, tokenMin: e.target.value }))
                         }
-                        className="w-1/2 border border-gray-300 dark:border-dark-tremor-border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                       <input
                         type="number"
@@ -254,7 +254,7 @@ const TraceTimelineFilterPanel = ({
                         onChange={(e) =>
                           setFilters((prev) => ({ ...prev, tokenMax: e.target.value }))
                         }
-                        className="w-1/2 border border-gray-300 dark:border-dark-tremor-border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                     </div>
                   </div>
@@ -264,12 +264,12 @@ const TraceTimelineFilterPanel = ({
               <div
                 className={`space-y-4 ${
                   showMcpSection
-                    ? 'pt-4 border-t border-gray-200 dark:border-dark-tremor-border'
+                    ? 'pt-4 border-t border-gray-200 dark:border-dark-inspectr-border'
                     : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-tremor-content-subtle">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-inspectr-content-subtle">
                     HTTP
                   </h4>
                   <button
@@ -280,7 +280,7 @@ const TraceTimelineFilterPanel = ({
                   </button>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                     Status
                   </label>
                   <TagsInput
@@ -292,7 +292,7 @@ const TraceTimelineFilterPanel = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                     Method
                   </label>
                   <TagsInput
@@ -304,7 +304,7 @@ const TraceTimelineFilterPanel = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                     Path
                   </label>
                   <input
@@ -312,14 +312,14 @@ const TraceTimelineFilterPanel = ({
                     placeholder="e.g. /mcp"
                     value={filters.path || ''}
                     onChange={(e) => setFilters((prev) => ({ ...prev, path: e.target.value }))}
-                    className="block w-full border border-gray-300 dark:border-dark-tremor-border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="block w-full border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-dark-tremor-border">
+              <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-dark-inspectr-border">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-tremor-content-subtle">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-inspectr-content-subtle">
                     Tags
                   </h4>
                   <button
@@ -330,7 +330,7 @@ const TraceTimelineFilterPanel = ({
                   </button>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                     Tags
                   </label>
                   <TagsInput
@@ -344,9 +344,9 @@ const TraceTimelineFilterPanel = ({
                 </div>
               </div>
 
-              <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-dark-tremor-border">
+              <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-dark-inspectr-border">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-tremor-content-subtle">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-dark-inspectr-content-subtle">
                     Timing & Host
                   </h4>
                   <button
@@ -357,7 +357,7 @@ const TraceTimelineFilterPanel = ({
                   </button>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                     Duration (ms)
                   </label>
                   <div className="flex space-x-2">
@@ -368,7 +368,7 @@ const TraceTimelineFilterPanel = ({
                       onChange={(e) =>
                         setFilters((prev) => ({ ...prev, durationMin: e.target.value }))
                       }
-                      className="w-1/2 border border-gray-300 dark:border-dark-tremor-border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                     <input
                       type="number"
@@ -377,12 +377,12 @@ const TraceTimelineFilterPanel = ({
                       onChange={(e) =>
                         setFilters((prev) => ({ ...prev, durationMax: e.target.value }))
                       }
-                      className="w-1/2 border border-gray-300 dark:border-dark-tremor-border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="w-1/2 border border-gray-300 dark:border-dark-inspectr-border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                     Host
                   </label>
                   <TagsInput

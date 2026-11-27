@@ -107,6 +107,12 @@ try {
     ['tests/visual/migration-interactions.mjs'],
     { env }
   );
+  await run(
+    'Owned UI keyboard and chart workflows',
+    process.execPath,
+    ['tests/visual/owned-ui-interactions.mjs'],
+    { env }
+  );
   completed = true;
 } finally {
   for (const server of servers) server.kill('SIGTERM');

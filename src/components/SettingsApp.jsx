@@ -54,13 +54,13 @@ export default function SettingsApp() {
 
   return (
     <div className="flex flex-col md:flex-row min-h-[calc(100vh-100px)] bg-white dark:bg-gray-950">
-      <aside className="md:w-56 border-b md:border-b-0 md:border-r border-tremor-border dark:border-dark-tremor-border md:min-h-full">
+      <aside className="md:w-56 border-b md:border-b-0 md:border-r border-inspectr-border dark:border-dark-inspectr-border md:min-h-full">
         <nav className="flex md:flex-col">
           {items.map((item) => (
             <button
               key={item.slug}
               onClick={() => navigate(item.slug)}
-              className={`px-4 py-2 text-left text-tremor-default border-b md:border-b-0 md:border-l-4 md:py-3 ${current === item.slug ? 'md:border-tremor-brand md:text-tremor-brand text-tremor-brand font-medium bg-tremor-brand/5 dark:bg-dark-tremor-brand/10' : 'border-transparent text-tremor-content hover:bg-tremor-background-muted dark:hover:bg-dark-tremor-background-muted'}`}
+              className={`px-4 py-2 text-left text-inspectr-default border-b md:border-b-0 md:border-l-4 md:py-3 ${current === item.slug ? 'md:border-inspectr-brand md:text-inspectr-brand text-inspectr-brand font-medium bg-inspectr-brand/5 dark:bg-dark-inspectr-brand/10' : 'border-transparent text-inspectr-content hover:bg-inspectr-background-muted dark:hover:bg-dark-inspectr-background-muted'}`}
             >
               {item.label}
             </button>

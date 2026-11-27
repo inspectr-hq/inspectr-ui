@@ -47,7 +47,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-tremor-content transition-transform dark:text-dark-tremor-content ${
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${
       open ? 'rotate-180' : 'rotate-0'
     } ${className}`}
     aria-hidden="true"
@@ -90,10 +90,10 @@ const ResponseContent = ({ operation }) => {
   const renderTableRows = (data) =>
     data.map((row) => (
       <tr key={row.name}>
-        <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-slate-500 dark:text-dark-tremor-content text-xs">
+        <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
           {row.name}
         </td>
-        <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-xs dark:text-dark-tremor-content">
+        <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs dark:text-dark-inspectr-content">
           <div className="flex flex-wrap items-center">
             <span className="min-w-0 break-all flex-1">{row.value}</span>
           </div>
@@ -380,27 +380,27 @@ const ResponseContent = ({ operation }) => {
     <div className="flex min-h-full flex-col">
       {/* Response Headers Section */}
       <div
-        className={`mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showResponseHeaders ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
+        className={`mb-4 border border-slate-200 dark:border-dark-inspectr-border ${
+          showResponseHeaders ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
         }`}
       >
         <button
           type="button"
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong cursor-pointer flex items-center justify-between"
+          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong cursor-pointer flex items-center justify-between"
           onClick={() => setShowResponseHeaders(!showResponseHeaders)}
         >
           <span>Headers ({normalizeHeaders(operation?.response?.headers).length})</span>
           <ChevronIcon open={showResponseHeaders} />
         </button>
         {showResponseHeaders && (
-          <div className="p-0 border-t border-tremor-border dark:border-dark-tremor-border">
-            <table className="w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+          <div className="p-0 border-t border-inspectr-border dark:border-dark-inspectr-border">
+            <table className="w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Header
                   </th>
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Value
                   </th>
                 </tr>
@@ -415,11 +415,11 @@ const ResponseContent = ({ operation }) => {
       <div
         className={`${
           showResponseBody ? 'flex flex-1 flex-col min-h-[320px]' : ''
-        } border border-slate-200 dark:border-dark-tremor-border ${
-          showResponseBody ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
-        } bg-white dark:bg-dark-tremor-background-subtle`}
+        } border border-slate-200 dark:border-dark-inspectr-border ${
+          showResponseBody ? 'rounded-inspectr-small rounded-b-none' : 'rounded-inspectr-small'
+        } bg-white dark:bg-dark-inspectr-background-subtle`}
       >
-        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong flex items-center justify-between gap-2">
+        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setShowResponseBody(!showResponseBody)}
@@ -535,7 +535,7 @@ const ResponseContent = ({ operation }) => {
               />
             ) : isSseContent ? (
               isEmptySourcePayload ? (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle rounded-b shadow dark:shadow-dark-tremor-shadow dark:text-dark-tremor-content">
+                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                   No payload
                 </div>
               ) : (
@@ -557,7 +557,7 @@ const ResponseContent = ({ operation }) => {
                 />
               )
             ) : isEmptySourcePayload ? (
-              <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle rounded-b shadow dark:shadow-dark-tremor-shadow dark:text-dark-tremor-content">
+              <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : viewMode === 'preview' && isHTMLContent ? (
@@ -568,11 +568,11 @@ const ResponseContent = ({ operation }) => {
               />
             ) : viewMode === 'preview' && isImageContent ? (
               imagePreviewSrc ? (
-                <div className="flex-1 w-full h-full overflow-auto bg-white dark:bg-dark-tremor-background-subtle">
+                <div className="flex-1 w-full h-full overflow-auto bg-white dark:bg-dark-inspectr-background-subtle">
                   <img alt="Response Preview" src={imagePreviewSrc} className="max-w-none" />
                 </div>
               ) : (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle rounded-b shadow dark:shadow-dark-tremor-shadow dark:text-dark-tremor-content">
+                <div className="p-4 flex-1 bg-white dark:bg-dark-inspectr-background-subtle rounded-b shadow dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                   Unable to render image preview
                 </div>
               )

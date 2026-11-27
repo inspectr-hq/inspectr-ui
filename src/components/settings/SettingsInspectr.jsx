@@ -1,6 +1,7 @@
 // src/components/settings/SettingsInspectr.jsx
 import React, { useEffect, useState } from 'react';
-import { Divider, List, ListItem } from '@tremor/react';
+import { Separator as Divider } from '../ui/separator';
+import { List, ListItem } from '../ui/list';
 import { useInspectr } from '../../context/InspectrContext';
 import BadgeIndicator from '../BadgeIndicator.jsx';
 import CopyButton from '../CopyButton.jsx';
@@ -83,71 +84,71 @@ export default function SettingsInspectr() {
     <>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
         <div>
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Inspectr
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Information about the connected Inspectr service itself.
           </p>
         </div>
         <div className="sm:max-w-3xl md:col-span-2">
-          {!statusInfo && !error && <p className="mt-2 text-tremor-default">Loading…</p>}
-          <List className="mt-4 divide-y divide-tremor-border dark:divide-dark-tremor-border">
+          {!statusInfo && !error && <p className="mt-2 text-inspectr-default">Loading…</p>}
+          <List className="mt-4 divide-y divide-inspectr-border dark:divide-dark-inspectr-border">
             <ListItem className="py-3 flex justify-between">
-              <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Status
               </span>
               <BadgeIndicator filled="true">{statusInfo?.message ?? 'NOK'}</BadgeIndicator>
             </ListItem>
             <ListItem className="py-3 flex justify-between">
-              <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Version
               </span>
-              <span className="text-tremor-content dark:text-dark-tremor-content">
+              <span className="text-inspectr-content dark:text-dark-inspectr-content">
                 {statusInfo?.version ?? '-'}
               </span>
             </ListItem>
             {statusInfo && (
               <>
                 <ListItem className="py-3 flex justify-between">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Running since
                   </span>
-                  <span className="text-tremor-content dark:text-dark-tremor-content">
+                  <span className="text-inspectr-content dark:text-dark-inspectr-content">
                     {new Date(statusInfo.start_time).toLocaleString()}
                   </span>
                 </ListItem>
                 <ListItem className="py-3 flex justify-between">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Mode
                   </span>
                   <BadgeIndicator variant="neutral">{statusInfo.mode}</BadgeIndicator>
                 </ListItem>
                 <ListItem className="py-3 flex justify-between">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Proxy URL
                   </span>
                   {proxyEndpoint ? (
                     <div className="flex items-center space-x-2">
-                      <span className="text-tremor-content dark:text-dark-tremor-content break-all">
+                      <span className="text-inspectr-content dark:text-dark-inspectr-content break-all">
                         {proxyEndpoint}
                       </span>
                       <CopyButton textToCopy={proxyEndpoint} showLabel={false} />
                     </div>
                   ) : (
-                    <span className="text-tremor-default dark:text-dark-tremor-content">
+                    <span className="text-inspectr-default dark:text-dark-inspectr-content">
                       Not set
                     </span>
                   )}
                 </ListItem>
                 {statusInfo?.backend && (
                   <ListItem className="py-3 flex justify-between">
-                    <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                    <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                       Backend URL
                     </span>
                     <div className="flex items-center space-x-2">
                       <ServiceStatus component="backend" />
-                      <span className="text-tremor-content dark:text-dark-tremor-content break-all">
+                      <span className="text-inspectr-content dark:text-dark-inspectr-content break-all">
                         {statusInfo.backend}
                       </span>
                       <CopyButton textToCopy={statusInfo.backend} showLabel={false} />
@@ -156,12 +157,12 @@ export default function SettingsInspectr() {
                 )}
                 {statusInfo?.mode === 'mock' && (
                   <ListItem className="py-3 flex justify-between">
-                    <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                    <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                       Mock URL
                     </span>
                     <div className="flex items-center space-x-2">
                       <ServiceStatus component="mock" />
-                      <span className="text-tremor-content dark:text-dark-tremor-content break-all">
+                      <span className="text-inspectr-content dark:text-dark-inspectr-content break-all">
                         {proxyEndpoint}
                       </span>
                       <CopyButton textToCopy={proxyEndpoint} showLabel={false} />
@@ -170,12 +171,12 @@ export default function SettingsInspectr() {
                 )}
                 {statusInfo?.mode === 'catch' && (
                   <ListItem className="py-3 flex justify-between">
-                    <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                    <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                       Catch URL
                     </span>
                     <div className="flex items-center space-x-2">
                       <ServiceStatus component="catch" />
-                      <span className="text-tremor-content dark:text-dark-tremor-content break-all">
+                      <span className="text-inspectr-content dark:text-dark-inspectr-content break-all">
                         {proxyEndpoint}
                       </span>
                       <CopyButton textToCopy={proxyEndpoint} showLabel={false} />
@@ -183,18 +184,18 @@ export default function SettingsInspectr() {
                   </ListItem>
                 )}
                 <ListItem className="py-3 flex justify-between">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     Expose
                   </span>
                   <BadgeIndicator>{statusInfo?.expose ? 'Yes' : 'No'}</BadgeIndicator>
                 </ListItem>
                 {statusInfo.expose && ingressEndpoint && (
                   <ListItem className="py-3 flex justify-between">
-                    <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                    <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                       Expose URL
                     </span>
                     <div className="flex items-center space-x-2">
-                      <span className="text-tremor-content dark:text-dark-tremor-content break-all">
+                      <span className="text-inspectr-content dark:text-dark-inspectr-content break-all">
                         {ingressEndpoint}
                       </span>
                       <CopyButton textToCopy={ingressEndpoint} showLabel={false} />
@@ -202,7 +203,7 @@ export default function SettingsInspectr() {
                   </ListItem>
                 )}
                 <ListItem className="py-3 flex justify-between">
-                  <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     App
                   </span>
                   <BadgeIndicator>{statusInfo?.app ? 'Yes' : 'No'}</BadgeIndicator>
@@ -215,48 +216,48 @@ export default function SettingsInspectr() {
       <Divider className="my-10" />
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
         <div>
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Operations Storage
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Active storage policy and current usage.
           </p>
         </div>
         <div className="sm:max-w-3xl md:col-span-2">
-          <List className="mt-4 divide-y divide-tremor-border dark:divide-dark-tremor-border">
+          <List className="mt-4 divide-y divide-inspectr-border dark:divide-dark-inspectr-border">
             {hasActiveTtl && (
               <ListItem className="py-3 flex justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   Retention Window
                 </span>
-                <span className="text-tremor-content dark:text-dark-tremor-content">
+                <span className="text-inspectr-content dark:text-dark-inspectr-content">
                   {retentionTtlLabel}
                 </span>
               </ListItem>
             )}
             {hasActiveMaxStored && (
               <ListItem className="py-3 flex justify-between">
-                <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   Max Operations Stored
                 </span>
-                <span className="text-tremor-content dark:text-dark-tremor-content">
+                <span className="text-inspectr-content dark:text-dark-inspectr-content">
                   {maxStoredLabel}
                 </span>
               </ListItem>
             )}
             <ListItem className="py-3 flex justify-between">
-              <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Current Operations Stored
               </span>
-              <span className="text-tremor-content dark:text-dark-tremor-content">
+              <span className="text-inspectr-content dark:text-dark-inspectr-content">
                 {storagePolicy?.operations_stored ?? '0'}
               </span>
             </ListItem>
             <ListItem className="py-3 flex justify-between">
-              <span className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 Current Storage Size
               </span>
-              <span className="text-tremor-content dark:text-dark-tremor-content">
+              <span className="text-inspectr-content dark:text-dark-inspectr-content">
                 {formatBytes(storagePolicy?.storage_bytes)}
               </span>
             </ListItem>

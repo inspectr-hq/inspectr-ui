@@ -130,14 +130,14 @@ export function WorkspaceContent() {
       <DialogMockLaunch />
 
       <div className="flex flex-col min-h-screen">
-        <div className="border-b border-tremor-border dark:border-dark-tremor-border relative h-full bg-gray-50 dark:bg-dark-tremor-background-subtle">
+        <div className="border-b border-inspectr-border dark:border-dark-inspectr-border relative h-full bg-gray-50 dark:bg-dark-inspectr-background-subtle">
           <div className="px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2 sm:flex sm:h-16 sm:gap-6 sm:py-0">
               {/* ———Logo ——— */}
               <div className="flex shrink-0 items-center">
                 <a href="./" className="p-1.5">
                   <Logo
-                    className="size-4 shrink-0 w-8 h-8 text-tremor-content-strong dark:text-dark-tremor-content-strong"
+                    className="size-4 shrink-0 w-8 h-8 text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
                     aria-hidden={true}
                   />
                 </a>
@@ -163,9 +163,9 @@ export function WorkspaceContent() {
                         onClick={() => handleTabClick(navItem)}
                         className={classNames(
                           navItem.slug === currentNav.slug
-                            ? 'dark:text-tremor-dark-brand border-tremor-brand text-tremor-brand'
-                            : 'border-transparent text-tremor-content-emphasis hover:border-tremor-content-subtle hover:text-tremor-content-strong dark:text-dark-tremor-content-emphasis hover:dark:border-dark-tremor-content-subtle hover:dark:text-dark-tremor-content-strong',
-                          'inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-tremor-default font-medium'
+                            ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
+                            : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
+                          'inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 text-inspectr-default font-medium'
                         )}
                         aria-current={navItem.name === currentTab.name ? 'page' : undefined}
                       >
@@ -339,9 +339,9 @@ const InspectrNavButton = ({ navItem, isActive, onClick, isCurrent }) => {
       onClick={handleClick}
       className={classNames(
         isActive
-          ? 'dark:text-tremor-dark-brand border-tremor-brand text-tremor-brand'
-          : 'border-transparent text-tremor-content-emphasis hover:border-tremor-content-subtle hover:text-tremor-content-strong dark:text-dark-tremor-content-emphasis hover:dark:border-dark-tremor-content-subtle hover:dark:text-dark-tremor-content-strong',
-        'inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 pr-2 text-tremor-default font-medium relative'
+          ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
+          : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
+        'inline-flex items-center whitespace-nowrap border-b-2 px-2 py-2 pr-2 text-inspectr-default font-medium relative'
       )}
       aria-current={isCurrent ? 'page' : undefined}
     >

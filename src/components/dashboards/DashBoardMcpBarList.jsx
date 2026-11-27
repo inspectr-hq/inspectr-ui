@@ -1,6 +1,7 @@
 // src/components/dashboards/DashBoardMcpBarList.jsx
 
-import { BarList, Card } from '@tremor/react';
+import { BarList } from '../ui/bar-list';
+import { Card } from '../ui/card';
 import NoDataPlaceholder from '../NoDataPlaceholder.jsx';
 
 const formatNumber = (value) => {
@@ -26,12 +27,12 @@ export default function DashBoardMcpBarList({ title, items }) {
   const hasData = data.length > 0;
 
   return (
-    <Card className="mt-4 rounded-tremor-small p-2">
-      <div className="flex items-center justify-between border-b border-tremor-border p-3 dark:border-dark-tremor-border">
-        <p className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+    <Card className="mt-4 rounded-inspectr-small p-2">
+      <div className="flex items-center justify-between border-b border-inspectr-border p-3 dark:border-dark-inspectr-border">
+        <p className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
           {title}
         </p>
-        <p className="text-tremor-label font-medium uppercase text-tremor-content dark:text-dark-tremor-content">
+        <p className="text-inspectr-label font-medium uppercase text-inspectr-content dark:text-dark-inspectr-content">
           Count
         </p>
       </div>

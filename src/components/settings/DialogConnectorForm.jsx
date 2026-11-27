@@ -194,7 +194,7 @@ export default function DialogConnectorForm({
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
+              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
               placeholder="Custom Connector"
             />
           </div>
@@ -211,7 +211,7 @@ export default function DialogConnectorForm({
               value={serverUrl}
               onChange={(event) => setServerUrl(event.target.value)}
               disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
+              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
               placeholder="http://localhost:3100"
             />
           </div>
@@ -227,7 +227,7 @@ export default function DialogConnectorForm({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
+              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
               placeholder="A custom connector for integrating with Inspectr Rules."
             />
           </div>
@@ -238,7 +238,7 @@ export default function DialogConnectorForm({
               checked={Boolean(enabled)}
               onChange={(event) => setEnabled(event.target.checked)}
               disabled={saving}
-              className="h-5 w-5 rounded border-gray-300 text-tremor-brand focus:ring-tremor-brand"
+              className="h-5 w-5 rounded border-gray-300 text-inspectr-brand focus:ring-inspectr-brand"
             />
             <label htmlFor="connector-enabled" className="text-sm font-medium text-gray-700">
               Enabled
@@ -248,7 +248,7 @@ export default function DialogConnectorForm({
             <button
               type="button"
               onClick={handleToggleAdvanced}
-              className="text-sm font-medium text-tremor-brand hover:text-tremor-brand-emphasis"
+              className="text-sm font-medium text-inspectr-brand hover:text-inspectr-brand-emphasis"
               disabled={saving}
             >
               {showAdvanced
@@ -256,9 +256,9 @@ export default function DialogConnectorForm({
                 : 'Configure authentication & headers'}
             </button>
             {showAdvanced && (
-              <div className="mt-3 space-y-4 rounded-lg border border-tremor-border bg-tremor-background-muted p-4 dark:border-dark-tremor-border dark:bg-dark-tremor-background">
+              <div className="mt-3 space-y-4 rounded-lg border border-inspectr-border bg-inspectr-background-muted p-4 dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
                 <div>
-                  <p className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     API Token Authentication
                   </p>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -275,7 +275,7 @@ export default function DialogConnectorForm({
                         value={authHeaderName}
                         onChange={(event) => setAuthHeaderName(event.target.value)}
                         disabled={saving}
-                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
+                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
                         placeholder="Authorization"
                       />
                     </div>
@@ -292,7 +292,7 @@ export default function DialogConnectorForm({
                         value={authBearerToken}
                         onChange={(event) => setAuthBearerToken(event.target.value)}
                         disabled={saving}
-                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
+                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
                         placeholder="Bearer Token"
                       />
                     </div>
@@ -307,7 +307,7 @@ export default function DialogConnectorForm({
                       type="button"
                       onClick={addHeaderPair}
                       disabled={saving}
-                      className="text-sm font-medium text-tremor-brand hover:text-tremor-brand-emphasis"
+                      className="text-sm font-medium text-inspectr-brand hover:text-inspectr-brand-emphasis"
                     >
                       Add header
                     </button>
@@ -321,7 +321,7 @@ export default function DialogConnectorForm({
                           onChange={(event) => updateHeaderPair(index, 'key', event.target.value)}
                           placeholder="Header name"
                           disabled={saving}
-                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
+                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
                         />
                         <input
                           type="text"
@@ -329,7 +329,7 @@ export default function DialogConnectorForm({
                           onChange={(event) => updateHeaderPair(index, 'value', event.target.value)}
                           placeholder="Header value"
                           disabled={saving}
-                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
+                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-inspectr-brand focus:outline-none focus:ring-1 focus:ring-inspectr-brand"
                         />
                         <button
                           type="button"
@@ -364,7 +364,7 @@ export default function DialogConnectorForm({
             className={`rounded-md px-4 py-2 text-sm font-medium text-white ${
               isDisabled
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-tremor-brand hover:bg-tremor-brand-emphasis'
+                : 'bg-inspectr-brand hover:bg-inspectr-brand-emphasis'
             }`}
           >
             {saving ? 'Saving…' : mode === 'edit' ? 'Save changes' : 'Create connector'}

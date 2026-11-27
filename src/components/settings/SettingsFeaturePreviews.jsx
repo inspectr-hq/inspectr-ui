@@ -1,6 +1,6 @@
 // src/components/settings/SettingsFeaturePreviews.jsx
 import React from 'react';
-import { Divider } from '@tremor/react';
+import { Separator as Divider } from '../ui/separator';
 import { Switch } from '@headlessui/react';
 import useFeaturePreview from '../../hooks/useFeaturePreview.jsx';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
@@ -84,10 +84,10 @@ export default function SettingsFeaturePreviews() {
     <>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3 items-start">
         <div className="self-start">
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             Feature Previews
           </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
             Enable or disable experimental features.
           </p>
         </div>
@@ -95,10 +95,10 @@ export default function SettingsFeaturePreviews() {
           {features.map((feature) => (
             <div key={feature.slug} className="flex items-start space-x-4">
               <div className="flex-1">
-                <h3 className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <h3 className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   {feature.title}
                 </h3>
-                <p className="mt-1 text-tremor-content dark:text-dark-tremor-content">
+                <p className="mt-1 text-inspectr-content dark:text-dark-inspectr-content">
                   {feature.description}
                 </p>
               </div>
@@ -106,7 +106,7 @@ export default function SettingsFeaturePreviews() {
                 <img
                   src={feature.image}
                   alt={feature.slug}
-                  className="w-32 border border-tremor-border dark:border-dark-tremor-border rounded"
+                  className="w-32 border border-inspectr-border dark:border-dark-inspectr-border rounded"
                 />
               )}
               <div className="flex items-center pt-1 space-x-3">
@@ -114,9 +114,9 @@ export default function SettingsFeaturePreviews() {
                   checked={Boolean(feature.enabled)}
                   onChange={() => feature.setEnabled(!feature.enabled)}
                   className={cx(
-                    'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
+                    'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inspectr-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
                     feature.enabled
-                      ? 'bg-tremor-brand dark:bg-dark-tremor-brand'
+                      ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand'
                       : 'bg-gray-200 dark:bg-gray-700'
                   )}
                 >
@@ -131,7 +131,7 @@ export default function SettingsFeaturePreviews() {
                     )}
                   />
                 </Switch>
-                <span className="text-sm font-medium text-tremor-content dark:text-dark-tremor-content">
+                <span className="text-sm font-medium text-inspectr-content dark:text-dark-inspectr-content">
                   {feature.enabled ? 'Enabled' : 'Disabled'}
                 </span>
               </div>

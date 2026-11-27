@@ -29,7 +29,7 @@ const Tooltip = React.forwardRef(
         defaultOpen={defaultOpen}
         onOpenChange={onOpenChange}
         delayDuration={delayDuration}
-        tremor-id="tremor-raw"
+        inspectr-id="inspectr-raw"
       >
         <TooltipPrimitives.Trigger onClick={onClick} asChild={asChild}>
           {children}

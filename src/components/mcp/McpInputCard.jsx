@@ -1,7 +1,7 @@
 // src/components/mcp/McpInputCard.jsx
 
 import React, { useState } from 'react';
-import { Text } from '@tremor/react';
+import { Text } from '../ui/typography';
 import CollapsibleSection from './CollapsibleSection.jsx';
 
 const McpInputCard = ({ title = 'Input', validation, children }) => {
@@ -22,12 +22,12 @@ const McpInputCard = ({ title = 'Input', validation, children }) => {
           </div>
         ) : null
       }
-      className="rounded-tremor-small border border-tremor-border bg-white shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle"
+      className="rounded-inspectr-small border border-inspectr-border bg-white shadow-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
       withBorderTop={false}
     >
       {open ? (
         <div className="space-y-2 px-3 pt-0 pb-3">
-          {/*<Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">*/}
+          {/*<Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">*/}
           {/*  {title}*/}
           {/*</Text>*/}
           {children}

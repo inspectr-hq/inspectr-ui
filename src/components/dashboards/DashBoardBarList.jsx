@@ -1,7 +1,8 @@
 // src/components/DashBoardBarList.jsx
 
 import { useState } from 'react';
-import { BarList, Card } from '@tremor/react';
+import { BarList } from '../ui/bar-list';
+import { Card } from '../ui/card';
 
 import NoDataPlaceholder from '../NoDataPlaceholder.jsx';
 
@@ -26,12 +27,12 @@ export default function DashBoardBarList({ title, data, toggleable = true }) {
   const hasData = transformedData.length > 0;
 
   return (
-    <Card className="mt-4 rounded-tremor-small p-2">
-      <div className="flex items-center justify-between border-b border-tremor-border p-3 dark:border-dark-tremor-border">
-        <p className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+    <Card className="mt-4 rounded-inspectr-small p-2">
+      <div className="flex items-center justify-between border-b border-inspectr-border p-3 dark:border-dark-inspectr-border">
+        <p className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
           {title}
         </p>
-        <p className="text-tremor-label font-medium uppercase text-tremor-content dark:text-dark-tremor-content">
+        <p className="text-inspectr-label font-medium uppercase text-inspectr-content dark:text-dark-inspectr-content">
           Totals
         </p>
       </div>
@@ -47,11 +48,11 @@ export default function DashBoardBarList({ title, data, toggleable = true }) {
           className={`flex justify-center ${
             extended
               ? 'px-6 pb-6'
-              : 'absolute inset-x-0 bottom-0 rounded-b-tremor-default bg-gradient-to-t from-tremor-background to-transparent py-7 dark:from-dark-tremor-background'
+              : 'absolute inset-x-0 bottom-0 rounded-b-inspectr-default bg-gradient-to-t from-inspectr-background to-transparent py-7 dark:from-dark-inspectr-background'
           }`}
         >
           <button
-            className="flex items-center justify-center rounded-tremor-small border border-tremor-border bg-tremor-background px-2.5 py-2 text-tremor-default font-medium text-tremor-content-strong shadow-tremor-input hover:bg-tremor-background-muted dark:border-dark-tremor-border dark:bg-dark-tremor-background dark:text-dark-tremor-content-strong dark:shadow-dark-tremor-input hover:dark:bg-dark-tremor-background-muted"
+            className="flex items-center justify-center rounded-inspectr-small border border-inspectr-border bg-inspectr-background px-2.5 py-2 text-inspectr-default font-medium text-inspectr-content-strong shadow-inspectr-input hover:bg-inspectr-background-muted dark:border-dark-inspectr-border dark:bg-dark-inspectr-background dark:text-dark-inspectr-content-strong dark:shadow-dark-inspectr-input hover:dark:bg-dark-inspectr-background-muted"
             onClick={() => setExtended(!extended)}
           >
             {extended ? 'Show less' : 'Show more'}

@@ -96,7 +96,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   if (operation && !detailOperation && isFetching) {
     return (
       <div
-        className="flex h-96 min-h-full items-center justify-center rounded-tremor-default border border-dashed border-tremor-border bg-tremor-background-muted px-6 py-10 text-sm text-tremor-content dark:border-dark-tremor-border dark:bg-dark-tremor-background-muted dark:text-dark-tremor-content"
+        className="flex h-96 min-h-full items-center justify-center rounded-inspectr-default border border-dashed border-inspectr-border bg-inspectr-background-muted px-6 py-10 text-sm text-inspectr-content dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-muted dark:text-dark-inspectr-content"
         role="status"
       >
         Loading request details…
@@ -107,7 +107,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   if (operation && !detailOperation && detailError) {
     return (
       <div
-        className="flex h-96 min-h-full items-center justify-center rounded-tremor-default border border-rose-200 bg-rose-50 px-6 py-10 text-center text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300"
+        className="flex h-96 min-h-full items-center justify-center rounded-inspectr-default border border-rose-200 bg-rose-50 px-6 py-10 text-center text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300"
         role="alert"
       >
         Could not load request details: {detailError.message || 'Unexpected error'}
@@ -119,17 +119,17 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   if (!operation) {
     return (
       <div
-        className="h-96 min-h-full mb-20 flex flex-1 flex-col justify-center rounded-tremor-default border border-tremor-border bg-tremor-background-muted px-6 py-10 dark:border-dark-tremor-border dark:bg-dark-tremor-background-muted"
+        className="h-96 min-h-full mb-20 flex flex-1 flex-col justify-center rounded-inspectr-default border border-inspectr-border bg-inspectr-background-muted px-6 py-10 dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-muted"
         style={isLoaded ? fadeInStyle : hiddenStyle}
       >
         <div className="mx-auto text-center">
-          <h4 className="text-tremor-metric font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong font-[Inter] font-sans">
+          <h4 className="text-inspectr-metric font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong font-[Inter] font-sans">
             Request Inspectr
           </h4>
-          <p className="mt-3 max-w-xl text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content sm:text-base">
+          <p className="mt-3 max-w-xl text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content sm:text-base">
             Select a request from the list to view its details
           </p>
-          <p className="max-w-xl text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content sm:text-base">
+          <p className="max-w-xl text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content sm:text-base">
             or get started by making a request to{' '}
             {expose
               ? ingressEndpoint
@@ -147,14 +147,14 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
             <a
               href="https://inspectr.dev/docs"
               target="_blank"
-              className="w-full whitespace-nowrap rounded-tremor-small bg-tremor-brand px-4 py-2 text-tremor-default font-medium text-tremor-brand-inverted shadow-tremor-input hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:shadow-dark-tremor-input dark:hover:bg-dark-tremor-brand-emphasis sm:w-fit"
+              className="w-full whitespace-nowrap rounded-inspectr-small bg-inspectr-brand px-4 py-2 text-inspectr-default font-medium text-inspectr-brand-inverted shadow-inspectr-input hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:shadow-dark-inspectr-input dark:hover:bg-dark-inspectr-brand-emphasis sm:w-fit"
             >
               View Documentation
             </a>
             <a
               href="https://inspectr.dev"
               target="_blank"
-              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-tremor-small border border-tremor-border bg-tremor-background px-3 py-2 text-tremor-default font-medium text-tremor-brand shadow-tremor-input hover:text-tremor-brand-emphasis dark:border-dark-tremor-border dark:bg-dark-tremor-background dark:text-dark-tremor-brand dark:shadow-dark-tremor-input hover:dark:text-dark-tremor-brand-emphasis sm:mt-0 sm:w-fit"
+              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-inspectr-small border border-inspectr-border bg-inspectr-background px-3 py-2 text-inspectr-default font-medium text-inspectr-brand shadow-inspectr-input hover:text-inspectr-brand-emphasis dark:border-dark-inspectr-border dark:bg-dark-inspectr-background dark:text-dark-inspectr-brand dark:shadow-dark-inspectr-input hover:dark:text-dark-inspectr-brand-emphasis sm:mt-0 sm:w-fit"
             >
               Visit Website
               <RiExternalLinkLine className="size-5 shrink-0" aria-hidden={true} />
@@ -191,7 +191,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
           className={`px-4 py-1 text-base rounded-t ${
             currentTab === 'request'
               ? 'bg-blue-600 dark:bg-blue-700 text-white'
-              : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
+              : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
           }`}
           onClick={() => setCurrentTab('request')}
         >
@@ -201,7 +201,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
           className={`px-4 py-1 text-base rounded-t ${
             currentTab === 'response'
               ? 'bg-blue-600 dark:bg-blue-700 text-white'
-              : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
+              : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
           }`}
           onClick={() => setCurrentTab('response')}
         >
@@ -212,7 +212,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
             className={`px-4 py-1 text-base rounded-t ${
               currentTab === 'meta'
                 ? 'bg-teal-600 dark:bg-teal-700 text-white'
-                : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
+                : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
             }`}
             onClick={() => setCurrentTab('meta')}
           >
@@ -224,7 +224,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
             className={`px-4 py-1 text-base rounded-t ${
               currentTab === 'mcp'
                 ? 'bg-sky-500 dark:bg-sky-800 text-white'
-                : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
+                : 'bg-gray-200 dark:bg-dark-inspectr-background-subtle text-gray-700 dark:text-dark-inspectr-content'
             }`}
             onClick={() => setCurrentTab('mcp')}
           >
@@ -235,7 +235,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
 
       {/* Tab Content */}
       <div
-        className="p-4 bg-white dark:bg-dark-tremor-background border border-gray-300 dark:border-dark-tremor-border rounded-b shadow dark:shadow-dark-tremor-shadow flex-1 min-h-0 overflow-y-auto"
+        className="p-4 bg-white dark:bg-dark-inspectr-background border border-gray-300 dark:border-dark-inspectr-border rounded-b shadow dark:shadow-dark-inspectr-shadow flex-1 min-h-0 overflow-y-auto"
         style={{
           ...(isLoaded ? fadeInStyle : hiddenStyle),
           maxHeight: contentMaxHeight

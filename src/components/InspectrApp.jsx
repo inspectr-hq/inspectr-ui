@@ -410,7 +410,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
 
   return (
     <div
-      className="flex flex-col h-screen bg-white dark:bg-dark-tremor-background"
+      className="flex flex-col h-screen bg-white dark:bg-dark-inspectr-background"
       style={{ maxHeight: 'calc(100vh - 64px)' }}
     >
       <div className="flex flex-grow">
@@ -451,12 +451,12 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
           />
         </div>
         <div
-          className="relative w-px bg-gray-300 dark:bg-dark-tremor-border cursor-col-resize"
+          className="relative w-px bg-gray-300 dark:bg-dark-inspectr-border cursor-col-resize"
           onMouseDown={startResizing}
         >
           <button
             type="button"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center px-0 py-2 rounded-md border border-gray-300 bg-white/80 backdrop-blur-sm shadow-sm cursor-col-resize dark:border-dark-tremor-border dark:bg-dark-tremor-background/80"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center px-0 py-2 rounded-md border border-gray-300 bg-white/80 backdrop-blur-sm shadow-sm cursor-col-resize dark:border-dark-inspectr-border dark:bg-dark-inspectr-background/80"
             title="Drag to resize. Double-click to reset."
             aria-label="Resize panels"
             onMouseDown={(e) => {
@@ -482,7 +482,7 @@ const InspectrApp = ({ route = { slug: 'inspectr' } }) => {
 
         {/* Right Panel */}
         <div
-          className="p-4 h-full overflow-y-auto bg-white dark:bg-dark-tremor-background text-tremor-content-strong dark:text-dark-tremor-content-strong"
+          className="p-4 h-full overflow-y-auto bg-white dark:bg-dark-inspectr-background text-inspectr-content-strong dark:text-dark-inspectr-content-strong"
           style={{ width: `${100 - leftPanelWidth}%` }}
         >
           <div className="flex flex-col h-full">

@@ -1,6 +1,6 @@
 // src/components/dashboards/DashBoardMcpSummary.jsx
 
-import { Card } from '@tremor/react';
+import { Card } from '../ui/card';
 
 const formatNumber = (value) => {
   const numeric = Number(value);
@@ -21,11 +21,11 @@ export default function DashBoardMcpSummary({ total }) {
       {kpiData.map((item) => (
         <Card key={item.name}>
           <div className="flex items-center justify-between">
-            <dt className="text-tremor-default font-medium text-tremor-content dark:text-dark-tremor-content">
+            <dt className="text-inspectr-default font-medium text-inspectr-content dark:text-dark-inspectr-content">
               {item.name}
             </dt>
           </div>
-          <dd className="text-tremor-metric font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <dd className="text-inspectr-metric font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {item.stat}
           </dd>
         </Card>

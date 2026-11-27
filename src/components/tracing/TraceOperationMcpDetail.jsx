@@ -1,17 +1,10 @@
 // src/components/tracing/TraceOperationMcpDetail.jsx
 
 import React, { useMemo, useRef, useState, useEffect } from 'react';
-import {
-  Badge,
-  Card,
-  Tab,
-  TabGroup,
-  TabList,
-  TabPanel,
-  TabPanels,
-  Text,
-  Title
-} from '@tremor/react';
+import { TabsTrigger, Tabs, TabsList, TabsContent } from '../ui/tabs';
+import { Badge } from '../ui/badge';
+import { Card } from '../ui/card';
+import { Text, Heading as Title } from '../ui/typography';
 import Editor from '@monaco-editor/react';
 import ArgumentsTable from '../mcp/ArgumentsTable.jsx';
 import KeyValueList from '../mcp/KeyValueList.jsx';
@@ -162,7 +155,7 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
 
   if (!operation) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content">
+      <div className="flex h-full items-center justify-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content">
         {isLoading ? 'Loading trace details…' : 'Select an Operation span to inspect its details.'}
       </div>
     );
@@ -174,17 +167,17 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <MethodBadge method={operation.method} />
-            <Title className="text-lg text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <Title className="text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {`${operation.path || operation.url || 'Operation'}`}
             </Title>
           </div>
-          <Text className="mt-1 text-sm text-tremor-content dark:text-dark-tremor-content">
+          <Text className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
             {operation.host || operation.request?.server || 'Unspecified host'}
           </Text>
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={operation.status} />
-          <Badge color="blue">{formatDuration(operation.duration)}</Badge>
+          <Badge tone="blue">{formatDuration(operation.duration)}</Badge>
         </div>
       </div>
 
@@ -195,31 +188,34 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
+            <Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
               MCP
             </Text>
             <div className="flex items-center gap-2">
               <McpBadge method={mcpMethod || ''}>{mcpMethod || 'Unknown method'}</McpBadge>
               {mcpCategory ? (
-                <Badge color="slate" size="xs">
+                <Badge tone="slate" size="xs">
                   {mcpCategory}
                 </Badge>
               ) : null}
             </div>
           </div>
 
-          <TabGroup index={showRaw ? 1 : 0} onIndexChange={(idx) => setShowRaw(idx === 1)}>
-            <TabList>
-              <Tab>{getMainTabLabel()}</Tab>
-              <Tab>Raw</Tab>
-            </TabList>
-            <TabPanels>
-              <TabPanel>
+          <Tabs
+            value={String(showRaw ? 1 : 0)}
+            onValueChange={(value) => setShowRaw(value === '1')}
+          >
+            <TabsList>
+              <TabsTrigger value="0">{getMainTabLabel()}</TabsTrigger>
+              <TabsTrigger value="1">Raw</TabsTrigger>
+            </TabsList>
+            <div className="w-full">
+              <TabsContent value="0">
                 <div className="space-y-3">
                   {isToolsList && view.tools?.length ? (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <Text className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                        <Text className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                           Tools ({view.tools.length})
                         </Text>
                       </div>
@@ -233,26 +229,26 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
 
                   {isToolsCall ? (
                     <div className="space-y-2">
-                      {/*<Text className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">*/}
+                      {/*<Text className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">*/}
                       {/*  Tool call*/}
                       {/*</Text>*/}
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+                          <span className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                             Tool:
                           </span>
                           <McpBadge method={mcpMethod || ''}>
                             {mcpRequest?.params?.name || '-'}
                           </McpBadge>
-                          <span className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+                          <span className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                             Result:
                           </span>
                           {mcpResponse?.error ? (
-                            <Badge color="rose" size="xs">
+                            <Badge tone="rose" size="xs">
                               Error
                             </Badge>
                           ) : (
-                            <Badge color="emerald" size="xs">
+                            <Badge tone="emerald" size="xs">
                               Success
                             </Badge>
                           )}
@@ -266,23 +262,19 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                               (() => {
                                 const activeKey =
                                   tabs.find((t) => t.key === resultTab)?.key || tabs[0].key;
-                                const activeIndex = tabs.findIndex((t) => t.key === activeKey);
                                 const rawData = mcpResponse?.result ?? mcpResponse ?? {};
                                 return (
-                                  <TabGroup
-                                    index={activeIndex}
-                                    onIndexChange={(idx) =>
-                                      setResultTab(tabs[idx]?.key || tabs[0].key)
-                                    }
-                                  >
-                                    <TabList>
+                                  <Tabs value={activeKey} onValueChange={setResultTab}>
+                                    <TabsList>
                                       {tabs.map((tab) => (
-                                        <Tab key={tab.key}>{tab.label}</Tab>
+                                        <TabsTrigger value={tab.key} key={tab.key}>
+                                          {tab.label}
+                                        </TabsTrigger>
                                       ))}
-                                    </TabList>
-                                    <TabPanels>
+                                    </TabsList>
+                                    <div className="w-full">
                                       {tabs.map((tab) => (
-                                        <TabPanel key={tab.key}>
+                                        <TabsContent value={tab.key} key={tab.key}>
                                           {tab.key === 'structured' ? (
                                             <StructuredBlock
                                               data={view.structuredContent}
@@ -310,14 +302,14 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                                               copyText={JSON.stringify(rawData, null, 2)}
                                             />
                                           ) : null}
-                                        </TabPanel>
+                                        </TabsContent>
                                       ))}
-                                    </TabPanels>
-                                  </TabGroup>
+                                    </div>
+                                  </Tabs>
                                 );
                               })()
                             ) : (
-                              <Text className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+                              <Text className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                                 No result returned.
                               </Text>
                             )}
@@ -329,7 +321,7 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
 
                   {isPromptsList && Array.isArray(view.prompts) ? (
                     <div className="space-y-2">
-                      <Text className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                      <Text className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                         Prompts ({view.prompts.length})
                       </Text>
                       <div className="space-y-2">
@@ -339,20 +331,20 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                           return (
                             <Card
                               key={prompt.name}
-                              className="space-y-1 rounded-tremor-small border border-tremor-border p-3 shadow-sm dark:border-dark-tremor-border"
+                              className="space-y-1 rounded-inspectr-small border border-inspectr-border p-3 shadow-sm dark:border-dark-inspectr-border"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <Text className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                                  <Text className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                                     {prompt.title || prompt.name}
                                   </Text>
                                   {prompt.description ? (
-                                    <Text className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+                                    <Text className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                                       {prompt.description}
                                     </Text>
                                   ) : null}
                                 </div>
-                                <Badge color="slate" size="xs">
+                                <Badge tone="slate" size="xs">
                                   {args.length} args
                                   {requiredCount ? ` (${requiredCount} required)` : ''}
                                 </Badge>
@@ -361,14 +353,14 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                                 <div className="space-y-1">
                                   {args.map((arg) => (
                                     <div key={arg.name} className="flex items-start gap-2 text-xs">
-                                      <span className="font-mono text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                                      <span className="font-mono text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                                         {arg.name}
                                       </span>
-                                      <span className="flex-1 text-tremor-content dark:text-dark-tremor-content">
+                                      <span className="flex-1 text-inspectr-content dark:text-dark-inspectr-content">
                                         {arg.description || 'No description'}
                                       </span>
                                       {arg.required ? (
-                                        <Badge color="rose" size="xs">
+                                        <Badge tone="rose" size="xs">
                                           required
                                         </Badge>
                                       ) : null}
@@ -385,7 +377,7 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
 
                   {isPromptsGet && Array.isArray(mcpResponse?.result?.messages) ? (
                     <div className="space-y-2">
-                      {/*<Text className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">*/}
+                      {/*<Text className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">*/}
                       {/*  Prompt*/}
                       {/*</Text>*/}
                       <div className="grid gap-3">
@@ -413,10 +405,10 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                                 className={`flex ${message.role === 'assistant' ? 'justify-end' : 'justify-start'}`}
                               >
                                 <div
-                                  className={`max-w-xl rounded-tremor-small px-3 py-2 text-sm ${
+                                  className={`max-w-xl rounded-inspectr-small px-3 py-2 text-sm ${
                                     message.role === 'assistant'
-                                      ? 'bg-tremor-brand-faint text-tremor-content-strong'
-                                      : 'bg-tremor-background-subtle text-tremor-content dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content'
+                                      ? 'bg-inspectr-brand-faint text-inspectr-content-strong'
+                                      : 'bg-inspectr-background-subtle text-inspectr-content dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content'
                                   }`}
                                 >
                                   {Array.isArray(message.content)
@@ -435,32 +427,32 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
 
                   {isResourcesList && Array.isArray(view.resources) ? (
                     <div className="space-y-2">
-                      <Text className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                      <Text className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                         Resources ({view.resources.length})
                       </Text>
-                      <div className="divide-y divide-tremor-border text-sm dark:divide-dark-tremor-border">
+                      <div className="divide-y divide-inspectr-border text-sm dark:divide-dark-inspectr-border">
                         {view.resources.map((res) => (
                           <div key={res.uri} className="flex flex-wrap items-center gap-2 py-2">
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                              <div className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                                 {res.title || res.name || res.uri}
                               </div>
-                              <div className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+                              <div className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                                 {res.uri}
                               </div>
                               {res.description ? (
-                                <div className="text-xs text-tremor-content dark:text-dark-tremor-content">
+                                <div className="text-xs text-inspectr-content dark:text-dark-inspectr-content">
                                   {res.description}
                                 </div>
                               ) : null}
                             </div>
                             {res.mimeType ? (
-                              <Badge color="slate" size="xs">
+                              <Badge tone="slate" size="xs">
                                 {res.mimeType}
                               </Badge>
                             ) : null}
                             {res.size ? (
-                              <Badge color="slate" size="xs">
+                              <Badge tone="slate" size="xs">
                                 {`${(res.size / 1024).toFixed(1)} KB`}
                               </Badge>
                             ) : null}
@@ -472,7 +464,7 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
 
                   {isResourcesRead && mcpResponse?.result ? (
                     <div className="space-y-2">
-                      {/*<Text className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">*/}
+                      {/*<Text className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">*/}
                       {/*  Resource*/}
                       {/*</Text>*/}
                       <div className="grid gap-3">
@@ -501,13 +493,13 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                   !isPromptsGet &&
                   !isResourcesList &&
                   !isResourcesRead ? (
-                    <Text className="text-sm text-tremor-content-subtle dark:text-dark-tremor-content">
+                    <Text className="text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content">
                       No typed MCP view available for this method. Switch to Raw JSON to inspect.
                     </Text>
                   ) : null}
                 </div>
-              </TabPanel>
-              <TabPanel>
+              </TabsContent>
+              <TabsContent value="1">
                 <div className="space-y-3">
                   <CollapsibleSection
                     title="HTTP Request"
@@ -544,9 +536,9 @@ export default function TraceOperationMcpDetail({ operation, isLoading }) {
                     </div>
                   </CollapsibleSection>
                 </div>
-              </TabPanel>
-            </TabPanels>
-          </TabGroup>
+              </TabsContent>
+            </div>
+          </Tabs>
         </div>
       </div>
     </div>

@@ -10,7 +10,7 @@ Use Node 24 (CI), or Node 22.22.2 or newer on the 22.x line. Install lockfile de
 npm run regression
 ```
 
-This runs Node tests, Vitest component contracts, the package build, both Storybook builds, screenshots, image comparison and production browser interactions. It does not stage, commit, use Git worktrees or change production styles.
+This runs Node tests, Vitest component contracts, the package build, both Storybook builds, screenshots, image comparison, production browser interactions and owned-component keyboard/chart workflows. It does not stage, commit, use Git worktrees or change production styles.
 
 Evidence is written to ignored `artifacts/regression/`: `results.json`, baseline/candidate captures and manifests, visual diffs and interaction reports. CI uploads this directory even on failure. `npm test` remains the Node suite; `npm run test:components` runs Vitest; `npm run test:all` runs both.
 
@@ -33,6 +33,7 @@ For a prebuilt reference, `npm run regression -- --reference-dir /absolute/path/
 | Node | Sync/recovery, storage, namespacing, feature configuration, MCP detection, formatting; baseline manifest and comparator failure cases |
 | Vitest | Pagination boundaries/metadata; row selection and isolated deletion; copy/replay choices and feature gates; menu Escape/focus; independent request sections; scoped filter resets; independent MCP Input/Output; SSE sorting, expansion and malformed data; exact copy and clipboard rejection; destructive scope, pending and error behavior |
 | Existing Playwright | Rule creation surface; connectors create/edit/status; import/export success/failure; SSE; trace filtering and high-volume data; history-to-trace links; embedded themes; workspace modules; connection footer and authentication states |
+| Owned UI Playwright | Controlled Select keyboard/escape/focus; tab state retention; chart tooltip formatting; bar-to-range callbacks; legend selection/reset; empty charts and accessible progress |
 | Migration Playwright | Request/response switching and exact payload copy; MCP discovery alongside HTTP details; exact structured/content/raw MCP copy; rule edit/reorder/save/cancel; SSE navigation; pagination keyboard/boundaries; Guard/directive metadata; real panel resizing, persistence and reset; 200%-equivalent request-detail reflow |
 
 Vitest uses real components and primitives. Its only UI boundary replacement is Monaco, which requires browser layout/workers and is exercised in Playwright. A ResizeObserver shim supports jsdom setup; jsdom tests do not establish real drag/resize behavior. Active MCP representation visibility is tested in the browser with actual Tailwind CSS.

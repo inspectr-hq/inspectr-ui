@@ -1,20 +1,10 @@
 // src/components/insights/InsightsApp.jsx
 
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Badge,
-  Card,
-  Flex,
-  Grid,
-  Metric,
-  Tab,
-  TabGroup,
-  TabList,
-  TabPanel,
-  TabPanels,
-  Text,
-  Title
-} from '@tremor/react';
+import { TabsTrigger, Tabs, TabsList, TabsContent } from '../ui/tabs';
+import { Badge } from '../ui/badge';
+import { Card } from '../ui/card';
+import { Metric, Text, Heading as Title } from '../ui/typography';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import { parseHash } from '../../hooks/useHashRouter.jsx';
@@ -325,72 +315,72 @@ export default function InsightsApp() {
 
   return (
     <div className="space-y-6">
-      <Card className="rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border">
-        <Flex justifyContent="between" alignItems="start">
+      <Card className="rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
+        <div className="flex w-full flex-row justify-between items-start">
           <div>
-            <Title className="text-lg text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <Title className="text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Insights Explorer
             </Title>
-            <Text className="mt-1 text-sm text-tremor-content dark:text-dark-tremor-content">
+            <Text className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
               Get more insights into the operations by grouping them by endpoint, as time line view,
               as rich cards, or in a compact table
             </Text>
           </div>
-          <Badge color={summaryError ? 'rose' : 'slate'}>
+          <Badge tone={summaryError ? 'rose' : 'slate'}>
             {isSummaryLoading ? 'Loading…' : `Total ${totalOperations}`}
           </Badge>
-        </Flex>
+        </div>
 
-        <Grid numItemsSm={1} numItemsLg={3} className="mt-6 gap-4">
-          <Card className="bg-gray-50 shadow-none dark:bg-dark-tremor-background">
-            <Text className="text-sm text-tremor-content dark:text-dark-tremor-content">
+        <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 mt-6 gap-4">
+          <Card className="bg-gray-50 shadow-none dark:bg-dark-inspectr-background">
+            <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
               Unique endpoints
             </Text>
             <Metric className="mt-2">{totalEndpoints}</Metric>
           </Card>
-          <Card className="bg-gray-50 shadow-none dark:bg-dark-tremor-background">
-            <Text className="text-sm text-tremor-content dark:text-dark-tremor-content">
+          <Card className="bg-gray-50 shadow-none dark:bg-dark-inspectr-background">
+            <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
               Errors
             </Text>
             <Metric className="mt-2">
               {errorCount}{' '}
-              <span className="text-base font-normal text-tremor-content-subtle dark:text-dark-tremor-content">
+              <span className="text-base font-normal text-inspectr-content-subtle dark:text-dark-inspectr-content">
                 ({totalOperations ? Math.round((errorCount / totalOperations) * 100) : 0}%)
               </span>
             </Metric>
           </Card>
-          <Card className="bg-gray-50 shadow-none dark:bg-dark-tremor-background">
-            <Text className="text-sm text-tremor-content dark:text-dark-tremor-content">
+          <Card className="bg-gray-50 shadow-none dark:bg-dark-inspectr-background">
+            <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
               Avg duration
             </Text>
             <Metric className="mt-2">{averageDuration ? `${averageDuration}ms` : 'N/A'}</Metric>
           </Card>
-        </Grid>
+        </div>
       </Card>
 
-      <TabGroup index={tabIndex} onIndexChange={handleTabIndexChange}>
-        <TabList>
-          <Tab>Endpoint mode</Tab>
-          <Tab>List mode</Tab>
-          <Tab>Table mode</Tab>
-          <Tab>Timeline mode</Tab>
-          <Tab>Trace explorer</Tab>
-          <Tab>Trace timeline</Tab>
-        </TabList>
-        <TabPanels className="mt-6 space-y-6">
-          <TabPanel>
+      <Tabs value={String(tabIndex)} onValueChange={(value) => handleTabIndexChange(Number(value))}>
+        <TabsList>
+          <TabsTrigger value="0">Endpoint mode</TabsTrigger>
+          <TabsTrigger value="1">List mode</TabsTrigger>
+          <TabsTrigger value="2">Table mode</TabsTrigger>
+          <TabsTrigger value="3">Timeline mode</TabsTrigger>
+          <TabsTrigger value="4">Trace explorer</TabsTrigger>
+          <TabsTrigger value="5">Trace timeline</TabsTrigger>
+        </TabsList>
+        <div className="w-full mt-6 space-y-6">
+          <TabsContent value="0">
             <EndpointMode endpoints={endpoints} loading={isSummaryLoading} error={summaryError} />
-          </TabPanel>
-          <TabPanel>
+          </TabsContent>
+          <TabsContent value="1">
             <ListMode operations={operations} />
-          </TabPanel>
-          <TabPanel>
+          </TabsContent>
+          <TabsContent value="2">
             <TableMode operations={operations} />
-          </TabPanel>
-          <TabPanel>
+          </TabsContent>
+          <TabsContent value="3">
             <TimelineMode operations={operations} />
-          </TabPanel>
-          <TabPanel>
+          </TabsContent>
+          <TabsContent value="4">
             <TraceMode
               operations={operations}
               initialTraceId={traceSelection.traceId}
@@ -399,8 +389,8 @@ export default function InsightsApp() {
               onOperationChange={handleOperationSelectionChange}
               isActive={tabIndex === TRACE_CLASSIC_TAB_INDEX}
             />
-          </TabPanel>
-          <TabPanel>
+          </TabsContent>
+          <TabsContent value="5">
             <TraceTimelineMode
               operations={operations}
               initialTraceId={traceSelection.traceId}
@@ -409,9 +399,9 @@ export default function InsightsApp() {
               onOperationChange={handleOperationSelectionChange}
               isActive={tabIndex === TRACE_TIMELINE_TAB_INDEX}
             />
-          </TabPanel>
-        </TabPanels>
-      </TabGroup>
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 }
