@@ -3,6 +3,7 @@ import { Upload, Download, Circle, Square, Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { IconButton, download } from './patterns';
 import { toast } from 'sonner';
+import { ConnectionPopover } from './ConnectionPopover';
 // Secondary destinations use the existing Storybook screens rather than inventing redesigns.
 const stories = {
   Insights: 'apps-insights-insightsapp--populated',
@@ -87,10 +88,7 @@ export function WorkspaceHeader({ model: m }) {
         </div>
       </nav>
       <div className="workspace-utilities">
-        <span className="connection">
-          <Circle fill="currentColor" />
-          Connected
-        </span>
+        <ConnectionPopover />
         <IconButton
           label={'Switch to ' + (m.theme === 'light' ? 'dark' : 'light') + ' mode'}
           icon={m.theme === 'light' ? Moon : Sun}

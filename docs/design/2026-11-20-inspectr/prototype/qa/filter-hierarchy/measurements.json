@@ -1,0 +1,41 @@
+{
+  "noHorizontalOverflow": true,
+  "primary": [
+    {
+      "fontSize": "14px",
+      "preferenceSize": "12px",
+      "resetX": 331,
+      "switchX": 291,
+      "title": "Sorting"
+    },
+    {
+      "fontSize": "14px",
+      "preferenceSize": "12px",
+      "resetX": 331,
+      "switchX": 291,
+      "title": "Filtering"
+    }
+  ],
+  "subgroups": [
+    {
+      "fontSize": "13px",
+      "title": "Time"
+    },
+    {
+      "fontSize": "13px",
+      "title": "HTTP"
+    },
+    {
+      "fontSize": "13px",
+      "title": "Tags"
+    },
+    {
+      "fontSize": "13px",
+      "title": "MCP"
+    },
+    {
+      "fontSize": "13px",
+      "title": "Timing & Host"
+    }
+  ]
+}

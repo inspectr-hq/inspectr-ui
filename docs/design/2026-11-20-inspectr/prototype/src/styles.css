@@ -326,6 +326,63 @@ button[data-variant] svg {
   border-color: var(--primary) !important;
   margin-left: 10px;
 }
+.connection-trigger[data-variant] {
+  gap: 6px;
+  padding-inline: 6px;
+  font-size: var(--inspectr-ui-text);
+}
+.connection-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--method-post);
+}
+.connection-dot[data-pending='true'] {
+  background: var(--method-patch);
+}
+.connection-popover[data-slot] {
+  width: min(340px, calc(100vw - 24px));
+  gap: 16px;
+  padding: 16px;
+  font-size: var(--inspectr-ui-text);
+}
+.connection-popover-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.connection-popover form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.connection-popover form + form {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.connection-popover [data-slot='field-group'] {
+  gap: 12px;
+}
+.connection-popover [data-slot='field'] {
+  gap: 6px;
+}
+.connection-popover [data-slot='field-label'],
+.connection-popover input {
+  font-size: var(--inspectr-ui-text);
+}
+.connection-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--inspectr-ui-caption);
+}
+@media (max-width: 640px) {
+  .connection-trigger .connection-label {
+    display: none;
+  }
+}
 .workbench,
 .narrow-workbench {
   flex: 1;
@@ -380,6 +437,24 @@ button[data-variant] svg {
   color: var(--accent-foreground);
   background: var(--accent);
   border-color: var(--primary);
+}
+.operations-filter-trigger {
+  position: relative;
+  overflow: visible;
+}
+.operations-filter-count[data-slot='badge'] {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  height: 18px;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--background);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 .active-filter-actions {
   display: flex;
@@ -437,7 +512,7 @@ button[data-variant] svg {
   padding: 0;
 }
 .operations-table [data-slot='table-cell']:last-child button {
-  width: 28px;
+  width: 24px;
   height: 32px;
 }
 .operations-table tr[data-state='selected'] {
@@ -626,6 +701,26 @@ button[data-variant] svg {
 }
 .primary-split > button + button {
   border-left: 1px solid #ffffff4a;
+}
+.trace-action[data-variant] {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border-color: var(--ring);
+}
+.trace-action[data-variant]:hover {
+  background: var(--selection);
+}
+.request-action-menu[data-slot] {
+  width: max-content;
+  min-width: 208px;
+  max-width: calc(100vw - 24px);
+}
+.request-action-menu [data-slot='dropdown-menu-item'] {
+  gap: 8px;
+  min-height: 32px;
+  padding-inline: 8px;
+  white-space: nowrap;
+  font-size: var(--inspectr-ui-text);
 }
 .url-badges {
   display: flex;
@@ -1048,6 +1143,8 @@ button[data-variant] svg {
   background: var(--accent);
 }
 .row-delete[data-variant] {
+  width: 24px;
+  padding-inline: 0;
   transition:
     opacity 120ms,
     background-color 120ms,
@@ -1416,17 +1513,18 @@ button[data-variant] svg {
   padding-left: var(--operations-feed-gutter);
 }
 :root[data-theme='light'] .operations-table [data-slot='table-head']:last-child {
-  width: calc(28px + var(--operations-feed-gutter));
+  width: 28px;
 }
 :root[data-theme='light']
   .operations-table
   tbody
   tr:not(.day-group-row)
   [data-slot='table-cell']:last-child {
-  padding-right: var(--operations-feed-gutter);
+  padding-right: 4px;
 }
 :root[data-theme='light'] .two-line-row {
-  padding-inline: var(--operations-feed-gutter);
+  padding-inline: var(--operations-feed-gutter) 4px;
+  gap: 4px;
 }
 :root[data-theme='light'] .operations-scroll .day-marker {
   padding-inline: 0;
@@ -1651,6 +1749,16 @@ button[data-variant] svg {
 .filter-main-heading {
   margin-top: 16px;
   margin-bottom: 0;
+}
+:root[data-theme='light'] .operation-filter-sheet {
+  --filter-primary-surface: #e3e8ef;
+}
+.operation-filter-sheet .filter-primary-band {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  border-inline: 0;
+  border-radius: 0;
+  background: var(--filter-primary-surface, var(--heading-surface, var(--muted)));
 }
 .operation-filter-sheet [data-slot='field-group'] {
   gap: 12px;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Tabs, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Table,
   TableHeader,
@@ -14,6 +14,7 @@ import { CodeSurface } from './patterns';
 import { pretty } from '@/fixtures';
 import { McpToolDefinition } from './McpToolDefinition';
 import { McpCategoryBadge, McpCategoryIcon } from './McpCategoryBadge';
+import { McpOutputToolbar } from './McpOutputToolbar';
 
 function valueText(value) {
   return typeof value === 'object' ? pretty(value) : String(value);
@@ -200,9 +201,19 @@ export function McpDetails({ operation: op }) {
           <Arguments args={request.params.arguments || request.params} />
         </DetailSection>
       )}
-      <DetailSection title="Output" copy={output} copyLabel="Copy MCP output">
+      <DetailSection title="Output">
         <Tabs value={view} onValueChange={setView} className="mcp-output-tabs">
-          <TabsList variant="line" aria-label="MCP output representation">
+          <McpOutputToolbar
+            value={output}
+            label={
+              {
+                structured: 'Structured content',
+                content: 'Content items',
+                raw: 'Raw content',
+                catalog: catalogKind || 'Catalog'
+              }[view]
+            }
+          >
             {catalog && (
               <TabsTrigger value="catalog">
                 {catalogKind[0].toUpperCase() + catalogKind.slice(1)} ({catalog.length})
@@ -211,7 +222,7 @@ export function McpDetails({ operation: op }) {
             {hasStructured && <TabsTrigger value="structured">Structured content</TabsTrigger>}
             {items.length > 0 && <TabsTrigger value="content">Content items</TabsTrigger>}
             <TabsTrigger value="raw">Raw content</TabsTrigger>
-          </TabsList>
+          </McpOutputToolbar>
           {catalog && (
             <TabsContent value="catalog">
               <Catalog items={catalog} kind={catalogKind} />

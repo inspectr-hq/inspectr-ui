@@ -10,9 +10,21 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 
 ## Inspectr prototype decisions
 
+- Keep Trace recognizable with the original timeline SVG from production RequestDetailActions, a visible label and blue accent. Copy and Replay menus use icons, content-based width and single-line labels. Connected opens endpoint, channel and access-code configuration; prototype connection actions stay local to the session.
+
+- Keep the per-row hover delete action compact: 24px button width, 4px trailing gutter and a 28px table action column. List view uses a 4px gap before the delete action. Retain row-hover and keyboard-focus visibility and the existing row height.
+
+- Default the desktop Request History split to 33% operations and 67% request details, matching the original. Double-clicking its divider resets to the same 33/67 split. Preserve drag/keyboard resizing, minimum usable pane sizes and the separate trace layout.
+
+- Keep an active-filter count badge on the operations header's compact filter icon. Count populated fields as in the original, so multiple statuses count as one and an additional method counts as a second field. Exclude sorting, hide the badge at zero, retain active-button styling and make the count accessible to screen readers.
+
+- MCP Output copy belongs at the right of its representation tab row, not in the Output collapse header. Use one compact copy action whose value and accessible name follow the active Structured content, Content items or Raw content tab; retain equivalent behavior for catalog output. Apply this consistently in history and tracing. Copying must not collapse Output or switch tabs.
+
 - Trace timeline bars should retain the brighter, positive original palette. Use emerald success, amber 4xx, rose 5xx, blue redirects/group duration and slate pending, with matching status dots and pale slate tracks. These are chart colors, separate from badge text, active-state and MCP category tokens. Preserve bar positions, widths and current light selection; defer dark alignment.
 
-- Both history and trace filter drawers need distinct bordered section header bands with visible Reset actions. Trace MCP, HTTP, Tags and Timing & Host reset independently; global reset remains available and must preserve the Keep on reload preference. Do not rely on faint dividers or small text links as the only grouping/reset cues.
+- Restore the filter panel design from before the rejected hierarchy refinement. Keep the bordered section headers, blue outlined Reset buttons and existing section resets. The later plain primary headings, indented subgroup rail and renamed visible reset actions were rejected on 23 November; do not reapply them without a new direction.
+
+- Follow-up direction after the revert: make the Sorting and Filters primary bars span the drawer width, with a slightly stronger neutral background. Keep their text/actions inset and the filter subgroup headers and fields within the normal 16px gutter. Preserve the restored typography, reset buttons and behavior.
 
 - Light-mode active states must stay blue, per the 23 November clarification. Use a brighter action blue and a much lighter selection tint so muted MCP tool badges remain distinct. Preserve blue tools, green resources, indigo prompts and existing HTTP method/path colors. Selection must retain structural cues (underline/left marker), not depend on hue alone. Dark-mode alignment remains a later review.
 

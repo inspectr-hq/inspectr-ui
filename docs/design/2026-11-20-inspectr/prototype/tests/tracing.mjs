@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const browser = await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 1486, height: 1058 } });
 const page = await context.newPage();
+await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 const root = process.env.PROTOTYPE_URL || 'http://127.0.0.1:4173';
 const passed = [];
 const errors = [];
@@ -36,10 +37,24 @@ try {
   });
   await check('MCP tool input/output, raw HTTP and independent disclosures', async () => {
     await expect(inspector.getByText('linen-shirt', { exact: true })).toBeVisible();
+    await inspector.getByRole('button', { name: 'Copy structured content', exact: true }).click();
+    expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
+      available: 18,
+      reserved: 3
+    });
     await inspector.getByRole('tab', { name: 'Content items', exact: true }).click();
     await expect(
       inspector.getByText('{"available":18,"reserved":3}', { exact: true })
     ).toBeVisible();
+    await inspector.getByRole('button', { name: 'Copy content items', exact: true }).click();
+    expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual([
+      { type: 'text', text: '{"available":18,"reserved":3}' }
+    ]);
+    await inspector.getByRole('tab', { name: 'Raw content', exact: true }).click();
+    await inspector.getByRole('button', { name: 'Copy raw content', exact: true }).click();
+    expect(
+      JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).structuredContent
+    ).toEqual({ available: 18, reserved: 3 });
     await inspector.getByRole('tab', { name: 'Raw', exact: true }).click();
     const request = inspector.getByRole('button', { name: 'Request body', exact: true });
     const response = inspector.getByRole('button', { name: 'Response body', exact: true });

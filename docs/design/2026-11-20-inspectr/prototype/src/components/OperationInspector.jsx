@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
-  Share2,
+  Network,
+  Globe,
+  FileJson,
   Download,
   Copy,
   ChevronDown,
@@ -34,6 +36,7 @@ import { MetadataDetails, inspectrMetadata, guardLabel } from './MetadataDetails
 import { pretty } from '@/fixtures';
 import { McpCategoryBadge } from './McpCategoryBadge';
 import { McpIcon } from './McpIcon';
+import { TraceIcon } from './TraceIcon';
 import { formatOperationDate } from '@/operationDates';
 import { toast } from 'sonner';
 export function OperationInspector({ model: m, confirm }) {
@@ -115,7 +118,15 @@ export function OperationInspector({ model: m, confirm }) {
           </div>
           <div className="operation-actions">
             {op.trace && (
-              <IconButton label="View trace" icon={Share2} onClick={() => m.setTracing(true)} />
+              <Button
+                variant="outline"
+                className="trace-action"
+                aria-label="View trace"
+                onClick={() => m.setTracing(true)}
+              >
+                <TraceIcon data-icon="inline-start" />
+                Trace
+              </Button>
             )}
             <IconButton
               label="Export operation JSON"
@@ -135,14 +146,16 @@ export function OperationInspector({ model: m, confirm }) {
                 <DropdownMenuTrigger asChild>
                   <IconButton label="Copy options" icon={ChevronDown} />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="request-action-menu">
                   <DropdownMenuGroup>
                     <DropdownMenuItem onSelect={() => copyText(curl(true), 'Proxy cURL copied')}>
+                      <Network aria-hidden="true" />
                       Copy proxy cURL
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() => copyText(JSON.stringify(op, null, 2), 'Operation copied')}
                     >
+                      <FileJson aria-hidden="true" />
                       Copy operation JSON
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
@@ -163,12 +176,14 @@ export function OperationInspector({ model: m, confirm }) {
                     variant="default"
                   />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="request-action-menu">
                   <DropdownMenuGroup>
                     <DropdownMenuItem onSelect={() => replay('original')}>
+                      <Globe aria-hidden="true" />
                       Original host
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => replay('proxy')}>
+                      <Network aria-hidden="true" />
                       Inspectr proxy
                     </DropdownMenuItem>
                   </DropdownMenuGroup>

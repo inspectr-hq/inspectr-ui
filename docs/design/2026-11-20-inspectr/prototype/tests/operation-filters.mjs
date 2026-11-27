@@ -70,10 +70,15 @@ try {
       ).toBeVisible();
       await close();
       await expect(page.locator('.footer-count')).toHaveText('9 operations');
+      await expect(page.locator('.operations-filter-count')).toHaveText('1');
+      await expect(
+        page.getByRole('button', { name: 'Filter and sort', exact: true })
+      ).toHaveAccessibleDescription(/1 active filter/);
       await open();
       await pick('HTTP method', 'GET');
       await close();
       await expect(page.locator('.footer-count')).toHaveText('4 operations');
+      await expect(page.locator('.operations-filter-count')).toHaveText('2');
       await open();
       await page.getByRole('button', { name: 'Reset HTTP', exact: true }).click();
     }
@@ -93,6 +98,12 @@ try {
       await page.getByRole('button', { name: 'Reset all filters', exact: true }).click();
       await expect(page.getByRole('radio', { name: 'Status', exact: true })).toBeChecked();
       await expect(page.locator('.operation-filter-footer')).toContainText('0 active filters');
+      await close();
+      await expect(page.locator('.operations-filter-count')).toHaveCount(0);
+      await expect(
+        page.getByRole('button', { name: 'Filter and sort', exact: true })
+      ).toHaveAccessibleDescription(/No active filters/);
+      await open();
       await page.getByRole('button', { name: 'Reset sorting', exact: true }).click();
       await expect(page.getByRole('radio', { name: 'Timestamp', exact: true })).toBeChecked();
     }
@@ -201,10 +212,13 @@ try {
       ).toBe(true);
       await scan('Filter drawer 430px');
       await page.screenshot({ path: folder + '/narrow.png' });
+      await page.getByLabel('Path', { exact: true }).fill('/events');
       await page.keyboard.press('Escape');
       await expect(
         page.getByRole('button', { name: 'Filter and sort', exact: true })
       ).toBeFocused();
+      await expect(page.locator('.operations-filter-count')).toHaveText('1');
+      await expect(page.locator('.operations-filter-count')).toBeInViewport();
     }
   );
   expect(errors).toEqual([]);

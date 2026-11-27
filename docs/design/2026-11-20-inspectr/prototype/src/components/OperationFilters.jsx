@@ -234,7 +234,7 @@ export function OperationFilters({ model: m, trigger }) {
         </SheetHeader>
         <div className="operation-filter-scroll">
           <section aria-label="Sorting" className="operation-filter-sorting">
-            <div className="operation-filter-section-heading">
+            <div className="operation-filter-section-heading filter-primary-band">
               <h3>Sorting</h3>
               <Field orientation="horizontal">
                 <FieldLabel htmlFor="keep-operation-sort">Keep on reload</FieldLabel>
@@ -291,7 +291,7 @@ export function OperationFilters({ model: m, trigger }) {
               </FieldSet>
             </div>
           </section>
-          <div className="operation-filter-section-heading filter-main-heading">
+          <div className="operation-filter-section-heading filter-main-heading filter-primary-band">
             <h3>Filters</h3>
             <Field orientation="horizontal">
               <FieldLabel htmlFor="keep-operation-filters">Keep on reload</FieldLabel>

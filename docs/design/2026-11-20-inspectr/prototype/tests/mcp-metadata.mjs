@@ -109,14 +109,38 @@ try {
     await expect(page.getByRole('article', { name: 'Content item 1' })).toContainText(
       '{"available":18,"reserved":3}'
     );
-    await page.getByRole('button', { name: 'Copy MCP output', exact: true }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"type": "text"');
+    const output = page.getByRole('region', { name: 'Output', exact: true });
+    await expect(output.locator('.mcp-output-toolbar')).toBeVisible();
+    await output.getByRole('button', { name: 'Copy content items', exact: true }).click();
+    expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual([
+      { type: 'text', text: '{"available":18,"reserved":3}' }
+    ]);
     await capture('mcp-content-light.png');
     await page.getByRole('tab', { name: 'Raw content', exact: true }).click();
     await expect(page.getByRole('tabpanel', { name: 'Raw content', exact: true })).toContainText(
       'jsonrpc'
     );
+    await output.getByRole('button', { name: 'Copy raw content', exact: true }).click();
+    const raw = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(raw.jsonrpc).toBe('2.0');
+    expect(raw.result.structuredContent).toEqual({ available: 18, reserved: 3 });
     await page.getByRole('tab', { name: 'Structured content', exact: true }).click();
+    await output.getByRole('button', { name: 'Copy structured content', exact: true }).click();
+    expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
+      available: 18,
+      reserved: 3
+    });
+    await expect(page.getByRole('button', { name: 'Output', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    const copyBox = await output
+      .getByRole('button', { name: 'Copy structured content', exact: true })
+      .boundingBox();
+    const lastTabBox = await output
+      .getByRole('tab', { name: 'Raw content', exact: true })
+      .boundingBox();
+    expect(copyBox.x).toBeGreaterThanOrEqual(lastTabBox.x + lastTabBox.width);
   });
   await check('Metadata restores independent Guard and directive tables', async () => {
     await page.getByRole('tab', { name: 'Metadata', exact: true }).click();

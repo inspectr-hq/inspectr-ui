@@ -15,6 +15,7 @@ import { pretty } from '@/fixtures';
 import { traceTime } from '@/traceFixtures';
 import { cn } from '@/lib/utils';
 import { McpCategoryBadge, McpCategoryIcon } from './McpCategoryBadge';
+import { McpOutputToolbar } from './McpOutputToolbar';
 
 function rows(object) {
   return Object.entries(object || {}).map(([name, value]) => ({
@@ -153,17 +154,24 @@ function HttpSections({ operation: op, raw = false }) {
 function McpOutput({ result }) {
   const structured = result?.structuredContent;
   const content = result?.content;
+  const hasStructured = structured !== undefined;
+  const [view, setView] = useState(
+    hasStructured ? 'structured' : content?.length ? 'content' : 'raw'
+  );
+  const value = view === 'structured' ? structured : view === 'content' ? content : result;
   return (
-    <Tabs
-      defaultValue={structured ? 'structured' : content?.length ? 'content' : 'raw'}
-      className="trace-output-tabs"
-    >
-      <TabsList variant="line" aria-label="MCP output representation">
-        {structured && <TabsTrigger value="structured">Structured content</TabsTrigger>}
+    <Tabs value={view} onValueChange={setView} className="trace-output-tabs">
+      <McpOutputToolbar
+        value={value}
+        label={
+          { structured: 'Structured content', content: 'Content items', raw: 'Raw content' }[view]
+        }
+      >
+        {hasStructured && <TabsTrigger value="structured">Structured content</TabsTrigger>}
         {content?.length > 0 && <TabsTrigger value="content">Content items</TabsTrigger>}
         <TabsTrigger value="raw">Raw content</TabsTrigger>
-      </TabsList>
-      {structured && (
+      </McpOutputToolbar>
+      {hasStructured && (
         <TabsContent value="structured">
           <CodeSurface value={structured} />
         </TabsContent>

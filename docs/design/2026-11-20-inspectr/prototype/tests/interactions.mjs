@@ -18,6 +18,13 @@ async function check(name, fn) {
 try {
   await page.goto(base + '/?fixture=core');
   await check('V7 workbench and icon-only footer', async () => {
+    expect(
+      Number(
+        await page
+          .getByRole('separator', { name: 'Resize operations panel', exact: true })
+          .getAttribute('aria-valuenow')
+      )
+    ).toBeCloseTo(33, 1);
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '/mcp/tools/call', exact: true })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Table view', exact: true })).toHaveAttribute(
@@ -35,6 +42,78 @@ try {
         .getByRole('button', { name: 'Show query parameters', exact: true })
     ).toBeVisible();
   });
+  await check('Connection configuration stays local and remains keyboard accessible', async () => {
+    const trigger = page.getByRole('button', { name: 'Connected, connection settings' });
+    await trigger.click();
+    const panel = page.getByRole('dialog', { name: 'Connection settings' });
+    await expect(panel).toBeVisible();
+    await page
+      .getByLabel('Inspectr API endpoint', { exact: true })
+      .fill('https://demo.inspectr.test/');
+    await page.getByRole('button', { name: 'Save endpoint', exact: true }).click();
+    await expect(trigger).toBeVisible();
+    await page.getByLabel('Channel', { exact: true }).fill('review');
+    await page.getByLabel('Access code', { exact: true }).fill('sample-access-code');
+    await expect(page.getByLabel('Access code', { exact: true })).toHaveAttribute(
+      'type',
+      'password'
+    );
+    await page.getByRole('button', { name: 'Register channel', exact: true }).click();
+    await expect(trigger).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
+    await expect(page.getByLabel('Inspectr API endpoint', { exact: true })).toHaveValue(
+      'https://demo.inspectr.test'
+    );
+    await expect(page.getByLabel('Channel', { exact: true })).toHaveValue('review');
+    await page.getByRole('button', { name: 'Reconnect', exact: true }).click();
+    await expect(trigger).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await trigger.click();
+    await expect(page.getByLabel('Channel', { exact: true })).toHaveValue('staging');
+    await expect(page.getByLabel('Access code', { exact: true })).toHaveValue('');
+    await page.keyboard.press('Escape');
+  });
+  await check(
+    'Request action menus have icons, readable labels and working copy actions',
+    async () => {
+      await expect(page.getByRole('button', { name: 'View trace', exact: true })).toHaveText(
+        'Trace'
+      );
+      for (const name of ['Copy options', 'Replay targets']) {
+        await page.getByRole('button', { name, exact: true }).click();
+        const items = page.getByRole('menuitem');
+        await expect(items).toHaveCount(2);
+        expect(
+          await items.evaluateAll((nodes) =>
+            nodes.every(
+              (node) =>
+                node.querySelector('svg') &&
+                getComputedStyle(node).whiteSpace === 'nowrap' &&
+                node.scrollWidth <= node.clientWidth
+            )
+          )
+        ).toBe(true);
+        await page.keyboard.press('Escape');
+      }
+      await page.getByRole('button', { name: 'Copy options', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Copy proxy cURL', exact: true }).click();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+        'https://proxy.inspectr.test/mcp/tools/call'
+      );
+      await page.getByRole('button', { name: 'Copy options', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Copy operation JSON', exact: true }).click();
+      expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).id).toBe(
+        'op-mcp-inventory'
+      );
+      await page.getByRole('button', { name: 'Replay targets', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Inspectr proxy', exact: true }).click();
+      await expect(page.getByText('Replay simulated', { exact: true })).toBeVisible();
+    }
+  );
   await check('Date groups leave no blank table columns when timing columns hide', async () => {
     for (const width of [430, 1024, 1486]) {
       await page.setViewportSize({ width, height: 1058 });
@@ -266,6 +345,7 @@ try {
       .evaluate((el) => el.getBoundingClientRect().width);
     expect(next).toBeGreaterThan(old);
     await separator.dblclick();
+    expect(Number(await separator.getAttribute('aria-valuenow'))).toBeCloseTo(33, 1);
   });
   await check('Pointer drag and double-click reset resize the panel', async () => {
     const pane = page.getByTestId('operations-pane');
@@ -279,6 +359,7 @@ try {
     expect(await pane.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(old);
     await separator.dblclick();
     expect(await pane.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(old + 20);
+    expect(Number(await separator.getAttribute('aria-valuenow'))).toBeCloseTo(33, 1);
   });
   await check('Local replay, per-row deletion and scoped confirmation', async () => {
     await page.getByRole('button', { name: 'Replay request', exact: true }).click();

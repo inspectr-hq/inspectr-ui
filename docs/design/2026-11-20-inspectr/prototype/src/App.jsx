@@ -19,6 +19,7 @@ import { OperationInspector } from '@/components/OperationInspector';
 import { TraceWorkspace } from '@/components/TraceWorkspace';
 import { EmptyState } from '@/components/patterns';
 import { useWorkbench } from '@/useWorkbench';
+const DEFAULT_OPERATIONS_WIDTH = '33%';
 function useNarrow() {
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 900px)').matches);
   useEffect(() => {
@@ -66,7 +67,7 @@ export function App() {
               <ResizablePanel
                 id="operations"
                 panelRef={panel}
-                defaultSize="38.15%"
+                defaultSize={DEFAULT_OPERATIONS_WIDTH}
                 minSize={320}
                 maxSize="55%"
               >
@@ -74,7 +75,7 @@ export function App() {
               </ResizablePanel>
               <ResizableHandle
                 aria-label="Resize operations panel"
-                onDoubleClick={() => panel.current?.resize('38.15%')}
+                onDoubleClick={() => panel.current?.resize(DEFAULT_OPERATIONS_WIDTH)}
               >
                 <span className="resize-grip" aria-hidden="true">
                   <GripVertical />

@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   Search,
   Filter,
@@ -11,6 +11,7 @@ import {
   Braces
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -40,6 +41,10 @@ function DayMarker({ date }) {
 
 export function OperationsPane({ model: m, confirm }) {
   const paneRef = useRef(null);
+  const filterStatusId = useId();
+  const filterStatus = m.activeFilters
+    ? `${m.activeFilters} active ${m.activeFilters === 1 ? 'filter' : 'filters'}`
+    : 'No active filters';
   const [dateColumnSpan, setDateColumnSpan] = useState(6);
   useLayoutEffect(() => {
     const pane = paneRef.current;
@@ -90,12 +95,23 @@ export function OperationsPane({ model: m, confirm }) {
           model={m}
           trigger={
             <IconButton
-              label="Filter and sort"
+              label={m.activeFilters ? 'Filter and sort · ' + filterStatus : 'Filter and sort'}
+              aria-label="Filter and sort"
+              aria-describedby={filterStatusId}
               icon={Filter}
-              className={cn(m.activeFilters > 0 && 'has-filter')}
-            />
+              className={cn('operations-filter-trigger', m.activeFilters > 0 && 'has-filter')}
+            >
+              {m.activeFilters > 0 && (
+                <Badge className="operations-filter-count" aria-hidden="true">
+                  {m.activeFilters}
+                </Badge>
+              )}
+            </IconButton>
           }
         />
+        <span id={filterStatusId} className="sr-only" role="status">
+          {filterStatus}
+        </span>
         <IconButton
           label="Sync operations"
           icon={RefreshCw}

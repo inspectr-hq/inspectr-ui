@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { pretty } from '@/fixtures';
 import { toast } from 'sonner';
 export const IconButton = forwardRef(function IconButton(
-  { label, icon: Icon, className, variant = 'outline', ...props },
+  { label, icon: Icon, className, variant = 'outline', children, ...props },
   ref
 ) {
   return (
@@ -29,6 +29,7 @@ export const IconButton = forwardRef(function IconButton(
           {...props}
         >
           <Icon />
+          {children}
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

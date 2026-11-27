@@ -1,6 +1,8 @@
 {
   "passed": [
     "V7 workbench and icon-only footer",
+    "Connection configuration stays local and remains keyboard accessible",
+    "Request action menus have icons, readable labels and working copy actions",
     "Date groups leave no blank table columns when timing columns hide",
     "Day markers follow operation dates in both views and across pages",
     "Row deletion appears on hover and keyboard focus in both views",
