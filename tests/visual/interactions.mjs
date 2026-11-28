@@ -32,6 +32,39 @@ try {
   await expect(page.getByRole('tab', { name: 'Tool call', exact: true })).toBeVisible();
   await expect(page.getByText('lookup_inventory').first()).toBeVisible();
   await expect(page.getByText('linen-shirt', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Raw', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Request', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'true'
+  );
+  await page.getByRole('button', { name: 'Request', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Response', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'true'
+  );
+  await expect(page.getByRole('region', { name: 'Response body', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^POST \/mcp initialize/ }).click();
+  await expect(page.getByRole('tab', { name: 'Session', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await page.getByRole('button', { name: /^POST \/mcp tools\/list/ }).click();
+  await expect(page.getByRole('tab', { name: 'Tools list', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await expect(
+    page.getByRole('table', { name: 'lookup_inventory input schema', exact: true })
+  ).toBeVisible();
+  await page.getByRole('button', { name: /^POST \/mcp lookup_inventory/ }).click();
+  await expect(page.getByRole('tab', { name: 'Tool call', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await expect(
+    page.getByRole('button', { name: 'Copy Structured content', exact: true })
+  ).toBeVisible();
+
   await page.goto(storyUrl('components-settings-settingsconnector--lifecycle-states'));
   await expect(page.getByText('Pending', { exact: true })).toBeVisible();
   await expect(page.getByText('Ready', { exact: true })).toBeVisible();
@@ -100,7 +133,9 @@ try {
   await page.goto(
     `${baseUrl}/iframe.html?id=apps-workspace-workspace--large-operations-with-trace&viewMode=story`
   );
-  const workspaceOperations = page.locator('ul.overflow-y-auto.grow').first();
+  const workspaceOperations = page
+    .getByRole('list')
+    .filter({ has: page.getByRole('button', { name: /^Delete .*\/v1\/checkouts/ }) });
   await expect(workspaceOperations.locator(':scope > li')).toHaveCount(101);
   await workspaceOperations.locator('li').filter({ hasText: '/v1/checkouts' }).first().click();
   const workspaceTraceLink = page.getByRole('link', { name: /View trace/ });
@@ -160,13 +195,39 @@ try {
     });
   expect(badgePixel).toEqual([235, 242, 254, 255]);
 
+  await page.goto(storyUrl('apps-workspace-workspace--default'));
+  await page.getByRole('tab', { name: 'Metadata', exact: true }).click();
+  const guardSection = page.getByRole('button', { name: 'Guard (1)', exact: true });
+  await guardSection.click();
+  await expect(page.getByRole('table', { name: 'Guard fields' })).toBeHidden();
+  await expect(page.getByRole('table', { name: 'Inspectr directives' })).toBeVisible();
+  await page.getByRole('button', { name: 'Inspect Guard Token', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(guardSection).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page
+      .getByRole('table', { name: 'Guard fields' })
+      .getByRole('row')
+      .filter({ hasText: 'inspectr-auth-token' })
+  ).toHaveAttribute('data-highlighted', 'true');
+  await page.getByRole('button', { name: 'Capture context', exact: true }).click();
+  await expect(
+    page
+      .getByRole('region', { name: 'Capture context' })
+      .getByText('op-mcp-inventory', { exact: true })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Capture context' }).getByText('MCP', { exact: true })
+  ).toBeVisible();
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${baseUrl}/iframe.html?id=apps-workspace-workspace--default&viewMode=story`);
   await expect(page.getByRole('button', { name: 'Insights' })).toBeVisible();
   const workspaceWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(workspaceWidth).toBeLessThanOrEqual(390);
-  await expect(page.getByText('Disconnected', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Reconnect' })).toBeVisible();
+  await page.getByRole('button', { name: 'connected, connection settings', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Reconnect', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await page.goto(`${baseUrl}/iframe.html?id=apps-workspace-workspace--empty&viewMode=story`);
   await expect(page.getByText('No operations', { exact: true })).toBeVisible();

@@ -38,3 +38,4 @@ docs/plans
 /.agents/
 /skills-lock.json
 /.mcp.json
+debug-storybook.log

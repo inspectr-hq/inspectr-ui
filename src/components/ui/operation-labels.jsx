@@ -1,5 +1,5 @@
 import React from 'react';
-import { RiShieldKeyholeLine, RiPulseLine } from '@remixicon/react';
+import { RiPulseLine } from '@remixicon/react';
 import { Badge } from './badge';
 import { cn } from '../../lib/utils';
 import mcpIcon from '../../assets/icons/mcp.svg';
@@ -8,6 +8,8 @@ import webhookIcon from '../../assets/icons/webhook.svg';
 import toolIcon from '../../assets/icons/hammer.svg';
 import resourceIcon from '../../assets/icons/file.svg';
 import promptIcon from '../../assets/icons/message-square.svg';
+import serverIcon from '../../assets/icons/server.svg';
+import shieldCheckIcon from '../../assets/icons/shield-check.svg';
 
 const methodClasses = {
   GET: 'text-method-get',
@@ -44,11 +46,11 @@ export function StatusBadge({ status, ...props }) {
   );
 }
 
-function AssetIcon({ src }) {
+function AssetIcon({ src, className }) {
   return (
     <span
       aria-hidden="true"
-      className="size-3 shrink-0 bg-current"
+      className={cn('size-3 shrink-0 bg-current', className)}
       style={{
         mask: `url("${src}") center / contain no-repeat`,
         WebkitMask: `url("${src}") center / contain no-repeat`
@@ -58,6 +60,7 @@ function AssetIcon({ src }) {
 }
 
 const protocols = {
+  system: { label: 'System', variant: 'secondary', asset: serverIcon },
   api: { label: 'API', variant: 'secondary', asset: apiIcon },
   webhook: { label: 'Webhook', variant: 'stream', asset: webhookIcon },
   mcp: { label: 'MCP', variant: 'protocol', asset: mcpIcon },
@@ -65,8 +68,18 @@ const protocols = {
   resource: { label: 'Resource', variant: 'mcp-resource', asset: resourceIcon },
   prompt: { label: 'Prompt', variant: 'mcp-prompt', asset: promptIcon },
   sse: { label: 'SSE', variant: 'stream', icon: RiPulseLine },
-  authentication: { label: 'Guard Token', variant: 'authentication', icon: RiShieldKeyholeLine }
+  authentication: { label: 'Guard Token', variant: 'authentication', asset: shieldCheckIcon }
 };
+
+export function ProtocolIcon({ kind, className }) {
+  const entry = protocols[kind] || protocols.system;
+  const Icon = entry.icon;
+  return entry.asset ? (
+    <AssetIcon src={entry.asset} className={className} />
+  ) : (
+    <Icon aria-hidden="true" className={className} />
+  );
+}
 
 export function ProtocolBadge({ kind, children, className, ...props }) {
   const entry = protocols[kind] || protocols.api;

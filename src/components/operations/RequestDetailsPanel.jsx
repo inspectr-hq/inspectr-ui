@@ -11,6 +11,7 @@ import { RiExternalLinkLine } from '@remixicon/react';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import useOperationDetails from '../../hooks/useOperationDetails.jsx';
 import { isMcpOperation } from '../../utils/mcp.js';
+import { inspectrMetadata } from '../../utils/inspectrMetadata.js';
 
 // CSS for fade-in effect
 const fadeInStyle = {
@@ -37,14 +38,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   );
   const [isManualRefresh, setIsManualRefresh] = useState(false);
 
-  const extractHeaders = (input) => {
-    if (!input) return [];
-    if (Array.isArray(input)) return input;
-    return Object.entries(input).map(([name, value]) => ({ name, value }));
-  };
-
-  const guardHeaders = extractHeaders(detailOperation?.meta?.inspectr?.guard);
-  const directiveHeaders = extractHeaders(detailOperation?.meta?.inspectr?.directives);
+  const { guard: guardHeaders, directives: directiveHeaders } = inspectrMetadata(detailOperation);
   const hasInfo = guardHeaders.length > 0 || directiveHeaders.length > 0;
   const hasMcp = isMcpOperation(detailOperation);
   useEffect(() => {

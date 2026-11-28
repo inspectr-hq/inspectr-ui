@@ -34,6 +34,7 @@ const TabsTrigger = React.forwardRef(({ className, children, ...props }, ref) =>
 TabsTrigger.displayName = 'TabsTrigger';
 const TabsContent = React.forwardRef(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
+    data-slot="tabs-content"
     ref={ref}
     forceMount
     className={cn('mt-2 w-full data-[state=inactive]:hidden', className)}

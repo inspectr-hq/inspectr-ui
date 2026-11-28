@@ -1,0 +1,195 @@
+/* Trace detail composition follows the approved desktop inspector. */
+.trace-operation-inspector {
+  gap: 0;
+  min-width: 0;
+}
+.trace-inspector-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.trace-inspector-heading > div:first-child {
+  min-width: 0;
+}
+.trace-operation-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.trace-operation-title > span {
+  font-size: 14px;
+}
+.trace-operation-title h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  color: var(--ui-request-path);
+}
+.trace-inspector-heading p {
+  font-size: 13px;
+  color: var(--ui-muted-foreground);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.trace-operation-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.trace-operation-status > [data-variant='outline'] {
+  background: var(--ui-accent);
+  color: var(--ui-primary);
+  border-radius: 4px;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.trace-key-values {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 10px;
+}
+.trace-key-values > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ui-border);
+  font-size: 13px;
+}
+.trace-key-values > div:last-child {
+  border-bottom: 0;
+}
+.trace-key-values dt {
+  color: var(--ui-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.trace-key-values dd {
+  text-align: right;
+  font-family: var(--inspectr-font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.trace-http-inspector,
+.trace-mcp-inspector {
+  margin-top: 20px;
+}
+.trace-http-exchange,
+.trace-typed-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.trace-message-sections > .inspection-detail-section {
+  border: 0;
+  border-radius: 0;
+}
+.trace-message-sections > .inspection-detail-section + .inspection-detail-section {
+  border-top: 1px solid var(--ui-border);
+}
+.trace-message-sections > .inspection-detail-section > .inspection-detail-section-header {
+  background: var(--ui-background);
+}
+.trace-message-sections
+  > .inspection-detail-section
+  > .inspection-detail-section-header
+  > :is(h3, h4) {
+  font-weight: 500;
+  color: var(--ui-secondary-foreground);
+}
+.trace-mcp-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.trace-mcp-caption h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.trace-mcp-caption > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.trace-inspector-tabs > [data-slot='tabs-list'] {
+  height: 36px;
+  gap: 20px;
+  margin-bottom: 8px;
+}
+.trace-inspector-tabs > [data-slot='tabs-list'] [data-slot='tabs-trigger'] {
+  height: 36px;
+  font-size: 13px;
+}
+.trace-inspector-tabs > [data-slot='tabs-content'] {
+  margin: 0;
+}
+.trace-tool-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.trace-tool-heading h3,
+.trace-session h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.trace-session {
+  padding-top: 8px;
+}
+.trace-prompt-messages,
+.trace-resource-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+.trace-prompt-messages article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.trace-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.trace-validation {
+  padding: 8px 12px;
+  background: var(--ui-warning);
+  color: var(--ui-warning-foreground);
+  font-size: 12px;
+}
+.trace-operation-inspector > .inspection-detail-section:not(:first-child) {
+  margin-top: 12px;
+}
+.trace-operation-inspector > .trace-inspector-heading + .inspection-detail-section {
+  margin-top: 0;
+}
+
+/* MCP Input and Output share the prototype frame while expanding independently. */
+.trace-typed-sections {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+}
+.trace-typed-sections > .inspection-detail-section {
+  border: 0;
+  border-radius: 0;
+}
+.trace-typed-sections > .inspection-detail-section + .inspection-detail-section {
+  border-top: 1px solid var(--ui-border);
+}

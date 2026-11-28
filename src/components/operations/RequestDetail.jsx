@@ -8,6 +8,7 @@ import CopyButton from '../CopyButton.jsx';
 import { useInspectr } from '../../context/InspectrContext';
 import { Tooltip } from '../ToolTip.jsx';
 import AuthIndicator from './AuthIndicator.jsx';
+import { authenticationGuard } from '../../utils/inspectrMetadata.js';
 import { normalizeTags, normalizeTag } from '../../utils/normalizeTags.js';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import DialogDeleteConfirm from '../DialogDeleteConfirm.jsx';
@@ -359,15 +360,13 @@ const RequestDetail = ({
   );
 
   const handleAuthIndicatorClick = () => {
-    const guard = operation?.meta?.inspectr?.guard || {};
-    const guardKey = guard['inspectr-auth-key'];
-    const guardToken = guard['inspectr-auth-token'];
-    if (guardKey || guardToken) {
+    const guard = authenticationGuard(operation);
+    if (guard) {
       if (typeof setCurrentTab === 'function') setCurrentTab('meta');
       setTimeout(() => {
         window.dispatchEvent(
           new CustomEvent('inspectr:openMetaGuard', {
-            detail: { name: guardToken ? 'inspectr-auth-token' : 'inspectr-auth-key' }
+            detail: { name: guard.name }
           })
         );
       }, 150);

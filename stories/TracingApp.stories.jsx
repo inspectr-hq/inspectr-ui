@@ -2,6 +2,8 @@ import React from 'react';
 import TracingApp from '../src/components/tracing/TracingApp.jsx';
 import InspectrContext from '../src/context/InspectrContext.jsx';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
+import { initialOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
+import { createTrace } from '../docs/design/2026-11-20-inspectr/prototype/src/traceFixtures.js';
 
 export default {
   title: 'Apps/Tracing/TracingApp',
@@ -101,7 +103,10 @@ const traceDetailResponses = {
                 '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v3"}]}'
             },
             { name: 'Server', value: 'cloudflare' },
-            { name: 'Traceparent', value: '00-fdd1015e5c368e6b4f386c29910ad221-49e9782ddb19bbbf-01' },
+            {
+              name: 'Traceparent',
+              value: '00-fdd1015e5c368e6b4f386c29910ad221-49e9782ddb19bbbf-01'
+            },
             { name: 'Tracestate', value: 'cf=trace' }
           ],
           headers_size: 481,
@@ -187,7 +192,10 @@ const traceDetailResponses = {
                 '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v3"}]}'
             },
             { name: 'Server', value: 'cloudflare' },
-            { name: 'Traceparent', value: '00-a4a597313fb39a895c1bce12cc66c708-02f0da65433b7cf2-01' },
+            {
+              name: 'Traceparent',
+              value: '00-a4a597313fb39a895c1bce12cc66c708-02f0da65433b7cf2-01'
+            },
             { name: 'Tracestate', value: 'cf=trace' }
           ],
           headers_size: 481,
@@ -343,7 +351,10 @@ const mcpTraceOperations = [
         jsonrpc: '2.0',
         id: 3,
         method: 'tools/call',
-        params: { name: 'lookup_inventory', arguments: { sku: 'linen-shirt', warehouse: 'eu-west' } }
+        params: {
+          name: 'lookup_inventory',
+          arguments: { sku: 'linen-shirt', warehouse: 'eu-west' }
+        }
       })
     },
     response: {
@@ -353,7 +364,12 @@ const mcpTraceOperations = [
         id: 3,
         result: {
           content: [{ type: 'text', text: '18 units available, 3 reserved.' }],
-          structuredContent: { sku: 'linen-shirt', warehouse: 'eu-west', available: 18, reserved: 3 }
+          structuredContent: {
+            sku: 'linen-shirt',
+            warehouse: 'eu-west',
+            available: 18,
+            reserved: 3
+          }
         }
       }),
       timestamp: '2026-01-15T12:00:00.591Z'
@@ -411,9 +427,7 @@ const makeRichMcpOperation = ({
   tokens
 }) => {
   const requestTimestamp = new Date(Date.parse(richMcpStartedAt) + startOffset).toISOString();
-  const responseTimestamp = new Date(
-    Date.parse(requestTimestamp) + duration
-  ).toISOString();
+  const responseTimestamp = new Date(Date.parse(requestTimestamp) + duration).toISOString();
   const responsePayload = error
     ? { jsonrpc: '2.0', id: requestId, error }
     : { jsonrpc: '2.0', id: requestId, result };
@@ -542,7 +556,11 @@ const richMcpTraceOperations = [
     name: 'check_inventory',
     requestId: 'call-202',
     arguments: { sku: 'linen-shirt-sand-m', warehouse: 'ams-01' },
-    error: { code: -32009, message: 'Insufficient available inventory', data: { available: 1, requested: 2 } },
+    error: {
+      code: -32009,
+      message: 'Insufficient available inventory',
+      data: { available: 1, requested: 2 }
+    },
     startOffset: 196,
     duration: 73,
     status: 409,
@@ -555,7 +573,12 @@ const richMcpTraceOperations = [
     requestId: 'call-203',
     arguments: { sku: 'linen-shirt-sand-m', warehouse: 'rtm-02' },
     result: {
-      structuredContent: { sku: 'linen-shirt-sand-m', warehouse: 'rtm-02', available: 8, reserved: 2 },
+      structuredContent: {
+        sku: 'linen-shirt-sand-m',
+        warehouse: 'rtm-02',
+        available: 8,
+        reserved: 2
+      },
       content: [{ type: 'text', text: '8 units available at rtm-02.' }]
     },
     startOffset: 306,
@@ -636,9 +659,8 @@ const makeObservedMcpOperation = ({
   const requestBody = mcpMethod
     ? JSON.stringify({ jsonrpc: '2.0', id: requestId, method: mcpMethod, params })
     : '';
-  const responseBody = result === undefined
-    ? ''
-    : JSON.stringify({ jsonrpc: '2.0', id: requestId, result });
+  const responseBody =
+    result === undefined ? '' : JSON.stringify({ jsonrpc: '2.0', id: requestId, result });
 
   return {
     version: '1.0',
@@ -650,23 +672,22 @@ const makeObservedMcpOperation = ({
       path: '/mcp',
       server: 'http://localhost:8765',
       timestamp: requestTimestamp,
-      headers: requestMethod === 'GET'
-        ? [
-            { name: 'Accept', value: 'text/event-stream' },
-            { name: 'Mcp-Session-Id', value: observedMcpTraceId }
-          ]
-        : [
-            { name: 'Content-Type', value: 'application/json' },
-            { name: 'Mcp-Session-Id', value: observedMcpTraceId }
-          ],
+      headers:
+        requestMethod === 'GET'
+          ? [
+              { name: 'Accept', value: 'text/event-stream' },
+              { name: 'Mcp-Session-Id', value: observedMcpTraceId }
+            ]
+          : [
+              { name: 'Content-Type', value: 'application/json' },
+              { name: 'Mcp-Session-Id', value: observedMcpTraceId }
+            ],
       body: requestBody
     },
     response: {
       status,
       status_text: statusText,
-      headers: responseBody
-        ? [{ name: 'Content-Type', value: 'application/json' }]
-        : [],
+      headers: responseBody ? [{ name: 'Content-Type', value: 'application/json' }] : [],
       body: responseBody,
       timestamp: responseTimestamp
     },
@@ -675,15 +696,16 @@ const makeObservedMcpOperation = ({
       protocol: 'mcp',
       mcp: {
         method: mcpMethod || 'stream',
-        category: mcpMethod === 'tools/list'
-          ? 'tools'
-          : mcpMethod === 'prompts/list'
-            ? 'prompts'
-            : mcpMethod === 'resources/list'
-              ? 'resources'
-              : mcpMethod?.startsWith('notifications/')
-                ? 'session'
-                : 'tool',
+        category:
+          mcpMethod === 'tools/list'
+            ? 'tools'
+            : mcpMethod === 'prompts/list'
+              ? 'prompts'
+              : mcpMethod === 'resources/list'
+                ? 'resources'
+                : mcpMethod?.startsWith('notifications/')
+                  ? 'session'
+                  : 'tool',
         ...(mcpMethod === 'tools/call' ? { name: params.name } : {})
       },
       trace: { trace_id: observedMcpTraceId, source: 'mcp' }
@@ -1015,3 +1037,73 @@ export const LargeTrace = () => (
     <TracingApp route={{ params: { trace: largeTraceId } }} />
   </MockProvider>
 );
+
+// Same captured samples as the approved prototype, through production trace adapters.
+function PrototypeTrace({ operationId }) {
+  const origin = initialOperations().find((operation) => operation.id === operationId);
+  const trace = createTrace(origin);
+  const summary = {
+    trace_id: trace.id,
+    operation_count: trace.operations.length,
+    first_seen: trace.firstSeen,
+    last_seen: trace.lastSeen,
+    sources: [trace.source]
+  };
+  const operations = trace.operations.map((operation) => ({
+    id: operation.id,
+    operation_id: operation.id,
+    correlation_id: operation.correlationId,
+    request: {
+      method: operation.method,
+      url: operation.url,
+      path: operation.path,
+      timestamp: operation.timestamp,
+      headers: operation.requestHeaders,
+      body: JSON.stringify(operation.body)
+    },
+    response: {
+      status: operation.status,
+      headers: operation.responseHeaders,
+      body: JSON.stringify(operation.response),
+      ...(operation.frames ? { event_frames: operation.frames } : {})
+    },
+    timing: { duration: operation.duration },
+    meta: {
+      ...operation.meta,
+      tags: operation.tags,
+      protocol: operation.protocol,
+      trace: { trace_id: trace.id, source: trace.source },
+      ...(operation.protocol === 'mcp'
+        ? {
+            mcp: {
+              ...operation.meta?.mcp,
+              method: operation.mcpMethod,
+              category: operation.category,
+              name: operation.tool || operation.name,
+              tokens: operation.tokens
+            }
+          }
+        : {})
+    }
+  }));
+  return (
+    <MockProvider
+      client={createMockClient({
+        listResponse: { traces: [summary], meta: { total: 1, page: 1, limit: 50, total_pages: 1 } },
+        detailResponses: {
+          [trace.id]: {
+            trace: summary,
+            operations,
+            meta: { total: operations.length, page: 1, limit: 50, total_pages: 1 }
+          }
+        },
+        listDelay: 0,
+        detailDelay: 0
+      })}
+    >
+      <TracingApp route={{ params: { trace: trace.id, operation: origin.id } }} />
+    </MockProvider>
+  );
+}
+export const PrototypeMcpTrace = () => <PrototypeTrace operationId="op-mcp-stream" />;
+export const PrototypeWebhookTrace = () => <PrototypeTrace operationId="op-payment-webhook" />;
