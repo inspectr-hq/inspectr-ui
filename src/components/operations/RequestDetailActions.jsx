@@ -6,7 +6,7 @@ const SplitLeftClasses = 'h-8 rounded-r-none border-r-0 pl-2 pr-2.5 text-[13px] 
 const SplitRightClasses =
   'inline-flex h-8 w-7 items-center justify-center rounded-r-md rounded-l-none border border-[var(--ui-action-border)] bg-background text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 const TraceButtonClasses =
-  'h-8 border-[var(--ui-action-border)] bg-background pl-2 pr-2.5 text-[13px] leading-[1.42857] text-primary hover:bg-muted';
+  'h-8 border-primary/25 bg-primary/5 pl-2 pr-2.5 text-[13px] leading-[1.42857] text-primary hover:bg-primary/10';
 
 const CheckIcon = () => (
   <svg

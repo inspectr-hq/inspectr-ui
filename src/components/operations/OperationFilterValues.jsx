@@ -33,7 +33,14 @@ export default function OperationFilterValues({ name, label, options, selected =
     if (name === 'mcpPrompt' || /^(prompts?|prompts?\/)/.test(value)) return 'mcp-prompt';
     return 'secondary';
   };
-  const placeholder = name === 'status' ? 'status code' : name === 'method' ? 'method' : name.startsWith('mcp') ? label : label.toLowerCase();
+  const placeholder =
+    name === 'status'
+      ? 'status code'
+      : name === 'method'
+        ? 'method'
+        : name.startsWith('mcp')
+          ? label
+          : label.toLowerCase();
   return (
     <div className="operation-filter-field">
       <label htmlFor={id}>{label}</label>
@@ -47,7 +54,15 @@ export default function OperationFilterValues({ name, label, options, selected =
                 aria-label={`Remove ${label} ${value}`}
                 onClick={() => onChange(selected.filter((entry) => entry !== value))}
               >
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m6 6 12 12M6 18 18 6" /></svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                >
+                  <path d="m6 6 12 12M6 18 18 6" />
+                </svg>
               </button>
             </Badge>
           ))}
@@ -65,13 +80,29 @@ export default function OperationFilterValues({ name, label, options, selected =
               aria-expanded={open}
               aria-controls={`${id}-options`}
               className="filter-value-trigger"
-              onClick={() => { setQuery(''); setActive(0); }}
+              onClick={() => {
+                setQuery('');
+                setActive(0);
+              }}
             >
               <span>Add {placeholder}...</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m6 9 6 6 6-6" /></svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </PopoverButton>
-            <PopoverPanel anchor="bottom start" className="inspectr-theme filter-values-popover" data-theme={theme}
-              style={buildFoundationThemeStyle(themeConfig)} focus>
+            <PopoverPanel
+              anchor="bottom start"
+              className="inspectr-theme filter-values-popover"
+              data-theme={theme}
+              style={buildFoundationThemeStyle(themeConfig)}
+              focus
+            >
               <Input
                 ref={input}
                 autoFocus
@@ -83,11 +114,19 @@ export default function OperationFilterValues({ name, label, options, selected =
                 aria-controls={`${id}-options`}
                 aria-activedescendant={choices[active] ? `${id}-option-${active}` : undefined}
                 value={query}
-                onChange={(event) => { setQuery(event.target.value); setActive(0); }}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActive(0);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault();
-                    setActive((index) => Math.max(0, Math.min(choices.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))));
+                    setActive((index) =>
+                      Math.max(
+                        0,
+                        Math.min(choices.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))
+                      )
+                    );
                   }
                   if (event.key === 'Enter' && choices[active]) {
                     event.preventDefault();
@@ -98,7 +137,12 @@ export default function OperationFilterValues({ name, label, options, selected =
                   }
                 }}
               />
-              <div role="listbox" id={`${id}-options`} aria-label={`${label} options`} className="filter-value-options">
+              <div
+                role="listbox"
+                id={`${id}-options`}
+                aria-label={`${label} options`}
+                className="filter-value-options"
+              >
                 {choices.map((value, index) => (
                   <button
                     type="button"
@@ -108,10 +152,16 @@ export default function OperationFilterValues({ name, label, options, selected =
                     key={value}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => add(value)}
-                  >{value}</button>
+                  >
+                    {value}
+                  </button>
                 ))}
               </div>
-              {!choices.length && <p className="filter-no-options" role="status">No additional matches</p>}
+              {!choices.length && (
+                <p className="filter-no-options" role="status">
+                  No additional matches
+                </p>
+              )}
             </PopoverPanel>
           </>
         )}

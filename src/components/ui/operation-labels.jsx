@@ -1,8 +1,10 @@
 import React from 'react';
-import { RiBracesLine, RiWebhookLine, RiShieldKeyholeLine, RiPulseLine } from '@remixicon/react';
+import { RiShieldKeyholeLine, RiPulseLine } from '@remixicon/react';
 import { Badge } from './badge';
 import { cn } from '../../lib/utils';
 import mcpIcon from '../../assets/icons/mcp.svg';
+import apiIcon from '../../assets/icons/braces.svg';
+import webhookIcon from '../../assets/icons/webhook.svg';
 import toolIcon from '../../assets/icons/hammer.svg';
 import resourceIcon from '../../assets/icons/file.svg';
 import promptIcon from '../../assets/icons/message-square.svg';
@@ -56,8 +58,8 @@ function AssetIcon({ src }) {
 }
 
 const protocols = {
-  api: { label: 'API', variant: 'secondary', icon: RiBracesLine },
-  webhook: { label: 'Webhook', variant: 'protocol', icon: RiWebhookLine },
+  api: { label: 'API', variant: 'secondary', asset: apiIcon },
+  webhook: { label: 'Webhook', variant: 'stream', asset: webhookIcon },
   mcp: { label: 'MCP', variant: 'protocol', asset: mcpIcon },
   tool: { label: 'Tool', variant: 'mcp-tool', asset: toolIcon },
   resource: { label: 'Resource', variant: 'mcp-resource', asset: resourceIcon },
@@ -66,11 +68,16 @@ const protocols = {
   authentication: { label: 'Guard Token', variant: 'authentication', icon: RiShieldKeyholeLine }
 };
 
-export function ProtocolBadge({ kind, children, ...props }) {
+export function ProtocolBadge({ kind, children, className, ...props }) {
   const entry = protocols[kind] || protocols.api;
   const Icon = entry.icon;
   return (
-    <Badge variant={entry.variant} size="xs" {...props}>
+    <Badge
+      variant={entry.variant}
+      size="xs"
+      className={cn('min-h-6 rounded-[5px] px-2 py-0.5 text-xs leading-4 font-medium', className)}
+      {...props}
+    >
       {entry.asset ? <AssetIcon src={entry.asset} /> : <Icon aria-hidden="true" />}
       {children ?? entry.label}
     </Badge>

@@ -1,8 +1,20 @@
 import React, { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RequestListSidePanel from '../../src/components/operations/RequestListSidePanel.jsx';
+
+beforeAll(() => {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn()
+    }))
+  );
+});
+afterAll(() => vi.unstubAllGlobals());
 
 function Filters({ onClose = vi.fn() }) {
   const [filters, setFilters] = useState({
@@ -13,6 +25,8 @@ function Filters({ onClose = vi.fn() }) {
   });
   const [sortField, setSortField] = useState('status');
   const [sortDirection, setSortDirection] = useState('asc');
+  const [persistSort, setPersistSort] = useState(false);
+  const [persistFilters, setPersistFilters] = useState(false);
   return (
     <>
       <RequestListSidePanel
@@ -24,6 +38,10 @@ function Filters({ onClose = vi.fn() }) {
         setSortField={setSortField}
         sortDirection={sortDirection}
         setSortDirection={setSortDirection}
+        persistSort={persistSort}
+        onPersistSortChange={(value) => setPersistSort(value === 'true')}
+        persistFilters={persistFilters}
+        onPersistFiltersChange={(value) => setPersistFilters(value === 'true')}
       />
       <output aria-label="Filter state">
         {JSON.stringify({ filters, sortField, sortDirection })}
@@ -74,6 +92,41 @@ describe('Operation filter migration contract', () => {
     const onClose = vi.fn();
     render(<Filters onClose={onClose} />);
     await userEvent.click(screen.getByRole('button', { name: 'Close', exact: true }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+  it('searches and adds an HTTP status by keyboard without changing other filters', async () => {
+    const user = userEvent.setup();
+    render(<Filters />);
+    await user.click(screen.getByRole('combobox', { name: 'Add HTTP status' }));
+    await user.type(screen.getByRole('combobox', { name: 'HTTP status search' }), '500');
+    await user.keyboard('{Enter}');
+    expect(state().filters.status).toEqual(['500']);
+    expect(state().filters.path).toBe('/orders');
+    expect(screen.getByRole('button', { name: 'Remove HTTP status 500' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Remove HTTP status 500' }));
+    expect(state().filters.status).toEqual([]);
+  });
+
+  it('keeps sorting and filter persistence independent', async () => {
+    const user = userEvent.setup();
+    render(<Filters />);
+    const sorting = screen.getByRole('switch', { name: 'Keep sorting on reload' });
+    const filtering = screen.getByRole('switch', { name: 'Keep filters on reload' });
+    await user.click(sorting);
+    expect(sorting).toHaveAttribute('aria-checked', 'true');
+    expect(filtering).toHaveAttribute('aria-checked', 'false');
+    expect(state().filters.path).toBe('/orders');
+  });
+
+  it('dismisses the picker before the drawer with Escape', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Filters onClose={onClose} />);
+    await user.click(screen.getByRole('combobox', { name: 'Add HTTP status' }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

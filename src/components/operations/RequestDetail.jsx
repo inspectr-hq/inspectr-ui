@@ -331,13 +331,13 @@ const RequestDetail = ({
   );
   const isWebhookProtocol = Boolean(
     operation?.meta?.webhook ||
-    /webhook/i.test(operationPath) ||
-    rawTags.some((tag) => /webhook/i.test(tag))
+      /webhook/i.test(operationPath) ||
+      rawTags.some((tag) => /webhook/i.test(tag))
   );
   const isSseProtocol = Boolean(
     operation?.meta?.protocol === 'sse' ||
-    operation?.meta?.sse ||
-    (Array.isArray(operation?.response?.event_frames) && operation.response.event_frames.length)
+      operation?.meta?.sse ||
+      (Array.isArray(operation?.response?.event_frames) && operation.response.event_frames.length)
   );
 
   // Info icon SVG.
@@ -402,7 +402,8 @@ const RequestDetail = ({
   const requestPath =
     operation?.request?.path || operation?.path || operation?.request?.url || 'Unknown path';
   const requestStatus = operation?.response?.status ?? operation?.status_code;
-  const requestStatusText = operation?.response?.status_text || operation?.response?.statusText || '';
+  const requestStatusText =
+    operation?.response?.status_text || operation?.response?.statusText || '';
   const requestTimestamp = operation?.request?.timestamp || operation?.time;
   const receivedAt = requestTimestamp
     ? new Intl.DateTimeFormat('en-GB', {
@@ -491,16 +492,20 @@ const RequestDetail = ({
     </div>
   );
   const protocolBadges = (
-    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
       {isMcpProtocol ? (
         <button
           type="button"
-          className="inline-flex items-center gap-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center gap-0 rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={handleOpenMcp}
           title="Inspect MCP details"
         >
           <ProtocolBadge kind="mcp" className="rounded-r-none" />
-          {mcpCategory ? <ProtocolBadge kind={mcpCategory} className="rounded-l-none" /> : null}
+          {mcpCategory ? (
+            <ProtocolBadge kind={mcpCategory} className="rounded-l-none">
+              {mcpCategory.toUpperCase()}
+            </ProtocolBadge>
+          ) : null}
         </button>
       ) : (
         <ProtocolBadge kind={isWebhookProtocol ? 'webhook' : 'api'} />
@@ -593,7 +598,6 @@ const RequestDetail = ({
               <TagPill
                 key={tag.token || tag.display}
                 tag={tag}
-                compact
                 showRemove={allowTagEdit}
                 onRemove={allowTagEdit ? () => handleRequestDeleteTag(tag) : undefined}
               />

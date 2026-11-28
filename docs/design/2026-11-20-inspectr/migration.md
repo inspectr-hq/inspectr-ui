@@ -162,6 +162,14 @@ Suggested checkpoint: `refactor(ui): adopt shadcn Chart and upgrade Recharts`.
 
 ## Phase 7: migrate screens in workflow order
 
+Protocol badge fidelity, 2026-11-28: Matched the prototype with 24px minimum height, 5px corners, 12px labels, 8px horizontal padding and 12px icons. Webhook uses the teal stream treatment; API uses a neutral surface and braces icon; MCP retains the supplied SVG and joined uppercase category badge with distinct tool/resource/prompt colors.
+
+Trace action preference, 2026-11-28: Use the user's supplied pale blue button treatment, with a soft blue border and blue icon/text. Keep the measured compact action dimensions. This supersedes the prototype's white Trace background.
+
+Tag preference, 2026-11-28: Use rounded request tag pills with uppercase keys, monospace values and red remove icons, following the user's supplied image. This supersedes the prototype's rectangular plain-text tags for the request summary.
+
+Filter drawer fidelity, 2026-11-28: Rebuilt from the approved desktop prototype, including full-width Sorting/Filters bands, shaded subgroup bars, compact persistence switches, reset icons, searchable value pickers and a matching-operations/active-filter footer. Existing date presets, custom ranges, filter data contracts and reset scopes are retained. MCP is a peer filter section. Modal focus and nested Escape behavior are covered. Compared equal desktop views and measured identical heading positions. Browser selection changed the live count from 11 to 8 operations; HTTP reset restored 11. Seven focused component checks pass.
+
 Action fidelity, 2026-11-28: Browser measurements confirmed production actions were wider because of 14px labels and 10px left padding. Matched the prototype at 13px labels, 8px left/10px right padding, 32px height, 28px split triggers and lighter action borders. Trace, Copy cURL and Replay now have identical measured widths in both renders. Compared cropped toolbar screenshots directly.
 
 Desktop acceptance, 2026-11-28: Use the approved desktop prototype at 1440 × 1000 as the primary reference. Desktop fidelity takes priority in this phase. The webhook review now aligns the header, list toolbar, Time/Duration columns, pane height, bottom pagination, summary tags and joined payload sections. Keep fixture, selection, tab and viewport equal when comparing. Remaining MCP content, trace and other screen differences remain open.
