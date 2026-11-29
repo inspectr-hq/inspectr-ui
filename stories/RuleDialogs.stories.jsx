@@ -6,6 +6,7 @@ import RuleTemplateDialog from '../src/components/rules/RuleTemplateDialog.jsx';
 import RuleApplyHistoryDialog from '../src/components/rules/RuleApplyHistoryDialog.jsx';
 import { Button } from '../src/components/ui/button';
 import { mockRules, mockRuleTemplates, mockRuleTemplateGroups } from './rulesMocks.js';
+import { largeRuleTemplateGroups } from './fixtures/ruleTemplateCatalog.js';
 
 const groups = [
   ...mockRuleTemplateGroups.map((group) => ({
@@ -41,6 +42,14 @@ const matches = [
     path: '/api/payments?retry=1',
     status: 200,
     time: '2026-01-15T10:43:10.000Z'
+  }
+];
+const workflowGroups = [
+  {
+    id: 'workflows',
+    label: 'Automation workflows',
+    description: 'Examples with several conditions and different actions.',
+    items: mockRules
   }
 ];
 const previewData = {
@@ -104,7 +113,15 @@ function Scenario({ kind = 'templates', mode = 'default' }) {
       {kind === 'templates' && (
         <RuleTemplateDialog
           open={open}
-          groupedTemplates={mode === 'empty' ? [] : groups}
+          groupedTemplates={
+            mode === 'empty'
+              ? []
+              : mode === 'large-catalog'
+                ? largeRuleTemplateGroups
+                : mode === 'workflows'
+                  ? workflowGroups
+                  : groups
+          }
           loading={mode === 'loading'}
           error={mode === 'template-error' ? 'Unable to load rule templates.' : ''}
           onClose={close}
@@ -145,6 +162,18 @@ export default { title: 'Components/Rules/Dialogs', component: Scenario };
 const Template = (args) => <Scenario {...args} />;
 export const Templates = Template.bind({});
 Templates.args = { kind: 'templates' };
+export const TemplatesLargeCatalog = Template.bind({});
+TemplatesLargeCatalog.args = { kind: 'templates', mode: 'large-catalog' };
+TemplatesLargeCatalog.parameters = {
+  docs: {
+    description: {
+      story:
+        'Seven groups and 32 templates for reviewing long lists, group navigation, search, and selection. Search applies to the selected group and resets when changing groups.'
+    }
+  }
+};
+export const TemplatesWorkflowExamples = Template.bind({});
+TemplatesWorkflowExamples.args = { kind: 'templates', mode: 'workflows' };
 export const TemplatesLoading = Template.bind({});
 TemplatesLoading.args = { kind: 'templates', mode: 'loading' };
 export const TemplatesError = Template.bind({});

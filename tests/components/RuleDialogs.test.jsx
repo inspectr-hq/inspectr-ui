@@ -72,6 +72,63 @@ describe('Rules auxiliary dialog contracts', () => {
     await user.click(screen.getByRole('button', { name: 'Use template' }));
     expect(select).toHaveBeenCalledWith(groups[1].items[0]);
   });
+  it('previews real rule conditions and actions without changing the selected template', async () => {
+    const user = userEvent.setup();
+    const select = vi.fn();
+    const template = {
+      id: 'zero-retries',
+      name: 'Notify on first failure',
+      event: 'operation.updated',
+      expression: {
+        op: 'and',
+        args: [
+          { op: '==', left: { path: 'operation.retries' }, right: 0 },
+          { op: '==', left: { path: 'operation.resolved' }, right: false }
+        ]
+      },
+      actions: [{ type: 'tag' }, { type: 'webhook.notify' }]
+    };
+    render(
+      <RuleTemplateDialog
+        open
+        groupedTemplates={[{ id: 'failures', label: 'Failures', items: [template] }]}
+        onClose={vi.fn()}
+        onSelect={select}
+      />
+    );
+    const preview = within(screen.getByRole('article', { name: template.name }));
+    expect(preview.getByText('operation.updated')).toBeVisible();
+    expect(
+      preview.getByText((_, element) =>
+        element.tagName === 'CODE' && element.textContent === 'operation.retries == 0'
+      )
+    ).toBeVisible();
+    expect(preview.getByText('+1 more condition')).toBeVisible();
+    expect(preview.getByText('Apply tags')).toBeVisible();
+    expect(preview.getByText('Send webhook')).toBeVisible();
+    await user.click(preview.getByRole('button', { name: 'Use template' }));
+    expect(select).toHaveBeenCalledWith(template);
+  });
+  it('does not invent conditions or actions for incomplete and custom templates', () => {
+    const items = [
+      { id: 'empty', name: 'Empty starter' },
+      { id: 'custom', name: 'Custom starter', expression: { custom: 'expression' } }
+    ];
+    render(
+      <RuleTemplateDialog
+        open
+        groupedTemplates={[{ id: 'starters', label: 'Starters', items }]}
+        onClose={vi.fn()}
+        onSelect={vi.fn()}
+      />
+    );
+    const empty = within(screen.getByRole('article', { name: 'Empty starter' }));
+    expect(empty.getByText('No event configured')).toBeVisible();
+    expect(empty.getByText('No conditions configured')).toBeVisible();
+    expect(empty.getByText('No actions configured')).toBeVisible();
+    const custom = within(screen.getByRole('article', { name: 'Custom starter' }));
+    expect(custom.getByText('Custom expression')).toBeVisible();
+  });
   it('validates imports, preserves failed drafts and sends overwrite with pasted YAML', async () => {
     const user = userEvent.setup();
     const importRules = vi

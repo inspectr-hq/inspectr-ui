@@ -678,6 +678,8 @@
   --ui-selection-border: #2563eb;
   --ui-success: #d2f3d6;
   --ui-success-foreground: #14551f;
+  --ui-service-up: #22c55e;
+  --ui-service-down: #ef4444;
   --ui-warning: #fff1d6;
   --ui-warning-foreground: #805000;
   --ui-error: #ffd9d9;

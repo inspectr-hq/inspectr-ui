@@ -66,6 +66,11 @@ try {
   await ruleDialog.getByRole('button', { name: 'Close builder dialog' }).click();
   await page.getByRole('button', { name: 'Start from template', exact: true }).click();
   const templates = page.getByRole('dialog', { name: 'Start from a template', exact: true });
+  await expect(
+    templates.getByRole('navigation', { name: 'Template groups' }).getByRole('button')
+  ).toHaveCount(8);
+  await expect(templates.getByRole('article', { name: 'Server errors', exact: true })).toBeVisible();
+  await templates.getByRole('button', { name: /^Fraud detection/ }).click();
   await templates.getByRole('searchbox', { name: 'Search templates' }).fill('High value');
   await templates.getByRole('button', { name: 'Use template', exact: true }).click();
   await expect(ruleDialog.getByRole('textbox', { name: 'Rule name', exact: true })).toHaveValue(

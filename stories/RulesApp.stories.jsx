@@ -12,6 +12,16 @@ import {
   ruleTags as mockOperationTags,
   httpOperations
 } from './fixtures/inspectrFixtures.js';
+import { largeRuleTemplateGroups } from './fixtures/ruleTemplateCatalog.js';
+
+const populatedTemplateGroups = [
+  ...largeRuleTemplateGroups.map(({ items, ...group }) => group),
+  ...mockRuleTemplateGroups
+];
+const populatedTemplates = [
+  ...largeRuleTemplateGroups.flatMap((group) => group.items),
+  ...mockRuleTemplates
+];
 
 const action = () => () => {};
 
@@ -145,7 +155,13 @@ const makeMockClient = (initialRules, options = {}) => {
   return { rules, operations };
 };
 
-const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
+const RulesAppStory = ({
+  initialRules,
+  initialTags,
+  mode = 'populated',
+  templateGroups = mockRuleTemplateGroups,
+  templates = mockRuleTemplates
+}) => {
   const eventDB = React.useMemo(
     () => createEventDB({ dbName: `InspectrRulesStory-${mode}` }),
     [mode]
@@ -186,14 +202,14 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
         return {
           ok: true,
           status: 200,
-          json: async () => deepClone(mockRuleTemplateGroups)
+          json: async () => deepClone(templateGroups)
         };
       }
       if (url.includes('/api/rules/templates')) {
         return {
           ok: true,
           status: 200,
-          json: async () => deepClone(mockRuleTemplates)
+          json: async () => deepClone(templates)
         };
       }
       return {
@@ -206,7 +222,7 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
     return () => {
       globalThis.fetch = originalFetch;
     };
-  }, []);
+  }, [templateGroups, templates]);
 
   const providerValue = React.useMemo(
     () => ({ client, eventDB, setToast: toastLogger, toast: null }),
@@ -232,7 +248,9 @@ export default {
 export const PopulatedWorkspace = Template.bind({});
 PopulatedWorkspace.args = {
   initialRules: mockRules,
-  initialTags: mockOperationTags
+  initialTags: mockOperationTags,
+  templateGroups: populatedTemplateGroups,
+  templates: populatedTemplates
 };
 
 export const EmptyWorkspace = Template.bind({});

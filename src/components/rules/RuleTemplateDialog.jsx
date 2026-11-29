@@ -4,6 +4,85 @@ import RuleDialog from './RuleDialog.jsx';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Input } from '../ui/input';
+import { RiArrowDownLine, RiFilter3Line, RiPlayCircleLine } from '@remixicon/react';
+import {
+  extractConditions,
+  formatConditionValue,
+  getActionDisplayName
+} from '../../utils/rulesHelpers.js';
+
+const templateActionNames = {
+  tag: 'Apply tags',
+  tag_dynamic: 'Apply dynamic tags',
+  notification: 'Send notification',
+  'webhook.notify': 'Send webhook'
+};
+
+function TemplatePreview({ template }) {
+  const conditions = extractConditions(template.expression);
+  const condition = conditions[0];
+  const actions = template.actions || [];
+  return (
+    <dl className="rule-template-preview">
+      <div>
+        <dt>
+          <RiArrowDownLine aria-hidden="true" />
+          When
+        </dt>
+        <dd>
+          <Badge variant="warning" size="xs">
+            <code>{template.event || 'No event configured'}</code>
+          </Badge>
+        </dd>
+      </div>
+      <div>
+        <dt>
+          <RiFilter3Line aria-hidden="true" />
+          Match
+        </dt>
+        <dd>
+          {condition ? (
+            <>
+              <code className="rule-template-condition">
+                {condition.left?.path || 'Expression'} <span>{condition.op}</span>
+                {Object.hasOwn(condition, 'right') && (
+                  <> {condition.right?.path || formatConditionValue(condition.right)}</>
+                )}
+              </code>
+              {conditions.length > 1 && (
+                <span className="rule-template-more">
+                  +{conditions.length - 1} more{' '}
+                  {conditions.length === 2 ? 'condition' : 'conditions'}
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="rule-template-more">
+              {template.expression ? 'Custom expression' : 'No conditions configured'}
+            </span>
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>
+          <RiPlayCircleLine aria-hidden="true" />
+          Then
+        </dt>
+        <dd>
+          {actions.length ? (
+            actions.map((action, index) => (
+              <Badge key={index} variant="success" size="xs">
+                {templateActionNames[action.type] || getActionDisplayName(action.type || 'Action')}
+              </Badge>
+            ))
+          ) : (
+            <span className="rule-template-more">No actions configured</span>
+          )}
+        </dd>
+      </div>
+    </dl>
+  );
+}
 
 export default function RuleTemplateDialog({
   open,
@@ -131,30 +210,27 @@ export default function RuleTemplateDialog({
               </p>
             ) : (
               <div className="rule-template-list">
-                {filteredTemplates.map((template) => (
-                  <article key={template.id} className="rule-template-item">
-                    <div>
-                      <h4>{template.name}</h4>
-                      {template.description && <p>{template.description}</p>}
-                      <dl>
-                        <div>
-                          <dt>Event</dt>
-                          <dd>{template.event}</dd>
-                        </div>
-                        <div>
-                          <dt>Actions</dt>
-                          <dd>{template.actions?.length || 0}</dd>
-                        </div>
-                      </dl>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onSelect(template)}
-                    >
-                      Use template
-                    </Button>
+                {filteredTemplates.map((template, index) => (
+                  <article
+                    key={template.id}
+                    className="rule-template-item"
+                    aria-labelledby={`${id}-template-${index}`}
+                  >
+                    <header>
+                      <div>
+                        <h4 id={`${id}-template-${index}`}>{template.name}</h4>
+                        {template.description && <p>{template.description}</p>}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onSelect(template)}
+                      >
+                        Use template
+                      </Button>
+                    </header>
+                    <TemplatePreview template={template} />
                   </article>
                 ))}
               </div>

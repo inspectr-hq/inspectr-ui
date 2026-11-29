@@ -679,23 +679,36 @@
   line-height: 18px;
   color: var(--ui-muted-foreground);
 }
+.rule-template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+}
 .rule-template-item {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-card);
+}
+.rule-template-item:focus-within {
+  border-color: var(--ui-ring);
+}
+.rule-template-item > header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 16px 0;
+  padding: 16px;
 }
-.rule-template-item + .rule-template-item {
-  border-top: 1px solid var(--ui-border);
-}
-.rule-template-item > div {
+.rule-template-item > header > div {
   flex: 1;
   min-width: 180px;
 }
 .rule-template-item h4 {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 20px;
 }
@@ -705,23 +718,63 @@
   font-size: 13px;
   line-height: 20px;
 }
-.rule-template-item dl {
+.rule-template-item h4,
+.rule-template-item p {
+  overflow-wrap: anywhere;
+}
+.rule-template-preview {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 10px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--ui-border);
+  background: var(--ui-surface-muted);
   font-size: 12px;
 }
-.rule-template-item dl > div {
-  display: flex;
-  gap: 6px;
+.rule-template-preview > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
 }
-.rule-template-item dt {
+.rule-template-preview dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
   color: var(--ui-muted-foreground);
 }
-.rule-template-item dd {
+.rule-template-preview dt svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.rule-template-preview dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  min-width: 0;
+}
+.rule-template-preview code {
   font-family: var(--font-mono);
   overflow-wrap: anywhere;
+}
+.rule-template-condition {
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--ui-protocol);
+  color: var(--ui-protocol-foreground);
+  line-height: 18px;
+}
+.rule-template-condition > span {
+  font-weight: 600;
+}
+.rule-template-more {
+  color: var(--ui-muted-foreground);
+  line-height: 18px;
 }
 .rule-history-filters {
   border: 1px solid var(--ui-border);
