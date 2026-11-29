@@ -409,6 +409,57 @@ try {
   await expect(page.getByRole('alert')).toContainText('Inspectr service unavailable');
   await expect(page.getByText('Loading mock info…')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
+  await page.goto(storyUrl('apps-settings-settingsapp--guard-save-error'));
+  const guardToggle = page.getByRole('switch', {
+    name: 'Toggle Authentication Guard',
+    exact: true
+  });
+  await expect(guardToggle).toBeChecked();
+  await guardToggle.click();
+  await expect(page.getByRole('alert')).toContainText('Authentication update failed');
+  await expect(guardToggle).toBeChecked();
+  await page.getByRole('button', { name: 'Configure Authentication', exact: true }).click();
+  const authDialog = page.getByRole('dialog', {
+    name: 'Authentication Guard Settings',
+    exact: true
+  });
+  await authDialog.getByRole('textbox', { name: 'Secret', exact: true }).fill('draft-secret');
+  await authDialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(authDialog.getByRole('alert')).toContainText('Authentication update failed');
+  await expect(authDialog.getByRole('textbox', { name: 'Secret', exact: true })).toHaveValue(
+    'draft-secret'
+  );
+  await authDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Configure Authentication', exact: true })
+  ).toBeFocused();
+  await page.goto(storyUrl('apps-settings-settingsapp--expose'));
+  const exposeChannel = page.getByRole('textbox', { name: 'Channel', exact: true });
+  await exposeChannel.fill('review-channel');
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save changes', exact: true })).toBeDisabled();
+  await page.getByRole('switch', { name: 'Toggle expose', exact: true }).click();
+  await page.getByRole('button', { name: 'Enable expose', exact: true }).click();
+  await expect(page.getByText('Enabled', { exact: true })).toBeVisible();
+  await expect(page.getByText('https://acme-staging.inspectr.test', { exact: true })).toBeVisible();
+  await page.goto(storyUrl('components-settings-settingsconnector--lifecycle-states'));
+  const checkout = page.getByRole('article', { name: 'Checkout events', exact: true });
+  await checkout.getByRole('button', { name: 'Details', exact: true }).click();
+  await checkout.getByRole('button', { name: 'Actions', exact: true }).click();
+  await expect(
+    checkout.getByRole('table', { name: 'Send event notification parameters' })
+  ).toContainText('operation_id');
+  await checkout.getByRole('button', { name: 'Delete connector', exact: true }).click();
+  const deleteConnector = page.getByRole('dialog', { name: 'Delete connector?', exact: true });
+  await deleteConnector.getByRole('button', { name: 'Cancel', exact: true }).press('Escape');
+  await expect(deleteConnector).toHaveCount(0);
+  await expect(
+    checkout.getByRole('button', { name: 'Delete connector', exact: true })
+  ).toBeFocused();
+  await page.goto(storyUrl('components-dialogs-dialogmocklaunch--proxy-mode'));
+  await expect(page.getByRole('dialog', { name: 'Configure Inspectr Mock' })).toBeVisible();
+  await expect(page.getByText(/currently running in proxy mode/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0);
   expect(runtimeErrors).toEqual([]);
   console.log(
     'Connector, import/export, SSE, trace filters, tracing, MCP, Workspace, theme, and settings checks passed'

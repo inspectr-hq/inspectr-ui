@@ -40,7 +40,7 @@ const SettingsGuardStory = ({ mode = 'enabled' }) => {
 
   return (
     <InspectrContext.Provider value={{ apiEndpoint: 'http://localhost:4005/api', client }}>
-      <div className="min-h-screen bg-white p-6 dark:bg-gray-950">
+      <div className="min-h-screen bg-background p-4">
         <SettingsGuard />
       </div>
     </InspectrContext.Provider>

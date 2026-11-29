@@ -22,7 +22,7 @@ const Template = (args) => {
         {...args}
         open={open}
         onClose={() => setOpen(false)}
-        onSubmit={action('submit')}
+        onSubmit={args.onSubmit || action('submit')}
       />
     </div>
   );
@@ -31,4 +31,12 @@ const Template = (args) => {
 export const Default = Template.bind({});
 Default.args = {
   initialUrl: 'https://example.com/openapi.yaml'
+};
+
+export const SaveFailure = Template.bind({});
+SaveFailure.args = {
+  ...Default.args,
+  onSubmit: async () => {
+    throw new Error('OpenAPI specification is unavailable.');
+  }
 };

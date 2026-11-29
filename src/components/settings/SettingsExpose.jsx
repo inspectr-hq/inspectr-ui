@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Separator as Divider } from '../ui/separator';
-import { List, ListItem } from '../ui/list';
-import { Switch } from '@headlessui/react';
-
 import { useInspectr } from '../../context/InspectrContext';
-import BadgeIndicator from '../BadgeIndicator.jsx';
-import CopyButton from '../CopyButton.jsx';
-import { TooltipInfoButton } from '../TooltipInfoButton.jsx';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Badge } from '../ui/badge';
+import { Switch } from '../ui/switch';
+import { Field, FieldLabel, FieldGroup } from '../ui/field';
+import { SettingsSection, SettingsRows, SettingRow, SettingsUrl } from './SettingsSection.jsx';
 
 export default function SettingsExpose() {
+  const id = React.useId();
   const { client } = useInspectr();
+  const channelRef = React.useRef(null);
+  const errorRef = React.useRef(null);
+  const feedbackRef = React.useRef(null);
+  const [feedback, setFeedback] = useState('');
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -20,6 +24,15 @@ export default function SettingsExpose() {
     channel_code: ''
   });
 
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+    else if (feedback) feedbackRef.current?.focus();
+  }, [error, feedback]);
+  const edit = (patch) => {
+    setFeedback('');
+    setError('');
+    setForm((previous) => ({ ...previous, ...patch }));
+  };
   const loadSettings = useCallback(async () => {
     if (!client?.expose?.getExposeSettings) {
       setSettings(null);
@@ -53,6 +66,7 @@ export default function SettingsExpose() {
     if (!client?.expose?.putExposeSettings) return;
     setSaving(true);
     setError('');
+    setFeedback('');
     try {
       const payload = {
         enabled: Boolean(form.enabled),
@@ -66,6 +80,7 @@ export default function SettingsExpose() {
         channel: updated?.channel || '',
         channel_code: updated?.channel_code || ''
       });
+      setFeedback('Expose settings saved.');
     } catch (err) {
       console.error('Failed to save expose settings', err);
       setError(err.message || 'Failed to save expose settings');
@@ -74,11 +89,7 @@ export default function SettingsExpose() {
     }
   };
 
-  const localUrl = settings?.local_url || '-';
-  const publicUrl = settings?.public_url || '';
   const persistedEnabled = Boolean(settings?.enabled);
-
-  const canSave = useMemo(() => settings !== null, [settings]);
   const isDirty = useMemo(() => {
     if (!settings) return false;
     return (
@@ -87,160 +98,135 @@ export default function SettingsExpose() {
       form.channel_code !== (settings?.channel_code || '')
     );
   }, [form.channel, form.channel_code, form.enabled, settings]);
-  const statusEnabled = persistedEnabled;
-
+  const saveLabel =
+    form.enabled !== persistedEnabled
+      ? form.enabled
+        ? 'Enable expose'
+        : 'Disable expose'
+      : 'Save changes';
   return (
-    <>
-      <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
-        <div>
-          <h2 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-            Expose settings
-          </h2>
-          <p className="mt-1 text-inspectr-default leading-6 text-inspectr-content dark:text-dark-inspectr-content">
-            Control whether Inspectr exposes the proxy endpoint publicly and configure the channel
-            credentials.
+    <SettingsSection
+      title="Expose settings"
+      description="Publish your proxy through an Inspectr channel and manage its credentials."
+    >
+      {loading && (
+        <p role="status" className="settings-state">
+          Loading expose settings…
+        </p>
+      )}
+      {error && (
+        <div className="settings-state">
+          <p ref={errorRef} tabIndex={-1} role="alert" className="settings-error">
+            {error}
           </p>
-        </div>
-        <div className="sm:max-w-3xl md:col-span-2">
-          {loading && <p className="text-sm text-inspectr-default">Loading expose settings…</p>}
-          {error && (
-            <div className="mt-1 space-y-2 text-sm text-red-600 dark:text-red-400">
-              <p>{error}</p>
-            </div>
+          {!settings && (
+            <Button type="button" variant="outline" size="sm" onClick={loadSettings}>
+              Retry
+            </Button>
           )}
-          {!loading && settings && (
-            <List className="mt-2 divide-y divide-inspectr-border dark:divide-dark-inspectr-border">
-              <ListItem className="py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-                    Status
-                  </span>
-                  <TooltipInfoButton
-                    label="Expose status"
-                    tooltip="Expose forwards the local proxy through a public channel controlled by Inspectr."
+        </div>
+      )}
+      {!loading && settings && (
+        <>
+          <SettingsRows>
+            <SettingRow label="Status">
+              <Badge variant={persistedEnabled ? 'success' : 'secondary'}>
+                {persistedEnabled ? 'Enabled' : 'Disabled'}
+              </Badge>
+            </SettingRow>
+            <SettingRow label="Local URL">
+              <SettingsUrl value={settings.local_url} label="local expose URL" />
+            </SettingRow>
+            <SettingRow label="Public URL">
+              <SettingsUrl value={settings.public_url} label="public expose URL" />
+            </SettingRow>
+          </SettingsRows>
+          <form
+            className="settings-configuration-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSave();
+            }}
+          >
+            <fieldset disabled={saving || !client?.expose?.putExposeSettings}>
+              <legend>Channel configuration</legend>
+              <FieldGroup>
+                <div className="settings-form-toggle">
+                  <div>
+                    <h3>Enable expose</h3>
+                    <p>Share the proxy through a public Inspectr channel.</p>
+                  </div>
+                  <Switch
+                    aria-label="Toggle expose"
+                    checked={form.enabled}
+                    onCheckedChange={(value) => edit({ enabled: value })}
                   />
                 </div>
-                <BadgeIndicator filled variant={statusEnabled ? 'success' : 'neutral'}>
-                  {statusEnabled ? 'Enabled' : 'Disabled'}
-                </BadgeIndicator>
-              </ListItem>
-              <ListItem className="py-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-                    Local URL
-                  </span>
+                <div className="settings-form-columns">
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-channel`}>Channel</FieldLabel>
+                    <Input
+                      ref={channelRef}
+                      id={`${id}-channel`}
+                      value={form.channel}
+                      onChange={(event) => edit({ channel: event.target.value })}
+                      placeholder="hello-world"
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-code`}>Channel code</FieldLabel>
+                    <Input
+                      id={`${id}-code`}
+                      value={form.channel_code}
+                      onChange={(event) => edit({ channel_code: event.target.value })}
+                      placeholder="12345ABC"
+                    />
+                  </Field>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-inspectr-content break-all">{localUrl}</span>
-                  {localUrl !== '-' && <CopyButton textToCopy={localUrl} showLabel={false} />}
-                </div>
-              </ListItem>
-              <ListItem className="py-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-                    Public URL
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-inspectr-content break-all">
-                    {publicUrl || 'Not available'}
-                  </span>
-                  {publicUrl && <CopyButton textToCopy={publicUrl} showLabel={false} />}
-                </div>
-              </ListItem>
-            </List>
-          )}
-          <Divider className="my-8" />
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-4">
-              <div className="flex items-center gap-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content">
-                  Enable expose toggle
-                </label>
-                <TooltipInfoButton
-                  label="Expose"
-                  tooltip="Enable to share the viewport through a public channel and expose operations externally."
-                />
-              </div>
-              <Switch
-                checked={form.enabled}
-                onChange={(value) => setForm((prev) => ({ ...prev, enabled: value }))}
-                disabled={saving || loading || !canSave}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-200 ease-in-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 ${form.enabled ? 'bg-inspectr-brand dark:bg-dark-inspectr-brand' : 'bg-gray-200 dark:bg-gray-700'}`}
+              </FieldGroup>
+            </fieldset>
+            <footer>
+              {isDirty && <span className="settings-muted">Unsaved changes</span>}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setFeedback('');
+                  setError('');
+                  setForm({
+                    enabled: persistedEnabled,
+                    channel: settings.channel || '',
+                    channel_code: settings.channel_code || ''
+                  });
+                  channelRef.current?.focus();
+                }}
+                disabled={saving || !isDirty}
               >
-                <span className="sr-only">Toggle expose</span>
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition duration-200 ease-in-out ${
-                    form.enabled ? 'translate-x-4' : 'translate-x-0'
-                  }`}
-                />
-              </Switch>
-            </div>
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-4">
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
-                Channel
-              </label>
-              <input
-                type="text"
-                value={form.channel}
-                onChange={(e) => setForm((prev) => ({ ...prev, channel: e.target.value }))}
-                disabled={saving || loading || !canSave}
-                placeholder="hello-world"
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-4">
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
-                Channel code
-              </label>
-              <input
-                type="text"
-                value={form.channel_code}
-                onChange={(e) => setForm((prev) => ({ ...prev, channel_code: e.target.value }))}
-                disabled={saving || loading || !canSave}
-                placeholder="12345ABC"
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              />
-            </div>
-          </div>
-          <div className="mt-6 md:ml-[220px] flex items-center gap-3 justify-end">
-            <button
-              type="button"
-              onClick={() =>
-                setForm({
-                  enabled: Boolean(settings?.enabled),
-                  channel: settings?.channel || '',
-                  channel_code: settings?.channel_code || ''
-                })
-              }
-              disabled={!canSave || saving || !isDirty}
-              className="px-4 py-2 rounded-sm border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!canSave || saving || !isDirty}
-              className={`px-4 py-2 rounded-sm text-white ${
-                saving
-                  ? 'bg-gray-400'
-                  : persistedEnabled
-                    ? 'bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800'
-                    : 'bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800'
-              }`}
-            >
-              {saving ? 'Saving…' : persistedEnabled ? 'Disable expose' : 'Enable expose'}
-            </button>
-            {!canSave && (
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Expose settings are unavailable for this installation.
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant={
+                  form.enabled !== persistedEnabled && !form.enabled ? 'destructive' : 'default'
+                }
+                size="sm"
+                disabled={saving || !isDirty || !client?.expose?.putExposeSettings}
+              >
+                {saving ? 'Saving…' : saveLabel}
+              </Button>
+            </footer>
+            {feedback && (
+              <p ref={feedbackRef} tabIndex={-1} role="status" className="settings-feedback">
+                {feedback}
               </p>
             )}
-          </div>
-        </div>
-      </div>
-      <Divider className="my-10" />
-    </>
+          </form>
+        </>
+      )}
+      {!loading && !settings && !error && (
+        <p className="settings-state">Expose settings are unavailable for this installation.</p>
+      )}
+    </SettingsSection>
   );
 }

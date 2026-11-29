@@ -9,6 +9,21 @@ const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
     if (mode === 'error') throw new Error('Inspectr service unavailable');
     return value;
   };
+  let authSettings = {
+    enabled: mode !== 'empty',
+    secret: mode === 'empty' ? '' : 'story-secret',
+    token_ttl: mode === 'empty' ? 0 : 24,
+    auth_key: 'inspectr-story-key',
+    auth_token: 'insptr_tok_story_fixture',
+    auth_token_expiration: '2027-01-15T12:00:00.000Z'
+  };
+  let exposeSettings = {
+    enabled: false,
+    channel: 'acme-staging',
+    channel_code: 'ACME42',
+    local_url: 'http://localhost:4005',
+    public_url: ''
+  };
   let mcpConfig = {
     enabled: true,
     public: false,
@@ -47,22 +62,12 @@ const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
       ping: (component) => respond({ component, status: 'healthy' })
     },
     auth: {
-      getAuthenticationSettings: () =>
-        respond({
-          enabled: mode !== 'empty',
-          secret: mode === 'empty' ? '' : 'story-secret',
-          token_ttl: mode === 'empty' ? 0 : 3600,
-          auth_key: mode === 'empty' ? '' : 'inspectr-story-key',
-          auth_token: mode === 'empty' ? '' : 'insptr_tok_story_fixture',
-          auth_token_expiration: mode === 'empty' ? '' : '2027-01-15T12:00:00.000Z'
-        }),
-      updateAuthenticationSettings: (value) =>
-        respond({
-          auth_key: 'inspectr-story-key',
-          auth_token: 'insptr_tok_story_fixture',
-          auth_token_expiration: '2027-01-15T12:00:00.000Z',
-          ...value
-        })
+      getAuthenticationSettings: () => respond({ ...authSettings }),
+      updateAuthenticationSettings: (value) => {
+        if (mode === 'save-error') return Promise.reject(new Error('Authentication update failed'));
+        authSettings = { ...authSettings, ...value };
+        return respond({ ...authSettings });
+      }
     },
     mock: {
       getConfig: () =>
@@ -70,15 +75,16 @@ const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
       launch: () => respond({ status: 'ok' })
     },
     expose: {
-      getExposeSettings: () =>
-        respond({
-          enabled: false,
-          channel: 'acme-staging',
-          channel_code: 'ACME42',
-          local_url: 'http://localhost:4005',
-          public_url: ''
-        }),
-      putExposeSettings: (value) => respond(value)
+      getExposeSettings: () => respond(mode === 'empty' ? null : { ...exposeSettings }),
+      putExposeSettings: (value) => {
+        if (mode === 'save-error') return Promise.reject(new Error('Expose update failed'));
+        exposeSettings = {
+          ...exposeSettings,
+          ...value,
+          public_url: value.enabled ? 'https://acme-staging.inspectr.test' : ''
+        };
+        return respond({ ...exposeSettings });
+      }
     },
     mcp: {
       getMCPServerSettings: () => respond(mode === 'empty' ? null : { ...mcpConfig }),
@@ -140,3 +146,9 @@ export const MockError = () => <SettingsStory page="mock" mode="error" />;
 export const McpServer = () => <SettingsStory page="mcp-server" />;
 export const McpUnavailable = () => <SettingsStory page="mcp-server" mode="empty" />;
 export const FeaturePreviews = () => <SettingsStory page="previews" />;
+
+export const AuthenticationGuard = () => <SettingsStory page="guard" />;
+export const GuardSaveError = () => <SettingsStory page="guard" mode="save-error" />;
+export const Expose = () => <SettingsStory page="expose" />;
+export const ExposeSaveError = () => <SettingsStory page="expose" mode="save-error" />;
+export const ExposeUnavailable = () => <SettingsStory page="expose" mode="empty" />;
