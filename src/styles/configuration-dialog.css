@@ -74,6 +74,9 @@
 .configuration-dialog-panel[data-size='wide'] {
   width: min(960px, 100%);
 }
+.configuration-dialog-panel[data-size='rule-editor'] {
+  width: min(1200px, 100%);
+}
 .configuration-dialog-error {
   font-size: 13px;
   line-height: 20px;

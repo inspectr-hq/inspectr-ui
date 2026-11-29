@@ -23,6 +23,7 @@ export default function RuleBuilderDialog({
       description={description}
       onClose={onClose}
       closeLabel="Close builder dialog"
+      size="rule-editor"
       busy={saving}
       footer={
         footer ||

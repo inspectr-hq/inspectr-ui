@@ -1,23 +1,19 @@
-// src/components/insights/EndpointCard.jsx
-
-import React, { useMemo } from 'react';
+import React from 'react';
 import { LineChart } from '../ui/cartesian-chart';
 import { Badge } from '../ui/badge';
-import { Card } from '../ui/card';
-import { Metric, Text, Heading as Title } from '../ui/typography';
 import MethodBadge from './MethodBadge.jsx';
 import StatusBadge from './StatusBadge.jsx';
+import '../../styles/insights.css';
 
-const getHealthMeta = (successRate) => {
-  const sr = Number(successRate) || 0;
-  if (sr >= 95) {
-    return { label: 'Healthy', color: 'bg-emerald-500' };
-  }
-  if (sr >= 80) {
-    return { label: 'Warning', color: 'bg-amber-500' };
-  }
-  return { label: 'Critical', color: 'bg-rose-500' };
-};
+const duration = (value) => (value == null ? 'Unavailable' : `${value} ms`);
+const healthMeta = (rate) =>
+  rate == null
+    ? null
+    : rate >= 95
+      ? { label: 'Healthy', variant: 'success' }
+      : rate >= 80
+        ? { label: 'Warning', variant: 'warning' }
+        : { label: 'Critical', variant: 'destructive' };
 
 export default function EndpointCard({ endpoint }) {
   const {
@@ -28,94 +24,76 @@ export default function EndpointCard({ endpoint }) {
     successRate,
     averageDuration,
     p95Duration,
-    chartData,
+    chartData = [],
     latestStatus,
     seriesLoading,
     seriesError
   } = endpoint;
-  const numberFmt = useMemo(() => new Intl.NumberFormat(), []);
-  const health = getHealthMeta(successRate);
-  const showLoadingState = seriesLoading && !chartData.length;
-  const showErrorState = seriesError && !chartData.length;
-
+  const health = healthMeta(successRate);
   return (
-    <Card className="h-full rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <MethodBadge method={method} />
-              <Title className="text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-                {path}
-              </Title>
-            </div>
-            {host ? (
-              <Text className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
-                {host}
-              </Text>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge tone="slate">Requests {numberFmt.format(count)}</Badge>
-            <StatusBadge status={latestStatus} />
-          </div>
+    <section className="insights-endpoint" aria-label={`${method} ${path}`}>
+      <header className="insights-endpoint-header">
+        <div className="insights-endpoint-identity">
+          <MethodBadge method={method} />
+          <h2>{path}</h2>
+          {host && <span className="insights-host">{host}</span>}
         </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
-          <div className="lg:col-span-3">
-            {showLoadingState ? (
-              <div className="flex h-36 items-center justify-center rounded-md border border-dashed border-inspectr-border text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
-                Loading series…
-              </div>
-            ) : showErrorState ? (
-              <div className="flex h-36 items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
-                Failed to load series
-              </div>
-            ) : chartData.length ? (
-              <LineChart
-                data={chartData}
-                index="time"
-                categories={['duration', 'baseline']}
-                colors={['cyan', 'gray']}
-                showYAxis={false}
-                showLegend={false}
-                className="h-36"
-              />
-            ) : (
-              <div className="flex h-36 items-center justify-center rounded-md border border-dashed border-inspectr-border text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
-                No recent series data
-              </div>
-            )}
-          </div>
-          <div className="flex flex-col justify-between gap-4 rounded-inspectr-small bg-gray-50 p-4 dark:bg-dark-inspectr-background">
-            <div>
-              <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
-                Success rate
-              </Text>
-              <div className="mt-1 flex items-center gap-2">
-                <Metric className="!text-xl">{successRate}%</Metric>
-                <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium text-white ${health.color}`}
-                >
-                  {health.label}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
-                Avg duration
-              </Text>
-              <Metric className="!text-xl">
-                {averageDuration ? `${averageDuration}ms` : 'N/A'}
-              </Metric>
-              <Text className="mt-1 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
-                p95 {p95Duration ? `${p95Duration}ms` : 'N/A'}
-              </Text>
-            </div>
-          </div>
+        <div className="insights-endpoint-count">
+          <span>{count == null ? 'Unavailable' : count.toLocaleString()} requests</span>
+          <StatusBadge status={latestStatus} />
         </div>
+      </header>
+      <div className="insights-endpoint-body">
+        <div className="insights-endpoint-chart">
+          <div className="insights-chart-key">
+            <span>Response time</span>
+            <span>Baseline</span>
+            {seriesLoading && chartData.length > 0 && <span>Updating…</span>}
+          </div>
+          {seriesError && (
+            <p className="insights-inline-error" role="status">
+              Could not refresh series{chartData.length ? '; showing the previous data' : ''}
+            </p>
+          )}
+          {chartData.length ? (
+            <LineChart
+              data={chartData}
+              index="time"
+              categories={['duration', 'baseline']}
+              colors={['var(--ui-chart-1)', 'var(--ui-muted-foreground)']}
+              showYAxis={false}
+              showLegend={false}
+              valueFormatter={(value) => `${value} ms`}
+              className="h-32"
+            />
+          ) : (
+            <div className="insights-series-state" role="status">
+              {seriesLoading
+                ? 'Loading series…'
+                : seriesError
+                  ? 'Series unavailable'
+                  : 'No recent series data'}
+            </div>
+          )}
+        </div>
+        <dl className="insights-endpoint-metrics">
+          <div>
+            <dt>Success rate</dt>
+            <dd>
+              {successRate == null ? 'Unavailable' : `${successRate}%`}
+              {health && <Badge variant={health.variant}>{health.label}</Badge>}
+            </dd>
+          </div>
+          <div>
+            <dt>Avg duration</dt>
+            <dd>{duration(averageDuration)}</dd>
+          </div>
+          <div>
+            <dt>p95 duration</dt>
+            <dd>{duration(p95Duration)}</dd>
+          </div>
+        </dl>
       </div>
-    </Card>
+    </section>
   );
 }

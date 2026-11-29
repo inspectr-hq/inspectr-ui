@@ -39,7 +39,7 @@ export default function TraceTimelineHeader({
           <Button
             type="button"
             variant={activeFiltersCount ? 'secondary' : 'outline'}
-            aria-label={`Filter trace operations${activeFiltersCount ? `, ${activeFiltersCount} active` : ''}`}
+            aria-label={`Filters${activeFiltersCount ? ` ${activeFiltersCount}` : ''} for trace operations`}
             aria-haspopup="dialog"
             aria-expanded={isFiltersOpen}
             onClick={onOpenFilters}

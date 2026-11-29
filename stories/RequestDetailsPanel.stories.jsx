@@ -487,6 +487,9 @@ export const SseSingleJsonDefaultsToJson = () => (
   />
 );
 
+// Preserve story IDs used by existing baselines while correcting their display names.
+SseSingleJsonDefaultsToJson.storyName = 'SSE Single JSON defaults to Events';
+
 export const SseSingleJsonMcpDefaultsToJson = () => (
   <InteractiveRequestDetails
     operation={{
@@ -527,6 +530,8 @@ export const SseSingleJsonMcpDefaultsToJson = () => (
     setCurrentTab={() => {}}
   />
 );
+
+SseSingleJsonMcpDefaultsToJson.storyName = 'SSE Single JSON MCP defaults to Events';
 
 export const SseMultiFrameStaysEvents = () => (
   <InteractiveRequestDetails

@@ -17,6 +17,13 @@ globalThis.ResizeObserver = class {
   disconnect() {}
 };
 
+// Radix Select uses pointer capture and scrolling, which require a real layout engine.
+// Browser interaction tests verify the actual pointer, focus and scroll behavior.
+Element.prototype.hasPointerCapture = () => false;
+Element.prototype.setPointerCapture = () => {};
+Element.prototype.releasePointerCapture = () => {};
+Element.prototype.scrollIntoView = () => {};
+
 // Monaco requires a browser layout/worker. Its real rendering is covered in Storybook.
 vi.mock('@monaco-editor/react', () => ({
   default: ({ value }) => createElement('pre', { 'data-testid': 'payload-editor' }, value)

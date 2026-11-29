@@ -1876,3 +1876,79 @@ button[data-variant] svg {
 .operation-filter-footer span {
   margin-left: auto;
 }
+
+/* List preserves the original SSE table alongside focused Events and raw Source. */
+.sse-list-table {
+  table-layout: fixed;
+  font-size: 12px;
+}
+.sse-list-table th {
+  height: 30px;
+  background: var(--heading-surface);
+  color: var(--muted-foreground);
+}
+.sse-list-table th:first-child {
+  width: 18%;
+}
+.sse-list-table th:nth-child(2) {
+  width: 22%;
+}
+.sse-list-table th:last-child {
+  width: 116px;
+}
+.sse-list-table th button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.sse-list-table th svg {
+  width: 14px;
+  height: 14px;
+}
+.sse-list-table th button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.sse-list-table td {
+  padding: 8px;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sse-list-table td + td {
+  border-left: 1px solid var(--border);
+}
+.sse-list-table td:first-child,
+.sse-list-table td:last-child {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+}
+.sse-list-data {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sse-list-data code {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sse-list-data button {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.sse-list-type {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--stream);
+  color: var(--stream-foreground);
+  font-weight: 500;
+}

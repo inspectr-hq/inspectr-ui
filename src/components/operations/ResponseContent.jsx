@@ -1,5 +1,5 @@
 // src/components/operations/ResponseContent.jsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import CopyButton from '../CopyButton.jsx';
 import {
@@ -10,6 +10,7 @@ import {
 import { formatXML } from '../../utils/formatXml.js';
 import SseFramesViewer from './SseFramesViewer.jsx';
 import { analyzeSseResponse } from '../../utils/mcp.js';
+import { serializeSseFrames } from '../../utils/sse.js';
 
 // Decode base64 payloads in a browser-safe way so Source view can show raw bytes
 const decodeBase64ToBinaryString = (value) => {
@@ -68,7 +69,6 @@ const ResponseContent = ({ operation }) => {
   const [viewMode, setViewMode] = useState('source');
   const [showResponseBody, setShowResponseBody] = useState(true);
   const currentOperationId = operation?.id;
-  const lastEventsCountRef = useRef(0);
 
   const normalizeHeaders = (headers) => {
     if (!headers) return [];
@@ -162,11 +162,10 @@ const ResponseContent = ({ operation }) => {
 
   // Check if content is SSE stream
   const sseAnalysis = analyzeSseResponse(operation);
-  const isSseContent = sseAnalysis.isSse;
+  const isSseContent = sseAnalysis.isSse || sseAnalysis.hasEvents;
   const availableSseFrames = Array.isArray(operation?.response?.event_frames)
     ? operation.response.event_frames
     : [];
-  const hasEvents = sseAnalysis.hasEvents;
   const hasSingleSseJson = sseAnalysis.hasSingleJsonFrame;
   const singleSseJsonPayload = sseAnalysis.singleJsonPayload;
 
@@ -189,32 +188,20 @@ const ResponseContent = ({ operation }) => {
   const editorLanguage = getEditorLanguage(contentType);
 
   // Check if can be previewed
-  const supportsPreview = isHTMLContent || isImageContent || hasEvents;
+  const supportsPreview = isHTMLContent || isImageContent;
   // Auto-switch preview on for image/binary payloads so users don't stare at gibberish
   const isLikelyBinaryContent = isImageContent || isBase64Body;
   const shouldDefaultToPreview = supportsPreview && isLikelyBinaryContent;
 
   useEffect(() => {
-    if (!currentOperationId) return;
-    if (isSseContent && hasSingleSseJson) {
-      setViewMode('json');
-    } else if (isSseContent) {
+    if (isSseContent) {
       setViewMode('events');
     } else {
       setViewMode(shouldDefaultToPreview ? 'preview' : 'source');
     }
-    lastEventsCountRef.current = Array.isArray(availableSseFrames) ? availableSseFrames.length : 0;
-  }, [currentOperationId, hasSingleSseJson, isSseContent, shouldDefaultToPreview]);
-
-  useEffect(() => {
-    if (!currentOperationId) return;
-    if (!hasEvents) return;
-    const count = Array.isArray(availableSseFrames) ? availableSseFrames.length : 0;
-    if (count > lastEventsCountRef.current) {
-      setViewMode(hasSingleSseJson ? 'json' : 'events');
-    }
-    lastEventsCountRef.current = count;
-  }, [availableSseFrames, currentOperationId, hasEvents, hasSingleSseJson]);
+    // Initialize on operation/content changes, never on every incoming frame.
+    // The viewer falls back to Events if a single-frame JSON stream becomes multi-frame.
+  }, [currentOperationId, isSseContent, shouldDefaultToPreview]);
 
   // Ensure we only try rendering when we actually have binary-safe data in hand
   const previewPayloadString = typeof previewPayload === 'string' ? previewPayload : '';
@@ -370,7 +357,7 @@ const ResponseContent = ({ operation }) => {
     viewMode === 'json' && hasSingleSseJson
       ? jsonModeValue
       : ((isHTMLContent || isImageContent || isSseContent
-          ? (sourcePayload ?? '')
+          ? sourcePayload || (isSseContent ? serializeSseFrames(availableSseFrames) : '')
           : formatPayload(sourcePayload, contentType)) ?? '');
 
   const responseEditorHeight = Math.max(
@@ -381,9 +368,7 @@ const ResponseContent = ({ operation }) => {
   return (
     <div className="overflow-hidden rounded-md border border-border bg-background">
       {/* Response Headers Section */}
-      <div
-        className="border-b border-border last:border-b-0"
-      >
+      <div className="border-b border-border last:border-b-0">
         <button
           type="button"
           className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
@@ -413,9 +398,7 @@ const ResponseContent = ({ operation }) => {
       </div>
 
       {/* Response Body Section */}
-      <div
-        className="bg-background"
-      >
+      <div className="bg-background">
         <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
           <button
             type="button"
@@ -437,7 +420,7 @@ const ResponseContent = ({ operation }) => {
           </button>
           <span className="flex items-center gap-2">
             <div className="mr-1 flex min-w-0 items-center gap-2">
-              {supportsPreview && (
+              {supportsPreview && !isSseContent && (
                 <div className="flex shrink-0 items-center gap-1 border-b border-border">
                   <button
                     type="button"
@@ -451,47 +434,18 @@ const ResponseContent = ({ operation }) => {
                   >
                     Source
                   </button>
-                  {hasEvents ? (
-                    <button
-                      type="button"
-                      aria-pressed={viewMode === 'events'}
-                      onClick={() => setViewMode('events')}
-                      className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                        viewMode === 'events'
-                          ? 'border-primary text-primary'
-                          : 'border-transparent text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      Events
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-pressed={viewMode === 'preview'}
-                      onClick={() => setViewMode('preview')}
-                      className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                        viewMode === 'preview'
-                          ? 'border-primary text-primary'
-                          : 'border-transparent text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      Preview
-                    </button>
-                  )}
-                  {isSseContent && hasSingleSseJson ? (
-                    <button
-                      type="button"
-                      aria-pressed={viewMode === 'json'}
-                      onClick={() => setViewMode('json')}
-                      className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                        viewMode === 'json'
-                          ? 'border-primary text-primary'
-                          : 'border-transparent text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      JSON
-                    </button>
-                  ) : null}
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === 'preview'}
+                    onClick={() => setViewMode('preview')}
+                    className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      viewMode === 'preview'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    Preview
+                  </button>
                 </div>
               )}
               {shouldShowDownloadButton && (
@@ -517,54 +471,15 @@ const ResponseContent = ({ operation }) => {
         </div>
         {showResponseBody ? (
           <div className="border-t border-border">
-            {hasEvents && viewMode === 'events' ? (
-              <SseFramesViewer frames={availableSseFrames} raw={sourcePayload ?? ''} />
-            ) : isSseContent && viewMode === 'json' && hasSingleSseJson ? (
-              <Editor
-                height={`${responseEditorHeight}px`}
-                language="json"
-                value={jsonModeValue}
-                theme={getMonacoTheme()}
-                beforeMount={defineMonacoThemes}
-                options={{
-                  readOnly: true,
-                  minimap: { enabled: false },
-                  automaticLayout: true,
-                  fontFamily: INSPECTR_MONACO_FONT,
-                  fontSize: 13,
-                  lineHeight: 20,
-                  padding: { top: 12, bottom: 12 },
-                  renderLineHighlight: 'none',
-                  tabSize: 2,
-                  scrollBeyondLastLine: false
-                }}
+            {isSseContent ? (
+              <SseFramesViewer
+                key={currentOperationId}
+                frames={availableSseFrames}
+                raw={sourcePayload ?? ''}
+                mode={viewMode}
+                onModeChange={setViewMode}
+                singleJson={hasSingleSseJson ? singleSseJsonPayload : undefined}
               />
-            ) : isSseContent ? (
-              isEmptySourcePayload ? (
-                <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
-                  No payload
-                </div>
-              ) : (
-                <Editor
-                  height={`${responseEditorHeight}px`}
-                  language="plaintext"
-                  value={sourcePayload ?? ''}
-                  theme={getMonacoTheme()}
-                  beforeMount={defineMonacoThemes}
-                  options={{
-                    readOnly: true,
-                    minimap: { enabled: false },
-                    automaticLayout: true,
-                    fontFamily: INSPECTR_MONACO_FONT,
-                    fontSize: 13,
-                    lineHeight: 20,
-                    padding: { top: 12, bottom: 12 },
-                    renderLineHighlight: 'none',
-                    tabSize: 2,
-                    scrollBeyondLastLine: false
-                  }}
-                />
-              )
             ) : isEmptySourcePayload ? (
               <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                 No payload

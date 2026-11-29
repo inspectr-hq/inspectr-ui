@@ -3,8 +3,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TabsTrigger, Tabs, TabsList, TabsContent } from '../ui/tabs';
 import { Badge } from '../ui/badge';
-import { Card } from '../ui/card';
-import { Metric, Text, Heading as Title } from '../ui/typography';
+import { Button } from '../ui/button';
+import '../../styles/insights.css';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import { parseHash } from '../../hooks/useHashRouter.jsx';
@@ -60,6 +60,7 @@ export default function InsightsApp() {
   const { client, eventDB } = useInspectr();
   const initialInsightsState = useMemo(() => getInitialInsightsState(), []);
   const [summary, setSummary] = useState(null);
+  const [summaryRevision, setSummaryRevision] = useState(0);
   const [summaryError, setSummaryError] = useState(null);
   const [isSummaryLoading, setIsSummaryLoading] = useState(false);
   const [seriesState, setSeriesState] = useState({});
@@ -219,8 +220,9 @@ export default function InsightsApp() {
       try {
         const result = await client.operations.summarize();
         if (isMounted) {
-          setSummary(result);
-          setSeriesState({});
+          // Each successful response is a new snapshot, even if the client reuses arrays.
+          // Retain existing series while the next snapshot refreshes them.
+          setSummary({ ...result, summaries: [...(result?.summaries || [])] });
         }
       } catch (err) {
         if (isMounted) {
@@ -238,7 +240,7 @@ export default function InsightsApp() {
     return () => {
       isMounted = false;
     };
-  }, [client, latestEventMeta?.id]);
+  }, [client, latestEventMeta?.id, summaryRevision]);
 
   useEffect(() => {
     if (!client?.operations?.getSeries) return;
@@ -295,8 +297,8 @@ export default function InsightsApp() {
       const seriesEntry = seriesState[key] || {};
       const chartData = (seriesEntry.data?.series || []).slice(-MAX_CHART_POINTS).map((point) => ({
         time: formatChartLabel(point.ts),
-        duration: point.duration ?? 0,
-        baseline: point.baseline ?? endpoint.averageDuration ?? 0
+        duration: point.duration ?? null,
+        baseline: point.baseline ?? endpoint.averageDuration ?? null
       }));
       return {
         ...endpoint,
@@ -314,62 +316,80 @@ export default function InsightsApp() {
   const averageDuration = summary?.totals?.averageDuration;
 
   return (
-    <div className="space-y-6">
-      <Card className="rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
-        <div className="flex w-full flex-row justify-between items-start">
-          <div>
-            <Title className="text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-              Insights Explorer
-            </Title>
-            <Text className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
-              Get more insights into the operations by grouping them by endpoint, as time line view,
-              as rich cards, or in a compact table
-            </Text>
-          </div>
-          <Badge tone={summaryError ? 'rose' : 'slate'}>
-            {isSummaryLoading ? 'Loading…' : `Total ${totalOperations}`}
-          </Badge>
+    <section className="insights-shell" aria-label="Insights Explorer">
+      <header className="insights-page-header">
+        <div>
+          <h1>Insights Explorer</h1>
+          <p>Explore endpoint health, request patterns and traces</p>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 mt-6 gap-4">
-          <Card className="bg-gray-50 shadow-none dark:bg-dark-inspectr-background">
-            <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
-              Unique endpoints
-            </Text>
-            <Metric className="mt-2">{totalEndpoints}</Metric>
-          </Card>
-          <Card className="bg-gray-50 shadow-none dark:bg-dark-inspectr-background">
-            <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
-              Errors
-            </Text>
-            <Metric className="mt-2">
-              {errorCount}{' '}
-              <span className="text-base font-normal text-inspectr-content-subtle dark:text-dark-inspectr-content">
-                ({totalOperations ? Math.round((errorCount / totalOperations) * 100) : 0}%)
-              </span>
-            </Metric>
-          </Card>
-          <Card className="bg-gray-50 shadow-none dark:bg-dark-inspectr-background">
-            <Text className="text-sm text-inspectr-content dark:text-dark-inspectr-content">
-              Avg duration
-            </Text>
-            <Metric className="mt-2">{averageDuration ? `${averageDuration}ms` : 'N/A'}</Metric>
-          </Card>
+        <Badge variant="secondary">
+          {isSummaryLoading ? 'Updating…' : `${totalOperations.toLocaleString()} operations`}
+        </Badge>
+      </header>
+      <section
+        className="insights-summary"
+        aria-label="Traffic summary"
+        aria-busy={isSummaryLoading}
+      >
+        <dl>
+          {[
+            ['Unique endpoints', totalEndpoints, ''],
+            [
+              'Errors',
+              errorCount,
+              totalOperations && errorCount != null
+                ? `${Math.round((errorCount / totalOperations) * 100)}% of operations`
+                : ''
+            ],
+            ['Average duration', averageDuration == null ? null : `${averageDuration} ms`, '']
+          ].map(([label, value, context]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                {value == null
+                  ? isSummaryLoading
+                    ? 'Loading…'
+                    : 'Unavailable'
+                  : typeof value === 'number'
+                    ? value.toLocaleString()
+                    : value}
+                <span>{context}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      {summaryError && (
+        <div className="insights-error" role="alert">
+          <span>Failed to load endpoint summary: {summaryError.message || 'Unexpected error'}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSummaryRevision((revision) => revision + 1)}
+          >
+            Retry summary
+          </Button>
         </div>
-      </Card>
+      )}
 
       <Tabs value={String(tabIndex)} onValueChange={(value) => handleTabIndexChange(Number(value))}>
-        <TabsList>
-          <TabsTrigger value="0">Endpoint mode</TabsTrigger>
-          <TabsTrigger value="1">List mode</TabsTrigger>
-          <TabsTrigger value="2">Table mode</TabsTrigger>
-          <TabsTrigger value="3">Timeline mode</TabsTrigger>
+        <TabsList aria-label="Insights views" className="insights-view-tabs">
+          <TabsTrigger value="0">Endpoints</TabsTrigger>
+          <TabsTrigger value="1">List</TabsTrigger>
+          <TabsTrigger value="2">Table</TabsTrigger>
+          <TabsTrigger value="3">Timeline</TabsTrigger>
           <TabsTrigger value="4">Trace explorer</TabsTrigger>
           <TabsTrigger value="5">Trace timeline</TabsTrigger>
         </TabsList>
-        <div className="w-full mt-6 space-y-6">
+        <div className="insights-view-content">
           <TabsContent value="0">
-            <EndpointMode endpoints={endpoints} loading={isSummaryLoading} error={summaryError} />
+            {!(summaryError && !endpoints.length) && (
+              <EndpointMode
+                endpoints={endpoints}
+                loading={isSummaryLoading && !endpoints.length}
+                error={null}
+              />
+            )}
           </TabsContent>
           <TabsContent value="1">
             <ListMode operations={operations} />
@@ -402,6 +422,6 @@ export default function InsightsApp() {
           </TabsContent>
         </div>
       </Tabs>
-    </div>
+    </section>
   );
 }

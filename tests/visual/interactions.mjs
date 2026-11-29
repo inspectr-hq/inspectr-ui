@@ -61,7 +61,7 @@ try {
     'Copy of Reviewed payment threshold'
   );
   await expect(
-    ruleDialog.getByRole('checkbox', { name: 'Rule is active', exact: true })
+    ruleDialog.getByRole('switch', { name: 'Rule is active', exact: true })
   ).not.toBeChecked();
   await ruleDialog.getByRole('button', { name: 'Close builder dialog' }).click();
   await page.getByRole('button', { name: 'Start from template', exact: true }).click();
@@ -198,15 +198,50 @@ try {
   await page.getByRole('button', { name: 'Continue Recording', exact: true }).click();
   await expect(page.getByText('Export Recording', { exact: true })).toHaveCount(0);
   await page.goto(storyUrl('components-operations-sseframesviewer--representative-stream'));
+  await expect(page.getByRole('tab', { name: 'Events', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await page.getByRole('button', { name: 'Inspect event 2: checkout.item_added' }).click();
+  await expect(page.getByRole('region', { name: 'Selected event payload' })).toContainText(
+    'evt_01JH_CHECKOUT_002'
+  );
+  await page.getByRole('tab', { name: 'List', exact: true }).click();
   await page.getByRole('button', { name: 'JSON', exact: true }).first().click();
   await expect(page.getByRole('button', { name: 'RAW', exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Sort by ID', exact: true }).press('Enter');
+  await expect(page.getByRole('columnheader', { name: 'Sort by ID' })).toHaveAttribute(
+    'aria-sort',
+    'ascending'
+  );
+  await page.getByRole('tab', { name: 'Source', exact: true }).click();
+  await expect(page.getByText('Reconstructed from captured frames', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Events', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Inspect event 2: checkout.item_added' })
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.goto(storyUrl('components-operations-responsecontent--sse-live-stream'));
+  await page.getByRole('tab', { name: 'List', exact: true }).click();
+  await page.getByRole('button', { name: 'Receive next event' }).click();
+  await expect(page.getByRole('tab', { name: 'List', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await expect(page.getByText('2 captured events', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Source', exact: true }).click();
+  await page.getByRole('button', { name: 'Receive next event' }).click();
+  await expect(page.getByRole('tab', { name: 'Source', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await expect(page.getByText('3 captured events', { exact: true })).toBeVisible();
   await page.goto(storyUrl('components-tracing-tracetimelinefilterpanel--http-and-mcp-filters'));
   await expect(page.getByText('MCP tool', { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder('e.g. /mcp', { exact: true })).toBeVisible();
   await page.goto(`${baseUrl}/iframe.html?id=apps-tracing-tracingapp--large-trace&viewMode=story`);
   await expect(page.getByText('Trace timeline', { exact: true })).toBeVisible();
   await expect(page.getByText('75 steps', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Filter trace operations', exact: true }).click();
+  await page.getByRole('button', { name: 'Filters for trace operations', exact: true }).click();
   await page.getByPlaceholder('e.g. /mcp', { exact: true }).fill('/missing-endpoint');
   await expect(page.getByText('0 steps', { exact: true })).toBeVisible();
   await expect(
@@ -220,7 +255,7 @@ try {
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(
-    page.getByRole('button', { name: 'Filter trace operations', exact: true })
+    page.getByRole('button', { name: 'Filters for trace operations', exact: true })
   ).toBeFocused();
   await page.goto(
     `${baseUrl}/iframe.html?id=apps-workspace-workspace--large-operations-with-trace&viewMode=story`
@@ -328,7 +363,7 @@ try {
   await page.goto(`${baseUrl}/iframe.html?id=apps-workspace-workspace--default&viewMode=story`);
   await page.getByRole('button', { name: 'Insights', exact: true }).click();
   await expect(page.getByText('Insights Explorer', { exact: true })).toBeVisible();
-  await expect(page.getByText('Total 1842', { exact: true })).toBeVisible();
+  await expect(page.getByText(/1[,.]?842 operations/, { exact: true })).toBeVisible();
   await expect(page.getByText('/v1/checkouts', { exact: true }).first()).toBeVisible();
   expect(insightsHookErrors).toHaveLength(0);
   await page.getByRole('button', { name: 'Statistics', exact: true }).click();

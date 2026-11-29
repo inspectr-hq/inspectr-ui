@@ -155,7 +155,7 @@ export default function RulesListPanel({
           <Button
             type="button"
             variant="outline"
-            size="icon"
+            size="icon-sm"
             aria-label={isRefreshing ? 'Refreshing rules' : 'Refresh rules'}
             title="Refresh rules"
             disabled={isRefreshing || loading}
@@ -282,7 +282,7 @@ export default function RulesListPanel({
                         <Button
                           type="button"
                           variant="outline"
-                          size="icon"
+                          size="icon-sm"
                           title="Duplicate rule"
                           aria-label="Duplicate rule"
                           disabled={unavailable}
@@ -296,7 +296,7 @@ export default function RulesListPanel({
                         <Button
                           type="button"
                           variant="outline"
-                          size="icon"
+                          size="icon-sm"
                           title="Export rule"
                           aria-label="Export rule"
                           onClick={() => onExportRule?.(rule)}
@@ -318,7 +318,7 @@ export default function RulesListPanel({
                         <Button
                           type="button"
                           variant="destructiveOutline"
-                          size="icon"
+                          size="icon-sm"
                           title="Delete rule"
                           aria-label="Delete rule"
                           onClick={() => onDeleteRule?.(rule)}

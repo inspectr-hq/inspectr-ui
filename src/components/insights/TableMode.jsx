@@ -15,7 +15,9 @@ import EmptyState from './EmptyState.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { getMethodTextClass } from '../../utils/getMethodClass.js';
 import { formatDuration, formatTimestamp } from '../../utils/formatters.js';
-import DateRangeButtons from '../DateRangeButtons.jsx';
+import InsightsRangeControls from './InsightsRangeControls.jsx';
+import { localDateTimeFields } from './insightsUtils.js';
+import { Button } from '../ui/button';
 import { findPresetByLabel, getEndOfDay, getStartOfDay } from '../../utils/timeRange.js';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 
@@ -402,12 +404,12 @@ function TableModeContent({ operations }) {
     const startDate = new Date(start);
     const endDate = new Date(end);
     if (!Number.isNaN(startDate.getTime())) {
-      setCustomStartDate(startDate.toISOString().split('T')[0]);
-      setCustomStartTime(startDate.toISOString().split('T')[1]?.slice(0, 5) || '00:00');
+      setCustomStartDate(localDateTimeFields(startDate).date);
+      setCustomStartTime(localDateTimeFields(startDate).time);
     }
     if (!Number.isNaN(endDate.getTime())) {
-      setCustomEndDate(endDate.toISOString().split('T')[0]);
-      setCustomEndTime(endDate.toISOString().split('T')[1]?.slice(0, 5) || '23:59');
+      setCustomEndDate(localDateTimeFields(endDate).date);
+      setCustomEndTime(localDateTimeFields(endDate).time);
     }
   }, [showCustomPicker, start, end]);
 
@@ -996,13 +998,11 @@ function TableModeContent({ operations }) {
   const tableCardHeight = filterCardHeight ?? DEFAULT_PANEL_HEIGHT;
 
   return (
-    <div className="space-y-6">
-      <Card className="rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div className="insights-table-mode">
+      <Card className="insights-trend-panel">
+        <div className="insights-trend-header">
           <div className="space-y-2">
-            <h3 className="text-base font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-              Requests by status code
-            </h3>
+            <h2 className="insights-section-title">Requests by status code</h2>
             <p className="mt-1 text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               Daily request volume stacked per HTTP response code.
             </p>
@@ -1011,89 +1011,34 @@ function TableModeContent({ operations }) {
             </p>
           </div>
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            <div className="relative">
-              <DateRangeButtons
-                selectedRange={selectedRange}
-                onSelect={handlePresetSelect}
-                onCustomClick={handleCustomToggle}
-              />
-              {showCustomPicker ? (
-                <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-md border border-inspectr-border bg-inspectr-background p-3 shadow-xl dark:border-dark-inspectr-border dark:bg-gray-950">
-                  <div className="flex flex-col gap-3 text-xs text-inspectr-content dark:text-dark-inspectr-content">
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide">
-                        Start
-                      </span>
-                      <div className="flex gap-2">
-                        <input
-                          type="date"
-                          value={customStartDate}
-                          onChange={(event) => {
-                            setCustomStartDate(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                        />
-                        <input
-                          type="time"
-                          value={customStartTime}
-                          onChange={(event) => {
-                            setCustomStartTime(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide">End</span>
-                      <div className="flex gap-2">
-                        <input
-                          type="date"
-                          value={customEndDate}
-                          onChange={(event) => {
-                            setCustomEndDate(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                        />
-                        <input
-                          type="time"
-                          value={customEndTime}
-                          onChange={(event) => {
-                            setCustomEndTime(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                        />
-                      </div>
-                    </div>
-                    {rangeError && (
-                      <p className="text-[11px] text-rose-600 dark:text-rose-500">{rangeError}</p>
-                    )}
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowCustomPicker(false);
-                          setRangeError('');
-                        }}
-                        className="rounded-sm border border-inspectr-border px-2 py-1 text-xs text-inspectr-content hover:bg-gray-100 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleApplyCustomRange}
-                        className="rounded-sm bg-inspectr-brand px-3 py-1 text-xs font-semibold text-inspectr-brand-inverted hover:bg-inspectr-brand-emphasis dark:bg-dark-inspectr-brand dark:text-dark-inspectr-brand-inverted dark:hover:bg-dark-inspectr-brand-emphasis"
-                      >
-                        Apply
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
+            <InsightsRangeControls
+              selectedRange={selectedRange}
+              onSelect={handlePresetSelect}
+              onCustomClick={handleCustomToggle}
+              referenceDate={referenceDate}
+              open={showCustomPicker}
+              onClose={() => {
+                setShowCustomPicker(false);
+                setRangeError('');
+              }}
+              onApply={handleApplyCustomRange}
+              error={rangeError}
+              values={{
+                startDate: customStartDate,
+                startTime: customStartTime,
+                endDate: customEndDate,
+                endTime: customEndTime
+              }}
+              onChange={(key, value) => {
+                ({
+                  startDate: setCustomStartDate,
+                  startTime: setCustomStartTime,
+                  endDate: setCustomEndDate,
+                  endTime: setCustomEndTime
+                })[key](value);
+                setRangeError('');
+              }}
+            />
             <div className="text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               {visibleRequests.toLocaleString()} of {rangeTotalRequests.toLocaleString()} requests
               in range visible
@@ -1135,70 +1080,86 @@ function TableModeContent({ operations }) {
         )}
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+      <div className="insights-table-layout">
         <Card
           ref={filterCardRef}
-          className="flex h-full flex-col rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border"
-          style={{ minHeight: DEFAULT_PANEL_HEIGHT }}
+          className="insights-facets"
+          style={{ height: DEFAULT_PANEL_HEIGHT }}
         >
-          <div className="flex items-center justify-between">
+          <div className="insights-facet-header">
             <span className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Filters
             </span>
             {activeFilterCount > 0 && (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 onClick={clearFilters}
                 className="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
               >
                 Clear all ({activeFilterCount})
-              </button>
+              </Button>
             )}
           </div>
-          <div className="mt-4 space-y-6">
+          <div className="insights-facet-groups">
             {filterGroups.map((group) => (
-              <div key={group.key}>
-                <span className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
-                  {group.label}
-                </span>
+              <section key={group.key} className="insights-facet-section">
+                <span className="insights-facet-title">{group.label}</span>
                 <div className="mt-2 space-y-1">
+                  {facetState[group.key]?.loading && (
+                    <p role="status" className="px-2 py-1 text-xs text-muted-foreground">
+                      Updating filters…
+                    </p>
+                  )}
+                  {facetState[group.key]?.error && (
+                    <p role="status" className="px-2 py-1 text-xs text-error-foreground">
+                      Filters unavailable: {facetState[group.key].error}
+                    </p>
+                  )}
                   {group.items.map((item) => {
                     const isSelected = selectedFilters[group.key].has(item.value);
                     return (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         key={item.value}
                         type="button"
                         onClick={() => toggleFilter(group.key, item.value)}
                         className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm transition ${
                           isSelected
-                            ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100'
+                            ? 'bg-selection text-primary'
                             : 'text-inspectr-content hover:bg-gray-100 dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted'
                         }`}
                         title={item.label}
+                        aria-pressed={isSelected}
                       >
+                        <span className="sr-only">Filter {group.label}: </span>
                         <span className="truncate">{item.label}</span>
                         <span className="ml-3 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                           {item.count.toLocaleString()}
                         </span>
-                      </button>
+                      </Button>
                     );
                   })}
-                  {group.items.length === 0 && (
-                    <div className="px-2 py-2 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
-                      No data available
-                    </div>
-                  )}
+                  {group.items.length === 0 &&
+                    !facetState[group.key]?.loading &&
+                    !facetState[group.key]?.error && (
+                      <div className="px-2 py-2 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
+                        No data available
+                      </div>
+                    )}
                 </div>
-              </div>
+              </section>
             ))}
           </div>
         </Card>
 
         <Card
-          className="flex h-full flex-col rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border"
+          className="insights-results"
           style={{ minHeight: tableCardHeight, maxHeight: tableCardHeight }}
         >
-          <div className="flex flex-col gap-2 border-b border-inspectr-border px-4 py-3 dark:border-dark-inspectr-border lg:flex-row lg:items-center lg:justify-between">
+          <div className="insights-results-heading">
             <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Request details
             </p>
@@ -1281,9 +1242,14 @@ function TableModeContent({ operations }) {
                               {operation.method}
                             </span>
                           </TableCell>
-                          <TableCell className="max-w-md truncate">{operation.path}</TableCell>
+                          <TableCell
+                            className="max-w-md truncate font-mono text-request-path"
+                            title={operation.path}
+                          >
+                            {operation.path}
+                          </TableCell>
                           <TableCell>{formatDuration(operation.duration)}</TableCell>
-                          <TableCell>{operation.host || '—'}</TableCell>
+                          <TableCell>{operation.host || 'Unavailable'}</TableCell>
                         </TableRow>
                       ))
                     )}
@@ -1292,7 +1258,7 @@ function TableModeContent({ operations }) {
               </div>
             </div>
           </div>
-          <div className="border-t border-inspectr-border px-4 py-3 text-xs text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content-subtle">
+          <div className="insights-results-footer">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <span>
                 Page {tableCurrentPage.toLocaleString()} of {tableTotalPages.toLocaleString()}
@@ -1301,15 +1267,19 @@ function TableModeContent({ operations }) {
                 ) : null}
               </span>
               <div className="flex items-center gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => setTablePage((prev) => Math.max(1, prev - 1))}
                   disabled={!canGoPrevious || tableLoading}
                   className="rounded-sm border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Previous
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() =>
                     setTablePage((prev) => {
@@ -1321,7 +1291,7 @@ function TableModeContent({ operations }) {
                   className="rounded-sm border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Next
-                </button>
+                </Button>
               </div>
             </div>
           </div>

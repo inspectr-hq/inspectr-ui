@@ -117,13 +117,15 @@ export default function TraceMode({
         key={operation.id}
         type="button"
         onClick={() => setSelectedOperationId(operation.id)}
+        aria-pressed={isActiveOperation}
         className={classNames(
-          'w-full rounded-inspectr-small border px-3 py-3 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-dark-inspectr-border',
+          'insights-trace-step',
           isActiveOperation
             ? 'border-inspectr-brand bg-inspectr-brand-faint ring-0 dark:border-inspectr-brand'
             : 'border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-dark-inspectr-background-subtle'
         )}
       >
+        <span className="sr-only">Inspect trace step: </span>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
@@ -141,7 +143,7 @@ export default function TraceMode({
             <span>{formatTimestamp(operation.timestamp)}</span>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <MethodBadge method={operation.method} />
           <StatusBadge status={operation.status} />
           {operation.traceInfo?.source ? (
@@ -149,10 +151,10 @@ export default function TraceMode({
           ) : null}
           {operation.host ? <span className="truncate">{operation.host}</span> : null}
         </div>
-        <div className="relative mt-3 h-2 rounded-full bg-slate-100 dark:bg-dark-inspectr-background-subtle">
+        <div className="relative mt-2 h-2 rounded-full bg-slate-100 dark:bg-dark-inspectr-background-subtle">
           <span
             className={classNames(
-              'absolute top-0 h-2 rounded-full transition-all',
+              'absolute top-0 h-2 rounded-full',
               getBarColorClass(operation.status ?? null)
             )}
             style={{
@@ -166,11 +168,11 @@ export default function TraceMode({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <Card className="rounded-inspectr-small border border-inspectr-border p-6 dark:border-dark-inspectr-border">
+    <div className="insights-classic-trace">
+      <Card className="insights-trace-panel">
         <div className="flex w-full flex-row justify-between items-start">
           <div>
-            <Title className="text-lg text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
+            <Title className="text-sm text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Trace explorer
             </Title>
             <Text className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
@@ -182,11 +184,11 @@ export default function TraceMode({
           </Badge>
         </div>
 
-        <div className="mt-6 flex flex-col gap-4">
+        <div className="mt-3 flex flex-col gap-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
               <div>
-                <Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
+                <Text className="text-xs font-semibold  text-inspectr-content-subtle dark:text-dark-inspectr-content">
                   Trace
                 </Text>
                 <Text className="text-sm text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
@@ -251,7 +253,7 @@ export default function TraceMode({
             </Card>
           ) : null}
 
-          <div className="space-y-4">
+          <div className="space-y-2">
             {normalizedOperations.length ? (
               normalizedOperations.map((operation) => renderOperation(operation))
             ) : (
@@ -263,7 +265,7 @@ export default function TraceMode({
         </div>
       </Card>
 
-      <Card className="rounded-inspectr-small border border-inspectr-border p-6 dark:border-dark-inspectr-border">
+      <Card className="insights-trace-panel">
         <TraceOperationDetail operation={selectedOperation} isLoading={isTraceDetailLoading} />
       </Card>
     </div>

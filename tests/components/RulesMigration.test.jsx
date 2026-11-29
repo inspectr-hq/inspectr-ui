@@ -111,6 +111,21 @@ describe('Rules migration contracts', () => {
     expect(props.onMoveAction).toHaveBeenCalledWith(props.form.actions[1].id, 0);
     expect(screen.getByLabelText('Action 1 Type')).toBeVisible();
   });
+  it('updates rule priority and active state without submitting the editor', async () => {
+    const user = userEvent.setup();
+    const props = builderProps();
+    render(<RulesBuilderPanel {...props} isEditing />);
+    const priority = screen.getByRole('spinbutton', { name: 'Priority' });
+    await user.clear(priority);
+    expect(props.onFieldChange).toHaveBeenLastCalledWith('priority', '');
+    const activeSwitch = screen.getByRole('switch', { name: 'Rule is active' });
+    expect(activeSwitch).toHaveAccessibleDescription(
+      'Run this rule when its event and conditions match.'
+    );
+    await user.click(activeSwitch);
+    expect(props.onFieldChange).toHaveBeenLastCalledWith('active', !props.form.active);
+    expect(props.onSubmit).not.toHaveBeenCalled();
+  });
   it('retains unavailable connector configuration and renders provider fields', () => {
     const props = builderProps();
     props.form.actions = [{ id: 'offline', type: 'offline.action', params: { secret: 'keep' } }];
@@ -156,6 +171,8 @@ describe('Rules migration contracts', () => {
   it('disables editing and duplicate submit while saving', () => {
     render(<RulesBuilderPanel {...builderProps()} saving />);
     expect(screen.getByLabelText('Rule name')).toBeDisabled();
+    expect(screen.getByRole('spinbutton', { name: 'Priority' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'Rule is active' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Add Action' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
   });

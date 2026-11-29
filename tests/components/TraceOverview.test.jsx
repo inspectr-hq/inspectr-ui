@@ -20,7 +20,7 @@ describe('Trace overview controls', () => {
         isRefreshing
       />
     );
-    await user.click(screen.getByRole('button', { name: 'Filter trace operations, 2 active' }));
+    await user.click(screen.getByRole('button', { name: 'Filters 2 for trace operations' }));
     expect(onOpenFilters).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Refreshing trace' })).toBeDisabled();
     expect(screen.getByText('3 steps')).toBeVisible();

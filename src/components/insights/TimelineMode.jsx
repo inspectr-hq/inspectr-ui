@@ -3,8 +3,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Card } from '../ui/card';
 import TagPill from '../TagPill.jsx';
-import TagFilterDropdown from '../TagFilterDropdown.jsx';
-import DateRangeButtons from '../DateRangeButtons.jsx';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup,
+  SelectItem
+} from '../ui/select';
+import InsightsRangeControls from './InsightsRangeControls.jsx';
+import { localDateTimeFields } from './insightsUtils.js';
+import StatusBadge from './StatusBadge.jsx';
 import { normalizeTag } from '../../utils/normalizeTags.js';
 import { findPresetByLabel, getEndOfDay, getStartOfDay } from '../../utils/timeRange.js';
 import { formatDuration, formatTimestamp } from '../../utils/formatters.js';
@@ -12,9 +21,9 @@ import { getMethodTextClass } from '../../utils/getMethodClass.js';
 import EmptyState from './EmptyState.jsx';
 
 const formatAxisTimestamp = (timestampMs) => {
-  if (!Number.isFinite(timestampMs)) return '—';
+  if (!Number.isFinite(timestampMs)) return 'Unavailable';
   const date = new Date(timestampMs);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return 'Unavailable';
   return date.toLocaleString([], {
     month: 'short',
     day: 'numeric',
@@ -25,11 +34,11 @@ const formatAxisTimestamp = (timestampMs) => {
 };
 
 const getTimelineStatusColor = (status) => {
-  if (status >= 500) return 'bg-rose-500/80';
-  if (status >= 400 && status < 500) return 'bg-amber-500/80';
-  if (status >= 300 && status < 400) return 'bg-blue-500/70';
-  if (status >= 200 && status < 300) return 'bg-emerald-500/80';
-  return 'bg-slate-400/70';
+  if (status >= 500) return 'bg-rose-400/90';
+  if (status >= 400 && status < 500) return 'bg-amber-400/90';
+  if (status >= 300 && status < 400) return 'bg-blue-400/90';
+  if (status >= 200 && status < 300) return 'bg-emerald-400/90';
+  return 'bg-slate-400/90';
 };
 
 const clampPercent = (value) => Math.min(Math.max(value, 0), 100);
@@ -247,12 +256,12 @@ export default function TimelineMode({ operations }) {
     const startDate = new Date(start);
     const endDate = new Date(end);
     if (!Number.isNaN(startDate.getTime())) {
-      setCustomStartDate(startDate.toISOString().split('T')[0]);
-      setCustomStartTime(startDate.toISOString().split('T')[1]?.slice(0, 5) || '00:00');
+      setCustomStartDate(localDateTimeFields(startDate).date);
+      setCustomStartTime(localDateTimeFields(startDate).time);
     }
     if (!Number.isNaN(endDate.getTime())) {
-      setCustomEndDate(endDate.toISOString().split('T')[0]);
-      setCustomEndTime(endDate.toISOString().split('T')[1]?.slice(0, 5) || '00:00');
+      setCustomEndDate(localDateTimeFields(endDate).date);
+      setCustomEndTime(localDateTimeFields(endDate).time);
     }
   }, [showCustomPicker, start, end]);
 
@@ -375,91 +384,55 @@ export default function TimelineMode({ operations }) {
   const canGroupByTags = tagOptions.length > 0;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="insights-timeline-mode">
+      <div className="insights-timeline-toolbar">
         <div className="relative flex flex-wrap items-center gap-3">
-          <DateRangeButtons
+          <InsightsRangeControls
             selectedRange={selectedRange}
             onSelect={handlePresetSelect}
             onCustomClick={handleCustomClick}
+            referenceDate={referenceDate}
+            open={showCustomPicker}
+            onClose={() => {
+              setShowCustomPicker(false);
+              setRangeError('');
+            }}
+            onApply={handleApplyCustomRange}
+            error={rangeError}
+            values={{
+              startDate: customStartDate,
+              startTime: customStartTime,
+              endDate: customEndDate,
+              endTime: customEndTime
+            }}
+            onChange={(key, value) => {
+              ({
+                startDate: setCustomStartDate,
+                startTime: setCustomStartTime,
+                endDate: setCustomEndDate,
+                endTime: setCustomEndTime
+              })[key](value);
+              setRangeError('');
+            }}
           />
-          {showCustomPicker ? (
-            <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-md border border-inspectr-border bg-inspectr-background p-3 shadow-xl dark:border-dark-inspectr-border dark:bg-gray-950">
-              <div className="flex flex-col gap-3 text-xs text-inspectr-content dark:text-dark-inspectr-content">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide">Start</span>
-                  <div className="flex gap-2">
-                    <input
-                      type="date"
-                      value={customStartDate}
-                      onChange={(event) => {
-                        setCustomStartDate(event.target.value);
-                        setRangeError('');
-                      }}
-                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                    />
-                    <input
-                      type="time"
-                      value={customStartTime}
-                      onChange={(event) => {
-                        setCustomStartTime(event.target.value);
-                        setRangeError('');
-                      }}
-                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                    />
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide">End</span>
-                  <div className="flex gap-2">
-                    <input
-                      type="date"
-                      value={customEndDate}
-                      onChange={(event) => {
-                        setCustomEndDate(event.target.value);
-                        setRangeError('');
-                      }}
-                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                    />
-                    <input
-                      type="time"
-                      value={customEndTime}
-                      onChange={(event) => {
-                        setCustomEndTime(event.target.value);
-                        setRangeError('');
-                      }}
-                      className="w-full rounded-sm border border-inspectr-border px-2 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inspectr-brand dark:border-dark-inspectr-border dark:bg-gray-900"
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    className="rounded-sm border border-inspectr-border px-2 py-1 text-xs font-medium text-inspectr-content hover:bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-subtle"
-                    onClick={() => setShowCustomPicker(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-sm bg-inspectr-brand px-3 py-1 text-xs font-medium text-white hover:bg-inspectr-brand-emphasis"
-                    onClick={handleApplyCustomRange}
-                  >
-                    Apply range
-                  </button>
-                </div>
-                {rangeError ? (
-                  <p className="text-[11px] text-rose-600 dark:text-rose-400">{rangeError}</p>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-          <TagFilterDropdown
-            options={tagOptions}
-            selected={selectedTag}
-            onSelect={setSelectedTag}
-            placeholder="Filter by tag"
-          />
+          <Select
+            value={selectedTag ? `tag:${selectedTag}` : 'all'}
+            onValueChange={(value) => setSelectedTag(value === 'all' ? null : value.slice(4))}
+          >
+            <SelectTrigger aria-label="Filter timeline by tag" className="h-7 w-52 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">All tags</SelectItem>
+                {tagOptions.map((tag) => (
+                  <SelectItem key={tag} value={`tag:${tag}`}>
+                    {tag}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-xs font-medium text-inspectr-content dark:text-dark-inspectr-content">
@@ -476,10 +449,12 @@ export default function TimelineMode({ operations }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
         <span>{rangeSummary}</span>
-        <span>{filteredOperations.length} operations</span>
+        <span>
+          {filteredOperations.length} {filteredOperations.length === 1 ? 'operation' : 'operations'}
+        </span>
       </div>
       {rangeError ? <p className="text-xs text-rose-600 dark:text-rose-400">{rangeError}</p> : null}
-      <Card className="rounded-inspectr-small border border-inspectr-border dark:border-dark-inspectr-border">
+      <Card className="insights-timeline-panel">
         {!hasValidRange ? (
           <EmptyState message="Select a valid time range to view the timeline." />
         ) : rows.length === 0 ? (
@@ -502,7 +477,7 @@ export default function TimelineMode({ operations }) {
                         return (
                           <div
                             key={segment.key}
-                            className={`absolute flex h-full items-center justify-center px-2 text-[10px] font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle ${
+                            className={`absolute flex h-full items-center justify-center px-2 text-xs font-medium text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle ${
                               index > 0
                                 ? 'border-l border-inspectr-border dark:border-dark-inspectr-border'
                                 : ''
@@ -521,7 +496,7 @@ export default function TimelineMode({ operations }) {
                       {timelineTicks.map((tick) => (
                         <div
                           key={tick.key}
-                          className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center text-[11px] font-medium text-inspectr-content-subtle dark:text-dark-inspectr-content"
+                          className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center text-xs font-medium text-inspectr-content-subtle dark:text-dark-inspectr-content"
                           style={{ left: `${clampPercent(tick.percent)}%` }}
                         >
                           <span className="mb-1 whitespace-nowrap">{tick.label}</span>
@@ -530,7 +505,7 @@ export default function TimelineMode({ operations }) {
                       ))}
                     </div>
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 flex justify-between text-[10px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
+                  <div className="absolute inset-x-0 bottom-0 flex justify-between text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                     <span>{startLabel || formatAxisTimestamp(startMs)}</span>
                     <span>{endLabel || formatAxisTimestamp(endMs)}</span>
                   </div>
@@ -539,28 +514,28 @@ export default function TimelineMode({ operations }) {
             </div>
             <div className="space-y-4">
               {rows.map((row) => (
-                <div key={row.key} className="space-y-3">
+                <div key={row.key} className="space-y-2">
                   <div className="flex items-center justify-between text-xs text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                     <div className="flex items-center gap-2">
                       {groupByTags ? (
                         row.label ? (
-                          <TagPill tag={row.label} />
+                          <TagPill tag={row.label} compact />
                         ) : (
-                          <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-600 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content">
+                          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content">
                             Untagged
                           </span>
                         )
                       ) : (
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
+                        <span className="text-xs font-medium text-inspectr-content-subtle dark:text-dark-inspectr-content">
                           All operations
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
+                    <span className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                       {row.operations.length} ops
                     </span>
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {row.operations.map(({ operation, tag }, index) => {
                       const opStart = operation.timestampMs ?? 0;
                       const duration = Number.isFinite(operation.duration) ? operation.duration : 0;
@@ -584,26 +559,30 @@ export default function TimelineMode({ operations }) {
                           className="flex flex-col gap-2 md:flex-row md:items-stretch md:gap-4"
                         >
                           <div className="w-full min-w-0 md:w-1/3 lg:w-1/5">
-                            <div className="flex items-center gap-2 text-[11px]">
+                            <div className="flex items-center gap-2 text-xs">
                               <span
                                 className={`font-semibold uppercase ${getMethodTextClass(operation.method)}`}
                               >
                                 {operation.method}
                               </span>
-                              <span className="max-w-md truncate text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
+                              <StatusBadge status={operation.status} />
+                              <span
+                                className="max-w-md truncate font-mono text-xs text-request-path"
+                                title={operation.path}
+                              >
                                 {operation.path || '/'}
                               </span>
-                              <span className="max-w-md truncate text-[11px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
+                              <span className="max-w-md truncate text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                                 ({formatDuration(operation.duration)})
                               </span>
                             </div>
-                            <div className="text-[11px] text-inspectr-content-subtle dark:text-dark-inspectr-content">
+                            <div className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                               {formatTimestamp(operation.timestamp)}
                             </div>
                           </div>
 
                           <div className="w-full md:w-2/3 lg:w-4/5">
-                            <div className="relative h-10 overflow-hidden rounded-inspectr-small border border-dashed border-inspectr-border bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+                            <div className="relative h-8 overflow-hidden rounded-inspectr-small border border-border bg-inspectr-background-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
                               <div className="absolute inset-0 pointer-events-none">
                                 {daySegments.slice(1).map((segment) => (
                                   <div
@@ -623,7 +602,7 @@ export default function TimelineMode({ operations }) {
                                   ))}
                               </div>
                               <div
-                                className={`absolute inset-y-1 z-10 flex items-center overflow-hidden rounded-sm ${colorClass} text-[10px] font-semibold uppercase tracking-wide text-white shadow-xs`}
+                                className={`absolute inset-y-1 z-10 flex items-center overflow-hidden rounded-sm ${colorClass} text-xs font-medium text-slate-950 shadow-xs`}
                                 style={{ left: `${left}%`, width: widthValue, transform }}
                                 title={tooltip}
                               >

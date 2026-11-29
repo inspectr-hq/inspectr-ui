@@ -306,6 +306,18 @@ try {
     await expect(
       page.getByText('Invalid JSON. Original payload is preserved below.', { exact: true })
     ).toBeVisible();
+    await page
+      .getByTestId('details')
+      .getByRole('radio', { name: 'List view', exact: true })
+      .click();
+    await expect(page.getByRole('table', { name: 'Captured event list' })).toBeVisible();
+    await page.getByRole('button', { name: 'JSON', exact: true }).first().click();
+    await expect(page.getByRole('button', { name: 'RAW', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Sort by ID', exact: true }).press('Enter');
+    await expect(page.getByRole('columnheader', { name: 'Sort by ID' })).toHaveAttribute(
+      'aria-sort',
+      'ascending'
+    );
     await page.getByRole('radio', { name: 'Source view', exact: true }).click();
     await expect(page.getByText('event: checkout.started', { exact: false })).toBeVisible();
   });

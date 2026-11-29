@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { Field as SwitchField, Description } from '@headlessui/react';
 import { RiAddLine, RiArrowUpSLine, RiArrowDownSLine, RiDeleteBinLine } from '@remixicon/react';
 import { aggregatorOptions, valueTypeOptions } from '../../utils/rulesHelpers.js';
 import ParamInput from '../inputs/ParamInput.jsx';
@@ -6,7 +7,7 @@ import JsonPathPicker from '../JsonPathPicker.jsx';
 import { OperatorSelect, OperatorValueInput } from '../inputs/operators/index.js';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { Badge } from '../ui/badge';
+import { Switch } from '../ui/switch';
 import { FieldGroup, Field, FieldLabel, FieldDescription } from '../ui/field';
 import RuleStepIcon from './RuleStepIcon.jsx';
 import '../../styles/rules.css';
@@ -125,7 +126,7 @@ export default function RulesBuilderPanel({
             />
           </Field>
           <div className="rule-identity-options">
-            <Field>
+            <Field className="rule-priority-field">
               <FieldLabel htmlFor={`${id}-priority`}>Priority</FieldLabel>
               <Input
                 id={`${id}-priority`}
@@ -134,15 +135,20 @@ export default function RulesBuilderPanel({
                 onChange={(event) => onFieldChange('priority', event.target.value)}
               />
             </Field>
-            <label className="rule-active-field">
-              <input
-                type="checkbox"
+            <SwitchField as={Field} className="rule-status-field">
+              <div>
+                <FieldLabel htmlFor={`${id}-active`}>Rule is active</FieldLabel>
+                <Description as={FieldDescription}>
+                  Run this rule when its event and conditions match.
+                </Description>
+              </div>
+              <Switch
+                id={`${id}-active`}
                 checked={form.active}
-                onChange={(event) => onFieldChange('active', event.target.checked)}
+                onCheckedChange={(checked) => onFieldChange('active', checked)}
+                disabled={saving}
               />
-              Rule is active
-            </label>
-            {isEditing && <Badge variant="secondary">Editing</Badge>}
+            </SwitchField>
           </div>
         </FieldGroup>
         <FlowSection variant="event" title="Event" description="Choose when this rule runs.">
