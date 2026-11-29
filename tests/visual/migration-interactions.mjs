@@ -118,20 +118,23 @@ try {
     'apps-rules-rulesapp--populated-workspace',
     async (page) => {
       await page.getByRole('button', { name: /^Escalate high-value card payments/ }).click();
-      await page.getByRole('button', { name: 'Edit', exact: true }).click();
-      const name = page.getByRole('textbox', { name: 'Edit Rule', exact: true });
+      await page.getByRole('button', { name: 'Edit rule', exact: true }).click();
+      const name = page.getByRole('textbox', { name: 'Rule name', exact: true });
       await name.fill('Reviewed payment threshold');
-      await page.getByRole('button', { name: 'Move down', exact: true }).first().click();
+      await page
+        .getByRole('button', { name: 'Move condition 1 down', exact: true })
+        .first()
+        .click();
       await expect(
-        page.getByRole('combobox', { name: '$.request.path', exact: true }).first()
+        page.getByRole('combobox', { name: 'JSON path for condition 1', exact: true }).first()
       ).toHaveValue('operation.amount');
       await page.getByRole('button', { name: 'Update Rule', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Edit rule', exact: true })).toHaveCount(0);
       await expect(page.getByText('Reviewed payment threshold', { exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Edit', exact: true }).click();
+      await page.getByRole('button', { name: 'Edit rule', exact: true }).click();
       await expect(name).toHaveValue('Reviewed payment threshold');
       await expect(
-        page.getByRole('combobox', { name: '$.request.path', exact: true }).first()
+        page.getByRole('combobox', { name: 'JSON path for condition 1', exact: true }).first()
       ).toHaveValue('operation.amount');
       await name.fill('Discard this draft');
       await page.getByRole('button', { name: 'Cancel edit', exact: true }).click();

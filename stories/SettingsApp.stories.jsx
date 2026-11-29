@@ -1,12 +1,19 @@
 import React from 'react';
 import SettingsApp from '../src/components/SettingsApp';
 import InspectrContext from '../src/context/InspectrContext.jsx';
+import { createNamespacedStorageAdapter } from '../src/utils/storageAdapter.js';
 
 const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
   const respond = async (value) => {
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     if (mode === 'error') throw new Error('Inspectr service unavailable');
     return value;
+  };
+  let mcpConfig = {
+    enabled: true,
+    public: false,
+    local_url: 'http://localhost:4005/mcp',
+    public_url: ''
   };
   return {
     configure: () => {},
@@ -30,7 +37,9 @@ const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
                 operations: {
                   storage_policy: {
                     operations_retention_ttl: '168h0m0s',
-                    operations_max_stored: 25000
+                    operations_max_stored: 25000,
+                    operations_stored: 1842,
+                    storage_bytes: 8243812
                   }
                 }
               }
@@ -72,14 +81,11 @@ const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
       putExposeSettings: (value) => respond(value)
     },
     mcp: {
-      getMCPServerSettings: () =>
-        respond({
-          enabled: true,
-          public: false,
-          local_url: 'http://localhost:4005/mcp',
-          public_url: ''
-        }),
-      updateMCPServerSettings: (value) => respond({ enabled: true, ...value })
+      getMCPServerSettings: () => respond(mode === 'empty' ? null : { ...mcpConfig }),
+      updateMCPServerSettings: (value) => {
+        mcpConfig = { ...mcpConfig, ...value };
+        return respond({ ...mcpConfig });
+      }
     },
     connectors: {
       list: () => respond([]),
@@ -90,11 +96,31 @@ const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
   };
 };
 
-const SettingsStory = ({ mode, delay }) => {
+const SettingsStory = ({ mode = 'populated', delay = 0, page = 'general' }) => {
   const client = React.useMemo(() => createSettingsClient({ mode, delay }), [mode, delay]);
+  const [apiEndpoint, setApiEndpoint] = React.useState('http://localhost:4005/api');
+  const [ready, setReady] = React.useState(false);
+  const storageAdapter = React.useMemo(
+    () => createNamespacedStorageAdapter(`storybook-settings-${mode}-${page}`),
+    [mode, page]
+  );
+  React.useEffect(() => {
+    const previous = window.location.hash;
+    window.history.replaceState(null, '', `#settings/${page}`);
+    setReady(true);
+    return () => window.history.replaceState(null, '', previous);
+  }, [page]);
   return (
-    <InspectrContext.Provider value={{ apiEndpoint: 'http://localhost:4005/api', client }}>
-      <SettingsApp />
+    <InspectrContext.Provider
+      value={{
+        apiEndpoint,
+        setApiEndpoint,
+        proxyEndpoint: 'http://localhost:4005',
+        client,
+        storageAdapter
+      }}
+    >
+      {ready && <SettingsApp />}
     </InspectrContext.Provider>
   );
 };
@@ -108,3 +134,9 @@ export const Default = () => <SettingsStory mode="populated" />;
 export const Empty = () => <SettingsStory mode="empty" />;
 export const Loading = () => <SettingsStory mode="populated" delay={30000} />;
 export const ServiceError = () => <SettingsStory mode="error" />;
+
+export const Mock = () => <SettingsStory page="mock" />;
+export const MockError = () => <SettingsStory page="mock" mode="error" />;
+export const McpServer = () => <SettingsStory page="mcp-server" />;
+export const McpUnavailable = () => <SettingsStory page="mcp-server" mode="empty" />;
+export const FeaturePreviews = () => <SettingsStory page="previews" />;

@@ -1,6 +1,7 @@
 import React from 'react';
 import TracingApp from '../src/components/tracing/TracingApp.jsx';
 import InspectrContext from '../src/context/InspectrContext.jsx';
+import { createNamespacedStorageAdapter } from '../src/utils/storageAdapter.js';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
 import { initialOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 import { createTrace } from '../docs/design/2026-11-20-inspectr/prototype/src/traceFixtures.js';
@@ -933,9 +934,17 @@ const createMockClient = ({
   }
 });
 
-const MockProvider = ({ client, children }) => (
-  <InspectrContext.Provider value={{ client }}>{children}</InspectrContext.Provider>
-);
+const MockProvider = ({ client, children }) => {
+  const storageAdapter = React.useMemo(
+    () => createNamespacedStorageAdapter('storybook-tracing'),
+    []
+  );
+  return (
+    <InspectrContext.Provider value={{ client, storageAdapter }}>
+      {children}
+    </InspectrContext.Provider>
+  );
+};
 
 export const Default = () => (
   <MockProvider client={createMockClient()}>

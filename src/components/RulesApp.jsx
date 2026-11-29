@@ -1129,8 +1129,8 @@ export default function RulesApp({ route }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col space-y-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 flex-1 min-h-0">
+    <div className="rules-app flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 flex-1 min-h-0">
         <div className="lg:col-span-2 min-h-0 flex flex-col">
           <RulesListPanel
             rules={rules}

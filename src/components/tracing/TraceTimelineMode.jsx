@@ -7,6 +7,8 @@ import TraceOperationMcpDetail from './TraceOperationMcpDetail.jsx';
 import { pickAgentLabel } from './traceUtils.js';
 import { useTraceExplorer } from './useTraceExplorer.js';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
+import useTraceFilters from '../../hooks/useTraceFilters.jsx';
+import { countTraceFilters, hasTraceFilterValue } from '../../utils/traceFilters.js';
 import TraceGroupRow from './timeline/TraceGroupRow.jsx';
 import PanelResizer from './timeline/PanelResizer.jsx';
 import TraceTimelineHeader from './timeline/TraceTimelineHeader.jsx';
@@ -24,8 +26,6 @@ const MIN_TIMELINE_WIDTH = 30;
 const MAX_TIMELINE_WIDTH = 75;
 const TIMELINE_WIDTH_STORAGE_KEY = 'traceTimelineWidth';
 const PANEL_MAX_HEIGHT = 'calc(100vh - 64px)';
-const FILTERS_STORAGE_KEY = 'traceTimelineFilters';
-const FILTERS_PERSIST_STORAGE_KEY = 'traceTimelinePersistFilters';
 
 const deriveGroupLabel = (operations) => {
   if (!operations.length) return 'Trace group';
@@ -98,11 +98,6 @@ export default function TraceTimelineMode({
     TIMELINE_WIDTH_STORAGE_KEY,
     String(DEFAULT_TIMELINE_WIDTH)
   );
-  const [persistFiltersRaw, setPersistFiltersRaw] = useInspectrStorage(
-    FILTERS_PERSIST_STORAGE_KEY,
-    'false'
-  );
-  const [storedFilters, setStoredFilters] = useInspectrStorage(FILTERS_STORAGE_KEY, '');
   const timelineWidth = useMemo(() => {
     const parsed = Number(timelineWidthRaw);
     if (Number.isFinite(parsed) && parsed >= MIN_TIMELINE_WIDTH && parsed <= MAX_TIMELINE_WIDTH) {
@@ -115,8 +110,7 @@ export default function TraceTimelineMode({
   const selectedOperationRef = useRef(null);
   const lastScrolledOperationIdRef = useRef(null);
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
-  const persistFilters = persistFiltersRaw === 'true';
-  const [filters, setFilters] = useState({});
+  const { filters, setFilters, persistFilters, setPersistFilters } = useTraceFilters();
 
   const baseStart = timeline.start;
   const baseDuration = timeline.duration;
@@ -177,23 +171,23 @@ export default function TraceTimelineMode({
         if (!pathValue.toLowerCase().includes(String(filters.path).toLowerCase())) return false;
       }
 
-      if (filters.durationMin) {
+      if (hasTraceFilterValue(filters.durationMin)) {
         if (!Number.isFinite(operation.duration)) return false;
         if (Number(operation.duration) < Number(filters.durationMin)) return false;
       }
 
-      if (filters.durationMax) {
+      if (hasTraceFilterValue(filters.durationMax)) {
         if (!Number.isFinite(operation.duration)) return false;
         if (Number(operation.duration) > Number(filters.durationMax)) return false;
       }
 
-      if (filters.tokenMin) {
+      if (hasTraceFilterValue(filters.tokenMin)) {
         const total = getTokenTotal(operation);
         if (total === null) return false;
         if (total < Number(filters.tokenMin)) return false;
       }
 
-      if (filters.tokenMax) {
+      if (hasTraceFilterValue(filters.tokenMax)) {
         const total = getTokenTotal(operation);
         if (total === null) return false;
         if (total > Number(filters.tokenMax)) return false;
@@ -375,38 +369,6 @@ export default function TraceTimelineMode({
     };
   }, [handleMouseMove, stopResizing]);
 
-  useEffect(() => {
-    if (!persistFilters) {
-      setStoredFilters(null);
-      return;
-    }
-    if (!storedFilters) return;
-    if (Object.keys(filters || {}).length) return;
-    try {
-      const parsed = JSON.parse(storedFilters);
-      if (!parsed || typeof parsed !== 'object') return;
-      setFilters(parsed);
-    } catch {
-      // Ignore malformed storage entries.
-    }
-  }, [persistFilters, storedFilters, filters, setStoredFilters]);
-
-  useEffect(() => {
-    if (!persistFilters) return;
-
-    const hasValues = Object.entries(filters || {}).some(([, value]) => {
-      if (Array.isArray(value)) return value.length > 0;
-      return value !== '' && value !== null && value !== undefined;
-    });
-
-    if (!hasValues) {
-      setStoredFilters(null);
-      return;
-    }
-
-    setStoredFilters(JSON.stringify(filters));
-  }, [filters, persistFilters, setStoredFilters]);
-
   const tokenTotals = useMemo(() => {
     let requestSum = 0;
     let responseSum = 0;
@@ -457,13 +419,7 @@ export default function TraceTimelineMode({
   }, [filteredOperations]);
 
   const operationCount = filteredOperations.length;
-  const activeFiltersCount = Object.entries(filters || {}).reduce((count, [key, value]) => {
-    if (Array.isArray(value)) {
-      return value.length > 0 ? count + 1 : count;
-    }
-    return value ? count + 1 : count;
-  }, 0);
-
+  const activeFiltersCount = countTraceFilters(filters);
   const statusOptions = useMemo(() => {
     const values = new Set();
     normalizedOperations.forEach((op) => {
@@ -569,7 +525,7 @@ export default function TraceTimelineMode({
     >
       <Card
         id="trace-timeline"
-        className="w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border p-3 min-[901px]:w-[var(--trace-timeline-width)] min-[901px]:shrink-0 dark:border-dark-inspectr-border"
+        className="trace-overview-panel w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border p-4 min-[901px]:w-[var(--trace-timeline-width)] min-[901px]:shrink-0 dark:border-dark-inspectr-border"
         style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         <TraceTimelineHeader
@@ -580,12 +536,17 @@ export default function TraceTimelineMode({
           traceSources={traceSources}
           onOpenFilters={() => setIsFilterPanelOpen(true)}
           activeFiltersCount={activeFiltersCount}
+          isFiltersOpen={isFilterPanelOpen}
         />
 
         <div className="mt-3 flex min-w-0 flex-col gap-3">
           <TraceMetadata
             traceSummary={traceSummary}
-            traceDurationMs={traceDurationMs}
+            traceDurationMs={
+              normalizedOperations.length
+                ? Math.max(traceDurationMs ?? 0, timeline.duration)
+                : traceDurationMs
+            }
             traceDetailMeta={traceDetailMeta}
             traceListMeta={traceListMeta}
             isTraceDetailLoading={isTraceDetailLoading}
@@ -688,7 +649,8 @@ export default function TraceTimelineMode({
         hostOptions={hostOptions}
         hasMcpOperations={hasMcpOperations}
         persistFilters={persistFilters}
-        onPersistFiltersChange={(nextValue) => setPersistFiltersRaw(nextValue ? 'true' : 'false')}
+        onPersistFiltersChange={setPersistFilters}
+        totalCount={operationCount}
       />
     </div>
   );

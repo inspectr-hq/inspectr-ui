@@ -92,11 +92,12 @@ const makeMockClient = (initialRules, options = {}) => {
     return { status: 'ok' };
   };
 
-  const applyToHistory = async () => {
+  const applyToHistory = async (id, options = {}) => {
     await delay(120);
     return {
+      processed: 100,
       matched_operations: 42,
-      updated_operations: 19,
+      updated_operations: options.dryRun === false ? 19 : 0,
       duration_ms: 2800
     };
   };
@@ -110,7 +111,23 @@ const makeMockClient = (initialRules, options = {}) => {
     replace,
     update,
     delete: remove,
-    applyToHistory
+    applyToHistory,
+    importRules: async () => {
+      await delay(80);
+      return { rule: deepClone(mockRules[0]) };
+    },
+    export: async ({ id } = {}) => {
+      const selected = rulesState.find((rule) => rule.id === id) || rulesState[0];
+      return {
+        blob: new Blob(
+          [
+            `name: ${selected?.name || 'Example rule'}\nevent: ${selected?.event || 'operation.received'}\n`
+          ],
+          { type: 'application/yaml' }
+        ),
+        filename: 'rules.yaml'
+      };
+    }
   };
 
   const operations = {
@@ -198,7 +215,7 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
 
   return (
     <InspectrContext.Provider value={providerValue}>
-      <div className="min-h-screen bg-slate-950 p-6">
+      <div className="min-h-screen bg-background p-4">
         <RulesApp />
       </div>
     </InspectrContext.Provider>

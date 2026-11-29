@@ -23,6 +23,7 @@ const getPlaceholder = (multiValue, valueType) => {
 };
 
 export default function OperatorValueInput({
+  id,
   value,
   valueType = 'string',
   valueRequired = true,
@@ -42,6 +43,7 @@ export default function OperatorValueInput({
   if (valueType === 'boolean') {
     return (
       <select
+        id={id}
         value={getBooleanValue(value)}
         onChange={(event) => onChange?.(event.target.value)}
         className={className || baseInputClassName}
@@ -54,6 +56,7 @@ export default function OperatorValueInput({
 
   return (
     <input
+      id={id}
       type="text"
       value={value ?? ''}
       onChange={(event) => onChange?.(event.target.value)}

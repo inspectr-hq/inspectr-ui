@@ -2,6 +2,7 @@
 import React from 'react';
 
 export default function OperatorSelect({
+  id,
   value,
   options = [],
   onChange,
@@ -18,6 +19,7 @@ export default function OperatorSelect({
 
   return (
     <select
+      id={id}
       value={hasOptions ? selectValue : ''}
       onChange={handleChange}
       disabled={disabled || !hasOptions}

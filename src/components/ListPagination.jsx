@@ -8,7 +8,8 @@ const ListPagination = ({
   onPageChange,
   alwaysShow = true,
   footerControls,
-  compact = false
+  compact = false,
+  ariaLabel = 'Request history pagination'
 }) => {
   const safeNumber = (value) => {
     const parsed = Number(value);
@@ -76,7 +77,7 @@ const ListPagination = ({
 
   return (
     <nav
-      aria-label="Request history pagination"
+      aria-label={ariaLabel}
       className={`relative flex items-center justify-between gap-2 border-t border-border ${compact ? 'h-[52px] shrink-0 px-4' : 'min-h-10 px-2'}`}
     >
       <ul

@@ -22,8 +22,92 @@ try {
   await page.goto(
     `${baseUrl}/iframe.html?id=apps-rules-rulesapp--populated-workspace&viewMode=story`
   );
-  await page.getByRole('button', { name: 'Add rule', exact: true }).click();
-  await expect(page.getByText('Create rule', { exact: true })).toBeVisible();
+  const addRule = page.getByRole('button', { name: 'Add rule', exact: true });
+  await addRule.click();
+  const ruleDialog = page.getByRole('dialog', { name: 'Create rule', exact: true });
+  await expect(ruleDialog).toBeVisible();
+  await ruleDialog.getByRole('button', { name: 'Save Rule', exact: true }).click();
+  await expect(ruleDialog.getByRole('alert')).toContainText('Rule name is required.');
+  await expect(ruleDialog.getByRole('alert')).toBeFocused();
+  await ruleDialog.getByRole('button', { name: 'Close builder dialog' }).press('Escape');
+  await expect(ruleDialog).toHaveCount(0);
+  await expect(addRule).toBeFocused();
+  await page.getByRole('button', { name: /^Escalate high-value card payments/ }).click();
+  await page.getByRole('button', { name: 'Edit rule', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit rule', exact: true });
+  await expect(editor.getByRole('combobox', { name: 'Event trigger', exact: true })).toHaveCount(1);
+  await editor
+    .getByRole('textbox', { name: 'Rule name', exact: true })
+    .fill('Reviewed payment threshold');
+  await editor.getByRole('button', { name: 'Move condition 1 down' }).click();
+  await expect(
+    editor.getByRole('combobox', { name: 'JSON path for condition 1', exact: true })
+  ).toHaveValue('operation.amount');
+  await editor.getByRole('button', { name: 'Update Rule', exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(page.getByText('Reviewed payment threshold', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit rule', exact: true }).click();
+  await expect(editor.getByRole('textbox', { name: 'Rule name', exact: true })).toHaveValue(
+    'Reviewed payment threshold'
+  );
+  await expect(
+    editor.getByRole('combobox', { name: 'JSON path for condition 1', exact: true })
+  ).toHaveValue('operation.amount');
+  await editor.getByRole('textbox', { name: 'Rule name', exact: true }).fill('Discard this draft');
+  await editor.getByRole('button', { name: 'Cancel edit', exact: true }).click();
+  await expect(page.getByText('Discard this draft', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Duplicate rule', exact: true }).click();
+  await expect(ruleDialog.getByRole('textbox', { name: 'Rule name', exact: true })).toHaveValue(
+    'Copy of Reviewed payment threshold'
+  );
+  await expect(
+    ruleDialog.getByRole('checkbox', { name: 'Rule is active', exact: true })
+  ).not.toBeChecked();
+  await ruleDialog.getByRole('button', { name: 'Close builder dialog' }).click();
+  await page.getByRole('button', { name: 'Start from template', exact: true }).click();
+  const templates = page.getByRole('dialog', { name: 'Start from a template', exact: true });
+  await templates.getByRole('searchbox', { name: 'Search templates' }).fill('High value');
+  await templates.getByRole('button', { name: 'Use template', exact: true }).click();
+  await expect(ruleDialog.getByRole('textbox', { name: 'Rule name', exact: true })).toHaveValue(
+    'High value payments'
+  );
+  await ruleDialog.getByRole('button', { name: 'Close builder dialog' }).click();
+  await page.getByRole('button', { name: 'Import rule', exact: true }).click();
+  const importDialog = page.getByRole('dialog', { name: 'Import rules', exact: true });
+  await importDialog
+    .getByRole('textbox', { name: 'Or paste YAML', exact: true })
+    .fill('name: Imported rule\nevent: operation.received');
+  await importDialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(ruleDialog.getByRole('textbox', { name: 'Rule name', exact: true })).toHaveValue(
+    'Escalate high-value card payments'
+  );
+  await ruleDialog.getByRole('button', { name: 'Close builder dialog' }).click();
+  const reviewedRule = page.getByRole('button', { name: /^Reviewed payment threshold/ });
+  if ((await reviewedRule.getAttribute('aria-expanded')) === 'false') await reviewedRule.click();
+  await page.getByRole('button', { name: 'Export rule', exact: true }).click();
+  const exportDialog = page.getByRole('dialog', { name: 'Export rules', exact: true });
+  const yamlDownload = page.waitForEvent('download');
+  await exportDialog.getByRole('button', { name: 'Download rules.yaml', exact: true }).click();
+  expect((await yamlDownload).suggestedFilename()).toBe('rules.yaml');
+  await expect(exportDialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Apply to history', exact: true }).click();
+  const historyDialog = page.getByRole('dialog', { name: /Apply.*to history/ });
+  await historyDialog.getByRole('button', { name: 'Show filters', exact: true }).click();
+  await historyDialog
+    .getByRole('textbox', { name: 'Path contains', exact: true })
+    .fill('/payments');
+  await historyDialog.getByRole('button', { name: 'Preview matches', exact: true }).click();
+  await expect(historyDialog.getByRole('region', { name: 'Preview summary' })).toContainText(
+    'Matched42'
+  );
+  await expect(historyDialog.getByRole('region', { name: 'Preview summary' })).toContainText(
+    'Updated0'
+  );
+  await historyDialog.getByRole('button', { name: 'Apply now', exact: true }).click();
+  await expect(historyDialog.getByRole('region', { name: 'Apply results' })).toContainText(
+    'Updated19'
+  );
+  await historyDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.goto(
     `${baseUrl}/iframe.html?id=apps-tracing-tracingapp--mcp-operations&viewMode=story`
   );
@@ -117,19 +201,27 @@ try {
   await page.getByRole('button', { name: 'JSON', exact: true }).first().click();
   await expect(page.getByRole('button', { name: 'RAW', exact: true }).first()).toBeVisible();
   await page.goto(storyUrl('components-tracing-tracetimelinefilterpanel--http-and-mcp-filters'));
-  await expect(page.getByText('MCP Tool', { exact: true })).toBeVisible();
+  await expect(page.getByText('MCP tool', { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder('e.g. /mcp', { exact: true })).toBeVisible();
   await page.goto(`${baseUrl}/iframe.html?id=apps-tracing-tracingapp--large-trace&viewMode=story`);
   await expect(page.getByText('Trace timeline', { exact: true })).toBeVisible();
   await expect(page.getByText('75 steps', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await page.getByRole('button', { name: 'Filter trace operations', exact: true }).click();
   await page.getByPlaceholder('e.g. /mcp', { exact: true }).fill('/missing-endpoint');
   await expect(page.getByText('0 steps', { exact: true })).toBeVisible();
   await expect(
     page.getByText('No operations recorded for this trace.', { exact: true })
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Reset', exact: true }).first().click();
+  await page.getByRole('switch', { name: 'Keep trace filters on reload' }).click();
+  await page.getByRole('button', { name: 'Reset all filters', exact: true }).click();
   await expect(page.getByText('75 steps', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('dialog').getByText('0 active filters', { exact: true })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('button', { name: 'Filter trace operations', exact: true })
+  ).toBeFocused();
   await page.goto(
     `${baseUrl}/iframe.html?id=apps-workspace-workspace--large-operations-with-trace&viewMode=story`
   );
@@ -277,6 +369,46 @@ try {
     `${baseUrl}/iframe.html?id=apps-settings-authenticationguard--fetch-error&viewMode=story`
   );
   await expect(page.getByText('Authentication service unavailable', { exact: true })).toBeVisible();
+  await page.goto(storyUrl('apps-settings-settingsapp--default'));
+  await expect(page.getByRole('navigation', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'General', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+  await page
+    .getByRole('textbox', { name: 'API endpoint', exact: true })
+    .fill('http://localhost:4567/api///');
+  await page.getByRole('button', { name: 'Save API Endpoint', exact: true }).click();
+  await expect(
+    page.getByRole('region', { name: 'API Endpoint', exact: true }).getByRole('status')
+  ).toContainText('Endpoint saved and reachable.');
+  await expect(page.getByText('7d', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'MCP Server', exact: true }).click();
+  const publicMcpToggle = page.getByRole('switch', {
+    name: 'Toggle public MCP access',
+    exact: true
+  });
+  await publicMcpToggle.click();
+  await expect(publicMcpToggle).toBeChecked();
+  await expect(publicMcpToggle).toBeEnabled();
+  await expect(page.getByText('http://localhost:4005/mcp', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Feature Previews', exact: true }).click();
+  const postmanPreview = page.getByRole('switch', {
+    name: 'Export as Postman Collection',
+    exact: true
+  });
+  const previewWasEnabled = await postmanPreview.isChecked();
+  await postmanPreview.focus();
+  await page.keyboard.press('Space');
+  await expect(postmanPreview).toBeChecked({ checked: !previewWasEnabled });
+  await page.reload();
+  await page.getByRole('button', { name: 'Feature Previews', exact: true }).click();
+  await expect(postmanPreview).toBeChecked({ checked: !previewWasEnabled });
+  await postmanPreview.setChecked(previewWasEnabled);
+  await page.goto(storyUrl('apps-settings-settingsapp--mock-error'));
+  await expect(page.getByRole('alert')).toContainText('Inspectr service unavailable');
+  await expect(page.getByText('Loading mock info…')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
   expect(runtimeErrors).toEqual([]);
   console.log(
     'Connector, import/export, SSE, trace filters, tracing, MCP, Workspace, theme, and settings checks passed'
