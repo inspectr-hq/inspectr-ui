@@ -296,7 +296,8 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
             <div
               className={cn(
                 'bg-background',
-                currentNav.slug !== 'statistics' && 'p-4 bg-gray-50 dark:bg-gray-950'
+                !['statistics', 'usage'].includes(currentNav.slug) &&
+                  'p-4 bg-gray-50 dark:bg-gray-950'
               )}
             >
               <ActiveComponent key={currentNav.slug} route={route} />

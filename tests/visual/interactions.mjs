@@ -435,7 +435,7 @@ try {
   await expect(
     page.getByText('Error loading metrics: client.service.getMetrics is not a function')
   ).toHaveCount(0);
-  await expect(page.getByText('1842', { exact: true })).toBeVisible();
+  await expect(page.getByText('1,842', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Rules', exact: true }).click();
   await expect(page.getByText('Escalate high-value card payments', { exact: true })).toBeVisible();
   await expect(page.getByText('Loading rules…', { exact: true })).toHaveCount(0);

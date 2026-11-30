@@ -15,6 +15,7 @@ import {
   rulesActions,
   ruleOperators
 } from './fixtures/inspectrFixtures.js';
+import { createUsageClient } from './fixtures/usageFixtures.js';
 import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
 import { initialOperations as createPrototypeOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 
@@ -686,6 +687,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
     () => createInsightsClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
     [mode]
   );
+  const usageClient = useMemo(() => createUsageClient(), []);
   const client = useMemo(
     () => ({
       operations: {
@@ -723,6 +725,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
       },
       configure: () => {},
       service: {
+        ...usageClient.service,
         getHealth: async () => ({
           message: 'Healthy',
           version: '1.9.3',
@@ -764,7 +767,10 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
               },
               rules: {
                 definitions: mode === 'empty' ? 0 : rules.length,
-                actions_executed: mode === 'empty' ? 0 : 319
+                actions_executed: mode === 'empty' ? 0 : 319,
+                actions_triggered: mode === 'empty' ? 0 : 482,
+                apply_processed: mode === 'empty' ? 0 : 1240,
+                apply_updated: mode === 'empty' ? 0 : 96
               },
               features: {
                 registrations: mode === 'empty' ? 0 : 54,
@@ -786,7 +792,11 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
           },
           rules: {
             definitions_total: mode === 'empty' ? 0 : rules.length,
-            actions_executed: mode === 'empty' ? 0 : 319
+            actions_executed: mode === 'empty' ? 0 : 319,
+            actions_by_type:
+              mode === 'empty'
+                ? {}
+                : { 'Webhook.Notify': 212, 'Operation.Tag': 180, 'Operation.Close': 90 }
           },
           meta: { installed_at: '2025-09-01T18:02:51Z' }
         }),
@@ -838,7 +848,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         })
       }
     }),
-    [dashboardClient, insightsClient, mode]
+    [dashboardClient, insightsClient, mode, usageClient]
   );
 
   useEffect(() => {
@@ -981,3 +991,5 @@ export const ReferenceRequestHistory = () => <WorkspaceScenario mode="reference"
 export const AllMethodsAndStatuses = () => <WorkspaceScenario mode="methods" />;
 export const McpExamples = () => <WorkspaceScenario mode="mcp" />;
 export const LargeOperationsWithTrace = () => <WorkspaceScenario mode="large" />;
+
+export const Usage = () => <WorkspaceScenario mode="populated" initialModule="usage" />;
