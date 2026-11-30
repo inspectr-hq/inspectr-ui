@@ -1,5 +1,5 @@
 // src/components/DashBoardApp.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Select,
   SelectItem,
@@ -10,24 +10,22 @@ import {
 } from './ui/select';
 import { Button } from './ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/tabs';
-import { Card } from './ui/card';
+import ConfigurationDialog from './ui/configuration-dialog';
+import { RiRestartLine, RiDeleteBinLine } from '@remixicon/react';
+import StatisticsContent from './dashboards/StatisticsContent.jsx';
+import { StatisticsSection } from './dashboards/StatisticsPanel.jsx';
+import StatisticsTagSelect from './dashboards/StatisticsTagSelect.jsx';
+import InsightsRangeControls from './insights/InsightsRangeControls.jsx';
+import { localDateTimeFields } from './insights/insightsUtils.js';
+import '../styles/statistics.css';
 import { useInspectr } from '../context/InspectrContext';
 
-import DashBoardKpi from './dashboards/DashBoardKpi.jsx';
-import DashBoardBarChart from './dashboards/DashBoardBarChart.jsx';
 import DashBoardLineChart from './dashboards/DashBoardLineChart.jsx';
-import DashBoardBarList from './dashboards/DashBoardBarList.jsx';
-import DashBoardDonutChart from './dashboards/DashBoardDonutChart.jsx';
-import DialogConfirmClearAll from './DialogConfirmClearAll.jsx';
-import DashBoardPercentileChart from './dashboards/DashBoardPercentileChart.jsx';
-import TagFilterDropdown from './TagFilterDropdown.jsx';
 import TagPill from './TagPill.jsx';
-import DateRangeButtons from './DateRangeButtons.jsx';
 import { getStartOfDay, getEndOfDay, findPresetByLabel } from '../utils/timeRange.js';
 import useFeaturePreview from '../hooks/useFeaturePreview.jsx';
 import DashBoardMcpSummary from './dashboards/DashBoardMcpSummary.jsx';
 import DashBoardMcpBarList from './dashboards/DashBoardMcpBarList.jsx';
-import NoDataPlaceholder from './NoDataPlaceholder.jsx';
 
 // Helper: Format date for range display
 function formatDateForDisplay(dateString) {
@@ -98,163 +96,10 @@ const formatNumber = (value) => {
 };
 
 function DatasetLabel({ tag }) {
-  if (!tag) {
-    return (
-      <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-        All operations
-      </span>
-    );
-  }
-
-  return <TagPill tag={tag} />;
-}
-
-function renderStatisticsContent(
-  statsData,
-  intervalData,
-  { includeTopMargin = true, layout = 'overview' } = {}
-) {
-  const isCompareLayout = layout === 'compare';
-  const singleColumnGrid = 'mt-6 grid grid-cols-1 gap-4';
-
-  return (
-    <>
-      <div className={includeTopMargin ? 'mt-6' : ''}>
-        <DashBoardKpi overall={statsData?.overall} />
-      </div>
-      <div
-        className={
-          isCompareLayout
-            ? singleColumnGrid
-            : 'mt-6 grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-2'
-        }
-      >
-        <DashBoardBarChart title="Traffic Volume" data={intervalData} />
-        <DashBoardLineChart
-          title="Average Response Times"
-          data={intervalData}
-          metricKey={['min_response_time', 'average_response_time', 'max_response_time']}
-          metricUnit="ms"
-          highlightValue={statsData?.overall?.average_response_time}
-          highlightLabel="Average Response Time"
-        />
-      </div>
-      <div className="mt-6 grid grid-cols-1">
-        <DashBoardPercentileChart
-          title="HTTP Request duration: p50, p90, p95, p99"
-          data={intervalData}
-        />
-      </div>
-      {isCompareLayout ? (
-        <>
-          <div className={singleColumnGrid}>
-            <DashBoardLineChart
-              title="Success / Error Rate"
-              data={intervalData}
-              metricKey={['success', 'errors']}
-              metricUnit=""
-              highlightValue={statsData?.overall?.average_errors}
-              highlightLabel="Average Errors"
-            />
-            <DashBoardBarList
-              title="Top Endpoints"
-              data={statsData?.top_endpoints?.all}
-              toggleable={false}
-            />
-          </div>
-          <div className={singleColumnGrid}>
-            <DashBoardDonutChart
-              title="Method Ratio"
-              description="Distribution of HTTP methods"
-              data={statsData?.totals?.method}
-            />
-            <DashBoardDonutChart
-              title="Protocol Ratio"
-              description="Distribution of protocols"
-              data={statsData?.totals?.protocol}
-            />
-            <DashBoardDonutChart
-              title="Status Ratio"
-              description="Distribution of HTTP status codes"
-              data={statsData?.totals?.status}
-            />
-            <DashBoardBarList
-              title="Top Failed Endpoints"
-              data={statsData?.top_endpoints?.error}
-              toggleable={false}
-            />
-          </div>
-          <div className={singleColumnGrid}>
-            <DashBoardBarList
-              title="Top Fastest Endpoints (P95)"
-              data={statsData?.top_endpoints?.fastest}
-              toggleable={false}
-            />
-            <DashBoardBarList
-              title="Top Slowest Endpoints (P95)"
-              data={statsData?.top_endpoints?.slowest}
-              toggleable={false}
-            />
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="mt-6 grid grid-cols-3 gap-4 items-stretch">
-            <div className="col-span-2">
-              <DashBoardLineChart
-                title="Success / Error Rate"
-                data={intervalData}
-                metricKey={['success', 'errors']}
-                metricUnit=""
-                highlightValue={statsData?.overall?.average_errors}
-                highlightLabel="Average Errors"
-              />
-            </div>
-            <div className="col-span-1">
-              <DashBoardBarList
-                title="Top Endpoints"
-                data={statsData?.top_endpoints?.all}
-                toggleable={false}
-              />
-            </div>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <DashBoardDonutChart
-              title="Method Ratio"
-              description="Distribution of HTTP methods"
-              data={statsData?.totals?.method}
-            />
-            <DashBoardDonutChart
-              title="Protocol Ratio"
-              description="Distribution of protocols"
-              data={statsData?.totals?.protocol}
-            />
-            <DashBoardDonutChart
-              title="Status Ratio"
-              description="Distribution of HTTP status codes"
-              data={statsData?.totals?.status}
-            />
-            <DashBoardBarList
-              title="Top Failed Endpoints"
-              data={statsData?.top_endpoints?.error}
-              toggleable={false}
-            />
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-2">
-            <DashBoardBarList
-              title="Top Fastest Endpoints (P95)"
-              data={statsData?.top_endpoints?.fastest}
-              toggleable={false}
-            />
-            <DashBoardBarList
-              title="Top Slowest Endpoints (P95)"
-              data={statsData?.top_endpoints?.slowest}
-              toggleable={false}
-            />
-          </div>
-        </>
-      )}
-    </>
+  return tag ? (
+    <TagPill tag={tag} compact />
+  ) : (
+    <span className="statistics-caption">All operations</span>
   );
 }
 
@@ -264,10 +109,14 @@ function buildMcpGroup(group, limit = 10) {
   return Object.entries(group)
     .map(([name, stats]) => {
       const count = Number(stats?.count ?? 0);
-      const requestTokens = Number(stats?.request_tokens ?? 0);
-      const responseTokens = Number(stats?.response_tokens ?? 0);
+      const requestTokens = stats?.request_tokens == null ? null : Number(stats.request_tokens);
+      const responseTokens = stats?.response_tokens == null ? null : Number(stats.response_tokens);
       const totalTokens =
-        stats?.total_tokens != null ? Number(stats.total_tokens) : requestTokens + responseTokens;
+        stats?.total_tokens != null
+          ? Number(stats.total_tokens)
+          : requestTokens != null && responseTokens != null
+            ? requestTokens + responseTokens
+            : null;
 
       return {
         name,
@@ -313,63 +162,50 @@ function buildMcpSeriesData(buckets, limit = 5) {
   return { data, keys, topLabel };
 }
 
-function McpTrendCard({ title, data, keys, highlightLabel, highlightValue }) {
-  if (!Array.isArray(data) || data.length === 0 || !Array.isArray(keys) || keys.length === 0) {
-    return (
-      <Card className="mt-4 rounded-inspectr-small p-2">
-        <h3 className="font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-          {title}
-        </h3>
-        <div className="p-6">
-          <NoDataPlaceholder className="min-h-[180px]" />
-        </div>
-      </Card>
-    );
-  }
+function McpTrendCard(props) {
+  return <DashBoardLineChart {...props} metricKey={props.keys || []} />;
+}
 
+function LoadingStatistics() {
   return (
-    <DashBoardLineChart
-      title={title}
-      data={data}
-      metricKey={keys}
-      metricUnit=""
-      highlightLabel={highlightLabel}
-      highlightValue={highlightValue}
-    />
+    <div className="statistics-loading" role="status">
+      <p className="statistics-state">Loading statistics…</p>
+    </div>
   );
 }
 
-function ComparisonColumn({ label, tag, stats, intervalData, loading }) {
-  const hasData = Boolean(stats);
-
+function StatisticsError({ message, onRetry, label = 'Retry statistics' }) {
   return (
-    <div className="rounded-inspectr-small border border-inspectr-border bg-inspectr-background p-4 shadow-xs dark:border-dark-inspectr-border dark:bg-gray-950">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-            {label}
-          </p>
-          <div className="mt-1">
-            <DatasetLabel tag={tag} />
-          </div>
+    <div className="statistics-error">
+      <p role="alert">{message}</p>
+      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+        {label}
+      </Button>
+    </div>
+  );
+}
+
+function ComparisonColumn({ label, tag, stats, intervalData, loading, error }) {
+  return (
+    <section className="statistics-comparison" aria-label={label}>
+      <header>
+        <h2>{label}</h2>
+        <DatasetLabel tag={tag} />
+      </header>
+      {loading && <LoadingStatistics />}
+      {stats && (
+        <div hidden={loading}>
+          <StatisticsContent stats={stats} intervalData={intervalData} />
         </div>
-        {loading ? (
-          <span className="text-xs text-gray-500 dark:text-gray-400">Loading…</span>
-        ) : null}
-      </div>
-      {hasData ? (
-        <div className="mt-4">
-          {renderStatisticsContent(stats, intervalData, {
-            includeTopMargin: false,
-            layout: 'compare'
-          })}
-        </div>
-      ) : (
-        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-          {loading ? 'Loading statistics…' : 'No data available for this selection.'}
+      )}
+      {!loading && !stats && (
+        <p className="statistics-state">
+          {error
+            ? 'Dataset unavailable. Retry the comparison above.'
+            : 'No data available for this selection.'}
         </p>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -386,6 +222,7 @@ export default function DashBoardApp({ route }) {
   const [group, setGroup] = useState('hour');
   const [availableTags, setAvailableTags] = useState([]);
   const [tagsLoading, setTagsLoading] = useState(false);
+  const [tagsLoaded, setTagsLoaded] = useState(false);
   const [tagsError, setTagsError] = useState('');
   const [selectedTag, setSelectedTag] = useState(null);
   const [viewMode, setViewMode] = useState('overview');
@@ -416,17 +253,32 @@ export default function DashBoardApp({ route }) {
 
   // Custom date range
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
-  const [customStartDate, setCustomStartDate] = useState(
-    new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-  );
+  const [customStartDate, setCustomStartDate] = useState(localDateTimeFields(today).date);
   const [customStartTime, setCustomStartTime] = useState('00:00');
-  const [customEndDate, setCustomEndDate] = useState(today.toISOString().split('T')[0]);
+  const [customEndDate, setCustomEndDate] = useState(localDateTimeFields(today).date);
   const [customEndTime, setCustomEndTime] = useState('23:59');
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState('');
+  const [rangeError, setRangeError] = useState('');
+  const clearErrorRef = useRef(null);
+  const primaryRequest = useRef(0);
+  const compareRequest = useRef(0);
+  useEffect(
+    () => () => {
+      primaryRequest.current += 1;
+      compareRequest.current += 1;
+    },
+    []
+  );
+  useEffect(() => {
+    if (clearError) clearErrorRef.current?.focus();
+  }, [clearError]);
 
   useEffect(() => {
     const params = route?.params || {};
+    if (params.view === 'compare' || params.view === 'overview') setViewMode(params.view);
     const nextGroupRaw = params.interval || params.group || '';
     const groupLookup = {
       hourly: 'hour',
@@ -444,14 +296,18 @@ export default function DashBoardApp({ route }) {
     if (fromParam && toParam) {
       const fromDate = new Date(fromParam);
       const toDate = new Date(toParam);
-      if (!Number.isNaN(fromDate.getTime()) && !Number.isNaN(toDate.getTime())) {
+      if (
+        !Number.isNaN(fromDate.getTime()) &&
+        !Number.isNaN(toDate.getTime()) &&
+        fromDate < toDate
+      ) {
         setStart(fromDate.toISOString());
         setEnd(toDate.toISOString());
         setSelectedRange('Custom');
-        setCustomStartDate(fromDate.toISOString().split('T')[0]);
-        setCustomEndDate(toDate.toISOString().split('T')[0]);
-        setCustomStartTime(fromDate.toISOString().slice(11, 16));
-        setCustomEndTime(toDate.toISOString().slice(11, 16));
+        setCustomStartDate(localDateTimeFields(fromDate).date);
+        setCustomEndDate(localDateTimeFields(toDate).date);
+        setCustomStartTime(localDateTimeFields(fromDate).time);
+        setCustomEndTime(localDateTimeFields(toDate).time);
         setShowCustomDatePicker(false);
         return;
       }
@@ -541,6 +397,7 @@ export default function DashBoardApp({ route }) {
         success,
         errors,
         '2xx': twoXX,
+        '3xx': threeXX,
         '4xx': fourXX,
         '5xx': fiveXX,
         average_response_time: it.avg_ms ?? it.average_response_time,
@@ -585,6 +442,7 @@ export default function DashBoardApp({ route }) {
 
   const loadPrimaryStats = async () => {
     if (!client?.stats?.getOverview) return;
+    const request = ++primaryRequest.current;
     const canLoadMcpOps = Boolean(client?.stats?.getMcpOperations);
     const canLoadMcpBuckets = Boolean(client?.stats?.getMcpBuckets);
     const shouldLoadMcp = canLoadMcpOps || canLoadMcpBuckets;
@@ -644,6 +502,7 @@ export default function DashBoardApp({ route }) {
 
         (async () => {
           const settled = await Promise.allSettled(mcpRequests.map((req) => req.promise));
+          if (request !== primaryRequest.current) return;
           const grouped = { tool: null, prompt: null, resource: null };
           let hasGrouped = false;
 
@@ -681,12 +540,13 @@ export default function DashBoardApp({ route }) {
       }
 
       const statsResult = await statsPromise;
-      setStats(statsResult);
+      if (request === primaryRequest.current) setStats(statsResult);
     } catch (err) {
       console.error(err);
-      setPrimaryError(err?.message || 'Failed to load statistics');
+      if (request === primaryRequest.current)
+        setPrimaryError(err?.message || 'Failed to load statistics');
     } finally {
-      setPrimaryLoading(false);
+      if (request === primaryRequest.current) setPrimaryLoading(false);
     }
   };
 
@@ -694,15 +554,16 @@ export default function DashBoardApp({ route }) {
     if (!client?.stats?.getOverview) return;
     if (compareRightTag === undefined) return;
 
+    const request = ++compareRequest.current;
     setCompareLoading(true);
     setCompareError(null);
     try {
       const leftPromise = fetchStatsForTag(compareLeftTag).then((left) => {
-        setCompareLeftStats(left);
+        if (request === compareRequest.current) setCompareLeftStats(left);
         return left;
       });
       const rightPromise = fetchStatsForTag(compareRightTag).then((right) => {
-        setCompareRightStats(right);
+        if (request === compareRequest.current) setCompareRightStats(right);
         return right;
       });
 
@@ -713,12 +574,16 @@ export default function DashBoardApp({ route }) {
           : rightResult.status === 'rejected'
             ? rightResult.reason
             : null;
-      if (firstError) {
+      if (request === compareRequest.current) {
+        if (leftResult.status === 'rejected') setCompareLeftStats(null);
+        if (rightResult.status === 'rejected') setCompareRightStats(null);
+      }
+      if (firstError && request === compareRequest.current) {
         console.error(firstError);
         setCompareError(firstError?.message || 'Failed to load comparison data');
       }
     } finally {
-      setCompareLoading(false);
+      if (request === compareRequest.current) setCompareLoading(false);
     }
   };
 
@@ -731,15 +596,18 @@ export default function DashBoardApp({ route }) {
 
   // Clear all operation stats.
   const clearStats = async () => {
+    if (clearing || !client?.stats?.deleteOperations) return;
+    setClearing(true);
+    setClearError('');
     try {
-      // Clear operations from Inspectr
       await client.stats.deleteOperations();
       await loadPrimaryStats();
-      if (viewMode === 'compare') {
-        await loadCompareStats();
-      }
+      if (viewMode === 'compare') await loadCompareStats();
+      setIsDialogOpen(false);
     } catch (err) {
-      console.error('Error clearing all operation stats:', err);
+      setClearError(err?.message || 'Unable to clear statistics. Try again.');
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -759,6 +627,7 @@ export default function DashBoardApp({ route }) {
     (async () => {
       try {
         setTagsLoading(true);
+        setTagsLoaded(false);
         setTagsError('');
         const response = await client.operations.listTags();
         if (cancelled) return;
@@ -773,6 +642,7 @@ export default function DashBoardApp({ route }) {
       } finally {
         if (!cancelled) {
           setTagsLoading(false);
+          setTagsLoaded(true);
         }
       }
     })();
@@ -805,14 +675,14 @@ export default function DashBoardApp({ route }) {
   }, [availableTags, compareLeftTag, compareRightTag]);
 
   useEffect(() => {
-    if (compareRightTag !== undefined) return;
+    if (compareRightTag !== undefined || !tagsLoaded) return;
     if (availableTags.length === 0) {
       setCompareRightTag(null);
       return;
     }
     const fallback = availableTags.find((tag) => tag !== compareLeftTag) ?? availableTags[0];
     setCompareRightTag(fallback ?? null);
-  }, [availableTags, compareLeftTag, compareRightTag]);
+  }, [availableTags, compareLeftTag, compareRightTag, tagsLoaded]);
 
   // Format dates in by_interval data for chart display
   const formattedIntervalData = useMemo(
@@ -824,13 +694,15 @@ export default function DashBoardApp({ route }) {
     const rows = Array.isArray(mcpBuckets?.data) ? mcpBuckets.data : [];
     return rows.map((item) => ({
       date: formatDateForChart(item.timestamp),
-      mcp_count: item.count ?? 0,
-      mcp_request_tokens: item.request_tokens ?? 0,
-      mcp_response_tokens: item.response_tokens ?? 0,
+      mcp_count: item.count ?? null,
+      mcp_request_tokens: item.request_tokens ?? null,
+      mcp_response_tokens: item.response_tokens ?? null,
       mcp_total_tokens:
         item.total_tokens != null
           ? item.total_tokens
-          : (item.request_tokens ?? 0) + (item.response_tokens ?? 0)
+          : item.request_tokens != null && item.response_tokens != null
+            ? item.request_tokens + item.response_tokens
+            : null
     }));
   }, [mcpBuckets]);
   const mcpToolTrend = useMemo(
@@ -890,299 +762,326 @@ export default function DashBoardApp({ route }) {
 
   // Toggle custom date picker visibility
   const handleCustomDateClick = () => {
-    setShowCustomDatePicker(!showCustomDatePicker);
-    if (!showCustomDatePicker) {
-      setSelectedRange('Custom');
-    }
+    const from = localDateTimeFields(start);
+    const to = localDateTimeFields(end);
+    setCustomStartDate(from.date);
+    setCustomStartTime(from.time);
+    setCustomEndDate(to.date);
+    setCustomEndTime(to.time);
+    setRangeError('');
+    setShowCustomDatePicker(true);
   };
-
-  // Apply custom date range
   const handleApplyCustomDate = () => {
-    // Create Date objects from local time inputs (without Z suffix)
-    const customStartLocal = new Date(`${customStartDate}T${customStartTime}:00`);
-    const customEndLocal = new Date(`${customEndDate}T${customEndTime}:00`);
-
-    // Convert to UTC ISO strings
-    setStart(customStartLocal.toISOString());
-    setEnd(customEndLocal.toISOString());
+    const from = new Date(`${customStartDate}T${customStartTime}:00`);
+    const to = new Date(`${customEndDate}T${customEndTime}:00`);
+    if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime())) {
+      setRangeError('Enter a valid start and end date.');
+      return;
+    }
+    if (from >= to) {
+      setRangeError('Start must be before end.');
+      return;
+    }
+    setStart(from.toISOString());
+    setEnd(to.toISOString());
     setSelectedRange('Custom');
     setShowCustomDatePicker(false);
+    setRangeError('');
   };
+  const changeRange = (key, value) => {
+    ({
+      startDate: setCustomStartDate,
+      startTime: setCustomStartTime,
+      endDate: setCustomEndDate,
+      endTime: setCustomEndTime
+    })[key](value);
+    setRangeError('');
+  };
+  const available = Boolean(client?.stats?.getOverview);
+  const mcpAvailable = Boolean(client?.stats?.getMcpOperations || client?.stats?.getMcpBuckets);
 
   return (
-    <>
-      <header>
-        <div className="sm:flex sm:items-center sm:justify-between">
-          <h3 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-            Inspectr Statistics
-          </h3>
-          <div className="mt-2 text-sm text-gray-600 dark:text-gray-400 sm:mt-0">
-            <span className="font-medium">Range:</span> {formatDateForDisplay(start)} -{' '}
-            {formatDateForDisplay(end)}
-          </div>
+    <section className="statistics-shell" aria-label="Statistics">
+      <div className="statistics-page-header">
+        <div>
+          <h1>Statistics</h1>
+          <p>Traffic, latency and outcomes across captured operations.</p>
         </div>
-      </header>
-
-      <Tabs value={String(tabIndex)} onValueChange={(value) => handleTabChange(Number(value))}>
-        <div className="relative mt-4">
-          <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <TabsList className="w-auto">
-                <TabsTrigger value="0">Overview</TabsTrigger>
-                <TabsTrigger value="1">Compare</TabsTrigger>
-              </TabsList>
-              {viewMode === 'overview' ? (
-                <TagFilterDropdown
-                  tags={availableTags}
-                  selectedTag={selectedTag}
-                  onSelect={setSelectedTag}
-                  disabled={currentLoading}
-                  loading={tagsLoading}
-                  error={tagsError}
-                />
-              ) : (
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="flex flex-row gap-1 items-center">
-                    {/*<span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">*/}
-                    {/*  Compare*/}
-                    {/*</span>*/}
-                    <TagFilterDropdown
-                      tags={availableTags}
-                      selectedTag={compareLeftTag}
-                      onSelect={setCompareLeftTag}
-                      disabled={currentLoading}
-                      loading={tagsLoading}
-                      error={tagsError}
-                    />
-                    {/*</div>*/}
-                    {/*<div className="flex flex-col gap-1">*/}
-                    {/*<span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">*/}
-                    {/*  Right*/}
-                    {/*</span>*/}
-                    <TagFilterDropdown
-                      tags={availableTags}
-                      selectedTag={normalizedRightTag}
-                      onSelect={setCompareRightTag}
-                      disabled={currentLoading}
-                      loading={tagsLoading}
-                      error={tagsError}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <DateRangeButtons
-                selectedRange={selectedRange}
-                onSelect={handleDateRangeSelect}
-                onCustomClick={handleCustomDateClick}
-              />
-              <div className="min-w-[10rem] text-sm w-full sm:w-fit [&>button]:rounded-inspectr-small">
-                <Select value={group} onValueChange={(value) => setGroup(value)}>
-                  <SelectTrigger aria-label="Statistics interval">
-                    <SelectValue placeholder="Select..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="hour">Hourly</SelectItem>
-                      <SelectItem value="day">Daily</SelectItem>
-                      <SelectItem value="week">Weekly</SelectItem>
-                      <SelectItem value="month">Monthly</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button onClick={handleRefresh} disabled={currentLoading}>
-                {currentLoading ? 'Loading' : 'Refresh'}
-              </Button>
-              <button
-                type="button"
-                className="rounded-sm bg-red-500 px-2 py-2 text-xs text-white"
-                onClick={() => setIsDialogOpen(true)}
-              >
-                <span className="sr-only">Clear all operation stats</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="h-4 w-4"
-                  aria-hidden
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-                  />
-                </svg>
-              </button>
-            </div>
+        <p className="statistics-range-label">
+          {formatDateForDisplay(start)} · {formatDateForDisplay(end)}
+        </p>
+      </div>
+      <div className="statistics-toolbar">
+        <div className="statistics-filters">
+          <InsightsRangeControls
+            selectedRange={selectedRange}
+            onSelect={handleDateRangeSelect}
+            onCustomClick={handleCustomDateClick}
+            open={showCustomDatePicker}
+            onClose={() => setShowCustomDatePicker(false)}
+            onApply={handleApplyCustomDate}
+            values={{
+              startDate: customStartDate,
+              startTime: customStartTime,
+              endDate: customEndDate,
+              endTime: customEndTime
+            }}
+            onChange={changeRange}
+            error={rangeError}
+          />
+        </div>
+        <div className="statistics-actions">
+          <div className="statistics-interval">
+            <Select value={group} onValueChange={setGroup}>
+              <SelectTrigger aria-label="Statistics interval">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="hour">Hourly</SelectItem>
+                  <SelectItem value="day">Daily</SelectItem>
+                  <SelectItem value="week">Weekly</SelectItem>
+                  <SelectItem value="month">Monthly</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
-          {tagsError && !tagsLoading ? (
-            <p className="mt-2 text-xs text-red-600 dark:text-red-400">
-              Tag filter unavailable: {tagsError}
-            </p>
-          ) : null}
-
-          {showCustomDatePicker && (
-            <div className="absolute top-full right-0 z-10 mt-2 flex flex-wrap items-center gap-2 rounded-sm bg-gray-50 p-3 shadow-sm dark:bg-gray-800">
-              <div className="flex flex-col">
-                <label className="text-xs text-gray-500 dark:text-gray-400">Start Date</label>
-                <input
-                  type="date"
-                  value={customStartDate}
-                  onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
-                />
-              </div>
-              <div className="flex flex-col">
-                <label className="text-xs text-gray-500 dark:text-gray-400">Start Time</label>
-                <input
-                  type="time"
-                  value={customStartTime}
-                  onChange={(e) => setCustomStartTime(e.target.value)}
-                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
-                />
-              </div>
-              <div className="flex flex-col">
-                <label className="text-xs text-gray-500 dark:text-gray-400">End Date</label>
-                <input
-                  type="date"
-                  value={customEndDate}
-                  onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
-                />
-              </div>
-              <div className="flex flex-col">
-                <label className="text-xs text-gray-500 dark:text-gray-400">End Time</label>
-                <input
-                  type="time"
-                  value={customEndTime}
-                  onChange={(e) => setCustomEndTime(e.target.value)}
-                  className="rounded-sm border px-2 py-1 focus:outline-hidden focus:ring-2 focus:ring-inspectr-brand dark:border-gray-600 dark:bg-gray-700"
-                />
-              </div>
-              <div className="flex items-end">
-                <Button onClick={handleApplyCustomDate} className="ml-2">
-                  Apply
-                </Button>
-              </div>
-            </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={currentLoading || !available}
+          >
+            <RiRestartLine data-icon="inline-start" />
+            {currentLoading ? 'Updating…' : 'Refresh'}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Clear all operation stats"
+            onClick={() => {
+              setClearError('');
+              setIsDialogOpen(true);
+            }}
+            disabled={currentLoading || clearing || !client?.stats?.deleteOperations}
+          >
+            <RiDeleteBinLine />
+          </Button>
+        </div>
+      </div>
+      <Tabs
+        className="statistics-tabs"
+        value={String(tabIndex)}
+        onValueChange={(value) => handleTabChange(Number(value))}
+      >
+        <div className="statistics-toolbar">
+          <TabsList>
+            <TabsTrigger value="0">Overview</TabsTrigger>
+            <TabsTrigger value="1">Compare</TabsTrigger>
+          </TabsList>
+          {viewMode === 'overview' && (
+            <StatisticsTagSelect
+              label="Filter statistics by tag"
+              tags={availableTags}
+              value={selectedTag}
+              onChange={setSelectedTag}
+              loading={tagsLoading}
+            />
           )}
         </div>
-
-        <div className="w-full">
-          <TabsContent value="0">
-            {primaryError ? (
-              <p className="mt-4 text-red-600 dark:text-red-400">Error: {primaryError}</p>
-            ) : null}
-            <main className="mt-6">{renderStatisticsContent(stats, formattedIntervalData)}</main>
-            {mcpLoading || mcpError || hasMcpUsage ? (
-              <section className="mt-10">
-                <div className="flex items-center justify-between gap-3">
-                  <h4 className="text-inspectr-title font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-                    MCP Usage
-                  </h4>
-                  {mcpLoading ? (
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                      Loading MCP stats…
-                    </span>
-                  ) : null}
+        {tagsError && (
+          <p role="alert" className="statistics-caption">
+            Tag filter unavailable: {tagsError}
+          </p>
+        )}
+        {viewMode === 'compare' && (
+          <div className="statistics-comparison-controls">
+            <StatisticsTagSelect
+              label="Dataset A"
+              visibleLabel
+              tags={availableTags}
+              value={compareLeftTag}
+              onChange={setCompareLeftTag}
+              loading={tagsLoading}
+            />
+            <StatisticsTagSelect
+              label="Dataset B"
+              visibleLabel
+              tags={availableTags}
+              value={normalizedRightTag}
+              onChange={setCompareRightTag}
+              loading={tagsLoading}
+            />
+          </div>
+        )}
+        <TabsContent value="0">
+          {!available ? (
+            <p className="statistics-state">Statistics are unavailable for this connection.</p>
+          ) : primaryError ? (
+            <StatisticsError message={primaryError} onRetry={loadPrimaryStats} />
+          ) : (
+            <>
+              {(primaryLoading || !stats) && <LoadingStatistics />}
+              {stats && (
+                <div hidden={primaryLoading}>
+                  {stats.overall?.total_requests === 0 && (
+                    <p className="statistics-caption" role="status">
+                      No operations in this range. Try a different date range or tag.
+                    </p>
+                  )}
+                  <StatisticsContent stats={stats} intervalData={formattedIntervalData} />
                 </div>
-                {mcpError ? (
-                  <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-                    MCP stats error: {mcpError}
-                  </p>
-                ) : null}
-                {!mcpLoading && !mcpError && hasMcpUsage ? (
-                  <>
-                    <div className="mt-4">
-                      <DashBoardMcpSummary total={mcpData.total} />
-                    </div>
-                    <div className="mt-6">
-                      <McpTrendCard
-                        title="MCP Usage Trend"
-                        data={mcpTrendData}
-                        keys={['mcp_count', 'mcp_total_tokens']}
-                        highlightValue={formatNumber(mcpData?.total?.count)}
-                        highlightLabel="Total MCP Requests"
-                      />
-                    </div>
-                    <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
-                      <McpTrendCard
-                        title="Tools Usage Over Time"
-                        data={mcpToolTrend.data}
-                        keys={mcpToolTrend.keys}
-                        highlightLabel="Top Tool"
-                        highlightValue={mcpToolTrend.topLabel}
-                      />
-                      <McpTrendCard
-                        title="Prompts Usage Over Time"
-                        data={mcpPromptTrend.data}
-                        keys={mcpPromptTrend.keys}
-                        highlightLabel="Top Prompt"
-                        highlightValue={mcpPromptTrend.topLabel}
-                      />
-                      <McpTrendCard
-                        title="Resources Usage Over Time"
-                        data={mcpResourceTrend.data}
-                        keys={mcpResourceTrend.keys}
-                        highlightLabel="Top Resource"
-                        highlightValue={mcpResourceTrend.topLabel}
-                      />
-                    </div>
-                    <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
-                      <DashBoardMcpBarList title="By Tool" items={mcpGroups.byTool} />
-                      <DashBoardMcpBarList title="By Resource" items={mcpGroups.byResource} />
-                      <DashBoardMcpBarList title="By Prompt" items={mcpGroups.byPrompt} />
-                      <DashBoardMcpBarList title="By Method" items={mcpGroups.byMethod} />
-                      <DashBoardMcpBarList title="By Category" items={mcpGroups.byCategory} />
-                      <DashBoardMcpBarList title="By Session" items={mcpGroups.bySession} />
-                    </div>
-                  </>
-                ) : null}
-              </section>
-            ) : null}
-          </TabsContent>
-          <TabsContent value="1">
-            {compareError ? (
-              <p className="mt-4 text-red-600 dark:text-red-400">
-                Comparison error: {compareError}
-              </p>
-            ) : null}
-            <main className="mt-6">
-              <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              )}
+            </>
+          )}
+          {available && mcpAvailable && (
+            <section className="statistics-section" aria-label="MCP statistics">
+              <header>
+                <h2>MCP usage</h2>
+                <p>MCP requests and tokens across all operations in this time range.</p>
+              </header>
+              {mcpLoading ? (
+                <p className="statistics-state" role="status">
+                  Loading MCP statistics…
+                </p>
+              ) : mcpError ? (
+                <StatisticsError
+                  message={mcpError}
+                  onRetry={loadPrimaryStats}
+                  label="Retry MCP statistics"
+                />
+              ) : hasMcpUsage ? (
+                <div className="statistics-content">
+                  <DashBoardMcpSummary total={mcpData?.total} />
+                  <StatisticsSection
+                    title="MCP traffic and tokens"
+                    description="Requests and tokens use separate scales."
+                  >
+                    <McpTrendCard title="MCP requests" data={mcpTrendData} keys={['mcp_count']} />
+                    <McpTrendCard
+                      title="MCP tokens"
+                      data={mcpTrendData}
+                      keys={['mcp_request_tokens', 'mcp_response_tokens']}
+                    />
+                  </StatisticsSection>
+                  <StatisticsSection title="MCP activity" columns={3}>
+                    <McpTrendCard
+                      title="Tools over time"
+                      data={mcpToolTrend.data}
+                      keys={mcpToolTrend.keys}
+                      highlightLabel="Top tool"
+                      highlightValue={mcpToolTrend.topLabel}
+                    />
+                    <McpTrendCard
+                      title="Resources over time"
+                      data={mcpResourceTrend.data}
+                      keys={mcpResourceTrend.keys}
+                      highlightLabel="Top resource"
+                      highlightValue={mcpResourceTrend.topLabel}
+                    />
+                    <McpTrendCard
+                      title="Prompts over time"
+                      data={mcpPromptTrend.data}
+                      keys={mcpPromptTrend.keys}
+                      highlightLabel="Top prompt"
+                      highlightValue={mcpPromptTrend.topLabel}
+                    />
+                  </StatisticsSection>
+                  <StatisticsSection title="MCP breakdown">
+                    <DashBoardMcpBarList title="By tool" items={mcpGroups.byTool} />
+                    <DashBoardMcpBarList title="By resource" items={mcpGroups.byResource} />
+                    <DashBoardMcpBarList title="By prompt" items={mcpGroups.byPrompt} />
+                    <DashBoardMcpBarList title="By method" items={mcpGroups.byMethod} />
+                    <DashBoardMcpBarList title="By category" items={mcpGroups.byCategory} />
+                    <DashBoardMcpBarList title="By session" items={mcpGroups.bySession} />
+                  </StatisticsSection>
+                </div>
+              ) : (
+                <p className="statistics-state">
+                  {mcpData?.total?.count != null || Array.isArray(mcpBuckets?.data)
+                    ? 'No MCP usage in this range.'
+                    : 'MCP usage metrics unavailable for this range.'}
+                </p>
+              )}
+            </section>
+          )}
+        </TabsContent>
+        <TabsContent value="1">
+          {!available ? (
+            <p className="statistics-state">Statistics are unavailable for this connection.</p>
+          ) : (
+            <>
+              {compareError && (
+                <StatisticsError
+                  message={compareError}
+                  onRetry={loadCompareStats}
+                  label="Retry comparison"
+                />
+              )}
+              <div className="statistics-compare-grid">
                 <ComparisonColumn
-                  label="Input A"
+                  label="Dataset A"
                   tag={compareLeftTag}
                   stats={compareLeftStats}
                   intervalData={compareLeftIntervalData}
                   loading={compareLoading}
+                  error={compareError}
                 />
                 <ComparisonColumn
-                  label="Input B"
+                  label="Dataset B"
                   tag={normalizedRightTag}
                   stats={compareRightStats}
                   intervalData={compareRightIntervalData}
                   loading={compareLoading}
+                  error={compareError}
                 />
               </div>
-            </main>
-          </TabsContent>
-        </div>
+            </>
+          )}
+        </TabsContent>
       </Tabs>
-
-      {/* Clear All Dialog */}
-      <DialogConfirmClearAll
+      <ConfigurationDialog
         open={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-        title={'Clear All Operation Stats?'}
-        message={
-          'Are you sure you want to clear all operation stats? This action cannot be undone.'
+        onClose={() => {
+          if (!clearing) setIsDialogOpen(false);
+        }}
+        title="Clear all operation stats?"
+        description="This removes all stored operation statistics and cannot be undone."
+        size="compact"
+        busy={clearing}
+        dismissible={!clearing}
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDialogOpen(false)}
+              disabled={clearing}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={clearStats}
+              disabled={clearing}
+            >
+              {clearing ? 'Clearing…' : 'Clear statistics'}
+            </Button>
+          </>
         }
-        onConfirm={clearStats}
-      />
-    </>
+      >
+        <p>Clear statistics for all operations, including every tag and date range.</p>
+        {clearError && (
+          <p role="alert" ref={clearErrorRef} tabIndex={-1} className="statistics-clear-error">
+            {clearError}
+          </p>
+        )}
+      </ConfigurationDialog>
+    </section>
   );
 }

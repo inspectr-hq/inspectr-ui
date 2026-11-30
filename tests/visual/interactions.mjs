@@ -69,7 +69,9 @@ try {
   await expect(
     templates.getByRole('navigation', { name: 'Template groups' }).getByRole('button')
   ).toHaveCount(8);
-  await expect(templates.getByRole('article', { name: 'Server errors', exact: true })).toBeVisible();
+  await expect(
+    templates.getByRole('article', { name: 'Server errors', exact: true })
+  ).toBeVisible();
   const serverTemplate = templates.getByRole('article', { name: 'Server errors', exact: true });
   const summary = serverTemplate.getByLabel('Template summary');
   await expect(summary).toContainText('operation.received');
@@ -77,28 +79,37 @@ try {
   const showDetails = serverTemplate.getByRole('button', { name: 'Show details' });
   await expect(showDetails).toHaveAttribute('aria-expanded', 'false');
   await showDetails.click();
-  await expect(templates.getByRole('region', { name: 'Rule details: Server errors' })).toBeVisible();
   await expect(
-    templates.getByRole('article', { name: 'Unauthorized requests', exact: true })
+    templates.getByRole('region', { name: 'Rule details: Server errors' })
+  ).toBeVisible();
+  await expect(
+    templates
+      .getByRole('article', { name: 'Unauthorized requests', exact: true })
       .getByRole('button', { name: 'Show details' })
   ).toHaveAttribute('aria-expanded', 'false');
   await serverTemplate.getByRole('button', { name: 'Hide details' }).click();
 
-  const scrollState = () => templates.evaluate((dialog) => ({
-    groups: dialog.querySelector('.rule-template-groups').scrollTop,
-    list: dialog.querySelector('.rule-template-scroll').scrollTop,
-    body: dialog.querySelector('.configuration-dialog-content').scrollTop,
-    search: dialog.querySelector('input[type="search"]').getBoundingClientRect().top
-  }));
+  const scrollState = () =>
+    templates.evaluate((dialog) => ({
+      groups: dialog.querySelector('.rule-template-groups').scrollTop,
+      list: dialog.querySelector('.rule-template-scroll').scrollTop,
+      body: dialog.querySelector('.configuration-dialog-content').scrollTop,
+      search: dialog.querySelector('input[type="search"]').getBoundingClientRect().top
+    }));
   const waitForScroll = async (axis) => {
     let previous = -1;
     // PageDown scrolls over several frames; compare the final positions of each pane.
-    await expect.poll(async () => {
-      const current = (await scrollState())[axis];
-      const settled = current > 0 && current === previous;
-      previous = current;
-      return settled;
-    }, { intervals: [100, 100, 100] }).toBe(true);
+    await expect
+      .poll(
+        async () => {
+          const current = (await scrollState())[axis];
+          const settled = current > 0 && current === previous;
+          previous = current;
+          return settled;
+        },
+        { intervals: [100, 100, 100] }
+      )
+      .toBe(true);
   };
   const beforeScroll = await scrollState();
   await templates.getByRole('region', { name: 'Template list', exact: true }).press('PageDown');
@@ -416,7 +427,9 @@ try {
   await expect(page.getByText('/v1/checkouts', { exact: true }).first()).toBeVisible();
   expect(insightsHookErrors).toHaveLength(0);
   await page.getByRole('button', { name: 'Statistics', exact: true }).click();
-  await expect(page.getByText('Top Slowest Endpoints (P95)', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Slowest endpoints (P95)', exact: true })
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Usage', exact: true }).click();
   await expect(page.getByText('Usage Overview', { exact: true })).toBeVisible();
   await expect(

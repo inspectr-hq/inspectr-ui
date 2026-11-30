@@ -4,8 +4,8 @@ import { numberFormatter } from './chart-adapters';
 import { badgeTones } from '../../lib/badge-tones';
 
 const BarList = React.forwardRef(
-  ({ data = [], valueFormatter = numberFormatter, className, ...props }, ref) => {
-    const ranked = [...data].sort((a, b) => b.value - a.value);
+  ({ data = [], valueFormatter = numberFormatter, sort = true, className, ...props }, ref) => {
+    const ranked = sort ? [...data].sort((a, b) => b.value - a.value) : data;
     const maximum = Math.max(0, ...ranked.map((item) => item.value));
     return (
       <div ref={ref} className={cn('flex justify-between gap-6', className)} {...props}>

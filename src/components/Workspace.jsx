@@ -25,6 +25,7 @@ import NotificationBadge from './NotificationBadge.jsx';
 import RecordingToggle from './RecordingToggle.jsx';
 import SettingsPanel from './operations/SettingsPanel.jsx';
 import { Button } from './ui/button.jsx';
+import { cn } from '../lib/utils';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -292,7 +293,12 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
           {['insights', 'statistics', 'settings', 'usage', 'rules', 'traces'].includes(
             currentNav.slug
           ) ? (
-            <div className="p-4 bg-gray-50 dark:bg-gray-950">
+            <div
+              className={cn(
+                'bg-background',
+                currentNav.slug !== 'statistics' && 'p-4 bg-gray-50 dark:bg-gray-950'
+              )}
+            >
               <ActiveComponent key={currentNav.slug} route={route} />
             </div>
           ) : (

@@ -7,7 +7,6 @@ import {
   resolveNamespacedStorageKey
 } from '../src/utils/storageAdapter.js';
 import {
-  createDashboardClient,
   createInsightsClient,
   largeWorkspaceOperations,
   httpOperations,
@@ -16,6 +15,7 @@ import {
   rulesActions,
   ruleOperators
 } from './fixtures/inspectrFixtures.js';
+import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
 import { initialOperations as createPrototypeOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 
 const STORY_NAMESPACE = 'storybook/workspace';
@@ -30,8 +30,7 @@ const stringifyFixturePayload = (value) => {
 
 const fixtureByteSize = (value) => new TextEncoder().encode(stringifyFixturePayload(value)).length;
 const fixtureHeaderSize = (headers = []) =>
-  new TextEncoder()
-    .encode(headers.map(({ name, value }) => `${name}: ${value}`).join('\r\n'))
+  new TextEncoder().encode(headers.map(({ name, value }) => `${name}: ${value}`).join('\r\n'))
     .length;
 
 const adaptPrototypeHistoryOperations = () => {
@@ -648,7 +647,7 @@ const workspaceTraceSummary = {
   sources: ['inspectr-directive']
 };
 
-const WorkspaceScenario = ({ mode }) => {
+const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
   const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
   const selectedOperationId =
     mode === 'prototype'
@@ -680,7 +679,7 @@ const WorkspaceScenario = ({ mode }) => {
   const [isReady, setIsReady] = useState(false);
   const storageAdapter = useMemo(() => createNamespacedStorageAdapter(STORY_NAMESPACE), []);
   const dashboardClient = useMemo(
-    () => createDashboardClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
+    () => createStatisticsClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
     [mode]
   );
   const insightsClient = useMemo(
@@ -887,7 +886,7 @@ const WorkspaceScenario = ({ mode }) => {
         window.history.replaceState(
           null,
           '',
-          `${window.location.pathname}${window.location.search}#inspectr`
+          `${window.location.pathname}${window.location.search}#${initialModule}`
         );
       }
 
@@ -898,7 +897,7 @@ const WorkspaceScenario = ({ mode }) => {
 
     return () => {
       active = false;
-      if (selectedOperationId) {
+      if (selectedOperationId || initialModule !== 'inspectr') {
         window.history.replaceState(
           null,
           '',
@@ -918,7 +917,7 @@ const WorkspaceScenario = ({ mode }) => {
         storage.setItem(requestHistoryViewKey, previousRequestHistoryView);
       }
     };
-  }, [eventDB, mode]);
+  }, [eventDB, mode, initialModule]);
 
   if (!isReady) {
     return <div className="min-h-screen bg-gray-50 dark:bg-gray-950" />;
@@ -974,6 +973,7 @@ export default {
 };
 
 export const Default = () => <WorkspaceScenario mode="prototype" />;
+export const Statistics = () => <WorkspaceScenario mode="populated" initialModule="statistics" />;
 export const PrototypeParity = () => <WorkspaceScenario mode="prototype" />;
 export const MixedProtocolHistory = () => <WorkspaceScenario mode="populated" />;
 export const Empty = () => <WorkspaceScenario mode="empty" />;

@@ -282,9 +282,9 @@ async function verifyMode(base, mode) {
     );
     await page.locator('#kpis').getByText('42', { exact: true }).waitFor();
     assert.equal(
-      await page.locator('#kpis [data-slot="card"]').count(),
+      await page.locator('#kpis dt').count(),
       4,
-      `${mode}: all four KPI cards render`
+      `${mode}: all four summary metrics render`
     );
     await page.locator('#consumer-charts .recharts-pie-sector').first().waitFor();
     await page.locator('#consumer-charts .recharts-area-curve').first().waitFor();
@@ -317,7 +317,7 @@ async function verifyMode(base, mode) {
     const dashboardColumns = await page
       .locator('#kpis dl')
       .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-    assert.equal(dashboardColumns, 4, `${mode}: KPI cards form four desktop columns`);
+    assert.equal(dashboardColumns, 4, `${mode}: summary metrics form four desktop columns`);
     await page.getByRole('button', { name: '2', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('#page-value')?.textContent === '2');
     assert.equal(
@@ -358,12 +358,12 @@ async function verifyMode(base, mode) {
     );
 
     const lightCardColor = await page
-      .locator('#kpis [data-slot="card"]')
+      .locator('#kpis .statistics-metrics')
       .first()
       .evaluate((element) => getComputedStyle(element).backgroundColor);
     await page.emulateMedia({ colorScheme: 'dark' });
     const darkCardColor = await page
-      .locator('#kpis [data-slot="card"]')
+      .locator('#kpis .statistics-metrics')
       .first()
       .evaluate((element) => getComputedStyle(element).backgroundColor);
     assert.notEqual(
@@ -400,7 +400,7 @@ async function verifyMode(base, mode) {
       pageWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth
     }));
-    assert.equal(narrowLayout.columns, 1, `${mode}: KPI cards stack in a narrow viewport`);
+    assert.equal(narrowLayout.columns, 1, `${mode}: summary metrics stack in a narrow viewport`);
     report.resize[mode].settledWidth = narrowLayout.pageWidth;
     assert.ok(
       narrowLayout.pageWidth <= narrowLayout.viewportWidth,
