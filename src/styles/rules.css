@@ -599,17 +599,32 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
+.configuration-dialog-content.rule-template-dialog-content {
+  display: flex;
+  flex-direction: column;
+  height: min(640px, calc(100dvh - 160px));
+  overflow: hidden;
+}
 .rule-template-browser {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 20px;
-  min-height: 320px;
+  min-height: 0;
+  flex: 1;
 }
 .rule-template-groups {
   display: flex;
   flex-direction: column;
-  align-self: start;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 4px;
   gap: 6px;
+}
+.rule-template-groups > * {
+  flex-shrink: 0;
 }
 .rule-template-browser h3 {
   font-size: 13px;
@@ -659,9 +674,13 @@
   outline-offset: 2px;
 }
 .rule-template-results {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   min-width: 0;
 }
 .rule-template-results > header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -683,7 +702,19 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: 16px;
+  padding: 12px 4px 4px;
+}
+.rule-template-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scroll-padding-block: 4px;
+}
+.rule-template-scroll:focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: -2px;
 }
 .rule-template-item {
   min-width: 0;
@@ -720,6 +751,40 @@
 }
 .rule-template-item h4,
 .rule-template-item p {
+  overflow-wrap: anywhere;
+}
+.rule-template-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0 12px 12px 16px;
+}
+.rule-template-summary dl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+  font-size: 12px;
+}
+.rule-template-summary dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.rule-template-summary dt {
+  color: var(--ui-muted-foreground);
+  font-weight: 500;
+}
+.rule-template-summary dd {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rule-template-summary code {
+  font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
 .rule-template-preview {
@@ -913,6 +978,9 @@
   .rule-template-browser,
   .rule-history-fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .rule-template-browser {
+    grid-template-rows: minmax(0, 140px) minmax(0, 1fr);
   }
 }
 .rule-history-fields .filter-value-trigger {

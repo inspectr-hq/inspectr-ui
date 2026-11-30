@@ -97,7 +97,14 @@ describe('Rules auxiliary dialog contracts', () => {
       />
     );
     const preview = within(screen.getByRole('article', { name: template.name }));
-    expect(preview.getByText('operation.updated')).toBeVisible();
+    const summary = within(preview.getByLabelText('Template summary'));
+    expect(summary.getByText('operation.updated')).toBeVisible();
+    expect(summary.getByText('2')).toBeVisible();
+    const show = preview.getByRole('button', { name: 'Show details' });
+    expect(show).toHaveAttribute('aria-expanded', 'false');
+    expect(preview.getByText('Send webhook')).not.toBeVisible();
+    await user.click(show);
+    expect(show).toHaveAttribute('aria-expanded', 'true');
     expect(
       preview.getByText((_, element) =>
         element.tagName === 'CODE' && element.textContent === 'operation.retries == 0'
@@ -106,10 +113,37 @@ describe('Rules auxiliary dialog contracts', () => {
     expect(preview.getByText('+1 more condition')).toBeVisible();
     expect(preview.getByText('Apply tags')).toBeVisible();
     expect(preview.getByText('Send webhook')).toBeVisible();
+    await user.click(preview.getByRole('button', { name: 'Hide details' }));
+    expect(preview.getByText('Send webhook')).not.toBeVisible();
     await user.click(preview.getByRole('button', { name: 'Use template' }));
     expect(select).toHaveBeenCalledWith(template);
   });
-  it('does not invent conditions or actions for incomplete and custom templates', () => {
+  it('shows raw event names and action counts without exposing rule details by default', () => {
+    const template = {
+      id: 'completed',
+      name: 'Completed operations',
+      event: 'inspectr.operation.completed',
+      actions: Array.from({ length: 7 }, () => ({ type: 'tag' }))
+    };
+    render(
+      <RuleTemplateDialog
+        open
+        groupedTemplates={[{ id: 'completed', label: 'Completed', items: [template] }]}
+        onClose={vi.fn()}
+        onSelect={vi.fn()}
+      />
+    );
+    const summary = within(screen.getByLabelText('Template summary'));
+    expect(summary.getByText('inspectr.operation.completed')).toBeVisible();
+    expect(summary.getByText('7')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Rule details: Completed operations' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show details' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+  it('expands template details independently and handles incomplete and custom expressions', async () => {
+    const user = userEvent.setup();
     const items = [
       { id: 'empty', name: 'Empty starter' },
       { id: 'custom', name: 'Custom starter', expression: { custom: 'expression' } }
@@ -123,10 +157,18 @@ describe('Rules auxiliary dialog contracts', () => {
       />
     );
     const empty = within(screen.getByRole('article', { name: 'Empty starter' }));
+    const summary = within(empty.getByLabelText('Template summary'));
+    expect(summary.getByText('0')).toBeVisible();
+    await user.click(empty.getByRole('button', { name: 'Show details' }));
     expect(empty.getByText('No event configured')).toBeVisible();
     expect(empty.getByText('No conditions configured')).toBeVisible();
     expect(empty.getByText('No actions configured')).toBeVisible();
     const custom = within(screen.getByRole('article', { name: 'Custom starter' }));
+    expect(custom.getByText('Custom expression')).not.toBeVisible();
+    await user.click(custom.getByRole('button', { name: 'Show details' }));
+    expect(custom.getByText('Custom expression')).toBeVisible();
+    await user.click(empty.getByRole('button', { name: 'Hide details' }));
+    expect(empty.getByText('No actions configured')).not.toBeVisible();
     expect(custom.getByText('Custom expression')).toBeVisible();
   });
   it('validates imports, preserves failed drafts and sends overwrite with pasted YAML', async () => {

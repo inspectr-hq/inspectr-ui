@@ -70,7 +70,51 @@ try {
     templates.getByRole('navigation', { name: 'Template groups' }).getByRole('button')
   ).toHaveCount(8);
   await expect(templates.getByRole('article', { name: 'Server errors', exact: true })).toBeVisible();
+  const serverTemplate = templates.getByRole('article', { name: 'Server errors', exact: true });
+  const summary = serverTemplate.getByLabel('Template summary');
+  await expect(summary).toContainText('operation.received');
+  await expect(summary.getByText('1', { exact: true })).toBeVisible();
+  const showDetails = serverTemplate.getByRole('button', { name: 'Show details' });
+  await expect(showDetails).toHaveAttribute('aria-expanded', 'false');
+  await showDetails.click();
+  await expect(templates.getByRole('region', { name: 'Rule details: Server errors' })).toBeVisible();
+  await expect(
+    templates.getByRole('article', { name: 'Unauthorized requests', exact: true })
+      .getByRole('button', { name: 'Show details' })
+  ).toHaveAttribute('aria-expanded', 'false');
+  await serverTemplate.getByRole('button', { name: 'Hide details' }).click();
+
+  const scrollState = () => templates.evaluate((dialog) => ({
+    groups: dialog.querySelector('.rule-template-groups').scrollTop,
+    list: dialog.querySelector('.rule-template-scroll').scrollTop,
+    body: dialog.querySelector('.configuration-dialog-content').scrollTop,
+    search: dialog.querySelector('input[type="search"]').getBoundingClientRect().top
+  }));
+  const waitForScroll = async (axis) => {
+    let previous = -1;
+    // PageDown scrolls over several frames; compare the final positions of each pane.
+    await expect.poll(async () => {
+      const current = (await scrollState())[axis];
+      const settled = current > 0 && current === previous;
+      previous = current;
+      return settled;
+    }, { intervals: [100, 100, 100] }).toBe(true);
+  };
+  const beforeScroll = await scrollState();
+  await templates.getByRole('region', { name: 'Template list', exact: true }).press('PageDown');
+  await waitForScroll('list');
+  const afterListScroll = await scrollState();
+  expect(afterListScroll.groups).toBe(beforeScroll.groups);
+  expect(afterListScroll.search).toBe(beforeScroll.search);
+  expect(afterListScroll.body).toBe(0);
+  await templates.getByRole('button', { name: /^Traffic monitoring/ }).press('PageDown');
+  await waitForScroll('groups');
+  const afterGroupScroll = await scrollState();
+  expect(afterGroupScroll.list).toBe(afterListScroll.list);
+  expect(afterGroupScroll.search).toBe(beforeScroll.search);
+  expect(afterGroupScroll.body).toBe(0);
   await templates.getByRole('button', { name: /^Fraud detection/ }).click();
+  await expect.poll(async () => (await scrollState()).list).toBe(0);
   await templates.getByRole('searchbox', { name: 'Search templates' }).fill('High value');
   await templates.getByRole('button', { name: 'Use template', exact: true }).click();
   await expect(ruleDialog.getByRole('textbox', { name: 'Rule name', exact: true })).toHaveValue(

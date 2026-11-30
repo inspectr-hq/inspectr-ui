@@ -4,7 +4,13 @@ import RuleDialog from './RuleDialog.jsx';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Input } from '../ui/input';
-import { RiArrowDownLine, RiFilter3Line, RiPlayCircleLine } from '@remixicon/react';
+import {
+  RiArrowDownLine,
+  RiArrowDownSLine,
+  RiArrowUpSLine,
+  RiFilter3Line,
+  RiPlayCircleLine
+} from '@remixicon/react';
 import {
   extractConditions,
   formatConditionValue,
@@ -84,6 +90,61 @@ function TemplatePreview({ template }) {
   );
 }
 
+function TemplateCard({ template, titleId, onSelect }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const detailsId = `${titleId}-details`;
+  return (
+    <article className="rule-template-item" aria-labelledby={titleId}>
+      <header>
+        <div>
+          <h4 id={titleId}>{template.name}</h4>
+          {template.description && <p>{template.description}</p>}
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={() => onSelect(template)}>
+          Use template
+        </Button>
+      </header>
+      <div className="rule-template-summary">
+        <dl aria-label="Template summary">
+          <div>
+            <dt>Event:</dt>
+            <dd>
+              <code>{template.event || 'Not configured'}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>Actions:</dt>
+            <dd>{template.actions?.length || 0}</dd>
+          </div>
+        </dl>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          onClick={() => setExpanded((previous) => !previous)}
+        >
+          {expanded ? 'Hide details' : 'Show details'}
+          {expanded ? (
+            <RiArrowUpSLine data-icon="inline-end" />
+          ) : (
+            <RiArrowDownSLine data-icon="inline-end" />
+          )}
+        </Button>
+      </div>
+      <div
+        id={detailsId}
+        role="region"
+        aria-label={`Rule details: ${template.name}`}
+        hidden={!expanded}
+      >
+        <TemplatePreview template={template} />
+      </div>
+    </article>
+  );
+}
+
 export default function RuleTemplateDialog({
   open,
   groupedTemplates = [],
@@ -96,6 +157,11 @@ export default function RuleTemplateDialog({
   const id = useId();
   const [selectedGroupId, setSelectedGroupId] = React.useState(null);
   const [searchTerm, setSearchTerm] = React.useState('');
+  const listRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [selectedGroupId, searchTerm]);
 
   React.useEffect(() => {
     if (!open) {
@@ -146,6 +212,7 @@ export default function RuleTemplateDialog({
       onClose={onClose}
       closeLabel="Close template dialog"
       size="wide"
+      contentClassName="rule-template-dialog-content"
     >
       {loading ? (
         <p className="rule-dialog-state" role="status">
@@ -202,39 +269,32 @@ export default function RuleTemplateDialog({
                 placeholder="Search templates"
               />
             </header>
-            {!selectedGroup ? (
-              <p className="rule-dialog-state">Select a group to view its templates.</p>
-            ) : !filteredTemplates.length ? (
-              <p className="rule-dialog-state" role="status">
-                No templates match your search in this group.
-              </p>
-            ) : (
-              <div className="rule-template-list">
-                {filteredTemplates.map((template, index) => (
-                  <article
-                    key={template.id}
-                    className="rule-template-item"
-                    aria-labelledby={`${id}-template-${index}`}
-                  >
-                    <header>
-                      <div>
-                        <h4 id={`${id}-template-${index}`}>{template.name}</h4>
-                        {template.description && <p>{template.description}</p>}
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onSelect(template)}
-                      >
-                        Use template
-                      </Button>
-                    </header>
-                    <TemplatePreview template={template} />
-                  </article>
-                ))}
-              </div>
-            )}
+            <div
+              ref={listRef}
+              className="rule-template-scroll"
+              role="region"
+              aria-label="Template list"
+              tabIndex={0}
+            >
+              {!selectedGroup ? (
+                <p className="rule-dialog-state">Select a group to view its templates.</p>
+              ) : !filteredTemplates.length ? (
+                <p className="rule-dialog-state" role="status">
+                  No templates match your search in this group.
+                </p>
+              ) : (
+                <div className="rule-template-list">
+                  {filteredTemplates.map((template, index) => (
+                    <TemplateCard
+                      key={template.id}
+                      template={template}
+                      titleId={`${id}-template-${index}`}
+                      onSelect={onSelect}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
         </div>
       )}

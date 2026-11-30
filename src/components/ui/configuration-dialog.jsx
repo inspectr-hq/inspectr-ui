@@ -4,6 +4,7 @@ import { RiCloseLine } from '@remixicon/react';
 import { Button } from '../ui/button';
 import { InspectrTheme, useInspectrColorScheme } from '../ui/theme';
 import { useInspectr } from '../../context/InspectrContext.jsx';
+import { cn } from '../../lib/utils';
 import '../../styles/configuration-dialog.css';
 
 export default function ConfigurationDialog({
@@ -15,6 +16,7 @@ export default function ConfigurationDialog({
   size = 'editor',
   busy = false,
   dismissible = true,
+  contentClassName,
   children,
   footer
 }) {
@@ -50,7 +52,7 @@ export default function ConfigurationDialog({
                 <RiCloseLine />
               </Button>
             </header>
-            <div className="configuration-dialog-content">{children}</div>
+            <div className={cn('configuration-dialog-content', contentClassName)}>{children}</div>
             {footer && <footer className="configuration-dialog-footer">{footer}</footer>}
           </DialogPanel>
         </div>
