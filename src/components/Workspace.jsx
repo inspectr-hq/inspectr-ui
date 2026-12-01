@@ -289,7 +289,7 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
         </div>
 
         {/* ——— Content Area ——— */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+        <div key={currentNav.slug} className="flex min-h-0 flex-1 flex-col overflow-auto">
           {['insights', 'statistics', 'settings', 'usage', 'rules', 'traces'].includes(
             currentNav.slug
           ) ? (

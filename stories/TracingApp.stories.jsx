@@ -4,7 +4,7 @@ import InspectrContext from '../src/context/InspectrContext.jsx';
 import { createNamespacedStorageAdapter } from '../src/utils/storageAdapter.js';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
 import { initialOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
-import { createTrace } from '../docs/design/2026-11-20-inspectr/prototype/src/traceFixtures.js';
+import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.js';
 
 export default {
   title: 'Apps/Tracing/TracingApp',
@@ -1050,57 +1050,13 @@ export const LargeTrace = () => (
 // Same captured samples as the approved prototype, through production trace adapters.
 function PrototypeTrace({ operationId }) {
   const origin = initialOperations().find((operation) => operation.id === operationId);
-  const trace = createTrace(origin);
-  const summary = {
-    trace_id: trace.id,
-    operation_count: trace.operations.length,
-    first_seen: trace.firstSeen,
-    last_seen: trace.lastSeen,
-    sources: [trace.source]
-  };
-  const operations = trace.operations.map((operation) => ({
-    id: operation.id,
-    operation_id: operation.id,
-    correlation_id: operation.correlationId,
-    request: {
-      method: operation.method,
-      url: operation.url,
-      path: operation.path,
-      timestamp: operation.timestamp,
-      headers: operation.requestHeaders,
-      body: JSON.stringify(operation.body)
-    },
-    response: {
-      status: operation.status,
-      headers: operation.responseHeaders,
-      body: JSON.stringify(operation.response),
-      ...(operation.frames ? { event_frames: operation.frames } : {})
-    },
-    timing: { duration: operation.duration },
-    meta: {
-      ...operation.meta,
-      tags: operation.tags,
-      protocol: operation.protocol,
-      trace: { trace_id: trace.id, source: trace.source },
-      ...(operation.protocol === 'mcp'
-        ? {
-            mcp: {
-              ...operation.meta?.mcp,
-              method: operation.mcpMethod,
-              category: operation.category,
-              name: operation.tool || operation.name,
-              tokens: operation.tokens
-            }
-          }
-        : {})
-    }
-  }));
+  const { trace: summary, operations } = createPrototypeTraceFixture(origin);
   return (
     <MockProvider
       client={createMockClient({
         listResponse: { traces: [summary], meta: { total: 1, page: 1, limit: 50, total_pages: 1 } },
         detailResponses: {
-          [trace.id]: {
+          [summary.trace_id]: {
             trace: summary,
             operations,
             meta: { total: operations.length, page: 1, limit: 50, total_pages: 1 }
@@ -1110,7 +1066,7 @@ function PrototypeTrace({ operationId }) {
         detailDelay: 0
       })}
     >
-      <TracingApp route={{ params: { trace: trace.id, operation: origin.id } }} />
+      <TracingApp route={{ params: { trace: summary.trace_id, operation: origin.id } }} />
     </MockProvider>
   );
 }

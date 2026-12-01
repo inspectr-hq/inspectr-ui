@@ -18,6 +18,7 @@ import {
 import { createUsageClient } from './fixtures/usageFixtures.js';
 import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
 import { initialOperations as createPrototypeOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
+import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.js';
 
 const STORY_NAMESPACE = 'storybook/workspace';
 const STORY_DB_NAME = 'InspectrWorkspaceStory';
@@ -651,18 +652,20 @@ const workspaceTraceSummary = {
 const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
   const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
   const selectedOperationId =
-    mode === 'prototype-stream'
-      ? 'op-mcp-stream'
-      : mode === 'prototype'
-        ? 'op-mcp-inventory'
-        : mode === 'reference'
-          ? REFERENCE_SELECTED_OPERATION_ID
-          : mode === 'methods'
-            ? allMethodsSelectedOperationId
-            : mode === 'mcp'
-              ? mcpSelectedOperationId
-              : null;
-  const operations = ['prototype', 'prototype-stream'].includes(mode)
+    mode === 'payload-comparison'
+      ? 'op-payment-webhook'
+      : mode === 'prototype-stream'
+        ? 'op-mcp-stream'
+        : mode === 'prototype'
+          ? 'op-mcp-inventory'
+          : mode === 'reference'
+            ? REFERENCE_SELECTED_OPERATION_ID
+            : mode === 'methods'
+              ? allMethodsSelectedOperationId
+              : mode === 'mcp'
+                ? mcpSelectedOperationId
+                : null;
+  const operations = ['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)
     ? prototypeHistoryOperations
     : mode === 'large'
       ? largeWorkspaceOperations
@@ -673,6 +676,42 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
           : mode === 'mcp'
             ? mcpWorkspaceOperations
             : httpOperations;
+  const traceFixtures = useMemo(() => {
+    const fixtures = new Map([
+      [WORKSPACE_TRACE_ID, { trace: workspaceTraceSummary, operations: [workspaceTraceOperation] }]
+    ]);
+    for (const operation of operations) {
+      const traceId = operation.meta?.trace?.trace_id;
+      if (!traceId || fixtures.has(traceId)) continue;
+      const matches = operations
+        .filter((item) => item.meta?.trace?.trace_id === traceId)
+        .sort((a, b) => Date.parse(a.request.timestamp) - Date.parse(b.request.timestamp));
+      fixtures.set(traceId, {
+        trace: {
+          trace_id: traceId,
+          operation_count: matches.length,
+          first_seen: matches[0].request.timestamp,
+          last_seen: matches[matches.length - 1].request.timestamp,
+          sources: [...new Set(matches.map((item) => item.meta.trace.source).filter(Boolean))]
+        },
+        operations: matches
+      });
+    }
+    if (['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)) {
+      for (const origin of createPrototypeOperations().filter((operation) => operation.trace)) {
+        const traceId = `trace-${origin.id}`;
+        fixtures.set(
+          traceId,
+          createPrototypeTraceFixture(
+            origin,
+            traceId,
+            operations.find((operation) => operation.id === origin.id)?.request.timestamp
+          )
+        );
+      }
+    }
+    return fixtures;
+  }, [mode, operations]);
   const eventDB = useMemo(
     () => createEventDB({ dbName: STORY_DB_NAME, namespace: STORY_NAMESPACE }),
     []
@@ -705,13 +744,13 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
       },
       traces: {
         list: async () => ({
-          traces: [workspaceTraceSummary],
-          meta: { total: 1, page: 1, limit: 50 }
+          traces: [...traceFixtures.values()].map((fixture) => fixture.trace),
+          meta: { total: traceFixtures.size, page: 1, limit: 50 }
         }),
         get: async (traceId) => ({
-          trace: traceId === WORKSPACE_TRACE_ID ? workspaceTraceSummary : null,
-          operations: traceId === WORKSPACE_TRACE_ID ? [workspaceTraceOperation] : [],
-          meta: { total: traceId === WORKSPACE_TRACE_ID ? 1 : 0, page: 1, limit: 200 }
+          trace: traceFixtures.get(traceId)?.trace || null,
+          operations: traceFixtures.get(traceId)?.operations || [],
+          meta: { total: traceFixtures.get(traceId)?.operations.length || 0, page: 1, limit: 200 }
         })
       },
       stats: dashboardClient.stats,
@@ -849,7 +888,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         })
       }
     }),
-    [dashboardClient, insightsClient, mode, usageClient]
+    [dashboardClient, insightsClient, mode, operations, traceFixtures, usageClient]
   );
 
   useEffect(() => {
@@ -945,7 +984,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         eventDB,
         apiEndpoint: 'http://localhost:4005/api',
         setApiEndpoint: () => {},
-        connectionStatus: ['prototype', 'prototype-stream'].includes(mode)
+        connectionStatus: ['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)
           ? 'connected'
           : 'disconnected',
         setConnectionStatus: () => {},
@@ -998,3 +1037,6 @@ export const LargeOperationsWithTrace = () => <WorkspaceScenario mode="large" />
 export const Usage = () => <WorkspaceScenario mode="populated" initialModule="usage" />;
 
 export const McpStream = () => <WorkspaceScenario mode="prototype-stream" />;
+
+export const PayloadViewerComparison = () => <WorkspaceScenario mode="payload-comparison" />;
+PayloadViewerComparison.globals = { payloadViewer: 'compare' };

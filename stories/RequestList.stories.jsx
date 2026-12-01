@@ -1,16 +1,23 @@
 // stories/RequestList.stories.jsx
 import React, { useState } from 'react';
 import RequestList from '../src/components/operations/RequestList.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
 
 export default {
   title: 'Components/Operations/RequestList',
-  component: RequestList
+  component: RequestList,
+  decorators: [
+    (Story) => (
+      <InspectrTheme theme="light">
+        <Story />
+      </InspectrTheme>
+    )
+  ]
 };
 
 export const DefaultList = () => {
-
-// State for sort options and filters used by RequestListSidePanel.
+  // State for sort options and filters used by RequestListSidePanel.
   const [sortField, setSortField] = useState('time');
   const [sortDirection, setSortDirection] = useState('asc');
   const [filters, setFilters] = useState({});
@@ -19,16 +26,13 @@ export const DefaultList = () => {
   return (
     <RequestList
       operations={httpOperations}
-      onSelect={() => {
-      }}
-      onRemove={() => {
-      }}
-      clearOperations={() => {
-      }}
+      onSelect={() => {}}
+      onRemove={() => {}}
+      clearOperations={() => {}}
       selectedOperation={null}
       currentPage={currentPage}
-      totalPages={5}        // You can adjust as needed.
-      totalCount={10}       // You can adjust as needed.
+      totalPages={5} // You can adjust as needed.
+      totalCount={10} // You can adjust as needed.
       onPageChange={(page) => setCurrentPage(page)}
       sortField={sortField}
       sortDirection={sortDirection}
@@ -39,6 +43,18 @@ export const DefaultList = () => {
     />
   );
 };
+
+export const DesktopSplit = () => (
+  <div style={{ height: 640, width: 422 }}>
+    <DefaultList />
+  </div>
+);
+
+export const WidePanel = () => (
+  <div style={{ height: 640, width: 640 }}>
+    <DefaultList />
+  </div>
+);
 
 export const EmptyList = () => {
   const [sortField, setSortField] = useState('time');

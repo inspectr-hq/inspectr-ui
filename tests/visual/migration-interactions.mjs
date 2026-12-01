@@ -59,11 +59,13 @@ try {
       await page.getByRole('button', { name: 'Query Parameters (1)', exact: true }).click();
       await expect(page.getByText('search', { exact: true })).toHaveCount(0);
       await expect(page.getByText('Content-Type', { exact: true })).toBeVisible();
-      await expect(page.locator('.monaco-editor')).toBeVisible();
-      await page.getByRole('button', { name: 'Response', exact: true }).click();
+      await expect(
+        page.getByRole('tabpanel', { name: 'Request', exact: true }).locator('.monaco-editor')
+      ).toBeVisible();
+      await page.getByRole('tab', { name: 'Response', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Response Body', exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'MCP', exact: true })).toHaveCount(0);
-      await page.getByRole('button', { name: 'Request', exact: true }).click();
+      await expect(page.getByRole('tab', { name: 'MCP', exact: true })).toHaveCount(0);
+      await page.getByRole('tab', { name: 'Request', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Request Body', exact: true })).toBeVisible();
     }
   );
@@ -73,9 +75,9 @@ try {
     'components-operations-requestdetailspanel--imported-mcp-operation',
     async (page) => {
       await expect(page.getByText('Get operation', { exact: true }).first()).toBeVisible();
-      await page.getByRole('button', { name: 'Request', exact: true }).click();
+      await page.getByRole('tab', { name: 'Request', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Request Body', exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'MCP', exact: true }).click();
+      await page.getByRole('tab', { name: 'MCP', exact: true }).click();
       await expect(page.getByText('Get operation', { exact: true }).first()).toBeVisible();
     }
   );
@@ -101,11 +103,13 @@ try {
       for (const [name, expected] of [
         ['Structured content', structured],
         ['Content items', content],
-        ['Raw content', { structuredContent: structured, content }]
+        [
+          'Raw content',
+          { jsonrpc: '2.0', id: 22, result: { structuredContent: structured, content } }
+        ]
       ]) {
         await page.getByRole('tab', { name, exact: true }).click();
-        const output = page.getByRole('button', { name: 'Output', exact: true }).locator('..');
-        await output.getByRole('button', { name: 'Copy', exact: true }).click();
+        await page.getByRole('button', { name: `Copy ${name}`, exact: true }).click();
         expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual(
           expected
         );
@@ -147,10 +151,15 @@ try {
     'SSE responses preserve events when switching to request details and back',
     'components-operations-requestdetailspanel--sse-response-basic',
     async (page) => {
+      await expect(page.getByRole('tab', { name: 'Events', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+      await page.getByRole('tab', { name: 'List', exact: true }).click();
       await expect(page.getByRole('columnheader', { name: /Type/ })).toBeVisible();
-      await page.getByRole('button', { name: 'Request', exact: true }).click();
+      await page.getByRole('tab', { name: 'Request', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Request Body', exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Response', exact: true }).click();
+      await page.getByRole('tab', { name: 'Response', exact: true }).click();
       await expect(page.getByRole('columnheader', { name: /Type/ })).toBeVisible();
     }
   );
@@ -175,9 +184,9 @@ try {
     'components-operations-requestdetailspanel--info-tab',
     async (page) => {
       await expect(page.getByText(/Guard \(/)).toBeVisible();
-      await page.getByRole('button', { name: 'Request', exact: true }).click();
+      await page.getByRole('tab', { name: 'Request', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Request Body', exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Info', exact: true }).click();
+      await page.getByRole('tab', { name: 'Metadata', exact: true }).click();
       await expect(page.getByText(/Guard \(/)).toBeVisible();
       await expect(page.getByText(/Directives \(/)).toBeVisible();
     }
@@ -211,7 +220,7 @@ try {
       // This is a reflow contract, not a claim to exercise Chrome's zoom setting.
       expect(await page.evaluate(() => devicePixelRatio)).toBe(2);
       for (const tab of ['Request', 'Response']) {
-        const control = page.getByRole('button', { name: tab, exact: true });
+        const control = page.getByRole('tab', { name: tab, exact: true });
         await control.click();
         const bounds = await control.boundingBox();
         expect(bounds.x).toBeGreaterThanOrEqual(0);

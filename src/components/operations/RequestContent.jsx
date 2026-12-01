@@ -1,6 +1,7 @@
 // src/components/operations/RequestContent.jsx
 import React, { useEffect, useRef, useState } from 'react';
-import Editor from '@monaco-editor/react';
+import PayloadViewer from '../payload/PayloadViewer.jsx';
+import { formatXML } from '../../utils/formatXml.js';
 import DialogJwt from './DialogJwt.jsx';
 import CopyButton from '../CopyButton.jsx';
 import {
@@ -220,7 +221,21 @@ const RequestContent = ({ operation }) => {
     (typeof payload === 'object' && Object.keys(payload).length === 0) ||
     (typeof payload === 'string' && (payload.trim() === '' || payload.trim() === '{}'));
 
+  const contentType =
+    (Array.isArray(operation.request.headers)
+      ? operation.request.headers.find(
+          (header) => String(header.name ?? header.key).toLowerCase() === 'content-type'
+        )?.value
+      : Object.entries(operation.request.headers || {}).find(
+          ([name]) => name.toLowerCase() === 'content-type'
+        )?.[1]) || '';
+  const requestLanguage = /xml/i.test(contentType)
+    ? 'xml'
+    : /json/i.test(contentType) || !contentType
+      ? 'json'
+      : 'plaintext';
   const formatPayload = (payload) => {
+    if (requestLanguage === 'xml') return formatXML(payload);
     try {
       const parsed = JSON.parse(payload);
       return JSON.stringify(parsed, null, 2);
@@ -237,9 +252,7 @@ const RequestContent = ({ operation }) => {
   return (
     <div className="overflow-hidden rounded-md border border-border bg-background">
       {/* Query Parameters Section */}
-      <div
-        className="border-b border-border last:border-b-0"
-      >
+      <div className="border-b border-border last:border-b-0">
         <button
           className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           aria-label={`Query Parameters (${(operation?.request?.query_params ?? []).length})`}
@@ -270,10 +283,7 @@ const RequestContent = ({ operation }) => {
       </div>
 
       {/* Request Headers Section */}
-      <div
-        className="border-b border-border last:border-b-0"
-        ref={headersSectionRef}
-      >
+      <div className="border-b border-border last:border-b-0" ref={headersSectionRef}>
         <button
           className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           aria-expanded={showRequestHeaders}
@@ -303,9 +313,7 @@ const RequestContent = ({ operation }) => {
       </div>
 
       {/* Request Body Section */}
-      <div
-        className="bg-background"
-      >
+      <div className="bg-background">
         <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
           <button
             type="button"
@@ -330,17 +338,16 @@ const RequestContent = ({ operation }) => {
         </div>
 
         {showRequestBody ? (
-          <div
-            className="border-t border-border"
-          >
+          <div className="border-t border-border">
             {isEmptyPayload ? (
               <div className="p-4 flex-1 bg-background dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : (
-              <Editor
+              <PayloadViewer
+                scopeKey={operation?.id || operation?.operation_id || ''}
                 height={`${requestEditorHeight}px`}
-                defaultLanguage="json"
+                language={requestLanguage}
                 value={formatPayload(payload)}
                 theme={getMonacoTheme()}
                 beforeMount={defineMonacoThemes}

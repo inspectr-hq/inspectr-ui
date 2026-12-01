@@ -219,10 +219,10 @@ const RequestList = ({
           <span className="w-12 text-center">Status</span>
           <span className="w-12 text-center">Method</span>
           <span className="min-w-0 flex-1">Path</span>
-          <span className="hidden w-[72px] text-center [@container(min-width:400px)]:block">
+          <span className="hidden w-[72px] text-center [@container(min-width:520px)]:block">
             Time
           </span>
-          <span className="hidden w-[72px] text-center [@container(min-width:400px)]:block">
+          <span className="hidden w-[72px] text-center [@container(min-width:360px)]:block">
             Duration
           </span>
           <span className="w-4" />
@@ -301,7 +301,7 @@ const RequestList = ({
         compact
         footerControls={
           <>
-            <span className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 truncate text-micro text-muted-foreground sm:block">
+            <span className="hidden min-w-0 flex-1 truncate text-center text-micro text-muted-foreground sm:block">
               {totalCount} {totalCount === 1 ? 'operation' : 'operations'}
             </span>
             <div className="ml-auto flex shrink-0 items-center gap-1" aria-label="Operation view">

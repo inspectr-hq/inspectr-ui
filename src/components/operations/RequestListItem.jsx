@@ -111,7 +111,7 @@ const RequestListItem = ({
                 fullPath
               )}
             </div>
-            <div className="hidden w-[72px] shrink-0 text-center font-sans text-caption text-muted-foreground [@container(min-width:400px)]:block">
+            <div className="hidden w-[72px] shrink-0 text-center font-sans text-caption text-muted-foreground [@container(min-width:520px)]:block">
               {operation?.time
                 ? formatTime(operation.time)
                 : operation?.request?.timestamp
@@ -126,7 +126,7 @@ const RequestListItem = ({
             {/*    {operation?.request?.timestamp ? formatTime(operation.request.timestamp) : 'N/A'}*/}
             {/*  </div>*/}
             {/*</div>*/}
-            <div className="hidden w-[72px] shrink-0 text-center text-caption text-muted-foreground [@container(min-width:400px)]:block">
+            <div className="hidden w-[72px] shrink-0 text-center text-caption text-muted-foreground [@container(min-width:360px)]:block">
               {operation?.duration ?? operation?.timing?.duration ?? 'N/A'} ms
             </div>
           </>

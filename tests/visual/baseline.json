@@ -2,7 +2,7 @@
   "sourceCommit": "98e1a420f7f189008b7fa898ada0f406bf810e8f",
   "description": "Original Tremor/Tailwind 3 production UI before the phase 2 test foundation. Review changes explicitly before advancing this revision.",
   "clock": "2026-01-15T12:00:00Z",
-  "fixtureOverrides": ["stories/RulesApp.stories.jsx"],
+  "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
   "jsonEditorStories": [
     "apps-workspace-workspace--reference-request-history",
     "apps-workspace-workspace--large-operations-with-trace",

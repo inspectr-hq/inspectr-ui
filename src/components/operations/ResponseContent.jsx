@@ -1,7 +1,8 @@
 // src/components/operations/ResponseContent.jsx
 import React, { useEffect, useState } from 'react';
-import Editor from '@monaco-editor/react';
+import PayloadViewer from '../payload/PayloadViewer.jsx';
 import CopyButton from '../CopyButton.jsx';
+import { Button } from '../ui/button';
 import {
   defineMonacoThemes,
   getMonacoTheme,
@@ -421,31 +422,31 @@ const ResponseContent = ({ operation }) => {
           <span className="flex items-center gap-2">
             <div className="mr-1 flex min-w-0 items-center gap-2">
               {supportsPreview && !isSseContent && (
-                <div className="flex shrink-0 items-center gap-1 border-b border-border">
-                  <button
+                <div
+                  role="group"
+                  aria-label="Response representation"
+                  className="flex shrink-0 items-center gap-1"
+                >
+                  <Button
                     type="button"
+                    size="sm"
+                    variant="outline"
                     aria-pressed={viewMode === 'source'}
                     onClick={() => setViewMode('source')}
-                    className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                      viewMode === 'source'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
-                    }`}
+                    className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
                   >
                     Source
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    size="sm"
+                    variant="outline"
                     aria-pressed={viewMode === 'preview'}
                     onClick={() => setViewMode('preview')}
-                    className={`inline-flex h-7 items-center whitespace-nowrap border-b-2 px-2 font-sans text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                      viewMode === 'preview'
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
-                    }`}
+                    className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
                   >
                     Preview
-                  </button>
+                  </Button>
                 </div>
               )}
               {shouldShowDownloadButton && (
@@ -501,7 +502,8 @@ const ResponseContent = ({ operation }) => {
                 </div>
               )
             ) : (
-              <Editor
+              <PayloadViewer
+                scopeKey={operation?.id || operation?.operation_id || ''}
                 height={`${responseEditorHeight}px`}
                 language={editorLanguage}
                 value={formatPayload(sourcePayload, contentType) ?? ''}
