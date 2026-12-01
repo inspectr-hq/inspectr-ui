@@ -219,18 +219,18 @@ const RequestList = ({
           <span className="w-12 text-center">Status</span>
           <span className="w-12 text-center">Method</span>
           <span className="min-w-0 flex-1">Path</span>
-          <span className="hidden w-[72px] text-center [@container(min-width:400px)]:block">Time</span>
+          <span className="hidden w-[72px] text-center [@container(min-width:400px)]:block">
+            Time
+          </span>
           <span className="hidden w-[72px] text-center [@container(min-width:400px)]:block">
             Duration
           </span>
           <span className="w-4" />
         </div>
       )}
-      <ul
-        className="min-h-0 flex-1 overflow-y-auto"
-      >
+      <ul className="min-h-0 flex-1 overflow-y-auto">
         {(filters?.search || activeFiltersCount > 0) && (
-          <div className="flex h-7 shrink-0 items-center justify-between border-b border-border px-3 text-micro text-muted-foreground">
+          <li className="flex h-7 shrink-0 items-center justify-between border-b border-border px-3 text-micro text-muted-foreground">
             <span>
               {filters?.search
                 ? `Searching “${filters.search}”`
@@ -246,7 +246,7 @@ const RequestList = ({
             >
               Clear filters
             </button>
-          </div>
+          </li>
         )}
         {loading ? (
           <li

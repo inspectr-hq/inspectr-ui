@@ -651,27 +651,28 @@ const workspaceTraceSummary = {
 const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
   const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
   const selectedOperationId =
-    mode === 'prototype'
-      ? 'op-mcp-inventory'
-      : mode === 'reference'
-        ? REFERENCE_SELECTED_OPERATION_ID
-        : mode === 'methods'
-          ? allMethodsSelectedOperationId
-          : mode === 'mcp'
-            ? mcpSelectedOperationId
-            : null;
-  const operations =
-    mode === 'prototype'
-      ? prototypeHistoryOperations
-      : mode === 'large'
-        ? largeWorkspaceOperations
+    mode === 'prototype-stream'
+      ? 'op-mcp-stream'
+      : mode === 'prototype'
+        ? 'op-mcp-inventory'
         : mode === 'reference'
-          ? requestHistoryReferenceOperations
+          ? REFERENCE_SELECTED_OPERATION_ID
           : mode === 'methods'
-            ? allMethodsAndStatusesOperations
+            ? allMethodsSelectedOperationId
             : mode === 'mcp'
-              ? mcpWorkspaceOperations
-              : httpOperations;
+              ? mcpSelectedOperationId
+              : null;
+  const operations = ['prototype', 'prototype-stream'].includes(mode)
+    ? prototypeHistoryOperations
+    : mode === 'large'
+      ? largeWorkspaceOperations
+      : mode === 'reference'
+        ? requestHistoryReferenceOperations
+        : mode === 'methods'
+          ? allMethodsAndStatusesOperations
+          : mode === 'mcp'
+            ? mcpWorkspaceOperations
+            : httpOperations;
   const eventDB = useMemo(
     () => createEventDB({ dbName: STORY_DB_NAME, namespace: STORY_NAMESPACE }),
     []
@@ -944,7 +945,9 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         eventDB,
         apiEndpoint: 'http://localhost:4005/api',
         setApiEndpoint: () => {},
-        connectionStatus: mode === 'prototype' ? 'connected' : 'disconnected',
+        connectionStatus: ['prototype', 'prototype-stream'].includes(mode)
+          ? 'connected'
+          : 'disconnected',
         setConnectionStatus: () => {},
         sseEndpoint: '',
         ingressEndpoint: '',
@@ -993,3 +996,5 @@ export const McpExamples = () => <WorkspaceScenario mode="mcp" />;
 export const LargeOperationsWithTrace = () => <WorkspaceScenario mode="large" />;
 
 export const Usage = () => <WorkspaceScenario mode="populated" initialModule="usage" />;
+
+export const McpStream = () => <WorkspaceScenario mode="prototype-stream" />;

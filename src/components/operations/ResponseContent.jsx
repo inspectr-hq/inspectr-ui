@@ -403,12 +403,12 @@ const ResponseContent = ({ operation }) => {
           <button
             type="button"
             onClick={() => setShowResponseBody(!showResponseBody)}
-            aria-label="Response Body"
+            aria-label={`Response Body${streamState ? ` ${streamState.label}` : ''}`}
             aria-expanded={showResponseBody}
             className="min-w-0 flex-1 text-left cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
-              <span>Body</span>
+              <span>Body</span>{' '}
               {streamState ? (
                 <span
                   className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ${streamState.className}`}

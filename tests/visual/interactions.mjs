@@ -262,7 +262,7 @@ try {
     'aria-selected',
     'true'
   );
-  await page.getByRole('button', { name: 'Inspect event 2: checkout.item_added' }).click();
+  await page.getByRole('button', { name: /^Inspect event 2: checkout.item_added/ }).click();
   await expect(page.getByRole('region', { name: 'Selected event payload' })).toContainText(
     'evt_01JH_CHECKOUT_002'
   );
@@ -278,7 +278,7 @@ try {
   await expect(page.getByText('Reconstructed from captured frames', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Events', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Inspect event 2: checkout.item_added' })
+    page.getByRole('button', { name: /^Inspect event 2: checkout.item_added/ })
   ).toHaveAttribute('aria-pressed', 'true');
   await page.goto(storyUrl('components-operations-responsecontent--sse-live-stream'));
   await page.getByRole('tab', { name: 'List', exact: true }).click();

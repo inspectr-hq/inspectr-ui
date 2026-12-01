@@ -137,13 +137,13 @@ const SettingsPanel = ({ placement = 'footer' }) => {
         </div>
       )}
 
-      {/* Configuration Panel */}
+      {/* React 18 forwards the empty inert attribute; a boolean value is dropped. */}
       <div
         id={isHeaderPlacement ? 'inspectr-connection-settings' : undefined}
         role={isHeaderPlacement ? 'region' : undefined}
         aria-label={isHeaderPlacement ? 'Connection configuration' : undefined}
         aria-hidden={isHeaderPlacement ? !isOpen : undefined}
-        inert={isHeaderPlacement && !isOpen ? true : undefined}
+        inert={isHeaderPlacement && !isOpen ? '' : undefined}
         className={`bg-background text-foreground transition-all duration-200 ${
           isHeaderPlacement
             ? `fixed right-3 top-12 z-50 w-[min(340px,calc(100vw-24px))] rounded-lg border shadow-lg ${isOpen ? 'max-h-[min(36rem,calc(100vh-4rem))] overflow-y-auto opacity-100 py-4' : 'pointer-events-none max-h-0 overflow-hidden opacity-0 py-0'}`

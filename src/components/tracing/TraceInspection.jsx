@@ -6,6 +6,7 @@ import { CodeSurface } from '../mcp/McpInspection.jsx';
 import SseFramesViewer from '../operations/SseFramesViewer.jsx';
 import { formatDuration, formatTimestamp } from '../../utils/formatters.js';
 import { formatXML } from '../../utils/formatXml.js';
+import { getMcpMetadata } from '../../utils/mcp.js';
 import { parseSseStream } from '../../utils/sse.js';
 import { extractMetaEntries, extractGenericTraceEntries, safeParseUrl } from './traceUtils.js';
 import '../../styles/trace-inspection.css';
@@ -35,12 +36,7 @@ export function TraceKeyValues({ items, empty = 'No fields captured.' }) {
     </dl>
   );
 }
-export const mcpMetadata = (operation) =>
-  operation?.meta?.mcp ||
-  operation?.raw?.meta?.mcp ||
-  operation?.meta?.trace?.mcp ||
-  operation?.raw?.meta?.trace?.mcp ||
-  {};
+export const mcpMetadata = (operation) => getMcpMetadata(operation) || {};
 
 export function TraceSummary({ operation }) {
   const method = operation.method || operation.request?.method;

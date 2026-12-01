@@ -48,3 +48,20 @@ test('isMcpOperation returns false when no MCP signal exists', () => {
     false
   );
 });
+
+test('MCP metadata resolution skips empty placeholders and includes response trace metadata', async () => {
+  const { getMcpMetadata } = await import('../../src/utils/mcp.js');
+  const metadata = { method: 'tools/call', category: 'tool', name: 'lookup_inventory' };
+  assert.deepEqual(
+    getMcpMetadata({ meta: { mcp: {} }, response: { meta: { trace: { mcp: metadata } } } }),
+    metadata
+  );
+  assert.deepEqual(
+    getMcpMetadata({
+      meta: { mcp: metadata },
+      raw: { meta: { mcp: { method: 'resources/read' } } }
+    }),
+    metadata
+  );
+  assert.equal(getMcpMetadata({ meta: { mcp: {} } }), null);
+});

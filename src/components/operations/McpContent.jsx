@@ -2,18 +2,11 @@ import React from 'react';
 import { Badge } from '../ui/badge';
 import { DetailSection, McpCategoryBadge } from '../mcp/McpInspection.jsx';
 import { McpArguments, McpResult } from '../mcp/McpResult.jsx';
-import { isMcpOperation, parseJson, parseMcpResponse } from '../../utils/mcp.js';
+import { isMcpOperation, getMcpMetadata, parseJson, parseMcpResponse } from '../../utils/mcp.js';
 import '../mcp/mcp-inspection.css';
 
 function McpDetails({ operation: op }) {
-  const mcp =
-    op.meta?.mcp ||
-    op.raw?.meta?.mcp ||
-    op.meta?.trace?.mcp ||
-    op.raw?.meta?.trace?.mcp ||
-    op.response?.meta?.mcp ||
-    op.response?.meta?.trace?.mcp ||
-    {};
+  const mcp = getMcpMetadata(op) || {};
   const request = parseJson(op.request?.body) || {};
   const response = parseMcpResponse({
     rawBody: op.response?.body,

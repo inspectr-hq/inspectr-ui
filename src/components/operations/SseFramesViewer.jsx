@@ -164,11 +164,12 @@ const SseFramesViewer = ({ frames, raw, mode: controlledMode, onModeChange, sing
                   <button
                     key={index}
                     type="button"
-                    aria-label={`Inspect event ${position + 1}: ${frame.event || 'message'}`}
+                    aria-label={`Inspect event ${position + 1}: ${frame.event || 'message'} ${displayTime(frame) || `Event ${position + 1}`}`}
+
                     aria-pressed={selected.index === index}
                     onClick={() => setSelectedIndex(index)}
                   >
-                    <strong>{frame.event || 'message'}</strong>
+                    <strong>{frame.event || 'message'}</strong>{' '}
                     <span>{displayTime(frame) || `Event ${position + 1}`}</span>
                   </button>
                 ))}

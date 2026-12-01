@@ -1,5 +1,6 @@
 // src/components/operations/RequestListItem.jsx
 import React from 'react';
+import { isMcpOperation, analyzeSseResponse } from '../../utils/mcp.js';
 import { formatDuration } from '../../utils/formatters.js';
 import { RiDeleteBinLine } from '@remixicon/react';
 import { MethodLabel, ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
@@ -42,7 +43,10 @@ const RequestListItem = ({
   const path = basePath || operation?.url || operation?.request?.url || 'Unknown path';
   const tags = operation?.meta?.tags || operation?.tags || [];
   const isMcp = Boolean(
-    operation?.meta?.mcp || operation?.mcp || tags.some((tag) => String(tag).startsWith('mcp.'))
+    isMcpOperation(operation) ||
+    operation?.meta?.mcp ||
+    operation?.mcp ||
+    tags.some((tag) => String(tag).startsWith('mcp.'))
   );
   const protocol = isMcp
     ? 'mcp'
@@ -50,7 +54,7 @@ const RequestListItem = ({
         /webhook/i.test(path) ||
         tags.some((tag) => /webhook/i.test(String(tag)))
       ? 'webhook'
-      : Array.isArray(operation?.response?.event_frames) && operation.response.event_frames.length
+      : operation?.protocol === 'sse' || analyzeSseResponse(operation).hasEvents
         ? 'sse'
         : 'api';
 

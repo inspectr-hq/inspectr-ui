@@ -1,3 +1,4 @@
+import { getMcpMetadata } from '../../../utils/mcp.js';
 // src/components/tracing/timeline/TraceOperationRow.jsx
 
 import React from 'react';
@@ -20,11 +21,7 @@ export default function TraceOperationRow({
   selectedOperationRef
 }) {
   const { start, duration } = getOperationTiming(operation, index);
-  const mcpMeta =
-    operation?.meta?.mcp ||
-    operation?.raw?.meta?.mcp ||
-    operation?.meta?.trace?.mcp ||
-    operation?.raw?.meta?.trace?.mcp;
+  const mcpMeta = getMcpMetadata(operation);
   const mcpLabel = mcpMeta?.name || mcpMeta?.method || null;
 
   return (
@@ -65,7 +62,7 @@ export default function TraceOperationRow({
             <span className="truncate">{operation.path}</span>
             {mcpLabel ? <McpBadge method={mcpMeta?.method || ''}>{mcpLabel}</McpBadge> : null}
           </div>
-          <Text className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
+          <Text className="text-xs text-muted-foreground">
             {formatTimestamp(operation.timestamp, { includeMilliseconds: true })}
           </Text>
         </div>

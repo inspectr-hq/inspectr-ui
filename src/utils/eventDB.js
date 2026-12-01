@@ -1,5 +1,6 @@
 // src/utils/eventDB.js
 import Dexie from 'dexie';
+import { isMcpOperation, analyzeSseResponse } from './mcp.js';
 import { normalizeTags, normalizeTagFilters } from './normalizeTags.js';
 import { sanitizeNamespace } from './namespace.js';
 
@@ -115,6 +116,12 @@ class EventDB {
       client_ip: data.request.client_ip,
       duration: data.timing.duration,
       status_code: data.response?.status,
+      // Keep classification in compact rows without retaining captured payloads.
+      protocol: isMcpOperation(data)
+        ? 'mcp'
+        : analyzeSseResponse(data).hasEvents
+          ? 'sse'
+          : data?.meta?.protocol,
       mcp_tool: mcpTool,
       mcp_resource: mcpResource,
       mcp_prompt: mcpPrompt,

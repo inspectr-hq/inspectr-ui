@@ -15,6 +15,7 @@ import DialogDeleteConfirm from '../DialogDeleteConfirm.jsx';
 import TagPill from '../TagPill.jsx';
 import RequestDetailActions from './RequestDetailActions.jsx';
 import { shouldIncludeHeaderInCurl } from '../../utils/curlHeaders.js';
+import { isMcpOperation, getMcpMetadata, parseJson, analyzeSseResponse } from '../../utils/mcp.js';
 import { ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
 
 const RequestDetail = ({
@@ -316,29 +317,26 @@ const RequestDetail = ({
     ? `#traces/${encodedTraceId}${encodedTraceOperationId ? `/${encodedTraceOperationId}` : ''}`
     : null;
   const traceSource = traceInfo?.source || null;
-  const rawMcpMeta = operation?.meta?.mcp;
-  const mcpMeta =
-    rawMcpMeta &&
-    typeof rawMcpMeta === 'object' &&
-    Object.keys(rawMcpMeta).some((key) => rawMcpMeta[key] !== undefined)
-      ? rawMcpMeta
-      : null;
+  const mcpMeta = getMcpMetadata(operation);
   const hasTrace = Boolean(traceId);
   const rawTags = Array.isArray(localTagsRaw) ? localTagsRaw.map((tag) => String(tag)) : [];
   const operationPath =
     operation?.request?.path || operation?.path || operation?.request?.url || '';
   const isMcpProtocol = Boolean(
-    mcpMeta || operation?.mcp || rawTags.some((tag) => tag.toLowerCase().startsWith('mcp.'))
+    isMcpOperation(operation) ||
+    mcpMeta ||
+    operation?.mcp ||
+    rawTags.some((tag) => tag.toLowerCase().startsWith('mcp.'))
   );
   const isWebhookProtocol = Boolean(
     operation?.meta?.webhook ||
-      /webhook/i.test(operationPath) ||
-      rawTags.some((tag) => /webhook/i.test(tag))
+    /webhook/i.test(operationPath) ||
+    rawTags.some((tag) => /webhook/i.test(tag))
   );
   const isSseProtocol = Boolean(
     operation?.meta?.protocol === 'sse' ||
-      operation?.meta?.sse ||
-      (Array.isArray(operation?.response?.event_frames) && operation.response.event_frames.length)
+    operation?.meta?.sse ||
+    analyzeSseResponse(operation).hasEvents
   );
 
   // Info icon SVG.
@@ -415,7 +413,8 @@ const RequestDetail = ({
         hour12: false
       }).format(new Date(requestTimestamp))
     : 'N/A';
-  const mcpMethod = mcpMeta?.method || operation?.request?.body?.method || operation?.mcp?.method;
+  const mcpMethod =
+    mcpMeta?.method || parseJson(operation?.request?.body)?.method || operation?.mcp?.method;
   const mcpCategoryValue = String(
     mcpMeta?.category || mcpMeta?.type || mcpMethod?.split('/')?.[0] || ''
   ).toLowerCase();
@@ -499,7 +498,7 @@ const RequestDetail = ({
           onClick={handleOpenMcp}
           title="Inspect MCP details"
         >
-          <ProtocolBadge kind="mcp" className="rounded-r-none" />
+          <ProtocolBadge kind="mcp" className="rounded-r-none" />{' '}
           {mcpCategory ? (
             <ProtocolBadge kind={mcpCategory} className="rounded-l-none">
               {mcpCategory.toUpperCase()}

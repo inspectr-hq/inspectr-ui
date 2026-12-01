@@ -85,9 +85,7 @@ export default function TraceGroupRow({
               </Text>
             </div>
             {group.subtitle ? (
-              <Text className="truncate text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
-                {group.subtitle}
-              </Text>
+              <Text className="truncate text-xs text-muted-foreground">{group.subtitle}</Text>
             ) : null}
           </div>
 
