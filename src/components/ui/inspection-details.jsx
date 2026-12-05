@@ -1,7 +1,22 @@
 import React, { useId, useRef, useState, useEffect } from 'react';
-import { RiArrowDownSLine, RiFileCopyLine, RiCheckLine } from '@remixicon/react';
+import { RiArrowDownSLine, RiCheckLine } from '@remixicon/react';
 import { Button } from './button';
 import '../../styles/inspection-details.css';
+
+const CopyIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </svg>
+);
 
 export const pretty = (value) =>
   typeof value === 'string' ? value : (JSON.stringify(value, null, 2) ?? '');
@@ -36,7 +51,7 @@ export function InspectionCopyButton({ value, label }) {
           }
         }}
       >
-        {copied ? <RiCheckLine /> : <RiFileCopyLine />}
+        {copied ? <RiCheckLine aria-hidden="true" /> : <CopyIcon />}
       </Button>
       <span role="status" className="sr-only">
         {failed ? 'Copy failed. Try again.' : copied ? 'Copied' : ''}

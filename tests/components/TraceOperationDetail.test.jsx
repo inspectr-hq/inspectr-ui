@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import TraceOperationDetail from '../../src/components/tracing/TraceOperationDetail.jsx';
@@ -58,6 +58,35 @@ const mcp = {
 };
 
 describe('Trace inspection contracts', () => {
+  it('renders structured advanced metadata as JSON, preserves text and retains mounted editors', async () => {
+    const user = userEvent.setup();
+    const proxy = { instance: 'proxy-eu-1', forwarding: { retries: 0, enabled: true } };
+    const ingress = [{ region: 'eu-west', healthy: true }];
+    render(
+      <TraceOperationDetail
+        operation={{
+          ...http,
+          raw: {
+            meta: { proxy, ingress: JSON.stringify(ingress), inspectr: '{incomplete capture' }
+          }
+        }}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'Copy proxy metadata' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Advanced metadata', exact: true }));
+    const region = screen.getByRole('region', { name: 'Advanced metadata', exact: true });
+    const editors = within(region).getAllByTestId('payload-editor');
+    expect(editors).toHaveLength(2);
+    expect(editors[0].textContent).toBe(JSON.stringify(proxy, null, 2));
+    expect(editors[1].textContent).toBe(JSON.stringify(ingress, null, 2));
+    expect(within(region).getByText('{incomplete capture')).toBeVisible();
+    expect(within(region).getByText('acme')).toBeVisible();
+    await user.click(within(region).getByRole('button', { name: 'Copy proxy metadata' }));
+    expect(await navigator.clipboard.readText()).toBe(JSON.stringify(proxy, null, 2));
+    await user.click(screen.getByRole('button', { name: 'Advanced metadata', exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Advanced metadata', exact: true }));
+    expect(within(region).getAllByTestId('payload-editor')[0]).toBe(editors[0]);
+  });
   it('groups HTTP details into independently expandable Request and Response sections', async () => {
     const user = userEvent.setup();
     render(<TraceOperationDetail operation={http} />);

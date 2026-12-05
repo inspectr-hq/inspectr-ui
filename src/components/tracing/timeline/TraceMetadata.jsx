@@ -1,6 +1,6 @@
 import React from 'react';
 import { Badge } from '../../ui/badge';
-import { formatDuration, formatTimestamp } from '../../../utils/formatters.js';
+import { formatTraceDuration, formatTraceTimestamp } from '../traceFormatters.js';
 import { formatTraceLabel } from '../traceUtils.js';
 
 export default function TraceMetadata({
@@ -35,19 +35,19 @@ export default function TraceMetadata({
         {traceSummary?.first_seen && (
           <div>
             <dt>First step</dt>
-            <dd>{formatTimestamp(traceSummary.first_seen)}</dd>
+            <dd>{formatTraceTimestamp(traceSummary.first_seen)}</dd>
           </div>
         )}
         {traceSummary?.last_seen && (
           <div>
             <dt>Last step</dt>
-            <dd>{formatTimestamp(traceSummary.last_seen)}</dd>
+            <dd>{formatTraceTimestamp(traceSummary.last_seen)}</dd>
           </div>
         )}
         {traceDurationMs != null && (
           <div>
             <dt>Observed duration</dt>
-            <dd>{formatDuration(traceDurationMs)}</dd>
+            <dd>{formatTraceDuration(traceDurationMs)}</dd>
           </div>
         )}
       </dl>

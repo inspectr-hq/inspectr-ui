@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import UsageApp from '../../src/components/UsageApp.jsx';
+import UsageSourceBar from '../../src/components/usage/UsageSourceBar.jsx';
+import LicensePlanBadge from '../../src/components/usage/LicensePlanBadge.jsx';
 import DialogLicenseInfo from '../../src/components/usage/DialogLicenseInfo.jsx';
 import InspectrContext from '../../src/context/InspectrContext.jsx';
 
@@ -29,6 +31,50 @@ const wrap = (client) => (
 );
 
 describe('Usage migration', () => {
+  it.each([
+    ['open_source', 'Open Source'],
+    ['Open Source', 'Open Source'],
+    ['oss', 'Open Source'],
+    ['pro', 'Pro'],
+    ['Professional', 'Pro'],
+    ['paid', 'Pro'],
+    ['Custom license', 'Custom license'],
+    [undefined, 'Plan unavailable']
+  ])('identifies license plan %s without inventing a tier', (plan, label) => {
+    render(<LicensePlanBadge plan={plan} />);
+    expect(screen.getByText(label)).toBeVisible();
+    if (label !== 'Pro') expect(screen.queryByText('Pro')).not.toBeInTheDocument();
+  });
+  it('shows source proportions with accessible counts and preserves zero and unknown states', () => {
+    const { rerender } = render(<UsageSourceBar name="Requests" proxy={75} ingress={25} />);
+    const bar = screen.getByRole('img', { name: 'Requests by source: Proxy 75, Ingress 25.' });
+    expect(bar.querySelector('[data-source="proxy"]')).toHaveStyle({ width: '75%' });
+    expect(bar.querySelector('[data-source="ingress"]')).toHaveStyle({ width: '25%' });
+    expect(screen.getByText('75%')).toBeVisible();
+    expect(screen.getByText('25%')).toBeVisible();
+
+    rerender(<UsageSourceBar name="Requests" proxy={2} ingress={1} />);
+    expect(screen.getByText('66.7%')).toBeVisible();
+    expect(screen.getByText('33.3%')).toBeVisible();
+
+    rerender(<UsageSourceBar name="Requests" proxy={0} ingress={25} />);
+    expect(bar.querySelector('[data-source="ingress"]')).toHaveStyle({ width: '100%' });
+
+    rerender(<UsageSourceBar name="Requests" proxy={0} ingress={0} />);
+    expect(screen.getByRole('img', { name: /No operations recorded/ })).toHaveAttribute(
+      'data-state',
+      'empty'
+    );
+    expect(bar.querySelector('[data-source="ingress"]')).toHaveStyle({ width: '0%' });
+
+    rerender(<UsageSourceBar name="Requests" proxy={75} ingress={null} />);
+    expect(
+      screen.getByRole('img', {
+        name: 'Requests by source: Proxy 75, Ingress N/A. Source proportions unavailable.'
+      })
+    ).toHaveAttribute('data-state', 'unavailable');
+    expect(bar.querySelector('[data-source="proxy"]')).toHaveStyle({ width: '0%' });
+  });
   it('distinguishes measured zero, missing metrics, zero quota and unlimited entitlement', async () => {
     render(wrap(makeClient()));
     const operations = await screen.findByRole('region', { name: 'Operations' });
@@ -154,7 +200,7 @@ describe('Usage migration', () => {
     const dialog = screen.getByRole('dialog', { name: 'License overview' });
     await user.type(within(dialog).getByLabelText('License key'), 'demo-refresh');
     await user.click(within(dialog).getByRole('button', { name: 'Refresh license' }));
-    expect(await within(dialog).findByText('pro', { exact: true })).toBeVisible();
+    expect(await within(dialog).findByText('Pro', { exact: true })).toBeVisible();
     expect(within(dialog).getByLabelText('License key')).toHaveValue('');
     expect(client.service.putLicense).toHaveBeenCalledWith('demo-refresh');
   });

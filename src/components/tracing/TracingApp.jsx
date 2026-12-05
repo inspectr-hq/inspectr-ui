@@ -127,8 +127,9 @@ export default function TracingApp({ route }) {
           </svg>
           Back to request
         </a>
-        <div className="text-xs font-medium uppercase tracking-wide text-slate-600 dark:text-slate-300">
-          Trace {traceSummaryLabel}
+        <div className="trace-route-label">
+          <span>Trace </span>
+          <code>{traceSummaryLabel}</code>
         </div>
       </div>
 

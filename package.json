@@ -84,12 +84,12 @@
     "@testing-library/user-event": "14.6.1",
     "@types/react": "^18.3.20",
     "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "31.0.1",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "storybook": "^10.6.7",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vitest": "5.1.2"
   },
   "publishConfig": {

@@ -3,7 +3,7 @@ import { getMcpMetadata } from '../../../utils/mcp.js';
 import StatusBadge from '../../insights/StatusBadge.jsx';
 import MethodBadge from '../../insights/MethodBadge.jsx';
 import McpBadge from '../../mcp/McpBadge.jsx';
-import { formatDuration, formatTimestamp } from '../../../utils/formatters.js';
+import { formatTraceDuration, formatTraceTimestamp } from '../traceFormatters.js';
 import { getDotColorClass, getOperationTiming } from '../traceUtils.js';
 import { cn } from '../../../lib/utils';
 import TraceTimelineBar from './TraceTimelineBar.jsx';
@@ -20,8 +20,8 @@ export default function TraceOperationRow({
   const { start, duration } = getOperationTiming(operation, index);
   const mcpMeta = getMcpMetadata(operation);
   const mcpLabel = mcpMeta?.name || mcpMeta?.method || null;
-  const timestampLabel = formatTimestamp(operation.timestamp, { includeMilliseconds: true });
-  const timeLabel = timestampLabel.split(' at ').pop();
+  const timestampLabel = formatTraceTimestamp(operation.timestamp);
+  const timeLabel = formatTraceTimestamp(operation.timestamp, { timeOnly: true });
 
   return (
     <button
@@ -30,7 +30,7 @@ export default function TraceOperationRow({
       onClick={onSelect}
       className={cn('trace-timeline-operation', isSelected && 'is-selected')}
       aria-pressed={isSelected}
-      aria-label={`${operation.method} ${operation.path}${mcpLabel ? ` ${mcpLabel}` : ''} ${timestampLabel} ${formatDuration(operation.duration)} ${operation.status ?? 'Unavailable'}`}
+      aria-label={`${operation.method} ${operation.path}${mcpLabel ? ` ${mcpLabel}` : ''} ${timestampLabel} ${formatTraceDuration(operation.duration)} ${operation.status ?? 'Unavailable'}`}
       title={`${operation.method} ${operation.path} · ${timestampLabel}`}
     >
       <span
@@ -50,7 +50,7 @@ export default function TraceOperationRow({
         </span>
       </span>
       <div className="trace-timeline-row-timing">
-        <strong>{formatDuration(operation.duration)}</strong>
+        <strong>{formatTraceDuration(operation.duration)}</strong>
         <TraceTimelineBar
           start={start}
           duration={duration}

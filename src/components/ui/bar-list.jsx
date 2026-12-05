@@ -4,18 +4,26 @@ import { numberFormatter } from './chart-adapters';
 import { badgeTones } from '../../lib/badge-tones';
 
 const BarList = React.forwardRef(
-  ({ data = [], valueFormatter = numberFormatter, sort = true, className, ...props }, ref) => {
+  (
+    { data = [], valueFormatter = numberFormatter, sort = true, size, className, ...props },
+    ref
+  ) => {
     const ranked = sort ? [...data].sort((a, b) => b.value - a.value) : data;
     const maximum = Math.max(0, ...ranked.map((item) => item.value));
+    const compact = size === 'sm';
+    const rowHeight = compact ? 'h-6' : 'h-8';
+    const labelSize = compact ? 'text-xs' : 'text-sm';
+    const rowGap = compact ? 'gap-1' : 'gap-1.5';
     return (
       <div ref={ref} className={cn('flex justify-between gap-6', className)} {...props}>
-        <div className="relative flex w-full flex-col gap-1.5">
+        <div className={cn('relative flex w-full flex-col', rowGap)}>
           {ranked.map((item, index) => (
             <div key={item.key ?? index} className="flex w-full items-center rounded-md">
               <div
                 data-tone={item.color || undefined}
                 className={cn(
-                  'ui-ranked-bar flex h-8 items-center rounded-sm',
+                  'ui-ranked-bar flex items-center rounded-sm',
+                  rowHeight,
                   item.color && 'ui-ranked-bar-tone'
                 )}
                 style={{
@@ -29,12 +37,15 @@ const BarList = React.forwardRef(
                       href={item.href}
                       target={item.target ?? '_blank'}
                       rel="noreferrer"
-                      className="truncate whitespace-nowrap text-sm text-secondary-foreground hover:underline"
+                      className={cn(
+                        'truncate text-secondary-foreground hover:underline',
+                        labelSize
+                      )}
                     >
                       {item.name}
                     </a>
                   ) : (
-                    <p className="truncate whitespace-nowrap text-sm text-secondary-foreground">
+                    <p className={cn('truncate text-secondary-foreground', labelSize)}>
                       {item.name}
                     </p>
                   )}
@@ -43,10 +54,10 @@ const BarList = React.forwardRef(
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className={cn('flex flex-col', rowGap)}>
           {ranked.map((item, index) => (
-            <div key={item.key ?? index} className="flex h-8 items-center justify-end">
-              <p className="truncate whitespace-nowrap text-sm leading-none text-secondary-foreground">
+            <div key={item.key ?? index} className={cn('flex items-center justify-end', rowHeight)}>
+              <p className={cn('truncate leading-none text-secondary-foreground', labelSize)}>
                 {valueFormatter(item.value)}
               </p>
             </div>

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Badge } from '../ui/badge';
 import { MethodLabel, StatusBadge } from '../ui/operation-labels.jsx';
-import { DetailSection } from '../ui/inspection-details.jsx';
+import { DetailSection, InspectionCopyButton } from '../ui/inspection-details.jsx';
+import PayloadViewer from '../payload/PayloadViewer.jsx';
 import { CodeSurface } from '../mcp/McpInspection.jsx';
 import SseFramesViewer from '../operations/SseFramesViewer.jsx';
-import { formatDuration, formatTimestamp } from '../../utils/formatters.js';
+import { formatTraceDuration, formatTraceTimestamp } from './traceFormatters.js';
 import { formatXML } from '../../utils/formatXml.js';
 import { getMcpMetadata } from '../../utils/mcp.js';
 import { parseSseStream } from '../../utils/sse.js';
@@ -23,16 +24,53 @@ export const normalizeHeaders = (input) => {
 };
 const display = (value) =>
   typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value ?? '');
-export function TraceKeyValues({ items, empty = 'No fields captured.' }) {
+const metadataJson = (value) => {
+  try {
+    const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+    return parsed !== null && typeof parsed === 'object' ? JSON.stringify(parsed, null, 2) : null;
+  } catch {
+    return null;
+  }
+};
+
+export function TraceKeyValues({ items, empty = 'No fields captured.', structured = false }) {
   if (!items.length) return <p className="inspection-empty">{empty}</p>;
   return (
     <dl className="trace-key-values">
-      {items.map(({ name, value }, index) => (
-        <div key={String(name) + index}>
-          <dt>{name}</dt>
-          <dd>{display(value)}</dd>
-        </div>
-      ))}
+      {items.map(({ name, value }, index) => {
+        const json = structured ? metadataJson(value) : null;
+        return (
+          <div
+            key={String(name) + index}
+            className={json !== null ? 'trace-key-value-json' : undefined}
+          >
+            <dt>
+              {name}
+              {json !== null && (
+                <InspectionCopyButton value={json} label={`Copy ${name} metadata`} />
+              )}
+            </dt>
+            <dd>
+              {json !== null ? (
+                <PayloadViewer
+                  value={json}
+                  language="json"
+                  height={`${Math.min(320, Math.max(60, json.split('\n').length * 20 + 24))}px`}
+                  options={{
+                    domReadOnly: true,
+                    folding: true,
+                    wordWrap: 'on',
+                    lineNumbersMinChars: 3,
+                    ariaLabel: `${name} metadata JSON`
+                  }}
+                />
+              ) : (
+                display(value)
+              )}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
@@ -63,7 +101,7 @@ export function TraceSummary({ operation }) {
       <div className="trace-operation-status">
         <StatusBadge status={operation.status ?? operation.response?.status ?? 'N/A'} />
         <Badge variant="outline">
-          {formatDuration(operation.duration ?? operation.timing?.duration)}
+          {formatTraceDuration(operation.duration ?? operation.timing?.duration)}
         </Badge>
       </div>
     </header>
@@ -81,7 +119,7 @@ export function TraceProperties({ operation }) {
   const items = [
     {
       name: 'Request time',
-      value: formatTimestamp(operation.timestamp || operation.request?.timestamp)
+      value: formatTraceTimestamp(operation.timestamp || operation.request?.timestamp)
     },
     ...(meta.session_id ? [{ name: 'MCP Session ID', value: meta.session_id }] : []),
     { name: 'Operation ID', value: operation.id },
@@ -212,6 +250,7 @@ function TraceMessage({ operation, direction, defaultOpen }) {
   );
 }
 export function TraceMetadata({ operation }) {
+  const [advancedVisited, setAdvancedVisited] = useState(false);
   const entries = extractMetaEntries(operation);
   const advanced = entries.filter(({ key }) => ['proxy', 'ingress', 'inspectr'].includes(key));
   const basic = entries.filter(({ key }) => !['proxy', 'ingress', 'inspectr'].includes(key));
@@ -224,10 +263,20 @@ export function TraceMetadata({ operation }) {
         </DetailSection>
       )}
       {(advanced.length > 0 || generic.length > 0) && (
-        <DetailSection title="Advanced metadata" defaultOpen={false} headingLevel={3}>
-          <TraceKeyValues
-            items={[...generic, ...advanced].map(({ key, value }) => ({ name: key, value }))}
-          />
+        <DetailSection
+          title="Advanced metadata"
+          defaultOpen={false}
+          headingLevel={3}
+          onOpenChange={(open) => {
+            if (open) setAdvancedVisited(true);
+          }}
+        >
+          {advancedVisited && (
+            <TraceKeyValues
+              structured
+              items={[...generic, ...advanced].map(({ key, value }) => ({ name: key, value }))}
+            />
+          )}
         </DetailSection>
       )}
     </>

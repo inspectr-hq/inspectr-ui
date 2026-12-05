@@ -1,5 +1,6 @@
 // src/components/operations/SettingsPanel.jsx
 import React, { useState, useEffect, useRef } from 'react';
+import { RiPlugLine, RiRefreshLine, RiSaveLine } from '@remixicon/react';
 import logo from '../../assets/brand_logo_app.svg';
 import ConnectionStatusIndicator from '../ConnectionStatusIndicator.jsx';
 import { useInspectr } from '../../context/InspectrContext';
@@ -146,27 +147,30 @@ const SettingsPanel = ({ placement = 'footer' }) => {
         inert={isHeaderPlacement && !isOpen ? '' : undefined}
         className={`bg-background text-foreground transition-all duration-200 ${
           isHeaderPlacement
-            ? `fixed right-3 top-12 z-50 w-[min(340px,calc(100vw-24px))] rounded-lg border shadow-lg ${isOpen ? 'max-h-[min(36rem,calc(100vh-4rem))] overflow-y-auto opacity-100 py-4' : 'pointer-events-none max-h-0 overflow-hidden opacity-0 py-0'}`
+            ? `absolute right-0 top-[calc(100%+8px)] z-50 w-[min(340px,calc(100vw-24px))] rounded-lg border shadow-lg ${isOpen ? 'max-h-[min(36rem,calc(100vh-4rem))] overflow-y-auto opacity-100 py-4' : 'pointer-events-none max-h-[min(36rem,calc(100vh-4rem))] overflow-hidden opacity-0 py-0'}`
             : `overflow-hidden border-t border-gray-300 bg-gray-100 dark:border-dark-inspectr-border dark:bg-dark-inspectr-background ${isOpen ? 'max-h-96 opacity-100 py-4' : 'max-h-0 opacity-0 py-0'}`
         }`}
       >
         <div className={isHeaderPlacement ? 'px-4' : 'px-6'}>
-          <div className="mb-4 flex items-center justify-between gap-3">
+          <div
+            className={`${isHeaderPlacement ? 'mb-3' : 'mb-4'} flex items-center justify-between gap-3`}
+          >
             <h2
               className={`font-semibold text-gray-800 dark:text-dark-inspectr-content-strong ${isHeaderPlacement ? 'text-sm' : 'text-lg'}`}
             >
-              Configuration
+              {isHeaderPlacement ? 'Connection' : 'Configuration'}
             </h2>
             {isHeaderPlacement ? (
               <button
                 type="button"
                 disabled={connectionStatus === 'reconnecting'}
-                className="text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                 onClick={() => {
                   resetReRegistration();
                   onReconnect();
                 }}
               >
+                <RiRefreshLine aria-hidden="true" className="size-3.5" />
                 {connectionStatus === 'reconnecting' ? 'Reconnecting' : 'Reconnect'}
               </button>
             ) : null}
@@ -174,58 +178,72 @@ const SettingsPanel = ({ placement = 'footer' }) => {
           <div className={`grid ${isHeaderPlacement ? 'grid-cols-1 gap-3' : 'grid-cols-3 gap-6'}`}>
             {/* Column 1: API Endpoint */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
-                Inspectr API Endpoint
+              <label className="mb-1 block text-xs font-medium text-foreground">
+                Inspectr API endpoint
               </label>
               <input
-                type="text"
+                type={isHeaderPlacement ? 'url' : 'text'}
                 placeholder="Enter API Endpoint..."
                 value={endpointInput}
                 onChange={(e) => setEndpointInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className={`${isHeaderPlacement ? 'h-8' : 'h-9'} w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring`}
               />
               <button
                 onClick={handleSaveEndpoint}
-                className={`mt-2 rounded-md px-3 py-1.5 text-sm text-white ${isHeaderPlacement ? 'bg-primary hover:bg-primary-emphasis' : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800'}`}
+                className={`${isHeaderPlacement ? 'mt-2 inline-flex h-7 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted' : 'mt-2 rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
               >
+                {isHeaderPlacement ? <RiSaveLine aria-hidden="true" className="size-3.5" /> : null}
                 Save
+                {isHeaderPlacement ? ' endpoint' : null}
               </button>
             </div>
 
+            {isHeaderPlacement ? (
+              <div className="border-t border-border" aria-hidden="true" />
+            ) : null}
+
             {/* Column 2: Access Code */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
-                Channel
-              </label>
+              <label className="mb-1 block text-xs font-medium text-foreground">Channel</label>
               <input
                 type="text"
                 placeholder="Enter Channel..."
                 value={channelInput}
                 onChange={(e) => setChannelInput(e.target.value)}
-                className="w-full bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className={`${isHeaderPlacement ? 'h-8' : 'h-9'} w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring`}
               />
-              <button
-                onClick={handleRegister}
-                className={`mt-2 rounded-md px-3 py-1.5 text-sm text-white ${isHeaderPlacement ? 'bg-primary hover:bg-primary-emphasis' : 'bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800'}`}
-              >
-                Register
-              </button>
+              {!isHeaderPlacement ? (
+                <button
+                  onClick={handleRegister}
+                  className="mt-2 rounded-md bg-green-600 px-3 py-1.5 text-sm text-white hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800"
+                >
+                  Register
+                </button>
+              ) : null}
             </div>
 
             {/* Column 3: Channel */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
-                Access Code
-              </label>
+              <label className="mb-1 block text-xs font-medium text-foreground">Access code</label>
               <input
                 type="text"
-                placeholder="Enter Access Code..."
+                type={isHeaderPlacement ? 'password' : 'text'}
+                placeholder={isHeaderPlacement ? 'Enter access code' : 'Enter Access Code...'}
                 value={channelCodeInput}
                 onChange={(e) => setChannelCodeInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className={`${isHeaderPlacement ? 'h-8' : 'h-9'} w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring`}
               />
             </div>
           </div>
+          {isHeaderPlacement ? (
+            <button
+              onClick={handleRegister}
+              className="mt-3 inline-flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <RiPlugLine aria-hidden="true" className="size-3.5" />
+              Register channel
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

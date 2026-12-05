@@ -77,6 +77,21 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.trace-key-values > .trace-key-value-json {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.trace-key-value-json > dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+.trace-key-value-json > dd {
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+}
 .trace-http-inspector,
 .trace-mcp-inspector {
   margin-top: 20px;

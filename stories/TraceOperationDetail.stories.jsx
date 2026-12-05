@@ -16,6 +16,23 @@ export default {
 };
 const operation = normalizeTraceOperation(httpOperations[0]);
 export const HttpExchange = { args: { operation } };
+export const StructuredMetadata = {
+  args: {
+    operation: {
+      ...operation,
+      id: 'trace-structured-metadata',
+      traceInfo: { ...operation.traceInfo, generic: { gateway: 'edge-eu-1' } },
+      raw: {
+        ...operation.raw,
+        meta: {
+          proxy: { instance: 'proxy-eu-1', forwarding: { retries: 0, enabled: true } },
+          ingress: '[{"region":"eu-west","healthy":true},{"region":"us-east","healthy":false}]',
+          inspectr: '{incomplete capture'
+        }
+      }
+    }
+  }
+};
 export const XmlResponse = {
   args: {
     operation: {

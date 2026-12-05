@@ -982,7 +982,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         themeConfig: null,
         storageAdapter,
         eventDB,
-        apiEndpoint: 'http://localhost:4005/api',
+        apiEndpoint: 'https://api.inspectr.test',
         setApiEndpoint: () => {},
         connectionStatus: ['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)
           ? 'connected'
@@ -993,7 +993,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         proxyEndpoint: '',
         channelCode: '',
         setChannelCode: () => {},
-        channel: '',
+        channel: 'staging',
         setChannel: () => {},
         token: '',
         reRegistrationFailedRef: { current: false },

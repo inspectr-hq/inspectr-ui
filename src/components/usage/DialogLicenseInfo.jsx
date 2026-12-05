@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ConfigurationDialog from '../ui/configuration-dialog';
 import { Badge } from '../ui/badge';
 import LicenseKeyForm from './LicenseKeyForm';
+import LicensePlanBadge from './LicensePlanBadge';
 import { formatCount } from './usageModel';
 import '../../styles/usage.css';
 
@@ -60,7 +61,9 @@ export default function DialogLicenseInfo({ open, onClose, license, onRefresh })
           <div key={name}>
             <dt>{name}</dt>
             <dd>
-              {name === 'Status' ? (
+              {name === 'Plan' ? (
+                <LicensePlanBadge plan={meta.plan} />
+              ) : name === 'Status' ? (
                 <Badge
                   variant={
                     expired && !inGrace

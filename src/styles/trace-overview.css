@@ -57,11 +57,31 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
+}
+.trace-overview-tokens [data-slot='badge'] {
+  border-radius: 4px;
+  font-weight: 400;
+}
+.trace-route-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ui-muted-foreground);
+}
+.trace-route-label code {
+  color: var(--ui-foreground);
+  font-family: var(--inspectr-font-mono);
+  overflow-wrap: anywhere;
 }
 .trace-overview-times {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .trace-overview-times dt {
@@ -71,6 +91,8 @@
 }
 .trace-overview-times dd {
   font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .trace-overview-page {
@@ -109,12 +131,6 @@
 .trace-filter-sheet .operation-filter-columns {
   gap: 8px;
 }
-@container trace-overview (max-width:600px) {
-  .trace-overview-times {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
 /* Shared columns preserve the approved group/row alignment as the pane resizes. */
 .trace-overview-body {
   display: flex;
@@ -265,11 +281,11 @@
 }
 @media (min-width: 901px) {
   .trace-overview-panel {
-    width: calc(var(--trace-timeline-width) - 8px);
-    margin-right: 8px;
+    width: calc(var(--trace-timeline-width) - 12px);
+    margin-right: 12px;
   }
   .trace-details-panel {
-    margin-left: 8px;
+    margin-left: 12px;
   }
 }
 @container trace-overview (max-width: 600px) {

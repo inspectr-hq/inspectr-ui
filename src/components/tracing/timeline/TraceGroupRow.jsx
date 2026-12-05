@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { RiArrowDownSLine } from '@remixicon/react';
 import { Badge } from '../../ui/badge';
-import { formatDuration } from '../../../utils/formatters.js';
+import { formatTraceDuration } from '../traceFormatters.js';
 import { cn } from '../../../lib/utils';
 import TraceTimelineBar from './TraceTimelineBar.jsx';
 import TraceOperationRow from './TraceOperationRow.jsx';
@@ -38,7 +38,7 @@ export default function TraceGroupRow({
           {group.subtitle && <span>{group.subtitle}</span>}
         </span>
         <div className="trace-timeline-row-timing">
-          <strong>{formatDuration(durationMs)}</strong>
+          <strong>{formatTraceDuration(durationMs)}</strong>
           <TraceTimelineBar
             start={startMs ?? baseStart}
             duration={durationMs}

@@ -2,15 +2,33 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RiArrowRightUpLine, RiKey2Line, RiRefreshLine, RiInformationLine } from '@remixicon/react';
 import { useInspectr } from '../context/InspectrContext';
 import { Button } from './ui/button';
-import { Badge } from './ui/badge';
 import { BarList } from './ui/bar-list';
 import StatisticsPanel, { StatisticsSection } from './dashboards/StatisticsPanel';
 import UsageMetrics from './usage/UsageMetrics';
+import UsageOperationCard from './usage/UsageOperationCard';
+import LicensePlanBadge from './usage/LicensePlanBadge';
 import UsageQuota from './usage/UsageQuota';
 import { count, formatCount, sumCounts, dateText, entitlement } from './usage/usageModel';
 import DialogLicense from './usage/DialogLicense';
 import DialogLicenseInfo from './usage/DialogLicenseInfo';
 import '../styles/usage.css';
+import rulesIcon from '../assets/icons/bolt.svg';
+import mcpIcon from '../assets/icons/mcp.svg';
+import connectionsIcon from '../assets/icons/connections.svg';
+import featuresIcon from '../assets/icons/operations.svg';
+
+function UsageHeading({ icon, children }) {
+  return (
+    <span className="usage-panel-title">
+      <span
+        className="usage-panel-icon"
+        aria-hidden="true"
+        style={{ maskImage: `url("${icon}")`, WebkitMaskImage: `url("${icon}")` }}
+      />
+      {children}
+    </span>
+  );
+}
 
 export default function UsageApp() {
   const { client, setToast } = useInspectr();
@@ -88,28 +106,26 @@ export default function UsageApp() {
     license?.usage?.features?.rules,
     rulesUsed
   );
-  const rawPlan = (license?.license?.plan || metrics?.mcp?.plan || '').toLowerCase();
-  const plan = ['pro', 'paid', 'professional'].includes(rawPlan)
-    ? 'Pro'
-    : ['open_source', 'open-source', 'opensource', 'oss', 'open source'].includes(rawPlan)
-      ? 'Open Source'
-      : rawPlan || 'Plan unavailable';
+  const plan = license?.license?.plan || metrics?.mcp?.plan;
   const since = dateText(metrics?.meta?.installed_at);
   const operationGroups = [
     {
       title: 'Requests',
+      kind: 'requests',
       total: 'total_requests',
       local: 'requests_local',
       ingress: 'requests_ingress'
     },
     {
       title: 'Responses',
+      kind: 'responses',
       total: 'total_responses',
       local: 'responses_local',
       ingress: 'responses_ingress'
     },
     {
       title: 'Event frames',
+      kind: 'frames',
       total: 'total_event_frames',
       local: 'event_frames_local',
       ingress: 'event_frames_ingress'
@@ -170,7 +186,7 @@ export default function UsageApp() {
             <div className="usage-content">
               <div className="usage-plan">
                 <div>
-                  <Badge tone="blue">{plan}</Badge>
+                  <LicensePlanBadge plan={plan} />
                   <span>Current workspace plan</span>
                 </div>
                 <Button asChild size="sm" variant="ghost">
@@ -194,27 +210,14 @@ export default function UsageApp() {
                   const local = count(operations[group.local]),
                     ingress = count(operations[group.ingress]);
                   return (
-                    <StatisticsPanel key={group.title} title={group.title}>
-                      <p className="usage-operation-total">
-                        {formatCount(count(operations[group.total]) ?? sumCounts(local, ingress))}
-                      </p>
-                      <dl className="usage-source-counts">
-                        <div>
-                          <dt>
-                            <i data-source="proxy" />
-                            Proxy
-                          </dt>
-                          <dd>{formatCount(local)}</dd>
-                        </div>
-                        <div>
-                          <dt>
-                            <i data-source="ingress" />
-                            Ingress
-                          </dt>
-                          <dd>{formatCount(ingress)}</dd>
-                        </div>
-                      </dl>
-                    </StatisticsPanel>
+                    <UsageOperationCard
+                      key={group.title}
+                      title={group.title}
+                      kind={group.kind}
+                      total={count(operations[group.total]) ?? sumCounts(local, ingress)}
+                      proxy={local}
+                      ingress={ingress}
+                    />
                   );
                 })}
               </StatisticsSection>
@@ -222,7 +225,7 @@ export default function UsageApp() {
                 title="Feature allowances"
                 description="Entitlements and activity for Rules and the Inspectr MCP server."
               >
-                <StatisticsPanel title="Rules">
+                <StatisticsPanel title={<UsageHeading icon={rulesIcon}>Rules</UsageHeading>}>
                   <UsageQuota name="Rules" quota={rulesQuota} noun="rules defined" />
                   <UsageMetrics
                     label="Rule activity"
@@ -241,6 +244,7 @@ export default function UsageApp() {
                   <h4 className="usage-subheading">Actions by type</h4>
                   {Object.keys(rules.actions_by_type || {}).length ? (
                     <BarList
+                      size="sm"
                       data={Object.entries(rules.actions_by_type)
                         .filter(([, value]) => count(value) !== null)
                         .map(([name, value]) => ({ name, value }))}
@@ -249,7 +253,9 @@ export default function UsageApp() {
                     <p className="usage-caption">No action breakdown available.</p>
                   )}
                 </StatisticsPanel>
-                <StatisticsPanel title="Inspectr MCP Server">
+                <StatisticsPanel
+                  title={<UsageHeading icon={mcpIcon}>Inspectr MCP Server</UsageHeading>}
+                >
                   <UsageQuota name="MCP" quota={mcpQuota} noun="uses" />
                   <UsageMetrics
                     label="MCP server activity"
@@ -273,7 +279,7 @@ export default function UsageApp() {
               </StatisticsSection>
               <StatisticsSection title="Workspace activity">
                 <StatisticsPanel
-                  title="Inspectr connections"
+                  title={<UsageHeading icon={connectionsIcon}>Inspectr connections</UsageHeading>}
                   description="App connections to the Inspectr event stream."
                 >
                   <UsageMetrics
@@ -286,7 +292,9 @@ export default function UsageApp() {
                     ]}
                   />
                 </StatisticsPanel>
-                <StatisticsPanel title="Core features">
+                <StatisticsPanel
+                  title={<UsageHeading icon={featuresIcon}>Core features</UsageHeading>}
+                >
                   <UsageMetrics
                     label="Core feature activity"
                     items={[

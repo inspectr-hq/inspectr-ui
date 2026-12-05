@@ -1,5 +1,6 @@
 import React from 'react';
 import TracingApp from '../src/components/tracing/TracingApp.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 import InspectrContext from '../src/context/InspectrContext.jsx';
 import { createNamespacedStorageAdapter } from '../src/utils/storageAdapter.js';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
@@ -8,7 +9,14 @@ import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.j
 
 export default {
   title: 'Apps/Tracing/TracingApp',
-  component: TracingApp
+  component: TracingApp,
+  decorators: [
+    (Story) => (
+      <InspectrTheme>
+        <Story />
+      </InspectrTheme>
+    )
+  ]
 };
 
 const traceListResponse = {
