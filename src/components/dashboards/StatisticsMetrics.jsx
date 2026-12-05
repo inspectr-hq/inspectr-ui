@@ -1,4 +1,5 @@
 import React from 'react';
+import { Card } from '../ui/card.jsx';
 import '../../styles/statistics.css';
 
 export function formatMetric(value, options = {}) {
@@ -7,17 +8,18 @@ export function formatMetric(value, options = {}) {
 }
 
 export default function StatisticsMetrics({ label, items }) {
+  // Cards remain definition groups with direct term/value children for accessible metric pairs.
   return (
     <section className="statistics-metrics" aria-label={label}>
       <dl>
         {items.map(({ name, value, unit }) => (
-          <div key={name}>
+          <Card key={name} className="statistics-metric-card">
             <dt>{name}</dt>
             <dd>
               {value}
               {unit && value !== 'N/A' && <span>{unit}</span>}
             </dd>
-          </div>
+          </Card>
         ))}
       </dl>
     </section>

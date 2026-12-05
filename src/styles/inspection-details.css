@@ -23,6 +23,9 @@
   background: var(--ui-heading-surface);
   min-height: 34px;
 }
+.inspection-detail-section-header:has(> :is(h2, h3, h4):only-child) {
+  padding-right: 0;
+}
 .inspection-detail-section-header > :is(h2, h3, h4) {
   flex: 1;
   min-width: 0;

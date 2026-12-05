@@ -1,5 +1,5 @@
 import React from 'react';
-import { RiFilter3Line, RiRefreshLine } from '@remixicon/react';
+import { RiFilter3Line, RiRefreshLine, RiRouteLine } from '@remixicon/react';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { ProtocolBadge } from '../../ui/operation-labels.jsx';
@@ -39,12 +39,13 @@ export default function TraceTimelineHeader({
           <Button
             type="button"
             variant={activeFiltersCount ? 'secondary' : 'outline'}
+            size="sm"
             aria-label={`Filters${activeFiltersCount ? ` ${activeFiltersCount}` : ''} for trace operations`}
             aria-haspopup="dialog"
             aria-expanded={isFiltersOpen}
             onClick={onOpenFilters}
           >
-            <RiFilter3Line />
+            <RiFilter3Line aria-hidden="true" />
             Filters
             {activeFiltersCount > 0 && <Badge variant="secondary">{activeFiltersCount}</Badge>}
           </Button>
@@ -52,13 +53,14 @@ export default function TraceTimelineHeader({
         <Button
           type="button"
           variant="outline"
-          size="icon"
+          size="icon-sm"
           aria-label={isRefreshing ? 'Refreshing trace' : 'Refresh trace'}
           title="Refresh trace"
           disabled={isRefreshing}
           onClick={onRefresh}
         >
           <RiRefreshLine
+            aria-hidden="true"
             className={isRefreshing ? 'animate-spin motion-reduce:animate-none' : undefined}
           />
         </Button>
@@ -68,12 +70,18 @@ export default function TraceTimelineHeader({
               mcp
             </ProtocolBadge>
           ) : (
-            <Badge key={source} variant="secondary">
+            <Badge
+              key={source}
+              size="toolbar"
+              variant={source === 'inspectr-directive' ? 'soft' : 'secondary'}
+              tone={source === 'inspectr-directive' ? 'teal' : undefined}
+            >
+              {source === 'inspectr-directive' && <RiRouteLine aria-hidden="true" />}
               {source}
             </Badge>
           )
         )}
-        <Badge variant={hasError ? 'destructive' : 'secondary'}>
+        <Badge size="toolbar" variant={hasError ? 'destructive' : 'secondary'}>
           {operationCount} {operationCount === 1 ? 'step' : 'steps'}
         </Badge>
       </div>

@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { Badge } from '../ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 import { DetailSection } from '../ui/inspection-details.jsx';
-import { CodeSurface, McpCategoryBadge } from '../mcp/McpInspection.jsx';
+import { CodeSurface } from '../mcp/McpInspection.jsx';
+import McpBadge from '../mcp/McpBadge.jsx';
 import { McpCatalog, McpResult } from '../mcp/McpResult.jsx';
 import McpContentItems from '../mcp/McpContentItems.jsx';
 import ResourceOutput from '../mcp/ResourceOutput.jsx';
@@ -81,8 +82,8 @@ function TypedMcp({ operation, request, response, method, view, knownTools }) {
   const args = request?.params?.arguments || request?.params || {};
   const error = Boolean(
     response?.error ||
-      result?.isError ||
-      Number(operation.status ?? operation.response?.status) >= 400
+    result?.isError ||
+    Number(operation.status ?? operation.response?.status) >= 400
   );
   const name =
     request?.params?.name || request?.params?.uri || mcpMetadata(operation).name || method;
@@ -99,9 +100,7 @@ function TypedMcp({ operation, request, response, method, view, knownTools }) {
     <>
       <div className="trace-tool-heading">
         <h3>
-          <McpCategoryBadge method={method} category={category}>
-            {name}
-          </McpCategoryBadge>
+          <McpBadge method={method || category}>{name}</McpBadge>
         </h3>
         <Badge variant={error ? 'destructive' : response ? 'success' : 'secondary'}>
           {response?.error
@@ -223,12 +222,8 @@ function McpDetail({ operation, request, response, method, view, knownTools }) {
         <div className="trace-mcp-caption">
           <h3>MCP</h3>
           <div>
-            <McpCategoryBadge method={method} category={category}>
-              {method || 'Unknown method'}
-            </McpCategoryBadge>
-            <McpCategoryBadge method={method} category={category}>
-              {category}
-            </McpCategoryBadge>
+            <McpBadge method={method || category}>{method || 'Unknown method'}</McpBadge>
+            <McpBadge method={method || category}>{category}</McpBadge>
           </div>
         </div>
         <Tabs defaultValue="typed" className="trace-inspector-tabs">

@@ -811,85 +811,83 @@ export default function DashBoardApp({ route }) {
           {formatDateForDisplay(start)} · {formatDateForDisplay(end)}
         </p>
       </div>
-      <div className="statistics-toolbar">
-        <div className="statistics-filters">
-          <InsightsRangeControls
-            selectedRange={selectedRange}
-            onSelect={handleDateRangeSelect}
-            onCustomClick={handleCustomDateClick}
-            open={showCustomDatePicker}
-            onClose={() => setShowCustomDatePicker(false)}
-            onApply={handleApplyCustomDate}
-            values={{
-              startDate: customStartDate,
-              startTime: customStartTime,
-              endDate: customEndDate,
-              endTime: customEndTime
-            }}
-            onChange={changeRange}
-            error={rangeError}
-          />
-        </div>
-        <div className="statistics-actions">
-          <div className="statistics-interval">
-            <Select value={group} onValueChange={setGroup}>
-              <SelectTrigger aria-label="Statistics interval">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="hour">Hourly</SelectItem>
-                  <SelectItem value="day">Daily</SelectItem>
-                  <SelectItem value="week">Weekly</SelectItem>
-                  <SelectItem value="month">Monthly</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={currentLoading || !available}
-          >
-            <RiRestartLine data-icon="inline-start" />
-            {currentLoading ? 'Updating…' : 'Refresh'}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            aria-label="Clear all operation stats"
-            onClick={() => {
-              setClearError('');
-              setIsDialogOpen(true);
-            }}
-            disabled={currentLoading || clearing || !client?.stats?.deleteOperations}
-          >
-            <RiDeleteBinLine />
-          </Button>
-        </div>
-      </div>
       <Tabs
         className="statistics-tabs"
         value={String(tabIndex)}
         onValueChange={(value) => handleTabChange(Number(value))}
       >
-        <div className="statistics-toolbar">
-          <TabsList>
-            <TabsTrigger value="0">Overview</TabsTrigger>
-            <TabsTrigger value="1">Compare</TabsTrigger>
-          </TabsList>
-          {viewMode === 'overview' && (
-            <StatisticsTagSelect
-              label="Filter statistics by tag"
-              tags={availableTags}
-              value={selectedTag}
-              onChange={setSelectedTag}
-              loading={tagsLoading}
+        <div className="statistics-toolbar statistics-primary-toolbar">
+          <div className="statistics-filters">
+            <TabsList>
+              <TabsTrigger value="0">Overview</TabsTrigger>
+              <TabsTrigger value="1">Compare</TabsTrigger>
+            </TabsList>
+            {viewMode === 'overview' && (
+              <StatisticsTagSelect
+                label="Filter statistics by tag"
+                tags={availableTags}
+                value={selectedTag}
+                onChange={setSelectedTag}
+                loading={tagsLoading}
+              />
+            )}
+          </div>
+          <div className="statistics-actions" role="group" aria-label="Statistics controls">
+            <InsightsRangeControls
+              selectedRange={selectedRange}
+              onSelect={handleDateRangeSelect}
+              onCustomClick={handleCustomDateClick}
+              open={showCustomDatePicker}
+              onClose={() => setShowCustomDatePicker(false)}
+              onApply={handleApplyCustomDate}
+              values={{
+                startDate: customStartDate,
+                startTime: customStartTime,
+                endDate: customEndDate,
+                endTime: customEndTime
+              }}
+              onChange={changeRange}
+              error={rangeError}
             />
-          )}
+            <div className="statistics-interval">
+              <Select value={group} onValueChange={setGroup}>
+                <SelectTrigger aria-label="Statistics interval">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="hour">Hourly</SelectItem>
+                    <SelectItem value="day">Daily</SelectItem>
+                    <SelectItem value="week">Weekly</SelectItem>
+                    <SelectItem value="month">Monthly</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={currentLoading || !available}
+            >
+              <RiRestartLine data-icon="inline-start" />
+              {currentLoading ? 'Updating…' : 'Refresh'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label="Clear all operation stats"
+              onClick={() => {
+                setClearError('');
+                setIsDialogOpen(true);
+              }}
+              disabled={currentLoading || clearing || !client?.stats?.deleteOperations}
+            >
+              <RiDeleteBinLine />
+            </Button>
+          </div>
         </div>
         {tagsError && (
           <p role="alert" className="statistics-caption">

@@ -182,17 +182,20 @@ export default function RulesBuilderPanel({
               <FieldLabel className="sr-only" htmlFor={`${id}-logic`}>
                 Condition Logic
               </FieldLabel>
-              <select
-                id={`${id}-logic`}
-                value={form.expressionType}
-                onChange={(event) => onFieldChange('expressionType', event.target.value)}
-              >
-                {aggregatorOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              <div className="rule-logic-select">
+                <select
+                  id={`${id}-logic`}
+                  value={form.expressionType}
+                  onChange={(event) => onFieldChange('expressionType', event.target.value)}
+                >
+                  {aggregatorOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <RiArrowDownSLine aria-hidden="true" />
+              </div>
             </Field>
           }
         >

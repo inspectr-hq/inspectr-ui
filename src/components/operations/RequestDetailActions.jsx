@@ -118,7 +118,8 @@ const OperationIcon = ({ className = '' }) => (
     className={`size-4 ${className}`}
     aria-hidden="true"
   >
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M10 12l-2 2 2 2M14 12l2 2-2 2" />
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+    <path d="M14 2v6h6M10 12l-2 2 2 2M14 12l2 2-2 2" />
   </svg>
 );
 
@@ -135,7 +136,8 @@ const CopyIcon = ({ className = '' }) => (
     className={`size-4 ${className}`}
     aria-hidden="true"
   >
-    <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    <rect x="9" y="9" width="13" height="13" rx="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
   </svg>
 );
 
@@ -189,18 +191,13 @@ export default function RequestDetailActions({
   const isOriginalReplay = replayTarget === 'original';
   const replayTargetLabel = isOriginalReplay ? 'Replay to original host' : 'Replay via Inspectr';
   const labelClass = hasTrace
-    ? 'text-[13px] leading-[1.42857] hidden [@container(min-width:620px)]:inline'
+    ? 'text-[13px] leading-[1.42857] hidden [@container(min-width:900px)]:inline'
     : 'text-[13px] leading-[1.42857] hidden [@container(min-width:520px)]:inline';
 
   return (
     <div className="request-detail-actions flex flex-wrap items-center gap-1.5">
       {hasTrace ? (
-        <Button
-          asChild
-          variant="outline"
-          size="default"
-          className={TraceButtonClasses}
-        >
+        <Button asChild variant="outline" size="default" className={TraceButtonClasses}>
           <a
             href={traceHref || '#traces'}
             aria-label="View trace"
@@ -243,7 +240,11 @@ export default function RequestDetailActions({
           <span className={labelClass}>{isCopied ? copiedLabel : label}</span>
         </Button>
         <Menu>
-          <MenuButton className={SplitRightClasses} aria-label="Select copy action" title="Copy options">
+          <MenuButton
+            className={SplitRightClasses}
+            aria-label="Select copy action"
+            title="Copy options"
+          >
             <ChevronDownIcon />
           </MenuButton>
           <MenuItems className="absolute right-0 top-full z-20 mt-1 w-52 rounded-md border border-border bg-popover p-1 text-caption text-popover-foreground shadow-lg focus:outline-hidden">

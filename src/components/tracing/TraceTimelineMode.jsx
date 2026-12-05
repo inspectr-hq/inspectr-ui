@@ -313,14 +313,15 @@ export default function TraceTimelineMode({
       group.operations.some((op) => toId(op.id) === selectedOperationId)
     );
 
-    if (groupContainingOperation && !expandedGroups.has(groupContainingOperation.id)) {
+    if (groupContainingOperation) {
       setExpandedGroups((prev) => {
+        if (prev.has(groupContainingOperation.id)) return prev;
         const next = new Set(prev);
         next.add(groupContainingOperation.id);
         return next;
       });
     }
-  }, [selectedOperationId, groups, expandedGroups]);
+  }, [selectedOperationId, groups]);
 
   // Auto-scroll to selected operation
   useEffect(() => {
@@ -525,7 +526,7 @@ export default function TraceTimelineMode({
     >
       <Card
         id="trace-timeline"
-        className="trace-overview-panel w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border p-4 min-[901px]:w-[var(--trace-timeline-width)] min-[901px]:shrink-0 dark:border-dark-inspectr-border"
+        className="trace-overview-panel w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border p-4 min-[901px]:shrink-0 dark:border-dark-inspectr-border"
         style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         <TraceTimelineHeader
@@ -539,7 +540,7 @@ export default function TraceTimelineMode({
           isFiltersOpen={isFilterPanelOpen}
         />
 
-        <div className="mt-3 flex min-w-0 flex-col gap-3">
+        <div className="trace-overview-body">
           <TraceMetadata
             traceSummary={traceSummary}
             traceDurationMs={
@@ -560,7 +561,7 @@ export default function TraceTimelineMode({
             </Card>
           ) : null}
 
-          <div className="space-y-3">
+          <div className="trace-timeline-groups">
             {/*{renderTraceSummaryBar()}*/}
             {/*{renderTimelineTrack()}*/}
             {/*<div className="relative hidden h-8 w-full items-center justify-between rounded-inspectr-small border border-dashed border-slate-200 px-3 text-xs text-inspectr-content-subtle dark:border-slate-700 dark:text-dark-inspectr-content lg:flex">*/}
@@ -584,7 +585,6 @@ export default function TraceTimelineMode({
                   onToggle={handleToggleGroup}
                   selectedOperationId={selectedOperationId}
                   onOperationSelect={setSelectedOperationId}
-                  timelineWidth={timelineWidth}
                   baseStart={baseStart}
                   baseDuration={baseDuration}
                   selectedOperationRef={selectedOperationRef}
@@ -617,7 +617,7 @@ export default function TraceTimelineMode({
 
       <Card
         id="trace-details"
-        className="w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border min-[901px]:flex-1 dark:border-dark-inspectr-border"
+        className="trace-details-panel w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border min-[901px]:flex-1 dark:border-dark-inspectr-border"
         style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         {isMcpOperation(selectedFilteredOperation) ? (

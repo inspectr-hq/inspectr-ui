@@ -43,6 +43,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.statistics-primary-toolbar .statistics-actions {
+  margin-left: auto;
+  justify-content: flex-end;
+}
 .statistics-tag-select {
   min-width: 180px;
   max-width: 280px;
@@ -86,21 +90,23 @@
 }
 .statistics-metrics {
   min-width: 0;
-  border-block: 1px solid var(--ui-border);
-  background: var(--ui-surface-muted);
   color: var(--ui-foreground);
   font-family: var(--inspectr-font-sans);
 }
 .statistics-metrics dl {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
-.statistics-metrics dl > div {
+.statistics-metric-card[data-slot='card'] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 16px;
-}
-.statistics-metrics dl > div + div {
-  border-left: 1px solid var(--ui-border);
+  min-height: 104px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.025);
 }
 .statistics-metrics dt {
   font-size: 12px;
@@ -110,9 +116,9 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin-top: 4px;
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .statistics-metrics dd > span {
@@ -316,8 +322,9 @@
 .statistics-comparison .statistics-grid {
   grid-template-columns: minmax(0, 1fr);
 }
-.statistics-comparison .statistics-metrics dl > div {
-  padding: 10px 8px;
+.statistics-comparison .statistics-metric-card {
+  min-height: 88px;
+  padding: 12px;
 }
 .statistics-comparison .statistics-metrics dd {
   font-size: 20px;
@@ -345,19 +352,9 @@
   .statistics-metrics dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .statistics-metrics dl > div:nth-child(3) {
-    border-left: 0;
-  }
-  .statistics-metrics dl > div:nth-child(n + 3) {
-    border-top: 1px solid var(--ui-border);
-  }
 }
 @media (max-width: 450px) {
   .statistics-metrics dl {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .statistics-metrics dl > div + div {
-    border-left: 0;
-    border-top: 1px solid var(--ui-border);
   }
 }

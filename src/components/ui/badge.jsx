@@ -24,6 +24,7 @@ const badgeVariants = cva(
       size: {
         xs: 'px-1.5 py-0.5 text-caption',
         sm: 'px-2 py-0.5 text-caption',
+        toolbar: 'h-6 rounded px-2 py-0 text-caption',
         md: 'px-3 py-0.5',
         lg: 'px-3.5 py-0.5 text-lg',
         xl: 'px-4 py-1 text-xl'

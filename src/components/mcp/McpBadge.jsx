@@ -130,7 +130,7 @@ const McpBadge = ({ method, children, color, size = 'xs', showIcon = true, copyT
 
   return (
     <span
-      className={`w-max shrink-0 inline-flex items-center justify-center cursor-pointer rounded-inspectr-small ring-1 ring-inset ${sizeClasses} ${colorClasses}`}
+      className={`w-max shrink-0 inline-flex items-center justify-center cursor-pointer rounded-inspectr-small font-normal ring-1 ring-inset ${sizeClasses} ${colorClasses}`}
       onClick={handleClick}
     >
       <span className="inline-flex items-center gap-1 leading-none">

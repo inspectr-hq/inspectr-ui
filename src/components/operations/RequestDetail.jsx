@@ -476,7 +476,7 @@ const RequestDetail = ({
     />
   );
   const requestLine = (
-    <div className="flex min-w-0 items-center gap-2 font-sans text-base">
+    <div className="flex min-w-0 max-w-full items-center gap-2 font-sans text-base">
       <span className={`shrink-0 font-semibold ${getMethodTextClass(requestMethod)}`}>
         {requestMethod}
       </span>
@@ -527,26 +527,26 @@ const RequestDetail = ({
       <div
         className={`flex min-w-0 flex-wrap items-center justify-between gap-3 ${isCollapsed ? 'pb-2' : ''}`}
       >
-        {requestLine}
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-2">
+          {requestLine}
+          {protocolBadges}
+        </div>
+        <div className="ml-auto flex min-w-0 flex-wrap items-center gap-1.5">
           {actionsBlock}
           {collapseToggleButton}
         </div>
       </div>
-      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-        <div id={contentId} hidden={isCollapsed} className="min-w-0">
-          <div className="flex min-w-0 items-center gap-1 text-caption text-muted-foreground">
-            <span
-              onClick={handleCopyUrl}
-              className="min-w-0 truncate text-ui text-primary"
-              title={operation?.request?.url}
-            >
-              {operation?.request?.url}
-            </span>
-            <CopyButton textToCopy={operation.request.url} showLabel={false} />
-          </div>
+      <div id={contentId} hidden={isCollapsed} className="mt-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-1 text-caption text-muted-foreground">
+          <span
+            onClick={handleCopyUrl}
+            className="min-w-0 truncate text-ui text-primary"
+            title={operation?.request?.url}
+          >
+            {operation?.request?.url}
+          </span>
+          <CopyButton textToCopy={operation.request.url} showLabel={false} />
         </div>
-        {protocolBadges}
       </div>
       <div hidden={isCollapsed}>
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-caption text-muted-foreground">

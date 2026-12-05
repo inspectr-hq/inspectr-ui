@@ -10,6 +10,8 @@ import {
   RiDeleteBinLine,
   RiPauseLine,
   RiPlayLine,
+  RiCheckboxCircleLine,
+  RiCheckboxBlankCircleLine,
   RiFlashlightLine
 } from '@remixicon/react';
 import { Button } from '../ui/button';
@@ -231,6 +233,11 @@ export default function RulesListPanel({
                       </span>
                     </span>
                     <Badge variant={rule.active ? 'success' : 'secondary'}>
+                      {rule.active ? (
+                        <RiCheckboxCircleLine aria-hidden="true" />
+                      ) : (
+                        <RiCheckboxBlankCircleLine aria-hidden="true" />
+                      )}
                       {rule.active ? 'Live' : 'Inactive'}
                     </Badge>
                     <RiArrowDownSLine className="rule-disclosure" aria-hidden="true" />

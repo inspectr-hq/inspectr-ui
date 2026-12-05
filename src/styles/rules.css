@@ -328,6 +328,24 @@
 .rule-flow-controls {
   margin-left: auto;
 }
+.rule-logic-select {
+  position: relative;
+  min-width: 190px;
+}
+.rule-editor .rule-logic-select select {
+  padding-right: 32px;
+  cursor: pointer;
+}
+.rule-logic-select > svg {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--ui-muted-foreground);
+}
 .rule-flow-content {
   padding: 12px;
   display: flex;
@@ -335,7 +353,7 @@
   gap: 12px;
 }
 .rule-flow-content > [data-slot='button'] {
-  align-self: flex-start;
+  align-self: flex-end;
 }
 .rule-config-row {
   min-width: 0;

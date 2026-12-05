@@ -1,13 +1,11 @@
-import { getMcpMetadata } from '../../../utils/mcp.js';
-// src/components/tracing/timeline/TraceOperationRow.jsx
-
 import React from 'react';
-import { Text } from '../../ui/typography';
+import { getMcpMetadata } from '../../../utils/mcp.js';
 import StatusBadge from '../../insights/StatusBadge.jsx';
 import MethodBadge from '../../insights/MethodBadge.jsx';
 import McpBadge from '../../mcp/McpBadge.jsx';
 import { formatDuration, formatTimestamp } from '../../../utils/formatters.js';
-import { classNames, getDotColorClass, getOperationTiming } from '../traceUtils.js';
+import { getDotColorClass, getOperationTiming } from '../traceUtils.js';
+import { cn } from '../../../lib/utils';
 import TraceTimelineBar from './TraceTimelineBar.jsx';
 
 export default function TraceOperationRow({
@@ -15,7 +13,6 @@ export default function TraceOperationRow({
   index,
   isSelected,
   onSelect,
-  timelineWidth,
   baseStart,
   baseDuration,
   selectedOperationRef
@@ -23,74 +20,46 @@ export default function TraceOperationRow({
   const { start, duration } = getOperationTiming(operation, index);
   const mcpMeta = getMcpMetadata(operation);
   const mcpLabel = mcpMeta?.name || mcpMeta?.method || null;
+  const timestampLabel = formatTimestamp(operation.timestamp, { includeMilliseconds: true });
+  const timeLabel = timestampLabel.split(' at ').pop();
 
   return (
     <button
       ref={isSelected ? selectedOperationRef : null}
-      key={operation.id}
       type="button"
       onClick={onSelect}
-      className={classNames(
-        'flex w-full items-center gap-3 rounded-inspectr-small px-0 py-1.5 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2',
-        isSelected
-          ? 'bg-inspectr-brand-faint text-inspectr-content-strong ring-0 dark:bg-inspectr-brand-faint/40'
-          : 'hover:bg-slate-100 dark:hover:bg-dark-inspectr-background-subtle'
-      )}
+      className={cn('trace-timeline-operation', isSelected && 'is-selected')}
+      aria-pressed={isSelected}
+      aria-label={`${operation.method} ${operation.path}${mcpLabel ? ` ${mcpLabel}` : ''} ${timestampLabel} ${formatDuration(operation.duration)} ${operation.status ?? 'Unavailable'}`}
+      title={`${operation.method} ${operation.path} · ${timestampLabel}`}
     >
-      <div
-        className={classNames(
-          'grid w-full items-center gap-2 pl-0',
-          timelineWidth < 45
-            ? 'sm:grid-cols-[1.5rem_minmax(0,1fr)]'
-            : 'sm:grid-cols-[1.5rem_minmax(0,1fr)_65%]'
-        )}
-      >
-        {/* Column 0: status dot */}
-        <div className="flex justify-center">
-          <span
-            className={classNames(
-              'h-2 w-2 rounded-full',
-              getDotColorClass(operation.status ?? null)
-            )}
-          />
-        </div>
-
-        {/* Column 1: label + timestamp */}
-        <div className="min-w-0 flex flex-col">
-          <div className="flex items-center gap-2 text-sm font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-            <MethodBadge method={operation.method} />
-            <span className="truncate">{operation.path}</span>
-            {mcpLabel ? <McpBadge method={mcpMeta?.method || ''}>{mcpLabel}</McpBadge> : null}
-          </div>
-          <Text className="text-xs text-muted-foreground">
-            {formatTimestamp(operation.timestamp, { includeMilliseconds: true })}
-          </Text>
-        </div>
-
-        {/* Column 2: duration + bar (flex-1) + status badge */}
-        <div
-          className={classNames(
-            'min-w-0 items-center gap-3',
-            timelineWidth < 45 ? 'hidden' : 'flex'
-          )}
-        >
-          <Text className="w-20 shrink-0 text-right text-xs font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
-            {formatDuration(operation.duration)}
-          </Text>
-          <div className="flex-1 min-w-0">
-            <TraceTimelineBar
-              start={start}
-              duration={duration}
-              status={operation.status}
-              total={baseDuration}
-              baseStart={baseStart}
-              baseDuration={baseDuration}
-            />
-          </div>
-          <div className="w-10 shrink-0 flex justify-center">
-            <StatusBadge status={operation.status} />
-          </div>
-        </div>
+      <span
+        className={cn('trace-timeline-status-dot', getDotColorClass(operation.status ?? null))}
+        aria-hidden="true"
+      />
+      <span className="trace-timeline-row-identity">
+        <span className="trace-timeline-row-path">
+          <MethodBadge method={operation.method} />
+          <span>{operation.path}</span>
+        </span>
+        <span className="trace-timeline-row-meta">
+          <time dateTime={operation.timestamp || undefined} title={timestampLabel}>
+            {timeLabel}
+          </time>
+          {mcpLabel && <McpBadge method={mcpMeta?.method || ''}>{mcpLabel}</McpBadge>}
+        </span>
+      </span>
+      <div className="trace-timeline-row-timing">
+        <strong>{formatDuration(operation.duration)}</strong>
+        <TraceTimelineBar
+          start={start}
+          duration={duration}
+          status={operation.status}
+          total={baseDuration}
+          baseStart={baseStart}
+          baseDuration={baseDuration}
+        />
+        <StatusBadge status={operation.status} />
       </div>
     </button>
   );

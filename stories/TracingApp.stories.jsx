@@ -1071,4 +1071,5 @@ function PrototypeTrace({ operationId }) {
   );
 }
 export const PrototypeMcpTrace = () => <PrototypeTrace operationId="op-mcp-stream" />;
+export const PrototypeMcpInventoryTrace = () => <PrototypeTrace operationId="op-mcp-inventory" />;
 export const PrototypeWebhookTrace = () => <PrototypeTrace operationId="op-payment-webhook" />;
