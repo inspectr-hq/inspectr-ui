@@ -2,6 +2,10 @@
 
 Phase 8 implementation, 1 December 2026. Monaco remains the production default. This experiment supplies a concrete comparison before any replacement decision.
 
+## Acceptance
+
+On 1 December 2026, the user reviewed Monaco versus Code Block and accepted the comparison. Phase 8 is complete for its agreed scope: the reusable alternative, internal toggle and representative payload catalog. Monaco remains the production default, with Code Block available for internal development and Storybook. Selecting a different production default remains a separate decision. This acceptance does not close the broader Phase 7 desktop/light review.
+
 ## Review
 
 - [Payload catalog](http://localhost:6106/?path=/story/components-payloads-viewercomparison--checkout-request), 39 individually named cases, each selectable from the Payload example field.
@@ -27,23 +31,23 @@ Use the Storybook toolbar's Payload viewer control to enable Internal comparison
 
 The catalog reuses existing prototype MCP, webhook and checkout payloads plus existing SSE frames. Gaps use synthetic development data. No live credentials or customer captures were added. Earlier mockups, stories and frozen references remain.
 
-| Family | Cases |
-| --- | --- |
-| JSON API | Checkout request, created response, paginated collection, 24 nested levels, validation errors, nullable/empty values, null/false/zero/string scalars |
-| XML | SOAP request/response/fault, namespaces/attributes, repeated elements, mixed content, CDATA, escaped entities and truncated XML |
-| Webhooks | Payment event, retry/error response and a 120-field metadata envelope |
-| MCP | tools/call request, structured output, content items, tool/resource/prompt catalogs, resource-read content, prompt-get messages and JSON-RPC error |
-| Streaming | Multiple captured events, single JSON result, heartbeat/multiline/incomplete source |
-| Text and edge cases | Logs, empty body, unsupported content type, Unicode/escaped strings, truncated JSON and a 20,000-character line |
-| Volume | 400 JSON records, 500 XML elements and a 1,200-record coloring-threshold case |
+| Family              | Cases                                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JSON API            | Checkout request, created response, paginated collection, 24 nested levels, validation errors, nullable/empty values, null/false/zero/string scalars |
+| XML                 | SOAP request/response/fault, namespaces/attributes, repeated elements, mixed content, CDATA, escaped entities and truncated XML                      |
+| Webhooks            | Payment event, retry/error response and a 120-field metadata envelope                                                                                |
+| MCP                 | tools/call request, structured output, content items, tool/resource/prompt catalogs, resource-read content, prompt-get messages and JSON-RPC error   |
+| Streaming           | Multiple captured events, single JSON result, heartbeat/multiline/incomplete source                                                                  |
+| Text and edge cases | Logs, empty body, unsupported content type, Unicode/escaped strings, truncated JSON and a 20,000-character line                                      |
+| Volume              | 400 JSON records, 500 XML elements and a 1,200-record coloring-threshold case                                                                        |
 
 ### Volume sizes (Formatted)
 
-| Case | UTF-8 bytes | Source lines | Expected behavior |
-| --- | ---: | ---: | --- |
-| 400 JSON records | 138,034 | 4,809 | JSON coloring, folds, full-text find and 500-line pages |
-| 500 XML elements | 56,804 | 2,002 | XML coloring, element folds, full-text find and 500-line pages |
-| 1,200 JSON records | 414,765 | 14,409 | Coloring pauses visibly; folds, full-text find, full copy and 500-line pages remain available |
+| Case               | UTF-8 bytes | Source lines | Expected behavior                                                                             |
+| ------------------ | ----------: | -----------: | --------------------------------------------------------------------------------------------- |
+| 400 JSON records   |     138,034 |        4,809 | JSON coloring, folds, full-text find and 500-line pages                                       |
+| 500 XML elements   |      56,804 |        2,002 | XML coloring, element folds, full-text find and 500-line pages                                |
+| 1,200 JSON records |     414,765 |       14,409 | Coloring pauses visibly; folds, full-text find, full copy and 500-line pages remain available |
 
 ## Remaining limits
 

@@ -31,6 +31,7 @@
     "build:debug": "vite build --mode development --sourcemap --minify=false",
     "watch": "vite build --watch",
     "storybook": "storybook dev --ci -p 6006",
+    "storybook:compare": "node scripts/compare-storybooks.mjs",
     "build-storybook": "storybook build",
     "format": "npx prettier --write \"src/**/*.{js,jsx,css}\" --config ./.prettierrc",
     "test": "node --test tests/unit/**/*.test.mjs",
