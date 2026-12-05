@@ -277,13 +277,36 @@ const withMcpRequests = (base, used) => ({
 });
 
 export const WithLicenseLimited = () => (
-  <MockProvider client={makeMockClient(withMcpRequests(mockMetricsUnlicensed, 20), mockLicenseLimited)}>
+  <MockProvider
+    client={makeMockClient(withMcpRequests(mockMetricsUnlicensed, 20), mockLicenseLimited)}
+  >
     <UsageApp />
   </MockProvider>
 );
 
 export const WithLicenseUnlimited = () => (
-  <MockProvider client={makeMockClient(withMcpRequests(mockMetricsLicensed, 500), mockLicenseUnlimited)}>
+  <MockProvider
+    client={makeMockClient(withMcpRequests(mockMetricsLicensed, 500), mockLicenseUnlimited)}
+  >
     <UsageApp />
   </MockProvider>
 );
+
+// Current review fixtures supplement, and preserve, the original screen examples.
+import { createUsageClient } from './fixtures/usageFixtures.js';
+const ReviewUsage = ({ mode = 'limited', delay }) => {
+  const client = React.useMemo(() => createUsageClient({ mode, delay }), [mode, delay]);
+  return (
+    <MockProvider client={client}>
+      <UsageApp />
+    </MockProvider>
+  );
+};
+export const Populated = () => <ReviewUsage />;
+export const NearLimit = () => <ReviewUsage mode="near-limit" />;
+export const ZeroLimit = () => <ReviewUsage mode="zero-limit" />;
+export const MissingMetrics = () => <ReviewUsage mode="missing" />;
+export const RecoverableError = () => <ReviewUsage mode="recoverable-error" />;
+export const LicenseUnavailable = () => <ReviewUsage mode="license-unavailable" />;
+export const LicenseUpdateError = () => <ReviewUsage mode="license-error" />;
+export const ProWorkspace = () => <ReviewUsage mode="unlimited" />;

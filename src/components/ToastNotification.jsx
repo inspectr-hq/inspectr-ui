@@ -44,7 +44,7 @@ const ToastNotification = ({ message, subMessage, onClose, type = 'success' }) =
     >
       <div className={`bg-white border-l-4 ${borderColor} p-2 shadow-lg rounded-lg`}>
         <div className="flex items-start">
-          <div className="flex-shrink-0">
+          <div className="shrink-0">
             <svg
               className={`h-6 w-6 ${textColor}`}
               fill="none"
@@ -66,7 +66,7 @@ const ToastNotification = ({ message, subMessage, onClose, type = 'success' }) =
           <div className="ml-auto pl-1">
             <button
               onClick={onClose}
-              className={`text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-${type === 'error' ? 'red' : 'green'}-500`}
+              className={`text-gray-400 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-2 ${type === 'error' ? 'focus:ring-red-500' : 'focus:ring-green-500'}`}
             >
               <span className="sr-only">Close</span>
               <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">

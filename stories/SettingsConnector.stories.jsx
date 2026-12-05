@@ -60,7 +60,7 @@ const ConnectorScenario = ({ mode = 'lifecycle', delay = 0 }) => {
     () =>
       mode === 'lifecycle'
         ? lifecycleConnectors
-        : mode === 'edit'
+        : mode === 'edit' || mode === 'save-error'
           ? [lifecycleConnectors[0]]
           : [],
     [mode]
@@ -86,6 +86,7 @@ const ConnectorScenario = ({ mode = 'lifecycle', delay = 0 }) => {
           return connectorsRef.current;
         },
         create: async (payload) => {
+          if (mode === 'save-error') throw new Error('Connector update failed');
           const created = {
             ...makeConnector({
               id: 'connector-story-created',
@@ -105,6 +106,7 @@ const ConnectorScenario = ({ mode = 'lifecycle', delay = 0 }) => {
           return created;
         },
         update: async (id, payload) => {
+          if (mode === 'save-error') throw new Error('Connector update failed');
           const updated = connectorsRef.current.map((connector) =>
             connector.record.id === id
               ? {
@@ -118,9 +120,7 @@ const ConnectorScenario = ({ mode = 'lifecycle', delay = 0 }) => {
           return updated.find((connector) => connector.record.id === id);
         },
         delete: async (id) => {
-          updateConnectors(
-            connectorsRef.current.filter((connector) => connector.record.id !== id)
-          );
+          updateConnectors(connectorsRef.current.filter((connector) => connector.record.id !== id));
           return { status: 'ok' };
         }
       }
@@ -129,7 +129,7 @@ const ConnectorScenario = ({ mode = 'lifecycle', delay = 0 }) => {
 
   return (
     <InspectrContext.Provider value={{ client, setToast: () => {} }}>
-      <div className="min-h-80 rounded-lg bg-gray-50 p-6 dark:bg-gray-950">
+      <div className="min-h-80 bg-background p-4">
         <SettingsConnector />
       </div>
     </InspectrContext.Provider>
@@ -148,3 +148,5 @@ export const Loading = () => <ConnectorScenario mode="loading" delay={30000} />;
 export const LoadError = () => <ConnectorScenario mode="error" />;
 export const CreateFlow = () => <ConnectorScenario mode="empty" />;
 export const EditFlow = () => <ConnectorScenario mode="edit" />;
+
+export const SaveFailure = () => <ConnectorScenario mode="save-error" />;

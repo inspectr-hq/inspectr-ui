@@ -1,11 +1,14 @@
 // vite.config.js
 import { defineConfig, loadEnv, esmExternalRequirePlugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const monacoSource = String(env.VITE_MONACO_SOURCE || 'local').trim().toLowerCase();
+  const monacoSource = String(env.VITE_MONACO_SOURCE || 'local')
+    .trim()
+    .toLowerCase();
   const monacoConfigEntry =
     monacoSource === 'cdn'
       ? path.resolve(__dirname, 'src/utils/configureMonaco.cdn.js')
@@ -13,10 +16,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: './',
-    plugins: [react()],
+    define: {
+      'process.env.NODE_ENV': JSON.stringify(mode === 'development' ? 'development' : 'production')
+    },
+    plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@monaco-config': monacoConfigEntry
+        '@monaco-config': monacoConfigEntry,
+        '@': path.resolve(__dirname, 'src')
       }
     },
     build: {
@@ -29,7 +36,7 @@ export default defineConfig(({ mode }) => {
         // File name pattern for different module formats
         fileName: (format) => `inspectr-ui.${format}.js`,
         // Formats to output (ES module and UMD are common)
-        formats: ['es', 'umd'],
+        formats: ['es', 'umd']
         // minify: false,
         // sourcemap: true,
       },
@@ -53,6 +60,6 @@ export default defineConfig(({ mode }) => {
           }
         }
       }
-    },
+    }
   };
 });

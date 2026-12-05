@@ -1,16 +1,22 @@
-import { chromium } from '@playwright/test';
+import { launchBrowser } from './browser.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const output = process.argv[2];
 if (!output) throw new Error('Provide an output directory');
 const baseUrl = process.env.STORYBOOK_URL || 'http://127.0.0.1:6106';
-const viewports = process.env.VIEWPORT_WIDTH || process.env.VIEWPORT_HEIGHT
-  ? [{
-      width: Number(process.env.VIEWPORT_WIDTH || 1440),
-      height: Number(process.env.VIEWPORT_HEIGHT || 900)
-    }]
-  : [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
+const viewports =
+  process.env.VIEWPORT_WIDTH || process.env.VIEWPORT_HEIGHT
+    ? [
+        {
+          width: Number(process.env.VIEWPORT_WIDTH || 1440),
+          height: Number(process.env.VIEWPORT_HEIGHT || 900)
+        }
+      ]
+    : [
+        { width: 1440, height: 900 },
+        { width: 390, height: 844 }
+      ];
 for (const viewport of viewports) {
   if (
     !Number.isInteger(viewport.width) ||
@@ -29,7 +35,7 @@ const ids = Object.values(index.entries)
       (!process.env.STORY_FILTER || new RegExp(process.env.STORY_FILTER).test(entry.id))
   )
   .map((entry) => entry.id);
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const browser = await launchBrowser();
 await mkdir(output, { recursive: true });
 const errors = [];
 for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark']) {
@@ -56,7 +62,8 @@ for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark'])
         ? bodyText.slice(bodyText.indexOf('The component failed to render properly'))
         : (await page.locator('#storybook-error-message').allTextContents()).join('');
       if (error) errors.push(`${id}: ${error}`);
-      const viewportLabel = viewports.length > 1 ? `-${viewport.width}x${viewport.height}` : '';
+      const includeViewportLabel = process.env.VIEWPORT_LABELS === 'always' || viewports.length > 1;
+      const viewportLabel = includeViewportLabel ? `-${viewport.width}x${viewport.height}` : '';
       await page.screenshot({
         path: path.join(output, `${id}${viewportLabel}-${theme}.png`),
         animations: 'disabled',
@@ -68,6 +75,9 @@ for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark'])
   }
 }
 await browser.close();
-await writeFile(path.join(output, `errors-${process.env.THEME || 'all'}.json`), JSON.stringify(errors, null, 2));
+await writeFile(
+  path.join(output, `errors-${process.env.THEME || 'all'}.json`),
+  JSON.stringify(errors, null, 2)
+);
 console.log(`${ids.length} stories, ${errors.length} errors`);
 if (errors.length) process.exitCode = 1;

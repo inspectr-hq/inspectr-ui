@@ -1,46 +1,23 @@
-// src/components/tracing/timeline/TraceTimelineHeader.jsx
-
 import React from 'react';
-import { Badge, Flex, Title } from '@tremor/react';
+import { RiFilter3Line, RiRefreshLine } from '@remixicon/react';
+import { Badge } from '../../ui/badge';
+import { Button } from '../../ui/button';
+import { ProtocolBadge } from '../../ui/operation-labels.jsx';
+import '../../../styles/trace-overview.css';
 
-const TraceIcon = ({ className = '', ...props }) => (
+const TraceIcon = () => (
   <svg
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth={2}
+    strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className={`lucide lucide-chart-gantt-icon lucide-chart-gantt ${className}`}
-    aria-hidden="true"
-    {...props}
-  >
-    <path d="M10 6h8" />
-    <path d="M12 16h6" />
-    <path d="M3 3v16a2 2 0 0 0 2 2h16" />
-    <path d="M8 11h7" />
-  </svg>
-);
-
-const FilterIcon = ({ className = '', ...props }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    strokeWidth="1.5"
-    stroke="currentColor"
-    className={` text-white ${className}`}
     aria-hidden="true"
   >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
-    />
+    <path d="M10 6h8M12 16h6M3 3v16a2 2 0 0 0 2 2h16M8 11h7" />
   </svg>
 );
-
 export default function TraceTimelineHeader({
   operationCount,
   onRefresh,
@@ -48,60 +25,58 @@ export default function TraceTimelineHeader({
   hasError,
   traceSources,
   onOpenFilters,
-  activeFiltersCount = 0
+  activeFiltersCount = 0,
+  isFiltersOpen = false
 }) {
-  const filtersButtonClass =
-    activeFiltersCount > 0 ? 'bg-green-500 text-white' : 'bg-blue-500 text-white';
-  const filtersBadgeClass = activeFiltersCount > 0 ? 'bg-green-700' : 'bg-blue-700';
-
   return (
-    <Flex justifyContent="between" alignItems="start">
-      <div>
-        <Title className="flex items-center gap-2 text-lg text-tremor-content-strong dark:text-dark-tremor-content-strong">
-          <TraceIcon className="h-4 w-4" />
-          <span>Trace timeline</span>
-        </Title>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {onOpenFilters ? (
-          <button
+    <header className="trace-overview-heading">
+      <h2>
+        <TraceIcon />
+        Trace timeline
+      </h2>
+      <div className="trace-overview-actions">
+        {onOpenFilters && (
+          <Button
             type="button"
+            variant={activeFiltersCount ? 'secondary' : 'outline'}
+            aria-label={`Filters${activeFiltersCount ? ` ${activeFiltersCount}` : ''} for trace operations`}
+            aria-haspopup="dialog"
+            aria-expanded={isFiltersOpen}
             onClick={onOpenFilters}
-            className={`relative inline-flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium shadow-sm cursor-pointer ${filtersButtonClass}`}
           >
-            <FilterIcon className="h-4 w-4" />
+            <RiFilter3Line />
             Filters
-            {activeFiltersCount > 0 ? (
-              <span
-                className={`absolute -top-1 -right-1 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full ${filtersBadgeClass}`}
-              >
-                {activeFiltersCount}
-              </span>
-            ) : null}
-          </button>
-        ) : null}
-        <button
+            {activeFiltersCount > 0 && <Badge variant="secondary">{activeFiltersCount}</Badge>}
+          </Button>
+        )}
+        <Button
           type="button"
-          onClick={onRefresh}
-          disabled={isRefreshing}
+          variant="outline"
+          size="icon"
+          aria-label={isRefreshing ? 'Refreshing trace' : 'Refresh trace'}
           title="Refresh trace"
-          className="inline-flex items-center gap-2 rounded border border-tremor-border px-3 py-1.5 text-xs font-medium text-tremor-content-strong shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70 dark:border-dark-tremor-border dark:text-dark-tremor-content-strong dark:hover:bg-dark-tremor-background-subtle"
+          disabled={isRefreshing}
+          onClick={onRefresh}
         >
-          {isRefreshing ? 'Refreshing…' : 'Refresh'}
-        </button>
-        {traceSources?.length ? (
-          <div className="flex flex-wrap gap-2">
-            {traceSources.map((source) => (
-              <Badge key={source} color="blue">
-                {source}
-              </Badge>
-            ))}
-          </div>
-        ) : null}
-        <Badge color={hasError ? 'rose' : 'slate'}>
-          {`${operationCount} ${operationCount === 1 ? 'step' : 'steps'}`}
+          <RiRefreshLine
+            className={isRefreshing ? 'animate-spin motion-reduce:animate-none' : undefined}
+          />
+        </Button>
+        {traceSources?.map((source) =>
+          source === 'mcp' ? (
+            <ProtocolBadge key={source} kind="mcp">
+              mcp
+            </ProtocolBadge>
+          ) : (
+            <Badge key={source} variant="secondary">
+              {source}
+            </Badge>
+          )
+        )}
+        <Badge variant={hasError ? 'destructive' : 'secondary'}>
+          {operationCount} {operationCount === 1 ? 'step' : 'steps'}
         </Badge>
       </div>
-    </Flex>
+    </header>
   );
 }

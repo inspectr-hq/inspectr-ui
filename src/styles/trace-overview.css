@@ -1,0 +1,114 @@
+.trace-overview-panel {
+  container-type: inline-size;
+  container-name: trace-overview;
+}
+.trace-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.trace-overview-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.trace-overview-heading h2 svg {
+  width: 16px;
+  height: 16px;
+}
+.trace-overview-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trace-overview-context {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 4px 0;
+}
+.trace-overview-id,
+.trace-overview-tokens {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.trace-overview-id > span,
+.trace-overview-tokens > span {
+  color: var(--ui-muted-foreground);
+}
+.trace-overview-id code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--inspectr-font-mono);
+  font-size: 12px;
+}
+.trace-overview-tokens > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.trace-overview-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.trace-overview-times dt {
+  margin-bottom: 4px;
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+.trace-overview-times dd {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.trace-overview-page {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+.trace-filter-sheet {
+  width: 380px;
+}
+.trace-filter-content {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+.trace-filter-preferences {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.trace-filter-keep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.trace-filter-section + .trace-filter-section {
+  margin-top: 20px;
+}
+.trace-filter-sheet .operation-filter-columns {
+  gap: 8px;
+}
+@container trace-overview (max-width:600px) {
+  .trace-overview-times {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

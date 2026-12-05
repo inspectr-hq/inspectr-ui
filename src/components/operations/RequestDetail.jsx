@@ -1,21 +1,22 @@
 // src/components/operations/RequestDetail.jsx
 import React, { useEffect, useId, useState } from 'react';
-import { getStatusClass } from '../../utils/getStatusClass.js';
 import ToastNotification from '../ToastNotification';
 import { getMethodTextClass } from '../../utils/getMethodClass.js';
-import { formatTimestamp, formatDuration, formatSize } from '../../utils/formatters.js';
+import { formatSize } from '../../utils/formatters.js';
 import { Popover } from '@headlessui/react';
 import CopyButton from '../CopyButton.jsx';
 import { useInspectr } from '../../context/InspectrContext';
 import { Tooltip } from '../ToolTip.jsx';
 import AuthIndicator from './AuthIndicator.jsx';
-import McpIndicator from './McpIndicator.jsx';
+import { authenticationGuard } from '../../utils/inspectrMetadata.js';
 import { normalizeTags, normalizeTag } from '../../utils/normalizeTags.js';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import DialogDeleteConfirm from '../DialogDeleteConfirm.jsx';
 import TagPill from '../TagPill.jsx';
 import RequestDetailActions from './RequestDetailActions.jsx';
 import { shouldIncludeHeaderInCurl } from '../../utils/curlHeaders.js';
+import { isMcpOperation, getMcpMetadata, parseJson, analyzeSseResponse } from '../../utils/mcp.js';
+import { ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
 
 const RequestDetail = ({
   operation,
@@ -316,14 +317,27 @@ const RequestDetail = ({
     ? `#traces/${encodedTraceId}${encodedTraceOperationId ? `/${encodedTraceOperationId}` : ''}`
     : null;
   const traceSource = traceInfo?.source || null;
-  const rawMcpMeta = operation?.meta?.mcp;
-  const mcpMeta =
-    rawMcpMeta &&
-    typeof rawMcpMeta === 'object' &&
-    Object.keys(rawMcpMeta).some((key) => rawMcpMeta[key] !== undefined)
-      ? rawMcpMeta
-      : null;
+  const mcpMeta = getMcpMetadata(operation);
   const hasTrace = Boolean(traceId);
+  const rawTags = Array.isArray(localTagsRaw) ? localTagsRaw.map((tag) => String(tag)) : [];
+  const operationPath =
+    operation?.request?.path || operation?.path || operation?.request?.url || '';
+  const isMcpProtocol = Boolean(
+    isMcpOperation(operation) ||
+    mcpMeta ||
+    operation?.mcp ||
+    rawTags.some((tag) => tag.toLowerCase().startsWith('mcp.'))
+  );
+  const isWebhookProtocol = Boolean(
+    operation?.meta?.webhook ||
+    /webhook/i.test(operationPath) ||
+    rawTags.some((tag) => /webhook/i.test(tag))
+  );
+  const isSseProtocol = Boolean(
+    operation?.meta?.protocol === 'sse' ||
+    operation?.meta?.sse ||
+    analyzeSseResponse(operation).hasEvents
+  );
 
   // Info icon SVG.
   const InfoIcon = () => (
@@ -344,15 +358,13 @@ const RequestDetail = ({
   );
 
   const handleAuthIndicatorClick = () => {
-    const guard = operation?.meta?.inspectr?.guard || {};
-    const guardKey = guard['inspectr-auth-key'];
-    const guardToken = guard['inspectr-auth-token'];
-    if (guardKey || guardToken) {
+    const guard = authenticationGuard(operation);
+    if (guard) {
       if (typeof setCurrentTab === 'function') setCurrentTab('meta');
       setTimeout(() => {
         window.dispatchEvent(
           new CustomEvent('inspectr:openMetaGuard', {
-            detail: { name: guardToken ? 'inspectr-auth-token' : 'inspectr-auth-key' }
+            detail: { name: guard.name }
           })
         );
       }, 150);
@@ -383,6 +395,38 @@ const RequestDetail = ({
       setCurrentTab('mcp');
     }
   };
+  const requestMethod = operation?.request?.method || operation?.method || 'GET';
+  const requestPath =
+    operation?.request?.path || operation?.path || operation?.request?.url || 'Unknown path';
+  const requestStatus = operation?.response?.status ?? operation?.status_code;
+  const requestStatusText =
+    operation?.response?.status_text || operation?.response?.statusText || '';
+  const requestTimestamp = operation?.request?.timestamp || operation?.time;
+  const receivedAt = requestTimestamp
+    ? new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(new Date(requestTimestamp))
+    : 'N/A';
+  const mcpMethod =
+    mcpMeta?.method || parseJson(operation?.request?.body)?.method || operation?.mcp?.method;
+  const mcpCategoryValue = String(
+    mcpMeta?.category || mcpMeta?.type || mcpMethod?.split('/')?.[0] || ''
+  ).toLowerCase();
+  const mcpCategory =
+    mcpCategoryValue === 'tools' || mcpCategoryValue === 'tool'
+      ? 'tool'
+      : mcpCategoryValue === 'resources' || mcpCategoryValue === 'resource'
+        ? 'resource'
+        : mcpCategoryValue === 'prompts' || mcpCategoryValue === 'prompt'
+          ? 'prompt'
+          : null;
+  const totalSize = operation?.size || formatSize(requestSize.total + responseSize.total);
   const collapseToggleButton = (
     <button
       type="button"
@@ -390,13 +434,13 @@ const RequestDetail = ({
       aria-expanded={!isCollapsed}
       aria-controls={contentId}
       aria-label={isCollapsed ? 'Expand request details' : 'Collapse request details'}
-      className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-subtle"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-[var(--ui-action-border)] bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 20 20"
         fill="currentColor"
-        className={`h-4 w-4 transition-transform ${isCollapsed ? '-rotate-90' : 'rotate-0'}`}
+        className={`h-4 w-4 transition-transform ${isCollapsed ? 'rotate-0' : 'rotate-180'}`}
       >
         <path
           fillRule="evenodd"
@@ -432,133 +476,122 @@ const RequestDetail = ({
     />
   );
   const requestLine = (
-    <div className="flex min-w-0 items-center space-x-2 font-mono text-base">
-      <span className={`font-bold ${getMethodTextClass(operation?.request?.method)}`}>
-        {operation?.request?.method}
+    <div className="flex min-w-0 items-center gap-2 font-sans text-base">
+      <span className={`shrink-0 font-semibold ${getMethodTextClass(requestMethod)}`}>
+        {requestMethod}
       </span>
-      <span className="truncate text-blue-600 dark:text-blue-400">{operation?.request?.path}</span>
-      <span
-        className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${getStatusClass(
-          operation?.response?.status
-        )}`}
-      >
-        {operation?.response?.status}
+      <h1 className="m-0 min-w-0 truncate text-base font-semibold text-primary" title={requestPath}>
+        {requestPath}
+      </h1>
+      <StatusBadge status={requestStatus} className="shrink-0" />
+      <span className="shrink-0 font-sans text-caption text-muted-foreground">
+        {requestStatusText}
       </span>
-      <span className="text-sm dark:text-dark-tremor-content">
-        {operation?.response?.status_text}
-      </span>
-      {isCollapsed && <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />}
-      {isCollapsed && <McpIndicator mcp={mcpMeta} showCategory={true} onClick={handleOpenMcp} />}
+    </div>
+  );
+  const protocolBadges = (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      {isMcpProtocol ? (
+        <button
+          type="button"
+          className="inline-flex items-center gap-0 rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={handleOpenMcp}
+          title="Inspect MCP details"
+        >
+          <ProtocolBadge kind="mcp" className="rounded-r-none" />{' '}
+          {mcpCategory ? (
+            <ProtocolBadge kind={mcpCategory} className="rounded-l-none">
+              {mcpCategory.toUpperCase()}
+            </ProtocolBadge>
+          ) : null}
+        </button>
+      ) : (
+        <ProtocolBadge kind={isWebhookProtocol ? 'webhook' : 'api'} />
+      )}
+      {isSseProtocol ? (
+        <button
+          type="button"
+          className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={() => setCurrentTab?.('response')}
+          title="Inspect SSE events"
+        >
+          <ProtocolBadge kind="sse" />
+        </button>
+      ) : null}
+      <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />
     </div>
   );
 
   return (
-    <div className="mb-4 p-4 bg-white dark:bg-dark-tremor-background border border-gray-300 dark:border-dark-tremor-border rounded shadow dark:shadow-dark-tremor-shadow relative [container-type:inline-size] [container-name:requestdetail] ">
-      {isCollapsed ? (
-        <div className="flex items-center justify-between gap-3">
-          {requestLine}
-          <div className="flex items-center gap-2">
-            {actionsBlock}
-            {collapseToggleButton}
-          </div>
+    <div className="relative shrink-0 border-b border-border pb-4 [container-type:inline-size] [container-name:requestdetail]">
+      <div
+        className={`flex min-w-0 flex-wrap items-center justify-between gap-3 ${isCollapsed ? 'pb-2' : ''}`}
+      >
+        {requestLine}
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          {actionsBlock}
+          {collapseToggleButton}
         </div>
-      ) : (
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="font-bold text-xl text-tremor-content-strong dark:text-dark-tremor-content-strong">
-              Request Details
-            </h2>
-            <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />
-            <McpIndicator mcp={mcpMeta} showCategory={true} onClick={handleOpenMcp} />
-          </div>
-          <div className="flex items-center gap-2">
-            {actionsBlock}
-            {collapseToggleButton}
-          </div>
-        </div>
-      )}
-      <div id={contentId} className="flex flex-col space-y-1">
-        {!isCollapsed && <div className="mt-2">{requestLine}</div>}
-        {!isCollapsed && (
-          <>
-            <div className="mt-2 flex items-center text-gray-600 dark:text-dark-tremor-content">
-              <span onClick={handleCopyUrl} className="cursor-pointer">
-                {operation?.request?.url}
-              </span>
-              <CopyButton textToCopy={operation.request.url} showLabel={false} />
-            </div>
-            <div className="text-gray-500 dark:text-dark-tremor-content text-xs">
-              Received on{' '}
-              <span className="font-semibold">
-                {formatTimestamp(operation?.request?.timestamp)}
-              </span>{' '}
-              • Took{' '}
-              <span className="font-semibold">{formatDuration(operation?.timing?.duration)}</span>{' '}
-              to respond •
-              <Popover className="relative inline-block">
-                <span className="flex items-center pl-1">
-                  size
-                  <span className="font-semibold pl-1">{formatSize(responseSize.total)}</span>
-                  <Popover.Button className="cursor-pointer pl-1">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      width="12"
-                      height="12"
-                    >
-                      <path d="M20 22H4C3.44772 22 3 21.5523 3 21V3C3 2.44772 3.44772 2 4 2H20C20.5523 2 21 2.44772 21 3V21C21 21.5523 20.5523 22 20 22ZM19 20V4H5V20H19ZM8 7H16V9H8V7ZM8 11H16V13H8V11ZM8 15H16V17H8V15Z"></path>
-                    </svg>
-                  </Popover.Button>
-                </span>
-                <Popover.Panel className="absolute z-10 mt-2 w-72 -translate-x-1/2 transform px-4 sm:px-0">
-                  <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-white dark:bg-dark-tremor-background p-3">
-                    <div className="text-sm font-semibold mb-2">Request Size</div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div>Total:</div>
-                      <div className="font-mono text-right">{formatSize(requestSize.total)}</div>
-                      <div>Headers:</div>
-                      <div className="font-mono text-right">{formatSize(requestSize.headers)}</div>
-                      <div>Body:</div>
-                      <div className="font-mono text-right">{formatSize(requestSize.body)}</div>
-                    </div>
-                    <div className="text-sm font-semibold mt-3 mb-2">Response Size</div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div>Total:</div>
-                      <div className="font-mono text-right">{formatSize(responseSize.total)}</div>
-                      <div>Headers:</div>
-                      <div className="font-mono text-right">{formatSize(responseSize.headers)}</div>
-                      <div>Body:</div>
-                      <div className="font-mono text-right">{formatSize(responseSize.body)}</div>
-                    </div>
-                  </div>
-                </Popover.Panel>
-              </Popover>
-              {operation?.meta?.proxy?.url && (
-                <>
-                  <span> • Proxy </span>
-                  <div className="relative inline-block align-middle">
-                    <Tooltip
-                      side="right"
-                      content={operation.meta.proxy.url}
-                      className="max-w-sm whitespace-normal break-all"
-                    >
-                      <InfoIcon className="relative inline-block" />
-                    </Tooltip>
-                  </div>
-                </>
-              )}
-            </div>
-          </>
-        )}
       </div>
-
-      {!isCollapsed && hasTags && (
-        <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-tremor-content">
-            Tags
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+        <div id={contentId} hidden={isCollapsed} className="min-w-0">
+          <div className="flex min-w-0 items-center gap-1 text-caption text-muted-foreground">
+            <span
+              onClick={handleCopyUrl}
+              className="min-w-0 truncate text-ui text-primary"
+              title={operation?.request?.url}
+            >
+              {operation?.request?.url}
+            </span>
+            <CopyButton textToCopy={operation.request.url} showLabel={false} />
+          </div>
+        </div>
+        {protocolBadges}
+      </div>
+      <div hidden={isCollapsed}>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-caption text-muted-foreground">
+          <span>Received {receivedAt}</span>
+          <span aria-hidden="true">·</span>
+          <span>{operation?.timing?.duration ?? operation?.duration ?? 'N/A'} ms</span>
+          <span aria-hidden="true">·</span>
+          <span>{totalSize}</span>
+          <Popover className="relative inline-block">
+            <Popover.Button
+              type="button"
+              aria-label="Show request and response size breakdown"
+              title="Show request and response size breakdown"
+              className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <InfoIcon />
+            </Popover.Button>
+            <Popover.Panel className="absolute left-0 z-20 mt-2 w-64 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+              <div className="mb-2 text-caption font-semibold">Captured size</div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-caption">
+                <span>Request headers</span>
+                <span className="text-right font-mono">{formatSize(requestSize.headers)}</span>
+                <span>Request body</span>
+                <span className="text-right font-mono">{formatSize(requestSize.body)}</span>
+                <span>Response headers</span>
+                <span className="text-right font-mono">{formatSize(responseSize.headers)}</span>
+                <span>Response body</span>
+                <span className="text-right font-mono">{formatSize(responseSize.body)}</span>
+              </div>
+            </Popover.Panel>
+          </Popover>
+          {operation?.meta?.proxy?.url ? (
+            <Tooltip
+              side="right"
+              content={operation.meta.proxy.url}
+              className="max-w-sm whitespace-normal break-all"
+            >
+              <span className="inline-flex items-center gap-1">
+                Proxy <InfoIcon />
+              </span>
+            </Tooltip>
+          ) : null}
+        </div>
+        {hasTags ? (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {tags.map((tag) => (
               <TagPill
                 key={tag.token || tag.display}
@@ -568,8 +601,8 @@ const RequestDetail = ({
               />
             ))}
           </div>
-        </div>
-      )}
+        ) : null}
+      </div>
 
       {/* Confirm delete single tag dialog */}
       <DialogDeleteConfirm

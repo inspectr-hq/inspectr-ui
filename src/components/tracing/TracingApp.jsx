@@ -110,7 +110,7 @@ export default function TracingApp({ route }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <a
           href={backHref}
-          className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-dark-tremor-background-subtle"
+          className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-dark-inspectr-background-subtle"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

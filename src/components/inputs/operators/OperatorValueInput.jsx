@@ -2,7 +2,7 @@
 import React from 'react';
 
 const baseInputClassName =
-  'block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30';
+  'block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30';
 
 const valueHintClassName =
   'rounded-md border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400';
@@ -23,6 +23,7 @@ const getPlaceholder = (multiValue, valueType) => {
 };
 
 export default function OperatorValueInput({
+  id,
   value,
   valueType = 'string',
   valueRequired = true,
@@ -42,6 +43,7 @@ export default function OperatorValueInput({
   if (valueType === 'boolean') {
     return (
       <select
+        id={id}
         value={getBooleanValue(value)}
         onChange={(event) => onChange?.(event.target.value)}
         className={className || baseInputClassName}
@@ -54,6 +56,7 @@ export default function OperatorValueInput({
 
   return (
     <input
+      id={id}
       type="text"
       value={value ?? ''}
       onChange={(event) => onChange?.(event.target.value)}

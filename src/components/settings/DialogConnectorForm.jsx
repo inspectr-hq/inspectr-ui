@@ -1,5 +1,10 @@
 // src/components/settings/DialogConnectorForm.jsx
-import React, { useEffect, useMemo, useState } from 'react';
+import ConfigurationDialog from '../ui/configuration-dialog.jsx';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Field, FieldLabel, FieldGroup } from '../ui/field';
+import '../../styles/settings.css';
+import React, { useEffect, useMemo, useState, useId, useRef } from 'react';
 
 const defaultFormState = {
   name: '',
@@ -76,6 +81,8 @@ export default function DialogConnectorForm({
   onClose,
   onSubmit
 }) {
+  const id = useId();
+  const errorRef = useRef(null);
   const [name, setName] = useState(initialData.name || '');
   const [serverUrl, setServerUrl] = useState(initialData.server_url || '');
   const [description, setDescription] = useState(initialData.description || '');
@@ -89,6 +96,9 @@ export default function DialogConnectorForm({
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
   useEffect(() => {
     if (open) {
       setName(initialData.name || '');
@@ -109,8 +119,6 @@ export default function DialogConnectorForm({
   const isDisabled = useMemo(() => {
     return saving || !name.trim() || !serverUrl.trim();
   }, [saving, name, serverUrl]);
-
-  if (!open) return null;
 
   const updateHeaderPair = (index, field, value) => {
     setHeaderPairs((prev) => {
@@ -163,214 +171,145 @@ export default function DialogConnectorForm({
   const handleToggleAdvanced = () => setShowAdvanced((prev) => !prev);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div
-        className="absolute inset-0 bg-black opacity-40"
-        onClick={() => (!saving ? onClose() : null)}
-      />
-      <div className="relative z-10 w-full max-w-2xl mx-4 rounded-lg bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-medium text-gray-900">
-            {mode === 'edit' ? 'Edit Connector' : 'Create Connector'}
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
-            aria-label="Close"
-            disabled={saving}
-          >
-            &times;
-          </button>
-        </div>
-        <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
-          <div>
-            <label htmlFor="connector-name" className="block text-sm font-medium text-gray-700">
-              Name
-            </label>
-            <input
-              id="connector-name"
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
-              placeholder="Custom Connector"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="connector-server-url"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Server URL
-            </label>
-            <input
-              id="connector-server-url"
-              type="url"
-              value={serverUrl}
-              onChange={(event) => setServerUrl(event.target.value)}
-              disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
-              placeholder="http://localhost:3100"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="connector-description"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Description <span className={'text-xs text-gray-300'}>(optional)</span>
-            </label>
-            <input
-              id="connector-description"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              disabled={saving}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
-              placeholder="A custom connector for integrating with Inspectr Rules."
-            />
-          </div>
-          <div className="flex items-center space-x-2">
-            <input
-              id="connector-enabled"
-              type="checkbox"
-              checked={Boolean(enabled)}
-              onChange={(event) => setEnabled(event.target.checked)}
-              disabled={saving}
-              className="h-5 w-5 rounded border-gray-300 text-tremor-brand focus:ring-tremor-brand"
-            />
-            <label htmlFor="connector-enabled" className="text-sm font-medium text-gray-700">
+    <ConfigurationDialog
+      open={open}
+      title={mode === 'edit' ? 'Edit Connector' : 'Create Connector'}
+      description="Configure an outbound destination for Inspectr events."
+      onClose={onClose}
+      size="medium"
+      busy={saving}
+      dismissible={!saving}
+      footer={
+        <>
+          <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button type="submit" form={`${id}-form`} size="sm" disabled={isDisabled}>
+            {saving ? 'Saving…' : mode === 'edit' ? 'Save changes' : 'Create connector'}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={`${id}-form`}
+        className="settings-dialog-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSubmit();
+        }}
+      >
+        <fieldset disabled={saving}>
+          <legend className="sr-only">Connector configuration</legend>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
+              <Input
+                id={`${id}-name`}
+                required
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-url`}>Server URL</FieldLabel>
+              <Input
+                id={`${id}-url`}
+                required
+                type="url"
+                value={serverUrl}
+                onChange={(event) => setServerUrl(event.target.value)}
+                placeholder="https://service.example.com/events"
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-description`}>Description</FieldLabel>
+              <textarea
+                id={`${id}-description`}
+                rows={2}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </Field>
+            <label className="settings-checkbox">
+              <input
+                type="checkbox"
+                checked={enabled}
+                onChange={(event) => setEnabled(event.target.checked)}
+              />
               Enabled
             </label>
-          </div>
-          <div>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              aria-expanded={showAdvanced}
+              aria-controls={`${id}-advanced`}
               onClick={handleToggleAdvanced}
-              className="text-sm font-medium text-tremor-brand hover:text-tremor-brand-emphasis"
-              disabled={saving}
             >
-              {showAdvanced
-                ? 'Configure authentication & headers'
-                : 'Configure authentication & headers'}
-            </button>
+              Configure authentication &amp; headers
+            </Button>
             {showAdvanced && (
-              <div className="mt-3 space-y-4 rounded-lg border border-tremor-border bg-tremor-background-muted p-4 dark:border-dark-tremor-border dark:bg-dark-tremor-background">
-                <div>
-                  <p className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                    API Token Authentication
-                  </p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="connector-auth-header"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Header Name
-                      </label>
-                      <input
-                        id="connector-auth-header"
-                        type="text"
-                        value={authHeaderName}
-                        onChange={(event) => setAuthHeaderName(event.target.value)}
-                        disabled={saving}
-                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
-                        placeholder="Authorization"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="connector-auth-token"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Bearer Token
-                      </label>
-                      <input
-                        id="connector-auth-token"
-                        type="text"
-                        value={authBearerToken}
-                        onChange={(event) => setAuthBearerToken(event.target.value)}
-                        disabled={saving}
-                        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
-                        placeholder="Bearer Token"
-                      />
-                    </div>
-                  </div>
+              <div id={`${id}-advanced`} className="settings-advanced">
+                <h3>API Token Authentication</h3>
+                <div className="settings-form-columns">
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-auth-name`}>Header Name</FieldLabel>
+                    <Input
+                      id={`${id}-auth-name`}
+                      value={authHeaderName}
+                      onChange={(event) => setAuthHeaderName(event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-token`}>Bearer Token</FieldLabel>
+                    <Input
+                      id={`${id}-token`}
+                      value={authBearerToken}
+                      onChange={(event) => setAuthBearerToken(event.target.value)}
+                    />
+                  </Field>
                 </div>
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="block text-sm font-medium text-gray-700">
-                      Additional Headers
-                    </span>
-                    <button
+                <div className="settings-form-heading">
+                  <h3>Additional Headers</h3>
+                  <Button type="button" variant="ghost" size="sm" onClick={addHeaderPair}>
+                    Add header
+                  </Button>
+                </div>
+                {headerPairs.map((pair, index) => (
+                  <div key={index} className="settings-header-pair">
+                    <Input
+                      aria-label={`Header name ${index + 1}`}
+                      placeholder="Header name"
+                      value={pair.key}
+                      onChange={(event) => updateHeaderPair(index, 'key', event.target.value)}
+                    />
+                    <Input
+                      aria-label={`Header value ${index + 1}`}
+                      placeholder="Header value"
+                      value={pair.value}
+                      onChange={(event) => updateHeaderPair(index, 'value', event.target.value)}
+                    />
+                    <Button
                       type="button"
-                      onClick={addHeaderPair}
-                      disabled={saving}
-                      className="text-sm font-medium text-tremor-brand hover:text-tremor-brand-emphasis"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Remove header ${index + 1}`}
+                      onClick={() => removeHeaderPair(index)}
                     >
-                      Add header
-                    </button>
+                      Remove
+                    </Button>
                   </div>
-                  <div className="mt-2 space-y-2">
-                    {headerPairs.map((pair, index) => (
-                      <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                        <input
-                          type="text"
-                          value={pair.key}
-                          onChange={(event) => updateHeaderPair(index, 'key', event.target.value)}
-                          placeholder="Header name"
-                          disabled={saving}
-                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
-                        />
-                        <input
-                          type="text"
-                          value={pair.value}
-                          onChange={(event) => updateHeaderPair(index, 'value', event.target.value)}
-                          placeholder="Header value"
-                          disabled={saving}
-                          className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-tremor-brand focus:outline-none focus:ring-1 focus:ring-tremor-brand"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeHeaderPair(index)}
-                          disabled={saving}
-                          className="text-sm text-red-600 hover:text-red-700"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                ))}
               </div>
             )}
-          </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-        </div>
-        <div className="mt-6 flex justify-end space-x-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isDisabled}
-            className={`rounded-md px-4 py-2 text-sm font-medium text-white ${
-              isDisabled
-                ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-tremor-brand hover:bg-tremor-brand-emphasis'
-            }`}
-          >
-            {saving ? 'Saving…' : mode === 'edit' ? 'Save changes' : 'Create connector'}
-          </button>
-        </div>
-      </div>
-    </div>
+          </FieldGroup>
+        </fieldset>
+        {error && (
+          <p ref={errorRef} tabIndex={-1} role="alert" className="settings-error">
+            {error}
+          </p>
+        )}
+      </form>
+    </ConfigurationDialog>
   );
 }

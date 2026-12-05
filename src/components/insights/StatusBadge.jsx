@@ -1,15 +1,20 @@
-// src/components/insights/StatusBadge.jsx
-
 import React from 'react';
-import { getStatusClass } from '../../utils/getStatusClass.js';
-
+import { Badge } from '../ui/badge';
 export default function StatusBadge({ status }) {
-  const normalized = typeof status === 'number' ? status : Number(status);
+  const code = status == null ? null : Number(status);
+  const variant =
+    code >= 500
+      ? 'destructive'
+      : code >= 400
+        ? 'warning'
+        : code >= 300
+          ? 'protocol'
+          : code >= 200
+            ? 'success'
+            : 'secondary';
   return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusClass(normalized)}`}
-    >
-      {status ?? '—'}
-    </span>
+    <Badge variant={variant} className="insights-status">
+      {status ?? 'Unavailable'}
+    </Badge>
   );
 }

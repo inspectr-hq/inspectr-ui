@@ -12,6 +12,16 @@ import {
   ruleTags as mockOperationTags,
   httpOperations
 } from './fixtures/inspectrFixtures.js';
+import { largeRuleTemplateGroups } from './fixtures/ruleTemplateCatalog.js';
+
+const populatedTemplateGroups = [
+  ...largeRuleTemplateGroups.map(({ items, ...group }) => group),
+  ...mockRuleTemplateGroups
+];
+const populatedTemplates = [
+  ...largeRuleTemplateGroups.flatMap((group) => group.items),
+  ...mockRuleTemplates
+];
 
 const action = () => () => {};
 
@@ -31,12 +41,12 @@ const makeMockClient = (initialRules, options = {}) => {
 
   const getEvents = async () => {
     await delay(50);
-    return deepClone(mockEvents);
+    return { events: deepClone(mockEvents) };
   };
 
   const getActions = async () => {
     await delay(60);
-    return deepClone(mockActionsCatalog);
+    return { actions: deepClone(mockActionsCatalog) };
   };
 
   const getOperators = async () => {
@@ -47,7 +57,12 @@ const makeMockClient = (initialRules, options = {}) => {
   const create = async (payload) => {
     await delay(100);
     const now = '2026-01-15T12:00:00.000Z';
-    const created = { ...deepClone(payload), id: 'rule-story-created', created_at: now, updated_at: now };
+    const created = {
+      ...deepClone(payload),
+      id: 'rule-story-created',
+      created_at: now,
+      updated_at: now
+    };
     rulesState = [created, ...rulesState];
     return deepClone(created);
   };
@@ -87,11 +102,12 @@ const makeMockClient = (initialRules, options = {}) => {
     return { status: 'ok' };
   };
 
-  const applyToHistory = async () => {
+  const applyToHistory = async (id, options = {}) => {
     await delay(120);
     return {
+      processed: 100,
       matched_operations: 42,
-      updated_operations: 19,
+      updated_operations: options.dryRun === false ? 19 : 0,
       duration_ms: 2800
     };
   };
@@ -105,7 +121,23 @@ const makeMockClient = (initialRules, options = {}) => {
     replace,
     update,
     delete: remove,
-    applyToHistory
+    applyToHistory,
+    importRules: async () => {
+      await delay(80);
+      return { rule: deepClone(mockRules[0]) };
+    },
+    export: async ({ id } = {}) => {
+      const selected = rulesState.find((rule) => rule.id === id) || rulesState[0];
+      return {
+        blob: new Blob(
+          [
+            `name: ${selected?.name || 'Example rule'}\nevent: ${selected?.event || 'operation.received'}\n`
+          ],
+          { type: 'application/yaml' }
+        ),
+        filename: 'rules.yaml'
+      };
+    }
   };
 
   const operations = {
@@ -123,17 +155,24 @@ const makeMockClient = (initialRules, options = {}) => {
   return { rules, operations };
 };
 
-const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
+const RulesAppStory = ({
+  initialRules,
+  initialTags,
+  mode = 'populated',
+  templateGroups = mockRuleTemplateGroups,
+  templates = mockRuleTemplates
+}) => {
   const eventDB = React.useMemo(
     () => createEventDB({ dbName: `InspectrRulesStory-${mode}` }),
     [mode]
   );
   const client = React.useMemo(
-    () => makeMockClient(initialRules ?? mockRules, {
-      tags: initialTags ?? mockOperationTags,
-      delay: mode === 'loading' ? 30000 : undefined,
-      error: mode === 'error'
-    }),
+    () =>
+      makeMockClient(initialRules ?? mockRules, {
+        tags: initialTags ?? mockOperationTags,
+        delay: mode === 'loading' ? 30000 : undefined,
+        error: mode === 'error'
+      }),
     [initialRules, initialTags, mode]
   );
 
@@ -158,19 +197,19 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
   React.useEffect(() => {
     const originalFetch = globalThis.fetch;
     const mockFetch = async (input, init) => {
-      const url = typeof input === 'string' ? input : input?.url ?? '';
+      const url = typeof input === 'string' ? input : (input?.url ?? '');
       if (url.includes('/api/rules/templates/group-types')) {
         return {
           ok: true,
           status: 200,
-          json: async () => deepClone(mockRuleTemplateGroups)
+          json: async () => deepClone(templateGroups)
         };
       }
       if (url.includes('/api/rules/templates')) {
         return {
           ok: true,
           status: 200,
-          json: async () => deepClone(mockRuleTemplates)
+          json: async () => deepClone(templates)
         };
       }
       return {
@@ -180,8 +219,10 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
       };
     };
     globalThis.fetch = mockFetch;
-    return () => { globalThis.fetch = originalFetch; };
-  }, []);
+    return () => {
+      globalThis.fetch = originalFetch;
+    };
+  }, [templateGroups, templates]);
 
   const providerValue = React.useMemo(
     () => ({ client, eventDB, setToast: toastLogger, toast: null }),
@@ -190,7 +231,7 @@ const RulesAppStory = ({ initialRules, initialTags, mode = 'populated' }) => {
 
   return (
     <InspectrContext.Provider value={providerValue}>
-      <div className="min-h-screen bg-slate-950 p-6">
+      <div className="min-h-screen bg-background p-4">
         <RulesApp />
       </div>
     </InspectrContext.Provider>
@@ -207,7 +248,9 @@ export default {
 export const PopulatedWorkspace = Template.bind({});
 PopulatedWorkspace.args = {
   initialRules: mockRules,
-  initialTags: mockOperationTags
+  initialTags: mockOperationTags,
+  templateGroups: populatedTemplateGroups,
+  templates: populatedTemplates
 };
 
 export const EmptyWorkspace = Template.bind({});

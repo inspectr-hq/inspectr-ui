@@ -1,251 +1,320 @@
-// src/components/operations/SseFramesViewer.jsx
-import React from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import Editor from '@monaco-editor/react';
-import { parseSseStream } from '../../utils/sse.js';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  RiArrowDownSLine,
+  RiArrowUpSLine,
+  RiCodeLine,
+  RiLayoutLeftLine,
+  RiListUnordered
+} from '@remixicon/react';
+import { parseSseStream, serializeSseFrames } from '../../utils/sse.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
+import { Button } from '../ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../ui/table';
+import { InspectionCopyButton } from '../ui/inspection-details';
 
-const RAW_COLLAPSE_THRESHOLD = 120;
+const payloadText = (data) =>
+  typeof data === 'string' ? data : data === undefined ? '' : JSON.stringify(data);
 
-/**
- * Visualize Server-Sent Event frames in a simple table.
- * @param {{frames?: Array, raw?: string}} props
- */
-const SseFramesViewer = ({ frames, raw }) => {
-  const items = React.useMemo(
-    () => (frames && frames.length ? frames : parseSseStream(raw)),
-    [frames, raw]
-  );
-
-  const [showJson, setShowJson] = React.useState({});
-  const [sortKey, setSortKey] = React.useState('time'); // 'id' | 'type' | 'data' | 'time'
-  const [sortDir, setSortDir] = React.useState('asc'); // 'asc' | 'desc'
-
-  const getTs = (frame) => {
-    const ts = frame.timestamp ?? frame.time;
-    if (ts == null) return 0;
-    if (typeof ts === 'number') return ts;
-    const n = Number(ts);
-    if (!Number.isNaN(n)) return n;
-    const d = new Date(ts).getTime();
-    return Number.isNaN(d) ? 0 : d;
-  };
-
-  const compareStr = (a, b) => String(a || '').localeCompare(String(b || ''));
-
-  const sortedItems = React.useMemo(() => {
-    const dir = sortDir === 'asc' ? 1 : -1;
-    return [...items].sort((a, b) => {
-      let cmp = 0;
-      if (sortKey === 'id') cmp = compareStr(a.id, b.id);
-      else if (sortKey === 'type') cmp = compareStr(a.event, b.event);
-      else if (sortKey === 'data') cmp = compareStr(a.data, b.data);
-      else if (sortKey === 'time') cmp = getTs(a) - getTs(b);
-      return cmp * dir;
-    });
-  }, [items, sortKey, sortDir]);
-
-  const handleSort = (key) => {
-    if (sortKey !== key) {
-      setSortKey(key);
-      setSortDir('asc');
-    } else if (sortDir === 'asc') {
-      setSortDir('desc');
-    } else if (sortDir === 'desc') {
-      // third click resets to chronological default
-      setSortKey('time');
-      setSortDir('asc');
-    } else {
-      setSortKey(key);
-      setSortDir('asc');
-    }
-  };
-  if (!items || !items.length) {
-    return <div className="p-4">No event frames</div>;
+function payload(frame) {
+  const raw = payloadText(frame.data);
+  try {
+    return { raw, formatted: JSON.stringify(JSON.parse(raw), null, 2), isJson: true };
+  } catch {
+    return { raw, formatted: raw, isJson: false };
   }
+}
 
-  const parseJson = (data) => {
-    try {
-      return JSON.parse(data);
-    } catch {
-      return null;
-    }
+function timestamp(frame) {
+  const value = frame.timestamp ?? frame.time;
+  if (value == null) return 0;
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric;
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function displayTime(frame) {
+  const value = frame.timestamp ?? frame.time;
+  if (value == null) return '';
+  // Some captures carry a formatted clock time rather than an absolute timestamp.
+  if (typeof value === 'string' && /^\d{2}:\d{2}:\d{2}/.test(value)) return value;
+  const date = new Date(timestamp(frame));
+  if (typeof value === 'string' && timestamp(frame) === 0 && Number.isNaN(Date.parse(value))) {
+    return value;
+  }
+  const pad = (part, length = 2) => String(part).padStart(length, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
+}
+
+function EventBadge({ type = 'message' }) {
+  const colors = [
+    'bg-stream text-stream-foreground',
+    'bg-success text-success-foreground',
+    'bg-warning text-warning-foreground',
+    'bg-mcp-resource text-mcp-resource-foreground',
+    'bg-mcp-prompt text-mcp-prompt-foreground'
+  ];
+  const hash = [...type].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+  return (
+    <span
+      className={`sse-event-badge ${type === 'comment' ? 'bg-muted text-muted-foreground' : colors[hash % colors.length]}`}
+    >
+      {type}
+    </span>
+  );
+}
+
+function PayloadEditor({ value, language = 'json', height }) {
+  const editorHeight = height ?? Math.max(180, Math.min(480, value.split('\n').length * 20 + 24));
+  return (
+    <Editor
+      height={`${editorHeight}px`}
+      language={language}
+      value={value}
+      theme={getMonacoTheme()}
+      beforeMount={defineMonacoThemes}
+      options={{
+        readOnly: true,
+        minimap: { enabled: false },
+        automaticLayout: true,
+        fontFamily: INSPECTR_MONACO_FONT,
+        fontSize: 13,
+        lineHeight: 20,
+        padding: { top: 12, bottom: 12 },
+        renderLineHighlight: 'none',
+        tabSize: 2,
+        scrollBeyondLastLine: false
+      }}
+    />
+  );
+}
+
+/** Shared SSE inspection. Capture indices keep repeated/missing event IDs independent. */
+const SseFramesViewer = ({ frames, raw, mode: controlledMode, onModeChange, singleJson }) => {
+  const items = useMemo(() => (frames?.length ? frames : parseSseStream(raw)), [frames, raw]);
+  const [internalMode, setMode] = useState('events');
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const [expanded, setExpanded] = useState({});
+  const [sort, setSort] = useState({ key: 'time', direction: 'asc' });
+  const id = useId();
+  const hasJsonView = singleJson !== undefined;
+  const requestedMode = controlledMode ?? internalMode;
+  const mode = requestedMode === 'json' && !hasJsonView ? 'events' : requestedMode;
+  const source = raw || serializeSseFrames(items);
+  const entries = useMemo(() => {
+    const direction = sort.direction === 'asc' ? 1 : -1;
+    return items
+      .map((frame, index) => ({ frame, index }))
+      .sort((a, b) => {
+        if (sort.key === 'time') return direction * (timestamp(a.frame) - timestamp(b.frame));
+        const field = sort.key === 'type' ? 'event' : sort.key;
+        return direction * String(a.frame[field] ?? '').localeCompare(String(b.frame[field] ?? ''));
+      });
+  }, [items, sort]);
+  const selected = entries.find(({ index }) => index === selectedIndex) ?? entries[0];
+  const selectedPayload = selected ? payload(selected.frame) : null;
+  const sortBy = (key) => {
+    setSort((current) =>
+      current.key !== key
+        ? { key, direction: 'asc' }
+        : current.direction === 'asc'
+          ? { key, direction: 'desc' }
+          : { key: 'time', direction: 'asc' }
+    );
   };
-
-  const renderTimestamp = (frame) => {
-    const ts = frame.timestamp ?? frame.time;
-    if (!ts) return '';
-    const date = new Date(ts);
-    if (Number.isNaN(date.getTime())) return typeof ts === 'string' ? ts : '';
-    const pad = (n, l = 2) => String(n).padStart(l, '0');
-    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(
-      date.getMilliseconds(),
-      3
-    )}`;
-  };
-
-  const badgeClasses = (type) => {
-    if (!type) return '';
-    if (type === 'comment') {
-      return 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
-    }
-    const palette = [
-      'bg-blue-200 text-blue-800 dark:bg-blue-700 dark:text-blue-200',
-      'bg-green-200 text-green-800 dark:bg-green-700 dark:text-green-200',
-      'bg-red-200 text-red-800 dark:bg-red-700 dark:text-red-200',
-      'bg-yellow-200 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-200',
-      'bg-purple-200 text-purple-800 dark:bg-purple-700 dark:text-purple-200',
-      'bg-pink-200 text-pink-800 dark:bg-pink-700 dark:text-pink-200'
-    ];
-    const hash = [...type].reduce((acc, c) => acc + c.charCodeAt(0), 0);
-    return palette[hash % palette.length];
+  const changeMode = (value) => {
+    setMode(value);
+    onModeChange?.(value);
   };
 
   return (
-    <div className="overflow-auto h-full">
-      <table className="w-full border-collapse border border-slate-200 dark:border-dark-tremor-border">
-        <colgroup>
-          {[
-            <col key="id" className="w-1/6" />,
-            <col key="type" className="w-1/6" />,
-            <col key="data" />,
-            <col key="time" className="w-[12ch]" />
-          ]}
-        </colgroup>
+    <Tabs value={mode} onValueChange={changeMode} className="sse-viewer">
+      <div className="sse-toolbar">
+        <span className="sse-count">
+          {items.length} captured {items.length === 1 ? 'event' : 'events'}
+        </span>
+        <TabsList aria-label="SSE representation" className="sse-mode-tabs">
+          <TabsTrigger value="events">
+            <RiLayoutLeftLine aria-hidden="true" />
+            Events
+          </TabsTrigger>
+          <TabsTrigger value="list">
+            <RiListUnordered aria-hidden="true" />
+            List
+          </TabsTrigger>
+          <TabsTrigger value="source">
+            <RiCodeLine aria-hidden="true" />
+            Source
+          </TabsTrigger>
+          {hasJsonView && <TabsTrigger value="json">JSON</TabsTrigger>}
+        </TabsList>
+      </div>
+      <TabsContent value="events" className="sse-mode-content">
+        {mode === 'events' &&
+          (selected ? (
+            <div className="sse-events-layout">
+              <div className="sse-event-list" role="group" aria-label="Captured events">
+                {entries.map(({ frame, index }, position) => (
+                  <button
+                    key={index}
+                    type="button"
+                    aria-label={`Inspect event ${position + 1}: ${frame.event || 'message'} ${displayTime(frame) || `Event ${position + 1}`}`}
 
-        <thead>
-          <tr className="bg-gray-100 dark:bg-dark-tremor-background-subtle">
-            <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle cursor-pointer select-none"
-              onClick={() => handleSort('id')}
-              aria-sort={
-                sortKey === 'id' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
-              }
-            >
-              <span className="inline-flex items-center gap-1">
-                ID {sortKey === 'id' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
-              </span>
-            </th>
-            <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle cursor-pointer select-none"
-              onClick={() => handleSort('type')}
-              aria-sort={
-                sortKey === 'type' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
-              }
-            >
-              <span className="inline-flex items-center gap-1">
-                Type {sortKey === 'type' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
-              </span>
-            </th>
-            <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle cursor-pointer select-none"
-              onClick={() => handleSort('data')}
-              aria-sort={
-                sortKey === 'data' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
-              }
-            >
-              <span className="inline-flex items-center gap-1">
-                Data {sortKey === 'data' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
-              </span>
-            </th>
-            <th
-              className="sticky top-0 z-10 border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white bg-gray-100 dark:bg-dark-tremor-background-subtle whitespace-nowrap cursor-pointer select-none"
-              onClick={() => handleSort('time')}
-              aria-sort={
-                sortKey === 'time' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
-              }
-            >
-              <span className="inline-flex items-center gap-1">
-                Time {sortKey === 'time' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
-              </span>
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {sortedItems.map((f, i) => {
-            const key = f.id ?? i; // stable key for toggle state
-            const json = parseJson(f.data);
-            const isOpen = !!showJson[key];
-            const collapsedRaw =
-              json && isOpen && typeof f.data === 'string' && f.data.length > RAW_COLLAPSE_THRESHOLD
-                ? `${f.data.slice(0, RAW_COLLAPSE_THRESHOLD)}...`
-                : f.data;
-
-            return (
-              <React.Fragment key={key}>
-                {/* Main row */}
-                <tr className="align-top">
-                  <td className="border px-2 py-1 font-mono text-xs text-slate-500 dark:text-dark-tremor-content">
-                    {f.id || ''}
-                  </td>
-                  <td className="border px-2 py-1">
-                    {f.event ? (
-                      <span
-                        className={`inline-flex items-center rounded px-2.5 py-0.5 font-mono text-xs font-medium ${badgeClasses(
-                          f.event
-                        )}`}
-                      >
-                        {f.event}
-                      </span>
-                    ) : (
-                      ''
-                    )}
-                  </td>
-                  <td className="border px-2 py-1 font-mono text-xs whitespace-pre-wrap break-all dark:text-dark-tremor-content">
-                    <div className="flex items-start gap-2">
-                      <div className="flex-1 min-w-0">
-                        <div className="break-all whitespace-pre-wrap pr-1">{collapsedRaw}</div>
-                      </div>
-                      {json && (
-                        <button
-                          className="self-start shrink-0 px-2 py-1 text-xs rounded bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
-                          title={isOpen ? 'Show raw data' : 'Show formatted JSON'}
-                          aria-expanded={isOpen}
-                          onClick={() => setShowJson((prev) => ({ ...prev, [key]: !prev[key] }))}
-                        >
-                          {isOpen ? 'RAW' : 'JSON'}
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                  {/* Time column */}
-                  <td className="border px-2 py-1 font-mono text-xs text-slate-500 dark:text-dark-tremor-content whitespace-nowrap w-[12ch]">
-                    {renderTimestamp(f)}
-                  </td>
-                </tr>
-
-                {/* Expandable JSON row (full width) */}
-                {json && isOpen && (
-                  <tr>
-                    <td
-                      className="border px-2 py-2 bg-slate-50 dark:bg-dark-tremor-background-subtle"
-                      colSpan={4}
-                    >
-                      <Editor
-                        height="260px"
-                        language="json"
-                        value={JSON.stringify(json, null, 2)}
-                        theme={getMonacoTheme()}
-                        beforeMount={defineMonacoThemes}
-                        options={{
-                          readOnly: true,
-                          minimap: { enabled: false },
-                          automaticLayout: true,
-                          fontFamily:
-                            '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
-                          tabSize: 2,
-                          scrollBeyondLastLine: false
-                        }}
-                      />
-                    </td>
-                  </tr>
+                    aria-pressed={selected.index === index}
+                    onClick={() => setSelectedIndex(index)}
+                  >
+                    <strong>{frame.event || 'message'}</strong>{' '}
+                    <span>{displayTime(frame) || `Event ${position + 1}`}</span>
+                  </button>
+                ))}
+              </div>
+              <section className="sse-event-detail" aria-label="Selected event payload">
+                <div className="sse-payload-heading">
+                  <span className="sse-event-id">
+                    {selected.frame.id ?? `Event ${selected.index + 1}`}
+                  </span>
+                  <InspectionCopyButton value={selectedPayload.raw} label="Copy event payload" />
+                </div>
+                {!selectedPayload.isJson && /^\s*[{[]/.test(selectedPayload.raw) && (
+                  <p className="sse-payload-warning" role="status">
+                    Invalid JSON. Original payload is preserved below.
+                  </p>
                 )}
-              </React.Fragment>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                <PayloadEditor
+                  value={selectedPayload.formatted}
+                  language={selectedPayload.isJson ? 'json' : 'plaintext'}
+                />
+              </section>
+            </div>
+          ) : (
+            <p className="sse-empty">No event frames</p>
+          ))}
+      </TabsContent>
+      <TabsContent value="list" className="sse-mode-content">
+        {mode === 'list' &&
+          (entries.length ? (
+            <Table className="sse-frame-table" aria-label="Captured event list">
+              <TableHeader>
+                <TableRow>
+                  {['id', 'type', 'data', 'time'].map((key) => {
+                    const label = key === 'id' ? 'ID' : key[0].toUpperCase() + key.slice(1);
+                    return (
+                      <TableHead
+                        key={key}
+                        aria-sort={
+                          sort.key === key
+                            ? sort.direction === 'asc'
+                              ? 'ascending'
+                              : 'descending'
+                            : 'none'
+                        }
+                      >
+                        <button
+                          type="button"
+                          aria-label={`Sort by ${label}`}
+                          onClick={() => sortBy(key)}
+                        >
+                          {label}
+                          {sort.key === key &&
+                            (sort.direction === 'asc' ? (
+                              <RiArrowUpSLine aria-hidden="true" />
+                            ) : (
+                              <RiArrowDownSLine aria-hidden="true" />
+                            ))}
+                        </button>
+                      </TableHead>
+                    );
+                  })}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {entries.map(({ frame, index }) => {
+                  const data = payload(frame);
+                  const isOpen = Boolean(expanded[index]);
+                  return (
+                    <React.Fragment key={index}>
+                      <TableRow>
+                        <TableCell className="sse-id-cell">{frame.id ?? ''}</TableCell>
+                        <TableCell>
+                          <EventBadge type={frame.event || 'message'} />
+                        </TableCell>
+                        <TableCell className="sse-data-cell">
+                          <div className="sse-data-row">
+                            <code>
+                              {isOpen && data.raw.length > 120
+                                ? `${data.raw.slice(0, 120)}…`
+                                : data.raw}
+                            </code>
+                            {data.isJson && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                title={isOpen ? 'Show raw data' : 'Show formatted JSON'}
+                                aria-expanded={isOpen}
+                                aria-controls={`${id}-frame-${index}`}
+                                onClick={() =>
+                                  setExpanded((current) => ({
+                                    ...current,
+                                    [index]: !current[index]
+                                  }))
+                                }
+                              >
+                                {isOpen ? 'RAW' : 'JSON'}
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="sse-time-cell">{displayTime(frame)}</TableCell>
+                      </TableRow>
+                      {isOpen && data.isJson && (
+                        <TableRow>
+                          <TableCell colSpan={4} className="sse-expanded-cell">
+                            <div id={`${id}-frame-${index}`}>
+                              <div className="sse-payload-heading">
+                                <span>Formatted payload</span>
+                                <InspectionCopyButton
+                                  value={data.formatted}
+                                  label="Copy formatted event payload"
+                                />
+                              </div>
+                              <PayloadEditor value={data.formatted} />
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          ) : (
+            <p className="sse-empty">No event frames</p>
+          ))}
+      </TabsContent>
+      <TabsContent value="source" className="sse-mode-content">
+        {mode === 'source' && (
+          <>
+            <div className="sse-source-heading">
+              <span>{raw ? 'Captured source' : 'Reconstructed from captured frames'}</span>
+              <InspectionCopyButton value={source} label="Copy SSE source" />
+            </div>
+            <PayloadEditor value={source} language="plaintext" />
+          </>
+        )}
+      </TabsContent>
+      {hasJsonView && (
+        <TabsContent value="json" className="sse-mode-content">
+          {mode === 'json' && <PayloadEditor value={JSON.stringify(singleJson, null, 2)} />}
+        </TabsContent>
+      )}
+    </Tabs>
   );
 };
 

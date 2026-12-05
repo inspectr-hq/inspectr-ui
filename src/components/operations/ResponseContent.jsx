@@ -1,12 +1,17 @@
 // src/components/operations/ResponseContent.jsx
-import React, { useEffect, useRef, useState } from 'react';
-import useElementHeight from '../../hooks/useElementHeight.jsx';
-import Editor from '@monaco-editor/react';
+import React, { useEffect, useState } from 'react';
+import PayloadViewer from '../payload/PayloadViewer.jsx';
 import CopyButton from '../CopyButton.jsx';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import { Button } from '../ui/button';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 import { formatXML } from '../../utils/formatXml.js';
 import SseFramesViewer from './SseFramesViewer.jsx';
 import { analyzeSseResponse } from '../../utils/mcp.js';
+import { serializeSseFrames } from '../../utils/sse.js';
 
 // Decode base64 payloads in a browser-safe way so Source view can show raw bytes
 const decodeBase64ToBinaryString = (value) => {
@@ -47,8 +52,8 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-tremor-content transition-transform dark:text-dark-tremor-content ${
-      open ? 'rotate-180' : 'rotate-0'
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${
+      open ? 'rotate-180' : '-rotate-90'
     } ${className}`}
     aria-hidden="true"
   >
@@ -65,13 +70,6 @@ const ResponseContent = ({ operation }) => {
   const [viewMode, setViewMode] = useState('source');
   const [showResponseBody, setShowResponseBody] = useState(true);
   const currentOperationId = operation?.id;
-  const lastEventsCountRef = useRef(0);
-  const responseBodyContentRef = useRef(null);
-  const responseEditorHeight = useElementHeight(responseBodyContentRef, {
-    min: 320,
-    enabled: showResponseBody,
-    deps: [viewMode, currentOperationId]
-  });
 
   const normalizeHeaders = (headers) => {
     if (!headers) return [];
@@ -90,10 +88,10 @@ const ResponseContent = ({ operation }) => {
   const renderTableRows = (data) =>
     data.map((row) => (
       <tr key={row.name}>
-        <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-slate-500 dark:text-dark-tremor-content text-xs">
+        <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
           {row.name}
         </td>
-        <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-xs dark:text-dark-tremor-content">
+        <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs dark:text-dark-inspectr-content">
           <div className="flex flex-wrap items-center">
             <span className="min-w-0 break-all flex-1">{row.value}</span>
           </div>
@@ -165,11 +163,10 @@ const ResponseContent = ({ operation }) => {
 
   // Check if content is SSE stream
   const sseAnalysis = analyzeSseResponse(operation);
-  const isSseContent = sseAnalysis.isSse;
+  const isSseContent = sseAnalysis.isSse || sseAnalysis.hasEvents;
   const availableSseFrames = Array.isArray(operation?.response?.event_frames)
     ? operation.response.event_frames
     : [];
-  const hasEvents = sseAnalysis.hasEvents;
   const hasSingleSseJson = sseAnalysis.hasSingleJsonFrame;
   const singleSseJsonPayload = sseAnalysis.singleJsonPayload;
 
@@ -192,32 +189,20 @@ const ResponseContent = ({ operation }) => {
   const editorLanguage = getEditorLanguage(contentType);
 
   // Check if can be previewed
-  const supportsPreview = isHTMLContent || isImageContent || hasEvents;
+  const supportsPreview = isHTMLContent || isImageContent;
   // Auto-switch preview on for image/binary payloads so users don't stare at gibberish
   const isLikelyBinaryContent = isImageContent || isBase64Body;
   const shouldDefaultToPreview = supportsPreview && isLikelyBinaryContent;
 
   useEffect(() => {
-    if (!currentOperationId) return;
-    if (isSseContent && hasSingleSseJson) {
-      setViewMode('json');
-    } else if (isSseContent) {
+    if (isSseContent) {
       setViewMode('events');
     } else {
       setViewMode(shouldDefaultToPreview ? 'preview' : 'source');
     }
-    lastEventsCountRef.current = Array.isArray(availableSseFrames) ? availableSseFrames.length : 0;
-  }, [currentOperationId, hasSingleSseJson, isSseContent, shouldDefaultToPreview]);
-
-  useEffect(() => {
-    if (!currentOperationId) return;
-    if (!hasEvents) return;
-    const count = Array.isArray(availableSseFrames) ? availableSseFrames.length : 0;
-    if (count > lastEventsCountRef.current) {
-      setViewMode(hasSingleSseJson ? 'json' : 'events');
-    }
-    lastEventsCountRef.current = count;
-  }, [availableSseFrames, currentOperationId, hasEvents, hasSingleSseJson]);
+    // Initialize on operation/content changes, never on every incoming frame.
+    // The viewer falls back to Events if a single-frame JSON stream becomes multi-frame.
+  }, [currentOperationId, isSseContent, shouldDefaultToPreview]);
 
   // Ensure we only try rendering when we actually have binary-safe data in hand
   const previewPayloadString = typeof previewPayload === 'string' ? previewPayload : '';
@@ -373,34 +358,36 @@ const ResponseContent = ({ operation }) => {
     viewMode === 'json' && hasSingleSseJson
       ? jsonModeValue
       : ((isHTMLContent || isImageContent || isSseContent
-          ? (sourcePayload ?? '')
+          ? sourcePayload || (isSseContent ? serializeSseFrames(availableSseFrames) : '')
           : formatPayload(sourcePayload, contentType)) ?? '');
 
+  const responseEditorHeight = Math.max(
+    144,
+    Math.min(640, String(copyValue || '').split('\n').length * 20 + 24)
+  );
+
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="overflow-hidden rounded-md border border-border bg-background">
       {/* Response Headers Section */}
-      <div
-        className={`mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showResponseHeaders ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
-        }`}
-      >
+      <div className="border-b border-border last:border-b-0">
         <button
           type="button"
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong cursor-pointer flex items-center justify-between"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-expanded={showResponseHeaders}
           onClick={() => setShowResponseHeaders(!showResponseHeaders)}
         >
           <span>Headers ({normalizeHeaders(operation?.response?.headers).length})</span>
           <ChevronIcon open={showResponseHeaders} />
         </button>
         {showResponseHeaders && (
-          <div className="p-0 border-t border-tremor-border dark:border-dark-tremor-border">
-            <table className="w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+          <div className="p-0 border-t border-border">
+            <table className="w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Header
                   </th>
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Value
                   </th>
                 </tr>
@@ -412,21 +399,17 @@ const ResponseContent = ({ operation }) => {
       </div>
 
       {/* Response Body Section */}
-      <div
-        className={`${
-          showResponseBody ? 'flex flex-1 flex-col min-h-[320px]' : ''
-        } border border-slate-200 dark:border-dark-tremor-border ${
-          showResponseBody ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
-        } bg-white dark:bg-dark-tremor-background-subtle`}
-      >
-        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong flex items-center justify-between gap-2">
+      <div className="bg-background">
+        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
           <button
             type="button"
             onClick={() => setShowResponseBody(!showResponseBody)}
+            aria-label={`Response Body${streamState ? ` ${streamState.label}` : ''}`}
+            aria-expanded={showResponseBody}
             className="min-w-0 flex-1 text-left cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
-              <span>Response Body</span>
+              <span>Body</span>{' '}
               {streamState ? (
                 <span
                   className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ${streamState.className}`}
@@ -437,70 +420,45 @@ const ResponseContent = ({ operation }) => {
             </span>
           </button>
           <span className="flex items-center gap-2">
-            <div className="flex items-center space-x-2 mr-2">
-              {supportsPreview && (
-                <div className="flex space-x-1">
-                  <button
+            <div className="mr-1 flex min-w-0 items-center gap-2">
+              {supportsPreview && !isSseContent && (
+                <div
+                  role="group"
+                  aria-label="Response representation"
+                  className="flex shrink-0 items-center gap-1"
+                >
+                  <Button
                     type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-pressed={viewMode === 'source'}
                     onClick={() => setViewMode('source')}
-                    className={`px-2 py-1 text-xs rounded ${
-                      viewMode === 'source'
-                        ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                        : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
-                    }`}
+                    className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
                   >
                     Source
-                  </button>
-                  {hasEvents ? (
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('events')}
-                      className={`px-2 py-1 text-xs rounded ${
-                        viewMode === 'events'
-                          ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
-                      }`}
-                    >
-                      Events
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('preview')}
-                      className={`px-2 py-1 text-xs rounded ${
-                        viewMode === 'preview'
-                          ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
-                      }`}
-                    >
-                      Preview
-                    </button>
-                  )}
-                  {isSseContent && hasSingleSseJson ? (
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('json')}
-                      className={`px-2 py-1 text-xs rounded ${
-                        viewMode === 'json'
-                          ? 'bg-blue-600 dark:bg-blue-700 text-white'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
-                      }`}
-                    >
-                      JSON
-                    </button>
-                  ) : null}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-pressed={viewMode === 'preview'}
+                    onClick={() => setViewMode('preview')}
+                    className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                  >
+                    Preview
+                  </Button>
                 </div>
               )}
               {shouldShowDownloadButton && (
                 <button
                   type="button"
                   onClick={handleDownloadResponse}
-                  className="px-2 py-1 text-xs rounded bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-600"
+                  className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 font-sans text-caption text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Download
                 </button>
               )}
-              <CopyButton textToCopy={copyValue} />
+              <CopyButton textToCopy={copyValue} showLabel={true} />
             </div>
             <button
               type="button"
@@ -513,71 +471,39 @@ const ResponseContent = ({ operation }) => {
           </span>
         </div>
         {showResponseBody ? (
-          <div ref={responseBodyContentRef} className="flex flex-1 min-h-[320px] flex-col">
-            {hasEvents && viewMode === 'events' ? (
-              <SseFramesViewer frames={availableSseFrames} raw={sourcePayload ?? ''} />
-            ) : isSseContent && viewMode === 'json' && hasSingleSseJson ? (
-              <Editor
-                height={`${responseEditorHeight}px`}
-                language="json"
-                value={jsonModeValue}
-                theme={getMonacoTheme()}
-                beforeMount={defineMonacoThemes}
-                options={{
-                  readOnly: true,
-                  minimap: { enabled: false },
-                  automaticLayout: true,
-                  fontFamily:
-                    '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
-                  tabSize: 2,
-                  scrollBeyondLastLine: false
-                }}
+          <div className="border-t border-border">
+            {isSseContent ? (
+              <SseFramesViewer
+                key={currentOperationId}
+                frames={availableSseFrames}
+                raw={sourcePayload ?? ''}
+                mode={viewMode}
+                onModeChange={setViewMode}
+                singleJson={hasSingleSseJson ? singleSseJsonPayload : undefined}
               />
-            ) : isSseContent ? (
-              isEmptySourcePayload ? (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle rounded-b shadow dark:shadow-dark-tremor-shadow dark:text-dark-tremor-content">
-                  No payload
-                </div>
-              ) : (
-                <Editor
-                  height={`${responseEditorHeight}px`}
-                  language="plaintext"
-                  value={sourcePayload ?? ''}
-                  theme={getMonacoTheme()}
-                  beforeMount={defineMonacoThemes}
-                  options={{
-                    readOnly: true,
-                    minimap: { enabled: false },
-                    automaticLayout: true,
-                    fontFamily:
-                      '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
-                    tabSize: 2,
-                    scrollBeyondLastLine: false
-                  }}
-                />
-              )
             ) : isEmptySourcePayload ? (
-              <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle rounded-b shadow dark:shadow-dark-tremor-shadow dark:text-dark-tremor-content">
+              <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : viewMode === 'preview' && isHTMLContent ? (
               <iframe
                 title="HTML Preview"
                 srcDoc={sourcePayload ?? ''}
-                className="flex-1 w-full h-full border-none"
+                className="h-96 w-full border-none"
               />
             ) : viewMode === 'preview' && isImageContent ? (
               imagePreviewSrc ? (
-                <div className="flex-1 w-full h-full overflow-auto bg-white dark:bg-dark-tremor-background-subtle">
+                <div className="flex-1 w-full h-full overflow-auto bg-background">
                   <img alt="Response Preview" src={imagePreviewSrc} className="max-w-none" />
                 </div>
               ) : (
-                <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle rounded-b shadow dark:shadow-dark-tremor-shadow dark:text-dark-tremor-content">
+                <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
                   Unable to render image preview
                 </div>
               )
             ) : (
-              <Editor
+              <PayloadViewer
+                scopeKey={operation?.id || operation?.operation_id || ''}
                 height={`${responseEditorHeight}px`}
                 language={editorLanguage}
                 value={formatPayload(sourcePayload, contentType) ?? ''}
@@ -587,8 +513,11 @@ const ResponseContent = ({ operation }) => {
                   readOnly: true,
                   minimap: { enabled: false },
                   automaticLayout: true,
-                  fontFamily:
-                    '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
+                  fontFamily: INSPECTR_MONACO_FONT,
+                  fontSize: 13,
+                  lineHeight: 20,
+                  padding: { top: 12, bottom: 12 },
+                  renderLineHighlight: 'none',
                   tabSize: 2,
                   scrollBeyondLastLine: false
                 }}

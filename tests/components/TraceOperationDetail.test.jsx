@@ -1,0 +1,276 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import TraceOperationDetail from '../../src/components/tracing/TraceOperationDetail.jsx';
+import TraceOperationMcpDetail from '../../src/components/tracing/TraceOperationMcpDetail.jsx';
+
+const http = {
+  id: 'trace-http',
+  method: 'POST',
+  path: '/payments',
+  host: 'api.test',
+  status: 201,
+  duration: 42,
+  timestamp: '2026-11-20T13:58:00Z',
+  correlationId: 'correlation-1',
+  traceInfo: { trace_id: 'trace-1', source: 'inspectr-directive', generic: { vendor: 'acme' } },
+  request: {
+    headers: { 'Content-Type': 'application/json', 'X-Request': 'test' },
+    body: '{"amount":42}'
+  },
+  response: {
+    headers: [{ name: 'Content-Type', value: 'application/json' }],
+    body: '{"accepted":true}'
+  },
+  raw: { meta: { proxy: { host: 'proxy.test' }, vendor: { source: 'gateway' } } },
+  tags: [{ token: 'env:test', display: 'env:test' }]
+};
+const mcp = {
+  ...http,
+  id: 'call',
+  status: 200,
+  request: {
+    body: {
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'lookup', arguments: { sku: 'shirt' } }
+    }
+  },
+  response: {
+    body: {
+      jsonrpc: '2.0',
+      id: 3,
+      result: { structuredContent: { stock: 0 }, content: [{ type: 'text', text: 'No stock' }] }
+    }
+  },
+  raw: {
+    meta: {
+      mcp: {
+        method: 'tools/call',
+        category: 'tool',
+        session_id: 'session-1',
+        tokens: { request: 48, response: 32 }
+      }
+    }
+  }
+};
+
+describe('Trace inspection contracts', () => {
+  it('groups HTTP details into independently expandable Request and Response sections', async () => {
+    const user = userEvent.setup();
+    render(<TraceOperationDetail operation={http} />);
+    expect(screen.getByRole('button', { name: 'Request', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    await user.click(screen.getByRole('button', { name: 'Request', exact: true }));
+    expect(screen.getByRole('region', { name: 'Request body' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Response', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    await user.click(screen.getByRole('button', { name: 'Request headers (2)' }));
+    expect(screen.getByText('X-Request')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Copy Request body' }));
+    expect(await navigator.clipboard.readText()).toBe('{\n  "amount": 42\n}');
+    await user.click(screen.getByRole('button', { name: 'Response', exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Request', exact: true }));
+    expect(screen.getByRole('region', { name: 'Response body' })).toBeVisible();
+  });
+
+  it('retains metadata, properties and SSE transport events and resets disclosures on selection', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <TraceOperationDetail
+        operation={{
+          ...http,
+          response: {
+            ...http.response,
+            event_frames: [{ id: '1', event: 'update', data: { message: 'captured-event' } }]
+          }
+        }}
+      />
+    );
+    expect(screen.getByText('correlation-1')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Response', exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Transport events (1)' }));
+    expect(screen.getByText(/captured-event/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Advanced metadata', exact: true }));
+    expect(screen.getByText(/proxy.test/)).toBeVisible();
+    expect(screen.getByText(/acme/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Metadata', exact: true }));
+    expect(screen.getByText(/gateway/)).toBeVisible();
+    rerender(<TraceOperationDetail operation={{ ...http, id: 'next' }} />);
+    expect(screen.getByRole('button', { name: 'Response', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('copies the active MCP output representation and retains raw HTTP headers/body inspection', async () => {
+    const user = userEvent.setup();
+    render(<TraceOperationMcpDetail operation={mcp} />);
+    expect(screen.getByText('session-1')).toBeVisible();
+    expect(screen.getByText(/Total 80/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Copy Structured content' }));
+    expect(await navigator.clipboard.readText()).toBe(
+      JSON.stringify(mcp.response.body.result.structuredContent, null, 2)
+    );
+    await user.click(screen.getByRole('tab', { name: 'Content items', exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Copy Content items' }));
+    expect(await navigator.clipboard.readText()).toBe(
+      JSON.stringify(mcp.response.body.result.content, null, 2)
+    );
+    await user.click(screen.getByRole('tab', { name: 'Raw', exact: true }));
+    expect(screen.getByRole('button', { name: 'Request', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(screen.getByRole('button', { name: 'Response', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(screen.getByRole('button', { name: 'Request headers (0)' })).toBeVisible();
+  });
+
+  it('keeps discovered tool schemas available for validation when navigating to a tool call', async () => {
+    const { rerender } = render(
+      <TraceOperationMcpDetail
+        operation={{
+          ...mcp,
+          id: 'discovery',
+          request: { body: { method: 'tools/list' } },
+          raw: { meta: { mcp: { method: 'tools/list' } } },
+          response: {
+            body: {
+              result: {
+                tools: [
+                  {
+                    name: 'lookup',
+                    inputSchema: {
+                      type: 'object',
+                      properties: { warehouse: { type: 'string' } },
+                      required: ['warehouse']
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }}
+      />
+    );
+    expect(screen.getByRole('table', { name: 'lookup input schema' })).toBeVisible();
+    rerender(<TraceOperationMcpDetail operation={mcp} />);
+    expect(screen.getByText('Missing: warehouse')).toBeVisible();
+    expect(screen.getByText('Extra: sku')).toBeVisible();
+  });
+
+  it('retains typed prompt messages and resource read content', async () => {
+    const { rerender } = render(
+      <TraceOperationMcpDetail
+        operation={{
+          ...mcp,
+          id: 'prompt',
+          request: {
+            body: {
+              method: 'prompts/get',
+              params: { name: 'explain', arguments: { topic: 'HTTP' } }
+            }
+          },
+          raw: { meta: { mcp: { method: 'prompts/get', category: 'prompt' } } },
+          response: {
+            body: {
+              result: {
+                messages: [
+                  { role: 'assistant', content: { type: 'text', text: 'A useful explanation' } }
+                ]
+              }
+            }
+          }
+        }}
+      />
+    );
+    expect(screen.getByRole('tab', { name: 'Prompt', exact: true })).toBeVisible();
+    expect(screen.getByText('A useful explanation')).toBeVisible();
+    expect(screen.getByText('HTTP')).toBeVisible();
+    rerender(
+      <TraceOperationMcpDetail
+        operation={{
+          ...mcp,
+          id: 'resource',
+          request: { body: { method: 'resources/read', params: { uri: 'stock://today' } } },
+          raw: { meta: { mcp: { method: 'resources/read', category: 'resource' } } },
+          response: {
+            body: {
+              result: {
+                contents: [
+                  { uri: 'stock://today', mimeType: 'text/plain', text: 'Captured stock report' }
+                ]
+              }
+            }
+          }
+        }}
+      />
+    );
+    expect(screen.getByRole('tab', { name: 'Resource', exact: true })).toBeVisible();
+    expect(screen.getByText('Captured stock report')).toBeVisible();
+  });
+
+  it('handles initialization, protocol errors and empty selection', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <TraceOperationMcpDetail
+        operation={{
+          ...mcp,
+          id: 'session',
+          request: {
+            body: { method: 'initialize', params: { clientInfo: { name: 'Inspector' } } }
+          },
+          raw: { meta: { mcp: { method: 'initialize' } } },
+          response: {
+            body: {
+              result: {
+                protocolVersion: '2025-06-18',
+                serverInfo: { name: 'Inventory', version: '2.0' },
+                capabilities: { tools: {} }
+              }
+            }
+          }
+        }}
+      />
+    );
+    expect(screen.getByRole('tab', { name: 'Session', exact: true })).toBeVisible();
+    expect(screen.getByText('Inventory')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Server capabilities', exact: true }));
+    expect(
+      screen.getByRole('button', { name: 'Server capabilities', exact: true })
+    ).toHaveAttribute('aria-expanded', 'false');
+    rerender(
+      <TraceOperationMcpDetail
+        operation={{
+          ...mcp,
+          id: 'error',
+          response: { body: { error: { code: -32602, message: 'Invalid params' } } }
+        }}
+      />
+    );
+    expect(screen.getByText('Protocol error')).toBeVisible();
+    rerender(
+      <TraceOperationMcpDetail
+        operation={{
+          ...mcp,
+          id: 'initialization-error',
+          request: { body: { method: 'initialize' } },
+          raw: { meta: { mcp: { method: 'initialize' } } },
+          response: { body: { error: { code: -32602, message: 'Unsupported client' } } }
+        }}
+      />
+    );
+    expect(screen.getByRole('region', { name: 'Protocol error' })).toBeVisible();
+    rerender(<TraceOperationMcpDetail isLoading />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading trace details');
+  });
+});

@@ -1,10 +1,14 @@
 // src/components/operations/RequestContent.jsx
 import React, { useEffect, useRef, useState } from 'react';
-import useElementHeight from '../../hooks/useElementHeight.jsx';
-import Editor from '@monaco-editor/react';
+import PayloadViewer from '../payload/PayloadViewer.jsx';
+import { formatXML } from '../../utils/formatXml.js';
 import DialogJwt from './DialogJwt.jsx';
 import CopyButton from '../CopyButton.jsx';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 
 // Utility to convert Base64 URL strings to standard Base64.
 const base64UrlDecode = (str) => {
@@ -47,7 +51,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-tremor-content transition-transform dark:text-dark-tremor-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : '-rotate-90'} ${className}`}
     aria-hidden="true"
   >
     <path
@@ -63,12 +67,6 @@ const RequestContent = ({ operation }) => {
   const [showRequestHeaders, setShowRequestHeaders] = useState(false);
   const [showRequestBody, setShowRequestBody] = useState(true);
   const headersSectionRef = useRef(null);
-  const requestBodyContentRef = useRef(null);
-  const requestEditorHeight = useElementHeight(requestBodyContentRef, {
-    min: 320,
-    enabled: showRequestBody,
-    deps: [operation?.id]
-  });
   useEffect(() => {
     const open = () => {
       setShowRequestHeaders(true);
@@ -152,19 +150,19 @@ const RequestContent = ({ operation }) => {
       const authLabel = isHeaders ? getAuthLabelForHeader(row.name, row.value) : null;
       return (
         <tr key={row.name}>
-          <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-slate-500 dark:text-dark-tremor-content text-xs">
+          <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
             <div className="flex items-center">
               <span>{row.name}</span>
               {authLabel && <AuthBadge label={authLabel} />}
             </div>
           </td>
-          <td className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 font-mono text-xs dark:text-dark-tremor-content">
+          <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs dark:text-dark-inspectr-content">
             <div className="flex flex-wrap items-center">
               <span className="min-w-0 break-all flex-1">{row.value}</span>
               {isJWT(row.value) && (
                 <button
                   onClick={() => handleDecodeJWT(row.value)}
-                  className="ml-2 p-1 text-blue-500 dark:text-blue-400 text-xs border border-slate-600 dark:border-slate-500 rounded cursor-pointer"
+                  className="ml-2 p-1 text-blue-500 dark:text-blue-400 text-xs border border-slate-600 dark:border-slate-500 rounded-sm cursor-pointer"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 48 48">
                     <polygon
@@ -223,7 +221,21 @@ const RequestContent = ({ operation }) => {
     (typeof payload === 'object' && Object.keys(payload).length === 0) ||
     (typeof payload === 'string' && (payload.trim() === '' || payload.trim() === '{}'));
 
+  const contentType =
+    (Array.isArray(operation.request.headers)
+      ? operation.request.headers.find(
+          (header) => String(header.name ?? header.key).toLowerCase() === 'content-type'
+        )?.value
+      : Object.entries(operation.request.headers || {}).find(
+          ([name]) => name.toLowerCase() === 'content-type'
+        )?.[1]) || '';
+  const requestLanguage = /xml/i.test(contentType)
+    ? 'xml'
+    : /json/i.test(contentType) || !contentType
+      ? 'json'
+      : 'plaintext';
   const formatPayload = (payload) => {
+    if (requestLanguage === 'xml') return formatXML(payload);
     try {
       const parsed = JSON.parse(payload);
       return JSON.stringify(parsed, null, 2);
@@ -232,31 +244,34 @@ const RequestContent = ({ operation }) => {
     }
   };
 
+  const requestEditorHeight = Math.max(
+    144,
+    Math.min(640, String(formatPayload(payload) || '').split('\n').length * 20 + 24)
+  );
+
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="overflow-hidden rounded-md border border-border bg-background">
       {/* Query Parameters Section */}
-      <div
-        className={`mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showQueryParams ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
-        }`}
-      >
+      <div className="border-b border-border last:border-b-0">
         <button
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong cursor-pointer flex items-center justify-between"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-label={`Query Parameters (${(operation?.request?.query_params ?? []).length})`}
+          aria-expanded={showQueryParams}
           onClick={() => setShowQueryParams(!showQueryParams)}
           type="button"
         >
-          <span>Query Parameters ({(operation?.request?.query_params ?? []).length})</span>
+          <span>Query parameters ({(operation?.request?.query_params ?? []).length})</span>
           <ChevronIcon open={showQueryParams} />
         </button>
         {showQueryParams && (
-          <div className="p-0 border-t border-tremor-border dark:border-dark-tremor-border">
-            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+          <div className="p-0 border-t border-border">
+            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-sm text-left font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-sm text-left font-semibold text-gray-700 dark:text-white">
                     Key
                   </th>
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-sm text-left font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-sm text-left font-semibold text-gray-700 dark:text-white">
                     Value
                   </th>
                 </tr>
@@ -268,14 +283,10 @@ const RequestContent = ({ operation }) => {
       </div>
 
       {/* Request Headers Section */}
-      <div
-        className={`mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showRequestHeaders ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
-        }`}
-        ref={headersSectionRef}
-      >
+      <div className="border-b border-border last:border-b-0" ref={headersSectionRef}>
         <button
-          className="w-full p-2 text-left font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong cursor-pointer flex items-center justify-between"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-expanded={showRequestHeaders}
           onClick={() => setShowRequestHeaders(!showRequestHeaders)}
           type="button"
         >
@@ -284,13 +295,13 @@ const RequestContent = ({ operation }) => {
         </button>
         {showRequestHeaders && (
           <div className="p-0">
-            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-tremor-border">
+            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
               <thead>
                 <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Header
                   </th>
-                  <th className="border border-slate-200 dark:border-dark-tremor-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
+                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
                     Value
                   </th>
                 </tr>
@@ -302,20 +313,16 @@ const RequestContent = ({ operation }) => {
       </div>
 
       {/* Request Body Section */}
-      <div
-        className={`${
-          showRequestBody ? 'flex flex-1 flex-col min-h-[320px]' : ''
-        } mb-4 border border-slate-200 dark:border-dark-tremor-border ${
-          showRequestBody ? 'rounded-tremor-small rounded-b-none' : 'rounded-tremor-small'
-        } bg-white dark:bg-dark-tremor-background-subtle`}
-      >
-        <div className="w-full p-2 font-bold bg-gray-200 dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong flex items-center justify-between gap-2">
+      <div className="bg-background">
+        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
           <button
             type="button"
             onClick={() => setShowRequestBody(!showRequestBody)}
+            aria-label="Request Body"
+            aria-expanded={showRequestBody}
             className="min-w-0 flex-1 text-left cursor-pointer"
           >
-            <span>Request Body</span>
+            <span>Body</span>
           </button>
           <span className="flex items-center gap-2">
             <CopyButton textToCopy={formatPayload(payload)} showLabel={true} />
@@ -331,18 +338,16 @@ const RequestContent = ({ operation }) => {
         </div>
 
         {showRequestBody ? (
-          <div
-            ref={requestBodyContentRef}
-            className="border-t border-tremor-border dark:border-dark-tremor-border flex flex-1 min-h-[320px] flex-col"
-          >
+          <div className="border-t border-border">
             {isEmptyPayload ? (
-              <div className="p-4 flex-1 bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content">
+              <div className="p-4 flex-1 bg-background dark:text-dark-inspectr-content">
                 No payload
               </div>
             ) : (
-              <Editor
+              <PayloadViewer
+                scopeKey={operation?.id || operation?.operation_id || ''}
                 height={`${requestEditorHeight}px`}
-                defaultLanguage="json"
+                language={requestLanguage}
                 value={formatPayload(payload)}
                 theme={getMonacoTheme()}
                 beforeMount={defineMonacoThemes}
@@ -350,8 +355,11 @@ const RequestContent = ({ operation }) => {
                   readOnly: true,
                   minimap: { enabled: false },
                   automaticLayout: true,
-                  fontFamily:
-                    '"Cascadia Code", "Jetbrains Mono", "Fira Code", "Menlo", "Consolas", monospace',
+                  fontFamily: INSPECTR_MONACO_FONT,
+                  fontSize: 13,
+                  lineHeight: 20,
+                  padding: { top: 12, bottom: 12 },
+                  renderLineHighlight: 'none',
                   tabSize: 2,
                   scrollBeyondLastLine: false
                 }}

@@ -1,22 +1,30 @@
 // src/components/settings/DialogMockConfig.jsx
 
-import React, { useState, useEffect } from 'react';
+import ConfigurationDialog from '../ui/configuration-dialog.jsx';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Field, FieldLabel, FieldGroup } from '../ui/field';
+import '../../styles/settings.css';
+import React, { useState, useEffect, useId, useRef } from 'react';
 
 export default function DialogMockConfig({ open, onClose, initialUrl = '', onSubmit }) {
+  const id = useId();
+  const errorRef = useRef(null);
   const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   // reset input whenever the dialog is opened
   useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+  useEffect(() => {
     if (open) {
       setUrl(initialUrl);
       setError(null);
-      +setLoading(false);
+      setLoading(false);
     }
   }, [open, initialUrl]);
-
-  if (!open) return null;
 
   // wrap submission to catch errors
   const handleSubmit = async () => {
@@ -33,65 +41,59 @@ export default function DialogMockConfig({ open, onClose, initialUrl = '', onSub
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black opacity-50" onClick={onClose} />
-
-      {/* Dialog panel */}
-      <div className="relative bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 p-6 z-10">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-medium text-gray-900">Set OpenAPI URL</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
-            aria-label="Close"
-            disabled={loading}
-          >
-            &times;
-          </button>
-        </div>
-        <div className="mb-4">
-          <label htmlFor="openapi-url" className="block text-sm font-medium text-gray-700">
-            OpenAPI Spec URL
-          </label>
-          <input
-            id="openapi-url"
-            type="url"
-            value={url}
-            onChange={(e) => {
-              setUrl(e.target.value);
-              if (error) setError(null);
-            }}
-            placeholder="https://example.com/openapi.yaml"
-            disabled={loading}
-            className={
-              `mt-1 block w-full rounded-md shadow-sm sm:text-sm ` +
-              (error
-                ? 'border-red-500 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500'
-                : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500')
-            }
-          />
-          {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-        </div>
-        <div className="flex justify-end space-x-3">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-            disabled={loading}
-          >
+    <ConfigurationDialog
+      open={open}
+      title="Set OpenAPI URL"
+      description="Choose the OpenAPI specification used to generate mock responses."
+      onClose={onClose}
+      size="medium"
+      busy={loading}
+      dismissible={!loading}
+      footer={
+        <>
+          <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={loading}>
             Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            className={`px-4 py-2 text-white rounded ${
-              loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
-            }`}
-            disabled={loading}
-          >
-            {loading ? 'Loading…' : 'Launch Mock'}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+          <Button type="submit" form={`${id}-form`} size="sm" disabled={loading}>
+            {loading ? 'Saving…' : 'Launch Mock'}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={`${id}-form`}
+        className="settings-dialog-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSubmit();
+        }}
+      >
+        <fieldset disabled={loading}>
+          <legend className="sr-only">Configuration</legend>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor={`${id}-url`}>OpenAPI Spec URL</FieldLabel>
+              <Input
+                id={`${id}-url`}
+                type="url"
+                required
+                value={url}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  setError(null);
+                }}
+                placeholder="https://example.com/openapi.yaml"
+                aria-invalid={Boolean(error)}
+              />
+            </Field>
+          </FieldGroup>
+        </fieldset>
+        {error && (
+          <p ref={errorRef} tabIndex={-1} role="alert" className="settings-error">
+            {error}
+          </p>
+        )}
+      </form>
+    </ConfigurationDialog>
   );
 }

@@ -10,6 +10,7 @@ import SettingsExpose from './settings/SettingsExpose.jsx';
 import SettingsConnector from './settings/SettingsConnector.jsx';
 import { parseHash } from '../hooks/useHashRouter.jsx';
 import useFeaturePreview from '../hooks/useFeaturePreview.jsx';
+import '../styles/settings.css';
 
 const navItems = [
   { slug: 'general', label: 'General' },
@@ -23,7 +24,9 @@ const navItems = [
 
 const getCurrent = () => {
   const { slug, operationId } = parseHash();
-  return slug === 'settings' && operationId ? operationId : 'general';
+  return slug === 'settings' && navItems.some((item) => item.slug === operationId)
+    ? operationId
+    : 'general';
 };
 
 export default function SettingsApp() {
@@ -53,21 +56,23 @@ export default function SettingsApp() {
     : navItems.filter((item) => item.slug !== 'connectors');
 
   return (
-    <div className="flex flex-col md:flex-row min-h-[calc(100vh-100px)] bg-white dark:bg-gray-950">
-      <aside className="md:w-56 border-b md:border-b-0 md:border-r border-tremor-border dark:border-dark-tremor-border md:min-h-full">
-        <nav className="flex md:flex-col">
+    <div className="settings-shell">
+      <aside className="settings-navigation">
+        <h1>Settings</h1>
+        <nav aria-label="Settings">
           {items.map((item) => (
             <button
               key={item.slug}
               onClick={() => navigate(item.slug)}
-              className={`px-4 py-2 text-left text-tremor-default border-b md:border-b-0 md:border-l-4 md:py-3 ${current === item.slug ? 'md:border-tremor-brand md:text-tremor-brand text-tremor-brand font-medium bg-tremor-brand/5 dark:bg-dark-tremor-brand/10' : 'border-transparent text-tremor-content hover:bg-tremor-background-muted dark:hover:bg-dark-tremor-background-muted'}`}
+              type="button"
+              aria-current={current === item.slug ? 'page' : undefined}
             >
               {item.label}
             </button>
           ))}
         </nav>
       </aside>
-      <div className="flex-1 h-full overflow-y-auto p-4 sm:px-6 sm:pb-10 sm:pt-10 lg:px-10 lg:pt-7 max-w-5xl mx-auto">
+      <div className="settings-content">
         {current === 'general' && (
           <>
             <SettingsApiEndpoint />

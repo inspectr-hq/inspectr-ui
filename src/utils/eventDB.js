@@ -1,5 +1,6 @@
 // src/utils/eventDB.js
 import Dexie from 'dexie';
+import { isMcpOperation, analyzeSseResponse } from './mcp.js';
 import { normalizeTags, normalizeTagFilters } from './normalizeTags.js';
 import { sanitizeNamespace } from './namespace.js';
 
@@ -115,6 +116,12 @@ class EventDB {
       client_ip: data.request.client_ip,
       duration: data.timing.duration,
       status_code: data.response?.status,
+      // Keep classification in compact rows without retaining captured payloads.
+      protocol: isMcpOperation(data)
+        ? 'mcp'
+        : analyzeSseResponse(data).hasEvents
+          ? 'sse'
+          : data?.meta?.protocol,
       mcp_tool: mcpTool,
       mcp_resource: mcpResource,
       mcp_prompt: mcpPrompt,
@@ -187,6 +194,7 @@ class EventDB {
       (filters.status && filters.status.length) ||
       (filters.method && filters.method.length) ||
       filters.path ||
+      filters.search ||
       filters.durationMin ||
       filters.durationMax ||
       filters.host ||
@@ -308,6 +316,19 @@ class EventDB {
     if (filters.path) {
       // Partial match search on path.
       collection = collection.filter((item) => item.path.includes(filters.path));
+    }
+    if (filters.search) {
+      const search = String(filters.search).trim().toLowerCase();
+      if (search) {
+        collection = collection.filter((item) => {
+          const values = [item.path, item.method, item.status_code, ...(item.tags || [])];
+          return values.some((value) =>
+            String(value ?? '')
+              .toLowerCase()
+              .includes(search)
+          );
+        });
+      }
     }
     // --- Filter on Duration ---
     if (filters.durationMin) {

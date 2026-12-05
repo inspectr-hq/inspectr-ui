@@ -1,7 +1,5 @@
-// src/components/tracing/timeline/TraceMetadata.jsx
-
 import React from 'react';
-import { Badge } from '@tremor/react';
+import { Badge } from '../../ui/badge';
 import { formatDuration, formatTimestamp } from '../../../utils/formatters.js';
 import { formatTraceLabel } from '../traceUtils.js';
 
@@ -9,68 +7,63 @@ export default function TraceMetadata({
   traceSummary,
   traceDurationMs,
   traceDetailMeta,
-  traceListMeta,
   isTraceDetailLoading,
   operationCount,
   tokenTotals
 }) {
-  const formatTokens = (value) =>
-    value === null || value === undefined ? '—' : value.toLocaleString();
-
+  const pages = traceDetailMeta?.total_pages || 1;
+  const formatTokens = (value) => (value == null ? 'Not captured' : value.toLocaleString());
   return (
-    <>
-      <div className="flex flex-col gap-2">
-        {/* Trace label */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
-            Trace
-          </span>
-          <span className="text-sm text-tremor-content-strong dark:text-dark-tremor-content-strong">
-            {formatTraceLabel(traceSummary)}
-          </span>
-        </div>
-        {/* Total tokens */}
-        {tokenTotals ? (
-          <div className="w-full flex flex-wrap items-center justify-between gap-4 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
-            <div className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
-              Estimated total tokens for {operationCount} operations:
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-right text-tremor-content dark:text-dark-tremor-content">
-              <Badge color="indigo" size="xs">
-                Request {formatTokens(tokenTotals.request)}
+    <div className="trace-overview-context">
+      <div className="trace-overview-id">
+        <span>Trace</span>
+        <code>{formatTraceLabel(traceSummary)}</code>
+      </div>
+      {tokenTotals && (
+        <div className="trace-overview-tokens">
+          <span>Token estimates</span>
+          <div>
+            {['request', 'response', 'total'].map((key) => (
+              <Badge key={key} variant="secondary">
+                {key[0].toUpperCase() + key.slice(1)} {formatTokens(tokenTotals[key])}
               </Badge>
-              <Badge color="indigo" size="xs">
-                Response {formatTokens(tokenTotals.response)}
-              </Badge>
-              <Badge color="indigo" size="xs">
-                Total {formatTokens(tokenTotals.total)}
-              </Badge>
-            </div>
+            ))}
           </div>
-        ) : null}
-        {/* Step info */}
-        <div className="w-full flex flex-wrap items-center justify-between gap-4 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
-          {traceSummary?.first_seen ? (
-            <div>First step: {formatTimestamp(traceSummary.first_seen)}</div>
-          ) : null}
-          {traceSummary?.last_seen ? (
-            <div>Last step: {formatTimestamp(traceSummary.last_seen)}</div>
-          ) : null}
-          {traceDurationMs != null ? (
-            <div>Observed duration: {formatDuration(traceDurationMs)}</div>
-          ) : null}
         </div>
-      </div>
-      {/* Page info */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
-        <span>
-          Page {traceDetailMeta?.page || traceListMeta?.page || 1} of{' '}
-          {traceListMeta?.total_pages || traceDetailMeta?.total_pages || 1}
-        </span>
-        <span>
-          {isTraceDetailLoading ? 'Refreshing trace…' : `Total operations: ${operationCount}`}
-        </span>
-      </div>
-    </>
+      )}
+      <dl className="trace-overview-times">
+        {traceSummary?.first_seen && (
+          <div>
+            <dt>First step</dt>
+            <dd>{formatTimestamp(traceSummary.first_seen)}</dd>
+          </div>
+        )}
+        {traceSummary?.last_seen && (
+          <div>
+            <dt>Last step</dt>
+            <dd>{formatTimestamp(traceSummary.last_seen)}</dd>
+          </div>
+        )}
+        {traceDurationMs != null && (
+          <div>
+            <dt>Observed duration</dt>
+            <dd>{formatDuration(traceDurationMs)}</dd>
+          </div>
+        )}
+      </dl>
+      {pages > 1 && (
+        <div className="trace-overview-page">
+          <span>
+            Page {traceDetailMeta?.page || 1} of {pages}
+          </span>
+          <span>{operationCount} operations on this page</span>
+        </div>
+      )}
+      {isTraceDetailLoading && (
+        <p role="status" className="text-caption text-muted-foreground">
+          Refreshing trace…
+        </p>
+      )}
+    </div>
   );
 }

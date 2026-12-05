@@ -7,7 +7,7 @@ export default function MultiSelectInput({ id, descriptor, value, onChange, prov
   const isReadOnly = readOnly ?? Boolean(descriptor.readonly);
   const helpText = descriptor.help || descriptor.description;
   const inputClass =
-    'block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30';
+    'block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30';
 
   const selectedValues = value && typeof value === 'object' && value !== null ? value : {};
 
@@ -65,7 +65,7 @@ export default function MultiSelectInput({ id, descriptor, value, onChange, prov
                   disabled={isReadOnly}
                   checked={checked}
                   onChange={(e) => handleToggle(key, e.target.checked)}
-                  className="mt-1 size-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900"
+                  className="mt-1 size-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900"
                 />
                 <span className="flex-1">
                   <span className="font-medium text-gray-800 dark:text-gray-200">

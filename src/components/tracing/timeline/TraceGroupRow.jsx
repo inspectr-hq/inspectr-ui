@@ -1,9 +1,11 @@
 // src/components/tracing/timeline/TraceGroupRow.jsx
 
 import React from 'react';
-import { Badge, Text } from '@tremor/react';
+import { Badge } from '../../ui/badge';
+import { Text } from '../../ui/typography';
 import { formatDuration } from '../../../utils/formatters.js';
 import { classNames } from '../traceUtils.js';
+import { cn } from '../../../lib/utils';
 import TraceTimelineBar from './TraceTimelineBar.jsx';
 import TraceOperationRow from './TraceOperationRow.jsx';
 
@@ -26,17 +28,17 @@ export default function TraceGroupRow({
   return (
     <div
       key={group.id}
-      className={classNames(
-        'rounded-tremor-small border border-transparent bg-white/60 shadow-sm transition dark:bg-dark-tremor-background',
+      className={cn(
+        'rounded-inspectr-small border border-transparent bg-white/60 shadow-xs transition dark:bg-dark-inspectr-background',
         isGroupSelected
-          ? 'border-tremor-brand shadow-tremor-card dark:border-tremor-brand'
-          : 'hover:border-slate-200 hover:shadow-tremor-card dark:hover:border-slate-700'
+          ? 'border-inspectr-brand shadow-inspectr-card dark:border-inspectr-brand'
+          : 'hover:border-slate-200 hover:shadow-inspectr-card dark:hover:border-slate-700'
       )}
     >
       <button
         type="button"
         onClick={() => onToggle(group.id)}
-        className="flex w-full items-center gap-3 px-3 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+        className="flex w-full items-center gap-3 px-3 py-2 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
       >
         <div
           className={classNames(
@@ -52,7 +54,7 @@ export default function TraceGroupRow({
               className={classNames(
                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border',
                 isExpanded
-                  ? 'border-tremor-brand text-tremor-brand'
+                  ? 'border-inspectr-brand text-inspectr-brand'
                   : 'border-slate-300 text-slate-500 dark:border-slate-600 dark:text-slate-400'
               )}
               aria-hidden
@@ -78,14 +80,12 @@ export default function TraceGroupRow({
           {/* Column 1: flexible (label + optional subtitle) */}
           <div className="min-w-0 flex flex-col">
             <div className="flex items-center gap-2 truncate">
-              <Text className="truncate text-sm font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+              <Text className="truncate text-sm font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                 {group.label}
               </Text>
             </div>
             {group.subtitle ? (
-              <Text className="truncate text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
-                {group.subtitle}
-              </Text>
+              <Text className="truncate text-xs text-muted-foreground">{group.subtitle}</Text>
             ) : null}
           </div>
 
@@ -96,7 +96,7 @@ export default function TraceGroupRow({
               timelineWidth < 45 ? 'hidden' : 'flex'
             )}
           >
-            <Text className="w-20 shrink-0 text-right text-xs font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <Text className="w-20 shrink-0 text-right text-xs font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {formatDuration(durationMs)}
             </Text>
             <div className="flex-1 min-w-0">
@@ -110,14 +110,14 @@ export default function TraceGroupRow({
               />
             </div>
             <div className="w-10 shrink-0 flex justify-center">
-              <Badge color="slate">{group.operations.length}</Badge>
+              <Badge tone="slate">{group.operations.length}</Badge>
             </div>
           </div>
         </div>
       </button>
 
       {isExpanded ? (
-        <div className="border-t border-tremor-border px-3 py-2 dark:border-dark-tremor-border">
+        <div className="border-t border-inspectr-border px-3 py-2 dark:border-dark-inspectr-border">
           <div className="space-y-1">
             {group.operations.map((operation, index) => (
               <TraceOperationRow

@@ -1,10 +1,14 @@
 // src/components/mcp/ResourceOutput.jsx
 
 import React from 'react';
-import { Text } from '@tremor/react';
+import { Text } from '../ui/typography';
 import Editor from '@monaco-editor/react';
 import StructuredBlock from './StructuredBlock.jsx';
-import { defineMonacoThemes, getMonacoTheme } from '../../utils/monacoTheme.js';
+import {
+  defineMonacoThemes,
+  getMonacoTheme,
+  INSPECTR_MONACO_FONT
+} from '../../utils/monacoTheme.js';
 import { getMimeLanguage } from '../../utils/mcp.js';
 
 const renderMarkdownPreview = (text) => {
@@ -38,7 +42,7 @@ const renderMarkdownPreview = (text) => {
       blocks.push(
         <div
           key={`h-${blocks.length}`}
-          className={`font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong ${depth <= 2 ? 'text-base' : 'text-sm'}`}
+          className={`font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong ${depth <= 2 ? 'text-base' : 'text-sm'}`}
         >
           {content}
         </div>
@@ -58,7 +62,7 @@ const renderMarkdownPreview = (text) => {
   });
   flushList();
   return (
-    <div className="space-y-1 text-tremor-content dark:text-dark-tremor-content">{blocks}</div>
+    <div className="space-y-1 text-inspectr-content dark:text-dark-inspectr-content">{blocks}</div>
   );
 };
 
@@ -78,20 +82,20 @@ const ResourceOutput = ({ resource, mimeType, editorOptions }) => {
     return (
       <>
         {(mimeType || '').includes('markdown') ? (
-          <div className="rounded-tremor-small border border-slate-200 bg-tremor-background-subtle p-3 text-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
+          <div className="rounded-inspectr-small border border-slate-200 bg-inspectr-background-subtle p-3 text-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
             {renderMarkdownPreview(resource.text) || (
-              <div className="text-tremor-content-subtle dark:text-dark-tremor-content">
+              <div className="text-inspectr-content-subtle dark:text-dark-inspectr-content">
                 Unable to render markdown preview.
               </div>
             )}
           </div>
         ) : null}
         {(mimeType || '').includes('html') ? (
-          <div className="rounded-tremor-small border border-slate-200 bg-tremor-background-subtle p-3 text-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
+          <div className="rounded-inspectr-small border border-slate-200 bg-inspectr-background-subtle p-3 text-sm dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
+            <Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">
               HTML (text-only preview)
             </Text>
-            <p className="mt-1 text-sm text-tremor-content dark:text-dark-tremor-content">
+            <p className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
               {htmlTextPreview(resource.text)}
             </p>
           </div>
@@ -101,7 +105,7 @@ const ResourceOutput = ({ resource, mimeType, editorOptions }) => {
           language={getMimeLanguage(mimeType)}
           theme={getMonacoTheme()}
           beforeMount={defineMonacoThemes}
-          options={editorOptions}
+          options={{ fontFamily: INSPECTR_MONACO_FONT, fontSize: 13, ...editorOptions }}
           height="240px"
         />
       </>

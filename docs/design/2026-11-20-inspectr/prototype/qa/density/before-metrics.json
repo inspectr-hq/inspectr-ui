@@ -1,0 +1,254 @@
+[
+  {
+    "stage": "before",
+    "theme": "light",
+    "width": 1486,
+    "height": 1058,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1486,
+        "height": 60,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "listRow": {
+        "x": 20,
+        "y": 241,
+        "width": 526.53125,
+        "height": 44,
+        "fontSize": "15px",
+        "lineHeight": "21.4286px"
+      },
+      "search": {
+        "x": 20,
+        "y": 88,
+        "width": 394.53125,
+        "height": 40,
+        "fontSize": "16px",
+        "lineHeight": "22.8571px"
+      },
+      "summary": {
+        "x": 591.53125,
+        "y": 92,
+        "width": 874.46875,
+        "height": 187,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "tabs": {
+        "x": 591.53125,
+        "y": 279,
+        "width": 874.46875,
+        "height": 56,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "section": {
+        "x": 591.53125,
+        "y": 351,
+        "width": 874.46875,
+        "height": 44,
+        "fontSize": "18px",
+        "lineHeight": "24px"
+      },
+      "code": {
+        "x": 591.53125,
+        "y": 485,
+        "width": 874.46875,
+        "height": 296,
+        "fontSize": "16px",
+        "lineHeight": "23px"
+      },
+      "inspector": {
+        "x": 567.53125,
+        "y": 60,
+        "width": 918.46875,
+        "height": 998,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "pageOverflow": false
+    }
+  },
+  {
+    "stage": "before",
+    "theme": "dark",
+    "width": 1487,
+    "height": 1058,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1487,
+        "height": 60,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "listRow": {
+        "x": 20,
+        "y": 241,
+        "width": 526.90625,
+        "height": 44,
+        "fontSize": "15px",
+        "lineHeight": "21.4286px"
+      },
+      "search": {
+        "x": 20,
+        "y": 88,
+        "width": 394.90625,
+        "height": 40,
+        "fontSize": "16px",
+        "lineHeight": "22.8571px"
+      },
+      "summary": {
+        "x": 591.90625,
+        "y": 92,
+        "width": 875.09375,
+        "height": 187,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "tabs": {
+        "x": 591.90625,
+        "y": 279,
+        "width": 875.09375,
+        "height": 56,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "section": {
+        "x": 591.90625,
+        "y": 351,
+        "width": 875.09375,
+        "height": 44,
+        "fontSize": "18px",
+        "lineHeight": "24px"
+      },
+      "code": {
+        "x": 591.90625,
+        "y": 485,
+        "width": 875.09375,
+        "height": 296,
+        "fontSize": "16px",
+        "lineHeight": "23px"
+      },
+      "inspector": {
+        "x": 567.90625,
+        "y": 60,
+        "width": 919.09375,
+        "height": 998,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "pageOverflow": false
+    }
+  },
+  {
+    "stage": "before",
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 60,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "listRow": {
+        "x": 20,
+        "y": 241,
+        "width": 447.9375,
+        "height": 44,
+        "fontSize": "15px",
+        "lineHeight": "21.4286px"
+      },
+      "search": {
+        "x": 20,
+        "y": 88,
+        "width": 315.9375,
+        "height": 40,
+        "fontSize": "16px",
+        "lineHeight": "22.8571px"
+      },
+      "summary": {
+        "x": 512.9375,
+        "y": 92,
+        "width": 747.0625,
+        "height": 235,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "tabs": {
+        "x": 512.9375,
+        "y": 327,
+        "width": 747.0625,
+        "height": 56,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "section": {
+        "x": 512.9375,
+        "y": 399,
+        "width": 747.0625,
+        "height": 44,
+        "fontSize": "18px",
+        "lineHeight": "24px"
+      },
+      "code": {
+        "x": 512.9375,
+        "y": 533,
+        "width": 747.0625,
+        "height": 296,
+        "fontSize": "16px",
+        "lineHeight": "23px"
+      },
+      "inspector": {
+        "x": 488.9375,
+        "y": 60,
+        "width": 791.0625,
+        "height": 740,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "pageOverflow": false
+    }
+  },
+  {
+    "stage": "before",
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 108,
+        "fontSize": "16px",
+        "lineHeight": "24px"
+      },
+      "listRow": {
+        "x": 20,
+        "y": 289,
+        "width": 984,
+        "height": 44,
+        "fontSize": "15px",
+        "lineHeight": "21.4286px"
+      },
+      "search": {
+        "x": 20,
+        "y": 136,
+        "width": 852,
+        "height": 40,
+        "fontSize": "16px",
+        "lineHeight": "22.8571px"
+      },
+      "pageOverflow": false
+    }
+  }
+]

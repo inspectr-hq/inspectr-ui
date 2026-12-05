@@ -1,10 +1,10 @@
 // src/components/operations/SettingsPanel.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import logo from '../../assets/brand_logo_app.svg';
 import ConnectionStatusIndicator from '../ConnectionStatusIndicator.jsx';
 import { useInspectr } from '../../context/InspectrContext';
 
-const SettingsPanel = () => {
+const SettingsPanel = ({ placement = 'footer' }) => {
   const {
     apiEndpoint,
     setApiEndpoint,
@@ -24,6 +24,14 @@ const SettingsPanel = () => {
   const [endpointInput, setEndpointInput] = useState(apiEndpoint);
   const [channelCodeInput, setChannelCodeInput] = useState(channelCode);
   const [channelInput, setChannelInput] = useState(channel);
+  const isHeaderPlacement = placement === 'header';
+  const settingsRef = useRef(null);
+
+  const connectionColors = {
+    connected: 'bg-emerald-500',
+    reconnecting: 'bg-amber-500 animate-pulse',
+    disconnected: 'bg-rose-500'
+  };
 
   // Sync input fields with props when they change, but only if the panel is closed
   // This prevents loops when the user is actively editing the fields
@@ -34,6 +42,25 @@ const SettingsPanel = () => {
       setChannelInput(channel);
     }
   }, [apiEndpoint, channelCode, channel, isOpen]);
+
+  useEffect(() => {
+    if (!isHeaderPlacement || !isOpen) return undefined;
+
+    const dismiss = (event) => {
+      if (event.type === 'keydown' && event.key === 'Escape') {
+        setIsOpen(false);
+      } else if (event.type === 'pointerdown' && !settingsRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', dismiss);
+    document.addEventListener('pointerdown', dismiss);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      document.removeEventListener('pointerdown', dismiss);
+    };
+  }, [isHeaderPlacement, isOpen]);
 
   // Save API Endpoint configuration.
   const handleSaveEndpoint = () => {
@@ -56,51 +83,98 @@ const SettingsPanel = () => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 w-full">
-      {/* Bottom Panel */}
-      <div
-        className="flex items-center justify-between bg-gray-200 dark:bg-dark-tremor-background-subtle px-4 py-2 w-full cursor-pointer select-none"
-        onClick={() => setIsOpen((prev) => !prev)}
-      >
-        {/* Connection Status Indicator */}
-        <ConnectionStatusIndicator
-          status={connectionStatus}
-          onReconnect={(e) => {
-            e.stopPropagation();
-            resetReRegistration();
-            onReconnect();
-          }}
-        />
-
-        {/* Inspectr Logo & Name */}
-        <a
-          href="https://github.com/inspectr-hq/inspectr"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2"
-          onClick={(event) => event.stopPropagation()}
+    <div
+      ref={settingsRef}
+      className={isHeaderPlacement ? 'relative' : 'fixed bottom-0 left-0 z-40 w-full'}
+    >
+      {isHeaderPlacement ? (
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls="inspectr-connection-settings"
+          aria-label={`${connectionStatus}, connection settings`}
+          className="inline-flex h-8 items-center gap-2 rounded-md px-2 text-caption text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={() => setIsOpen((prev) => !prev)}
         >
-          <img src={logo} alt="Inspectr Logo" className="h-6" />
-          <span className="text-gray-700 dark:text-dark-tremor-content font-semibold text-sm">
-            Inspectr
-          </span>
-        </a>
-      </div>
+          <span
+            aria-hidden="true"
+            className={`size-2 rounded-full ${connectionColors[connectionStatus] || connectionColors.disconnected}`}
+          />
+          <span className="capitalize">{connectionStatus}</span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-3.5">
+            <path
+              fillRule="evenodd"
+              d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
+      ) : (
+        <div
+          className="flex w-full cursor-pointer select-none items-center justify-between bg-gray-200 px-4 py-2 dark:bg-dark-inspectr-background-subtle"
+          onClick={() => setIsOpen((prev) => !prev)}
+        >
+          <ConnectionStatusIndicator
+            status={connectionStatus}
+            onReconnect={(e) => {
+              e.stopPropagation();
+              resetReRegistration();
+              onReconnect();
+            }}
+          />
+          <a
+            href="https://github.com/inspectr-hq/inspectr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <img src={logo} alt="Inspectr Logo" className="h-6" />
+            <span className="text-sm font-semibold text-gray-700 dark:text-dark-inspectr-content">
+              Inspectr
+            </span>
+          </a>
+        </div>
+      )}
 
-      {/* Configuration Panel */}
+      {/* React 18 forwards the empty inert attribute; a boolean value is dropped. */}
       <div
-        className={`bg-gray-100 dark:bg-dark-tremor-background border-t border-gray-300 dark:border-dark-tremor-border transition-all duration-300 overflow-hidden ${
-          isOpen ? 'max-h-96 opacity-100 py-4' : 'max-h-0 opacity-0 py-0'
+        id={isHeaderPlacement ? 'inspectr-connection-settings' : undefined}
+        role={isHeaderPlacement ? 'region' : undefined}
+        aria-label={isHeaderPlacement ? 'Connection configuration' : undefined}
+        aria-hidden={isHeaderPlacement ? !isOpen : undefined}
+        inert={isHeaderPlacement && !isOpen ? '' : undefined}
+        className={`bg-background text-foreground transition-all duration-200 ${
+          isHeaderPlacement
+            ? `fixed right-3 top-12 z-50 w-[min(340px,calc(100vw-24px))] rounded-lg border shadow-lg ${isOpen ? 'max-h-[min(36rem,calc(100vh-4rem))] overflow-y-auto opacity-100 py-4' : 'pointer-events-none max-h-0 overflow-hidden opacity-0 py-0'}`
+            : `overflow-hidden border-t border-gray-300 bg-gray-100 dark:border-dark-inspectr-border dark:bg-dark-inspectr-background ${isOpen ? 'max-h-96 opacity-100 py-4' : 'max-h-0 opacity-0 py-0'}`
         }`}
       >
-        <div className="px-6">
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-dark-tremor-content-strong mb-4">
-            Configuration
-          </h2>
-          <div className="grid grid-cols-3 gap-6">
+        <div className={isHeaderPlacement ? 'px-4' : 'px-6'}>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2
+              className={`font-semibold text-gray-800 dark:text-dark-inspectr-content-strong ${isHeaderPlacement ? 'text-sm' : 'text-lg'}`}
+            >
+              Configuration
+            </h2>
+            {isHeaderPlacement ? (
+              <button
+                type="button"
+                disabled={connectionStatus === 'reconnecting'}
+                className="text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => {
+                  resetReRegistration();
+                  onReconnect();
+                }}
+              >
+                {connectionStatus === 'reconnecting' ? 'Reconnecting' : 'Reconnect'}
+              </button>
+            ) : null}
+          </div>
+          <div className={`grid ${isHeaderPlacement ? 'grid-cols-1 gap-3' : 'grid-cols-3 gap-6'}`}>
             {/* Column 1: API Endpoint */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Inspectr API Endpoint
               </label>
               <input
@@ -108,11 +182,11 @@ const SettingsPanel = () => {
                 placeholder="Enter API Endpoint..."
                 value={endpointInput}
                 onChange={(e) => setEndpointInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
               <button
                 onClick={handleSaveEndpoint}
-                className="mt-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white px-3 py-1.5 rounded-md text-sm"
+                className={`mt-2 rounded-md px-3 py-1.5 text-sm text-white ${isHeaderPlacement ? 'bg-primary hover:bg-primary-emphasis' : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800'}`}
               >
                 Save
               </button>
@@ -120,7 +194,7 @@ const SettingsPanel = () => {
 
             {/* Column 2: Access Code */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Channel
               </label>
               <input
@@ -128,11 +202,11 @@ const SettingsPanel = () => {
                 placeholder="Enter Channel..."
                 value={channelInput}
                 onChange={(e) => setChannelInput(e.target.value)}
-                className="w-full bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
               <button
                 onClick={handleRegister}
-                className="mt-2 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 text-white px-3 py-1.5 rounded-md text-sm"
+                className={`mt-2 rounded-md px-3 py-1.5 text-sm text-white ${isHeaderPlacement ? 'bg-primary hover:bg-primary-emphasis' : 'bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800'}`}
               >
                 Register
               </button>
@@ -140,7 +214,7 @@ const SettingsPanel = () => {
 
             {/* Column 3: Channel */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-dark-tremor-content mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-dark-inspectr-content mb-1">
                 Access Code
               </label>
               <input
@@ -148,7 +222,7 @@ const SettingsPanel = () => {
                 placeholder="Enter Access Code..."
                 value={channelCodeInput}
                 onChange={(e) => setChannelCodeInput(e.target.value)}
-                className="w-full border bg-white dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full border bg-white dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               />
             </div>
           </div>

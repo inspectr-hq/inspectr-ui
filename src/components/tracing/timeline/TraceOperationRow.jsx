@@ -1,7 +1,8 @@
+import { getMcpMetadata } from '../../../utils/mcp.js';
 // src/components/tracing/timeline/TraceOperationRow.jsx
 
 import React from 'react';
-import { Text } from '@tremor/react';
+import { Text } from '../../ui/typography';
 import StatusBadge from '../../insights/StatusBadge.jsx';
 import MethodBadge from '../../insights/MethodBadge.jsx';
 import McpBadge from '../../mcp/McpBadge.jsx';
@@ -20,11 +21,7 @@ export default function TraceOperationRow({
   selectedOperationRef
 }) {
   const { start, duration } = getOperationTiming(operation, index);
-  const mcpMeta =
-    operation?.meta?.mcp ||
-    operation?.raw?.meta?.mcp ||
-    operation?.meta?.trace?.mcp ||
-    operation?.raw?.meta?.trace?.mcp;
+  const mcpMeta = getMcpMetadata(operation);
   const mcpLabel = mcpMeta?.name || mcpMeta?.method || null;
 
   return (
@@ -34,10 +31,10 @@ export default function TraceOperationRow({
       type="button"
       onClick={onSelect}
       className={classNames(
-        'flex w-full items-center gap-3 rounded-tremor-small px-0 py-1.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        'flex w-full items-center gap-3 rounded-inspectr-small px-0 py-1.5 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2',
         isSelected
-          ? 'bg-tremor-brand-faint text-tremor-content-strong ring-0 dark:bg-tremor-brand-faint/40'
-          : 'hover:bg-slate-100 dark:hover:bg-dark-tremor-background-subtle'
+          ? 'bg-inspectr-brand-faint text-inspectr-content-strong ring-0 dark:bg-inspectr-brand-faint/40'
+          : 'hover:bg-slate-100 dark:hover:bg-dark-inspectr-background-subtle'
       )}
     >
       <div
@@ -60,12 +57,12 @@ export default function TraceOperationRow({
 
         {/* Column 1: label + timestamp */}
         <div className="min-w-0 flex flex-col">
-          <div className="flex items-center gap-2 text-sm font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <div className="flex items-center gap-2 text-sm font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             <MethodBadge method={operation.method} />
             <span className="truncate">{operation.path}</span>
             {mcpLabel ? <McpBadge method={mcpMeta?.method || ''}>{mcpLabel}</McpBadge> : null}
           </div>
-          <Text className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+          <Text className="text-xs text-muted-foreground">
             {formatTimestamp(operation.timestamp, { includeMilliseconds: true })}
           </Text>
         </div>
@@ -77,7 +74,7 @@ export default function TraceOperationRow({
             timelineWidth < 45 ? 'hidden' : 'flex'
           )}
         >
-          <Text className="w-20 shrink-0 text-right text-xs font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <Text className="w-20 shrink-0 text-right text-xs font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {formatDuration(operation.duration)}
           </Text>
           <div className="flex-1 min-w-0">

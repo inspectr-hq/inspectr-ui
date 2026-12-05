@@ -1,21 +1,23 @@
 // src/components/insights/TableMode.jsx
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { BarChart } from '../ui/cartesian-chart';
+import { Card } from '../ui/card';
 import {
-  BarChart,
-  Card,
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeaderCell,
+  TableHeader as TableHead,
+  TableHead as TableHeaderCell,
   TableRow
-} from '@tremor/react';
+} from '../ui/table';
 import EmptyState from './EmptyState.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import { getMethodTextClass } from '../../utils/getMethodClass.js';
 import { formatDuration, formatTimestamp } from '../../utils/formatters.js';
-import DateRangeButtons from '../DateRangeButtons.jsx';
+import InsightsRangeControls from './InsightsRangeControls.jsx';
+import { localDateTimeFields } from './insightsUtils.js';
+import { Button } from '../ui/button';
 import { findPresetByLabel, getEndOfDay, getStartOfDay } from '../../utils/timeRange.js';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 
@@ -402,12 +404,12 @@ function TableModeContent({ operations }) {
     const startDate = new Date(start);
     const endDate = new Date(end);
     if (!Number.isNaN(startDate.getTime())) {
-      setCustomStartDate(startDate.toISOString().split('T')[0]);
-      setCustomStartTime(startDate.toISOString().split('T')[1]?.slice(0, 5) || '00:00');
+      setCustomStartDate(localDateTimeFields(startDate).date);
+      setCustomStartTime(localDateTimeFields(startDate).time);
     }
     if (!Number.isNaN(endDate.getTime())) {
-      setCustomEndDate(endDate.toISOString().split('T')[0]);
-      setCustomEndTime(endDate.toISOString().split('T')[1]?.slice(0, 5) || '23:59');
+      setCustomEndDate(localDateTimeFields(endDate).date);
+      setCustomEndTime(localDateTimeFields(endDate).time);
     }
   }, [showCustomPicker, start, end]);
 
@@ -996,125 +998,68 @@ function TableModeContent({ operations }) {
   const tableCardHeight = filterCardHeight ?? DEFAULT_PANEL_HEIGHT;
 
   return (
-    <div className="space-y-6">
-      <Card className="rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div className="insights-table-mode">
+      <Card className="insights-trend-panel">
+        <div className="insights-trend-header">
           <div className="space-y-2">
-            <h3 className="text-base font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
-              Requests by status code
-            </h3>
-            <p className="mt-1 text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <h2 className="insights-section-title">Requests by status code</h2>
+            <p className="mt-1 text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               Daily request volume stacked per HTTP response code.
             </p>
-            <p className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <p className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               Range: {rangeSummary}
             </p>
           </div>
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            <div className="relative">
-              <DateRangeButtons
-                selectedRange={selectedRange}
-                onSelect={handlePresetSelect}
-                onCustomClick={handleCustomToggle}
-              />
-              {showCustomPicker ? (
-                <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-md border border-tremor-border bg-tremor-background p-3 shadow-xl dark:border-dark-tremor-border dark:bg-gray-950">
-                  <div className="flex flex-col gap-3 text-xs text-tremor-content dark:text-dark-tremor-content">
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide">
-                        Start
-                      </span>
-                      <div className="flex gap-2">
-                        <input
-                          type="date"
-                          value={customStartDate}
-                          onChange={(event) => {
-                            setCustomStartDate(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
-                        />
-                        <input
-                          type="time"
-                          value={customStartTime}
-                          onChange={(event) => {
-                            setCustomStartTime(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide">End</span>
-                      <div className="flex gap-2">
-                        <input
-                          type="date"
-                          value={customEndDate}
-                          onChange={(event) => {
-                            setCustomEndDate(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
-                        />
-                        <input
-                          type="time"
-                          value={customEndTime}
-                          onChange={(event) => {
-                            setCustomEndTime(event.target.value);
-                            setRangeError('');
-                          }}
-                          className="w-full rounded border border-tremor-border px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:border-dark-tremor-border dark:bg-gray-900"
-                        />
-                      </div>
-                    </div>
-                    {rangeError && (
-                      <p className="text-[11px] text-rose-600 dark:text-rose-500">{rangeError}</p>
-                    )}
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowCustomPicker(false);
-                          setRangeError('');
-                        }}
-                        className="rounded border border-tremor-border px-2 py-1 text-xs text-tremor-content hover:bg-gray-100 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleApplyCustomRange}
-                        className="rounded bg-tremor-brand px-3 py-1 text-xs font-semibold text-tremor-brand-inverted hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:hover:bg-dark-tremor-brand-emphasis"
-                      >
-                        Apply
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-            <div className="text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <InsightsRangeControls
+              selectedRange={selectedRange}
+              onSelect={handlePresetSelect}
+              onCustomClick={handleCustomToggle}
+              referenceDate={referenceDate}
+              open={showCustomPicker}
+              onClose={() => {
+                setShowCustomPicker(false);
+                setRangeError('');
+              }}
+              onApply={handleApplyCustomRange}
+              error={rangeError}
+              values={{
+                startDate: customStartDate,
+                startTime: customStartTime,
+                endDate: customEndDate,
+                endTime: customEndTime
+              }}
+              onChange={(key, value) => {
+                ({
+                  startDate: setCustomStartDate,
+                  startTime: setCustomStartTime,
+                  endDate: setCustomEndDate,
+                  endTime: setCustomEndTime
+                })[key](value);
+                setRangeError('');
+              }}
+            />
+            <div className="text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               {visibleRequests.toLocaleString()} of {rangeTotalRequests.toLocaleString()} requests
               in range visible
             </div>
             {operationsWithinRange.length !== operations.length ? (
-              <div className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+              <div className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                 {operations.length.toLocaleString()} total requests loaded
               </div>
             ) : null}
           </div>
         </div>
         {!hasValidRange ? (
-          <div className="mt-6 rounded border border-dashed border-rose-500/60 bg-rose-50 py-6 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
+          <div className="mt-6 rounded-sm border border-dashed border-rose-500/60 bg-rose-50 py-6 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
             Adjust the date range to view request trends.
           </div>
         ) : chartState.loading ? (
-          <div className="mt-8 rounded border border-dashed border-tremor-border bg-white py-12 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:bg-dark-tremor-background">
+          <div className="mt-8 rounded-sm border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
             Loading chart data…
           </div>
         ) : chartState.error ? (
-          <div className="mt-8 rounded border border-dashed border-rose-500/60 bg-rose-50 py-12 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
+          <div className="mt-8 rounded-sm border border-dashed border-rose-500/60 bg-rose-50 py-12 text-center text-sm text-rose-700 dark:border-rose-500/70 dark:bg-rose-900/20 dark:text-rose-200">
             {chartState.error}
           </div>
         ) : barChartData.length > 0 ? (
@@ -1129,80 +1074,96 @@ function TableModeContent({ operations }) {
             valueFormatter={(value) => value.toLocaleString()}
           />
         ) : (
-          <div className="mt-8 rounded border border-dashed border-tremor-border bg-white py-12 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:bg-dark-tremor-background">
+          <div className="mt-8 rounded-sm border border-dashed border-inspectr-border bg-white py-12 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:bg-dark-inspectr-background">
             No data to visualize for the selected filters.
           </div>
         )}
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+      <div className="insights-table-layout">
         <Card
           ref={filterCardRef}
-          className="flex h-full flex-col rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border"
-          style={{ minHeight: DEFAULT_PANEL_HEIGHT }}
+          className="insights-facets"
+          style={{ height: DEFAULT_PANEL_HEIGHT }}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <div className="insights-facet-header">
+            <span className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Filters
             </span>
             {activeFilterCount > 0 && (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 onClick={clearFilters}
                 className="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
               >
                 Clear all ({activeFilterCount})
-              </button>
+              </Button>
             )}
           </div>
-          <div className="mt-4 space-y-6">
+          <div className="insights-facet-groups">
             {filterGroups.map((group) => (
-              <div key={group.key}>
-                <span className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
-                  {group.label}
-                </span>
+              <section key={group.key} className="insights-facet-section">
+                <span className="insights-facet-title">{group.label}</span>
                 <div className="mt-2 space-y-1">
+                  {facetState[group.key]?.loading && (
+                    <p role="status" className="px-2 py-1 text-xs text-muted-foreground">
+                      Updating filters…
+                    </p>
+                  )}
+                  {facetState[group.key]?.error && (
+                    <p role="status" className="px-2 py-1 text-xs text-error-foreground">
+                      Filters unavailable: {facetState[group.key].error}
+                    </p>
+                  )}
                   {group.items.map((item) => {
                     const isSelected = selectedFilters[group.key].has(item.value);
                     return (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         key={item.value}
                         type="button"
                         onClick={() => toggleFilter(group.key, item.value)}
-                        className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-sm transition ${
+                        className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm transition ${
                           isSelected
-                            ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100'
-                            : 'text-tremor-content hover:bg-gray-100 dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted'
+                            ? 'bg-selection text-primary'
+                            : 'text-inspectr-content hover:bg-gray-100 dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted'
                         }`}
                         title={item.label}
+                        aria-pressed={isSelected}
                       >
+                        <span className="sr-only">Filter {group.label}: </span>
                         <span className="truncate">{item.label}</span>
-                        <span className="ml-3 text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+                        <span className="ml-3 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
                           {item.count.toLocaleString()}
                         </span>
-                      </button>
+                      </Button>
                     );
                   })}
-                  {group.items.length === 0 && (
-                    <div className="px-2 py-2 text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
-                      No data available
-                    </div>
-                  )}
+                  {group.items.length === 0 &&
+                    !facetState[group.key]?.loading &&
+                    !facetState[group.key]?.error && (
+                      <div className="px-2 py-2 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
+                        No data available
+                      </div>
+                    )}
                 </div>
-              </div>
+              </section>
             ))}
           </div>
         </Card>
 
         <Card
-          className="flex h-full flex-col rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border"
+          className="insights-results"
           style={{ minHeight: tableCardHeight, maxHeight: tableCardHeight }}
         >
-          <div className="flex flex-col gap-2 border-b border-tremor-border px-4 py-3 dark:border-dark-tremor-border lg:flex-row lg:items-center lg:justify-between">
-            <p className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <div className="insights-results-heading">
+            <p className="text-sm font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Request details
             </p>
-            <p className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
+            <p className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle">
               {tableLoading
                 ? 'Loading…'
                 : `${tableRows.length.toLocaleString()} results${
@@ -1218,7 +1179,7 @@ function TableModeContent({ operations }) {
             <div className="h-full min-h-0 overflow-x-auto">
               <div className="h-full min-h-0 overflow-y-auto">
                 <Table className="min-w-full">
-                  <TableHead className="sticky top-0 z-10 bg-white shadow-sm dark:bg-dark-tremor-background">
+                  <TableHead className="sticky top-0 z-10 bg-white shadow-xs dark:bg-dark-inspectr-background">
                     <TableRow>
                       <TableHeaderCell>Timestamp</TableHeaderCell>
                       <TableHeaderCell>Status</TableHeaderCell>
@@ -1233,7 +1194,7 @@ function TableModeContent({ operations }) {
                       <TableRow>
                         <TableCell
                           colSpan={6}
-                          className="py-10 text-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle"
+                          className="py-10 text-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle"
                         >
                           Select a valid date range to view operations.
                         </TableCell>
@@ -1242,7 +1203,7 @@ function TableModeContent({ operations }) {
                       <TableRow>
                         <TableCell
                           colSpan={6}
-                          className="py-10 text-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle"
+                          className="py-10 text-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle"
                         >
                           Loading operations…
                         </TableCell>
@@ -1260,7 +1221,7 @@ function TableModeContent({ operations }) {
                       <TableRow>
                         <TableCell
                           colSpan={6}
-                          className="py-10 text-center text-sm text-tremor-content-subtle dark:text-dark-tremor-content-subtle"
+                          className="py-10 text-center text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content-subtle"
                         >
                           No operations match the selected filters.
                         </TableCell>
@@ -1281,9 +1242,14 @@ function TableModeContent({ operations }) {
                               {operation.method}
                             </span>
                           </TableCell>
-                          <TableCell className="max-w-md truncate">{operation.path}</TableCell>
+                          <TableCell
+                            className="max-w-md truncate font-mono text-request-path"
+                            title={operation.path}
+                          >
+                            {operation.path}
+                          </TableCell>
                           <TableCell>{formatDuration(operation.duration)}</TableCell>
-                          <TableCell>{operation.host || '—'}</TableCell>
+                          <TableCell>{operation.host || 'Unavailable'}</TableCell>
                         </TableRow>
                       ))
                     )}
@@ -1292,7 +1258,7 @@ function TableModeContent({ operations }) {
               </div>
             </div>
           </div>
-          <div className="border-t border-tremor-border px-4 py-3 text-xs text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content-subtle">
+          <div className="insights-results-footer">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <span>
                 Page {tableCurrentPage.toLocaleString()} of {tableTotalPages.toLocaleString()}
@@ -1301,15 +1267,19 @@ function TableModeContent({ operations }) {
                 ) : null}
               </span>
               <div className="flex items-center gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => setTablePage((prev) => Math.max(1, prev - 1))}
                   disabled={!canGoPrevious || tableLoading}
-                  className="rounded border border-tremor-border px-3 py-1 text-xs font-medium text-tremor-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
+                  className="rounded-sm border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Previous
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() =>
                     setTablePage((prev) => {
@@ -1318,10 +1288,10 @@ function TableModeContent({ operations }) {
                     })
                   }
                   disabled={!canGoNext || tableLoading}
-                  className="rounded border border-tremor-border px-3 py-1 text-xs font-medium text-tremor-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
+                  className="rounded-sm border border-inspectr-border px-3 py-1 text-xs font-medium text-inspectr-content hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-dark-inspectr-border dark:text-dark-inspectr-content dark:hover:bg-dark-inspectr-background-muted"
                 >
                   Next
-                </button>
+                </Button>
               </div>
             </div>
           </div>

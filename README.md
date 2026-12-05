@@ -131,6 +131,9 @@ npm run storybook
 npm run build-storybook
 ```
 
+For repeatable screenshots from curated deterministic stories, see the
+[product screenshot guide](docs/product-screenshots.md).
+
 ## Contributing
 
 Contributions are welcome! If you have ideas, improvements, or bug fixes, please open an issue or submit a pull request via the [GitHub repository](https://github.com/inspectr-hq/inspectr-ui).

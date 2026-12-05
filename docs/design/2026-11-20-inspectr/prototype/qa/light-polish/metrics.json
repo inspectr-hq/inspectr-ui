@@ -1,0 +1,97 @@
+{
+  "body": {
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "color": "rgb(23, 27, 34)",
+    "background": "rgb(255, 255, 255)",
+    "width": 1486,
+    "height": 1058
+  },
+  "code": {
+    "font": "\"JetBrains Mono\", SFMono-Regular, Consolas, monospace",
+    "size": "13px",
+    "weight": "400",
+    "color": "rgb(23, 27, 34)",
+    "background": "rgba(0, 0, 0, 0)",
+    "width": 884.46875,
+    "height": 264
+  },
+  "heading": {
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "600",
+    "color": "rgb(66, 74, 88)",
+    "background": "rgba(0, 0, 0, 0)",
+    "width": 60,
+    "height": 32
+  },
+  "row": {
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "400",
+    "color": "rgb(23, 27, 34)",
+    "background": "rgba(0, 0, 0, 0)",
+    "width": 222.53125,
+    "height": 35
+  },
+  "pageButton": {
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "500",
+    "color": "rgb(66, 74, 88)",
+    "background": "rgba(0, 0, 0, 0)",
+    "width": 28,
+    "height": 28
+  },
+  "section": {
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "600",
+    "color": "rgb(23, 27, 34)",
+    "background": "rgb(241, 243, 246)",
+    "width": 884.46875,
+    "height": 32
+  },
+  "protocol": {
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "500",
+    "color": "rgb(7, 89, 133)",
+    "background": "rgb(217, 239, 252)",
+    "width": 56.921875,
+    "height": 24
+  },
+  "auth": {
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "500",
+    "color": "rgb(35, 79, 156)",
+    "background": "rgb(231, 239, 255)",
+    "width": 114.0625,
+    "height": 24
+  },
+  "fonts": [
+    {
+      "family": "IBM Plex Sans",
+      "weight": "400"
+    },
+    {
+      "family": "IBM Plex Sans",
+      "weight": "500"
+    },
+    {
+      "family": "IBM Plex Sans",
+      "weight": "600"
+    },
+    {
+      "family": "IBM Plex Sans",
+      "weight": "700"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "100 800"
+    }
+  ],
+  "overflow": false
+}

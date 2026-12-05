@@ -1,12 +1,14 @@
 // src/components/tracing/TraceTimelineMode.jsx
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Card } from '@tremor/react';
+import { Card } from '../ui/card';
 import TraceOperationDetail from './TraceOperationDetail.jsx';
 import TraceOperationMcpDetail from './TraceOperationMcpDetail.jsx';
 import { pickAgentLabel } from './traceUtils.js';
 import { useTraceExplorer } from './useTraceExplorer.js';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
+import useTraceFilters from '../../hooks/useTraceFilters.jsx';
+import { countTraceFilters, hasTraceFilterValue } from '../../utils/traceFilters.js';
 import TraceGroupRow from './timeline/TraceGroupRow.jsx';
 import PanelResizer from './timeline/PanelResizer.jsx';
 import TraceTimelineHeader from './timeline/TraceTimelineHeader.jsx';
@@ -24,8 +26,6 @@ const MIN_TIMELINE_WIDTH = 30;
 const MAX_TIMELINE_WIDTH = 75;
 const TIMELINE_WIDTH_STORAGE_KEY = 'traceTimelineWidth';
 const PANEL_MAX_HEIGHT = 'calc(100vh - 64px)';
-const FILTERS_STORAGE_KEY = 'traceTimelineFilters';
-const FILTERS_PERSIST_STORAGE_KEY = 'traceTimelinePersistFilters';
 
 const deriveGroupLabel = (operations) => {
   if (!operations.length) return 'Trace group';
@@ -98,11 +98,6 @@ export default function TraceTimelineMode({
     TIMELINE_WIDTH_STORAGE_KEY,
     String(DEFAULT_TIMELINE_WIDTH)
   );
-  const [persistFiltersRaw, setPersistFiltersRaw] = useInspectrStorage(
-    FILTERS_PERSIST_STORAGE_KEY,
-    'false'
-  );
-  const [storedFilters, setStoredFilters] = useInspectrStorage(FILTERS_STORAGE_KEY, '');
   const timelineWidth = useMemo(() => {
     const parsed = Number(timelineWidthRaw);
     if (Number.isFinite(parsed) && parsed >= MIN_TIMELINE_WIDTH && parsed <= MAX_TIMELINE_WIDTH) {
@@ -115,8 +110,7 @@ export default function TraceTimelineMode({
   const selectedOperationRef = useRef(null);
   const lastScrolledOperationIdRef = useRef(null);
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
-  const persistFilters = persistFiltersRaw === 'true';
-  const [filters, setFilters] = useState({});
+  const { filters, setFilters, persistFilters, setPersistFilters } = useTraceFilters();
 
   const baseStart = timeline.start;
   const baseDuration = timeline.duration;
@@ -177,23 +171,23 @@ export default function TraceTimelineMode({
         if (!pathValue.toLowerCase().includes(String(filters.path).toLowerCase())) return false;
       }
 
-      if (filters.durationMin) {
+      if (hasTraceFilterValue(filters.durationMin)) {
         if (!Number.isFinite(operation.duration)) return false;
         if (Number(operation.duration) < Number(filters.durationMin)) return false;
       }
 
-      if (filters.durationMax) {
+      if (hasTraceFilterValue(filters.durationMax)) {
         if (!Number.isFinite(operation.duration)) return false;
         if (Number(operation.duration) > Number(filters.durationMax)) return false;
       }
 
-      if (filters.tokenMin) {
+      if (hasTraceFilterValue(filters.tokenMin)) {
         const total = getTokenTotal(operation);
         if (total === null) return false;
         if (total < Number(filters.tokenMin)) return false;
       }
 
-      if (filters.tokenMax) {
+      if (hasTraceFilterValue(filters.tokenMax)) {
         const total = getTokenTotal(operation);
         if (total === null) return false;
         if (total > Number(filters.tokenMax)) return false;
@@ -375,38 +369,6 @@ export default function TraceTimelineMode({
     };
   }, [handleMouseMove, stopResizing]);
 
-  useEffect(() => {
-    if (!persistFilters) {
-      setStoredFilters(null);
-      return;
-    }
-    if (!storedFilters) return;
-    if (Object.keys(filters || {}).length) return;
-    try {
-      const parsed = JSON.parse(storedFilters);
-      if (!parsed || typeof parsed !== 'object') return;
-      setFilters(parsed);
-    } catch {
-      // Ignore malformed storage entries.
-    }
-  }, [persistFilters, storedFilters, filters, setStoredFilters]);
-
-  useEffect(() => {
-    if (!persistFilters) return;
-
-    const hasValues = Object.entries(filters || {}).some(([, value]) => {
-      if (Array.isArray(value)) return value.length > 0;
-      return value !== '' && value !== null && value !== undefined;
-    });
-
-    if (!hasValues) {
-      setStoredFilters(null);
-      return;
-    }
-
-    setStoredFilters(JSON.stringify(filters));
-  }, [filters, persistFilters, setStoredFilters]);
-
   const tokenTotals = useMemo(() => {
     let requestSum = 0;
     let responseSum = 0;
@@ -457,13 +419,7 @@ export default function TraceTimelineMode({
   }, [filteredOperations]);
 
   const operationCount = filteredOperations.length;
-  const activeFiltersCount = Object.entries(filters || {}).reduce((count, [key, value]) => {
-    if (Array.isArray(value)) {
-      return value.length > 0 ? count + 1 : count;
-    }
-    return value ? count + 1 : count;
-  }, 0);
-
+  const activeFiltersCount = countTraceFilters(filters);
   const statusOptions = useMemo(() => {
     const values = new Set();
     normalizedOperations.forEach((op) => {
@@ -564,13 +520,13 @@ export default function TraceTimelineMode({
   return (
     <div
       ref={panelContainerRef}
-      className="flex flex-col gap-4 lg:flex-row"
-      style={{ maxHeight: PANEL_MAX_HEIGHT }}
+      className="flex flex-col gap-3 min-[901px]:flex-row min-[901px]:gap-x-0"
+      style={{ maxHeight: PANEL_MAX_HEIGHT, '--trace-timeline-width': `${timelineWidth}%` }}
     >
       <Card
         id="trace-timeline"
-        className="w-full overflow-y-auto rounded-tremor-small border border-tremor-border p-6 dark:border-dark-tremor-border"
-        style={{ width: `${timelineWidth}%`, maxHeight: PANEL_MAX_HEIGHT }}
+        className="trace-overview-panel w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border p-4 min-[901px]:w-[var(--trace-timeline-width)] min-[901px]:shrink-0 dark:border-dark-inspectr-border"
+        style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         <TraceTimelineHeader
           operationCount={operationCount}
@@ -580,12 +536,17 @@ export default function TraceTimelineMode({
           traceSources={traceSources}
           onOpenFilters={() => setIsFilterPanelOpen(true)}
           activeFiltersCount={activeFiltersCount}
+          isFiltersOpen={isFilterPanelOpen}
         />
 
-        <div className="mt-6 flex flex-col gap-4 min-w-0">
+        <div className="mt-3 flex min-w-0 flex-col gap-3">
           <TraceMetadata
             traceSummary={traceSummary}
-            traceDurationMs={traceDurationMs}
+            traceDurationMs={
+              normalizedOperations.length
+                ? Math.max(traceDurationMs ?? 0, timeline.duration)
+                : traceDurationMs
+            }
             traceDetailMeta={traceDetailMeta}
             traceListMeta={traceListMeta}
             isTraceDetailLoading={isTraceDetailLoading}
@@ -594,7 +555,7 @@ export default function TraceTimelineMode({
           />
 
           {traceDetailError ? (
-            <Card className="rounded-tremor-small border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
+            <Card className="rounded-inspectr-small border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
               Failed to load trace details: {traceDetailError.message || 'Unexpected error'}
             </Card>
           ) : null}
@@ -602,7 +563,7 @@ export default function TraceTimelineMode({
           <div className="space-y-3">
             {/*{renderTraceSummaryBar()}*/}
             {/*{renderTimelineTrack()}*/}
-            {/*<div className="relative hidden h-8 w-full items-center justify-between rounded-tremor-small border border-dashed border-slate-200 px-3 text-xs text-tremor-content-subtle dark:border-slate-700 dark:text-dark-tremor-content lg:flex">*/}
+            {/*<div className="relative hidden h-8 w-full items-center justify-between rounded-inspectr-small border border-dashed border-slate-200 px-3 text-xs text-inspectr-content-subtle dark:border-slate-700 dark:text-dark-inspectr-content lg:flex">*/}
             {/*  {timelineTicks.map((tick) => (*/}
             {/*    <div key={tick.id} className="relative flex-1">*/}
             {/*      <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap">*/}
@@ -630,7 +591,7 @@ export default function TraceTimelineMode({
                 />
               ))
             ) : (
-              <Card className="rounded-tremor-small border border-dashed border-tremor-border p-6 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content">
+              <Card className="rounded-inspectr-small border border-dashed border-inspectr-border p-6 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
                 No operations recorded for this trace.
               </Card>
             )}
@@ -645,6 +606,7 @@ export default function TraceTimelineMode({
       </Card>
 
       <PanelResizer
+        className="hidden min-[901px]:flex min-[901px]:shrink-0"
         onMouseDown={() => {
           isResizingRef.current = true;
         }}
@@ -655,8 +617,8 @@ export default function TraceTimelineMode({
 
       <Card
         id="trace-details"
-        className="w-full overflow-y-auto rounded-tremor-small border border-tremor-border dark:border-dark-tremor-border"
-        style={{ width: `${100 - timelineWidth}%`, maxHeight: PANEL_MAX_HEIGHT }}
+        className="w-full min-w-0 overflow-y-auto rounded-inspectr-small border border-border min-[901px]:flex-1 dark:border-dark-inspectr-border"
+        style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         {isMcpOperation(selectedFilteredOperation) ? (
           <TraceOperationMcpDetail
@@ -687,7 +649,8 @@ export default function TraceTimelineMode({
         hostOptions={hostOptions}
         hasMcpOperations={hasMcpOperations}
         persistFilters={persistFilters}
-        onPersistFiltersChange={(nextValue) => setPersistFiltersRaw(nextValue ? 'true' : 'false')}
+        onPersistFiltersChange={setPersistFilters}
+        totalCount={operationCount}
       />
     </div>
   );
