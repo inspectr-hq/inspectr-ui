@@ -2,7 +2,12 @@ import React from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Description } from '@headlessui/react';
 import { RiCloseLine } from '@remixicon/react';
 import { Button } from '../ui/button';
-import { InspectrTheme, useInspectrColorScheme } from '../ui/theme';
+import {
+  InspectrTheme,
+  useInspectrColorScheme,
+  useInspectrThemeStyle,
+  buildFoundationThemeStyle
+} from '../ui/theme';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import { cn } from '../../lib/utils';
 import '../../styles/configuration-dialog.css';
@@ -22,12 +27,14 @@ export default function ConfigurationDialog({
 }) {
   const theme = useInspectrColorScheme();
   const { themeConfig } = useInspectr();
+  const ownerStyle = useInspectrThemeStyle();
+  const portalStyle = ownerStyle ?? buildFoundationThemeStyle(themeConfig);
   const close = () => {
     if (dismissible) onClose?.();
   };
   return (
     <Dialog open={open} onClose={close} className="configuration-dialog">
-      <InspectrTheme theme={theme} themeConfig={themeConfig}>
+      <InspectrTheme theme={theme} style={portalStyle}>
         <DialogBackdrop className="configuration-dialog-backdrop" />
         <div className="configuration-dialog-position">
           <DialogPanel

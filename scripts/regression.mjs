@@ -5,7 +5,8 @@ import path from 'node:path';
 
 const root = process.cwd();
 const output = path.resolve(process.env.REGRESSION_OUTPUT || 'artifacts/regression');
-const baseline = JSON.parse(await readFile('tests/visual/baseline.json', 'utf8'));
+const baselinePath = path.resolve(process.env.VISUAL_BASELINE_MANIFEST || 'tests/visual/baseline.json');
+const baseline = JSON.parse(await readFile(baselinePath, 'utf8'));
 const temporary = await mkdtemp(path.join(tmpdir(), 'inspectr-regression-'));
 const servers = [];
 const results = [];
@@ -88,7 +89,7 @@ try {
   const referenceUrl = await serve(referenceBuild);
   const candidateUrl = await serve(path.join(root, 'storybook-static'));
   await run(
-    'Original production visual baseline',
+    'Pinned visual reference',
     process.execPath,
     ['tests/visual/capture-baseline.mjs', path.join(output, 'baseline')],
     { env: { ...process.env, STORYBOOK_URL: referenceUrl } }
@@ -129,6 +130,7 @@ try {
     JSON.stringify(
       {
         sourceCommit: baseline.sourceCommit,
+        baselineManifest: baselinePath,
         externalReference: externalReference >= 0 ? referenceBuild : null,
         checks: results,
         passed: completed && results.every((result) => result.passed)

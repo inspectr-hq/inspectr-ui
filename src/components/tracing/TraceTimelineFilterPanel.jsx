@@ -3,7 +3,12 @@ import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Description } from '@
 import { RiCloseLine, RiRestartLine } from '@remixicon/react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { InspectrTheme, useInspectrColorScheme } from '../ui/theme';
+import {
+  InspectrTheme,
+  useInspectrColorScheme,
+  useInspectrThemeStyle,
+  buildFoundationThemeStyle
+} from '../ui/theme';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import OperationFilterValues from '../operations/OperationFilterValues.jsx';
 import { countTraceFilters } from '../../utils/traceFilters.js';
@@ -60,6 +65,8 @@ export default function TraceTimelineFilterPanel({
 }) {
   const theme = useInspectrColorScheme();
   const { themeConfig } = useInspectr();
+  const ownerStyle = useInspectrThemeStyle();
+  const portalStyle = ownerStyle ?? buildFoundationThemeStyle(themeConfig);
   const update = (key, value) => setFilters((previous) => ({ ...previous, [key]: value }));
   const reset = (keys) =>
     setFilters((previous) =>
@@ -112,7 +119,7 @@ export default function TraceTimelineFilterPanel({
   const active = countTraceFilters(filters);
   return (
     <Dialog open={isOpen} onClose={onClose} className="relative z-[9999]">
-      <InspectrTheme theme={theme} themeConfig={themeConfig}>
+      <InspectrTheme theme={theme} style={portalStyle}>
         <DialogBackdrop className="fixed inset-0 bg-black/10 backdrop-blur-sm" />
         <DialogPanel className="operation-filter-sheet trace-filter-sheet fixed inset-y-0 left-0 flex max-w-full flex-col border-r border-border bg-background text-foreground shadow-xl">
           <header className="operation-filter-header">

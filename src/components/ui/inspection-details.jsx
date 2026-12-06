@@ -99,9 +99,7 @@ export function DetailSection({
             }}
           >
             <span>{title}</span>
-            {count != null && (
-              <span className="font-normal text-muted-foreground">({count})</span>
-            )}
+            {count != null && <span className="font-normal text-muted-foreground">({count})</span>}
             <RiArrowDownSLine aria-hidden="true" />
           </button>
         </Heading>

@@ -93,9 +93,7 @@ const ResponseContent = ({ operation }) => {
             key={row.name}
             className="grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
           >
-            <dt className="min-w-0 break-words text-muted-foreground">
-              {row.name}
-            </dt>
+            <dt className="min-w-0 break-words text-muted-foreground">{row.name}</dt>
             <dd className="m-0 min-w-0 break-all text-right font-mono text-foreground">
               {row.value}
             </dd>

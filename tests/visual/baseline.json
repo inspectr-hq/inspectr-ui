@@ -1,18 +1,30 @@
 {
-  "sourceCommit": "98e1a420f7f189008b7fa898ada0f406bf810e8f",
-  "description": "Original Tremor/Tailwind 3 production UI before the phase 2 test foundation. Review changes explicitly before advancing this revision.",
+  "sourceCommit": "2666a56d2c5fc6cd3c8eef1a18ec4e4ee4d9a2ad",
+  "description": "Signal Workbench redesign reference, reviewed 6 December 2026. Preserve historical-baseline.json for the original Tremor UI; do not advance this revision without reviewing differences.",
   "clock": "2026-01-15T12:00:00Z",
-  "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
+  "fixtureOverrides": [
+    "stories/RulesApp.stories.jsx",
+    "stories/fixtures/ruleTemplateCatalog.js"
+  ],
   "jsonEditorStories": [
     "apps-workspace-workspace--reference-request-history",
     "apps-workspace-workspace--large-operations-with-trace",
     "components-operations-requestdetailspanel--default-panel",
     "components-operations-requestdetailspanel--response-tab"
   ],
-  "themes": ["light", "dark"],
+  "themes": [
+    "light",
+    "dark"
+  ],
   "viewports": [
-    { "width": 1440, "height": 900 },
-    { "width": 390, "height": 844 }
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
   ],
   "stories": [
     "apps-workspace-workspace--reference-request-history",
@@ -41,7 +53,11 @@
     "apps-settings-settingsapp--default",
     "apps-settings-authenticationguard--fetch-error",
     "components-settings-settingsconnector--lifecycle-states",
-    "apps-inspectr-inspectrembeddedapp--fully-themed"
+    "apps-inspectr-inspectrembeddedapp--fully-themed",
+    "apps-workspace-workspace--default",
+    "apps-workspace-workspace--dark-history",
+    "apps-workspace-workspace--dark-trace",
+    "apps-workspace-workspace--dark-stream"
   ],
   "additionalCases": [
     {
@@ -60,5 +76,6 @@
       "width": 1440,
       "height": 1024
     }
-  ]
+  ],
+  "historicalManifest": "historical-baseline.json"
 }

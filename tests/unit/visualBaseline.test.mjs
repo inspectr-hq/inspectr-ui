@@ -12,6 +12,17 @@ const manifest = JSON.parse(
   await readFile(new URL('../visual/baseline.json', import.meta.url), 'utf8')
 );
 
+test('redesign baseline preserves a separate historical reference and explicit dark workflows', async () => {
+  const historical = JSON.parse(
+    await readFile(new URL('../visual/historical-baseline.json', import.meta.url), 'utf8')
+  );
+  assert.equal(historical.sourceCommit, '98e1a420f7f189008b7fa898ada0f406bf810e8f');
+  assert.notEqual(manifest.sourceCommit, historical.sourceCommit);
+  for (const story of ['dark-history', 'dark-trace', 'dark-stream']) {
+    assert.ok(manifest.stories.includes(`apps-workspace-workspace--${story}`));
+  }
+});
+
 test('visual baseline identifies an explicit source revision and nonduplicate scenario matrix', () => {
   assert.match(manifest.sourceCommit, /^[a-f0-9]{40}$/);
   assert.equal(new Set(manifest.stories).size, manifest.stories.length);

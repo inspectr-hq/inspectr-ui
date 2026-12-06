@@ -8,7 +8,10 @@ import { useOfflineAssets } from './offline.mjs';
 
 const output = process.argv[2];
 if (!output) throw new Error('Provide a capture output directory');
-const manifest = JSON.parse(await readFile(new URL('./baseline.json', import.meta.url), 'utf8'));
+const manifestPath = process.env.VISUAL_BASELINE_MANIFEST
+  ? path.resolve(process.env.VISUAL_BASELINE_MANIFEST)
+  : fileURLToPath(new URL('./baseline.json', import.meta.url));
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const base = new URL(process.env.STORYBOOK_URL || 'http://127.0.0.1:6106');
 const index = await fetch(new URL('/index.json', base)).then((response) => {
   if (!response.ok) throw new Error('Storybook index is unavailable');
@@ -52,14 +55,12 @@ try {
         await expect(page.locator('#storybook-error-message')).toHaveCount(0);
         // Allow fixture-backed IndexedDB/effects to settle; the clock itself stays fixed.
         await page.waitForTimeout(500);
-        if (await page.locator('.monaco-editor').count()) {
-          await expect(page.locator('.monaco-editor').first()).toBeVisible();
-        }
-        if (manifest.jsonEditorStories.includes(story)) {
-          // A mounted editor can still contain unhighlighted .mtk1 text while its
-          // language provider loads. Wait for actual JSON tokens in visible editors.
-          const editors = page.locator('.monaco-editor:visible');
-          await expect(editors.first()).toBeVisible();
+        // Inactive panels intentionally retain mounted editors and their state.
+        const editors = page.locator('.monaco-editor:visible');
+        const expectsJson = manifest.jsonEditorStories.includes(story);
+        if (expectsJson && width >= 901) await expect(editors.first()).toBeVisible();
+        if (expectsJson && (await editors.count())) {
+          // Wait for highlighted JSON in the visible pane, not hidden sibling tabs.
           await expect
             .poll(() =>
               editors.evaluateAll((nodes) =>
@@ -76,14 +77,16 @@ try {
         await page.screenshot({
           path: path.join(output, name),
           animations: 'disabled',
-          // Full-page capture temporarily resizes Chromium and can race Tremor's
+          // Full-page capture temporarily resizes Chromium and can race chart
           // legend measurement. Explicit scroll cases cover content below the fold.
           fullPage: false
         });
         captures.push(name);
         console.log('CAPTURE', name);
       } catch (error) {
-        errors.push(`${story} ${width} ${theme}: ${error.message}`);
+        const message = `${story} ${width} ${theme}: ${error.message}`;
+        errors.push(message);
+        console.error('CAPTURE FAILED', message);
       } finally {
         await context.close();
       }
@@ -101,7 +104,7 @@ try {
         arch: os.arch(),
         node: process.version,
         clock: manifest.clock,
-        config: fileURLToPath(new URL('./baseline.json', import.meta.url)),
+        config: manifestPath,
         captures,
         errors
       },

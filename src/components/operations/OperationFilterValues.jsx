@@ -3,7 +3,11 @@ import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import { Badge } from '../ui/badge.jsx';
-import { useInspectrColorScheme, buildFoundationThemeStyle } from '../ui/theme.jsx';
+import {
+  useInspectrColorScheme,
+  useInspectrThemeStyle,
+  buildFoundationThemeStyle
+} from '../ui/theme.jsx';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import { getStatusVariant } from '../../utils/getStatusClass.js';
 
@@ -12,6 +16,8 @@ export default function OperationFilterValues({ name, label, options, selected =
   const id = useId();
   const theme = useInspectrColorScheme();
   const { themeConfig } = useInspectr();
+  const ownerStyle = useInspectrThemeStyle();
+  const portalStyle = ownerStyle ?? buildFoundationThemeStyle(themeConfig);
   const input = useRef(null);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -101,7 +107,7 @@ export default function OperationFilterValues({ name, label, options, selected =
               anchor="bottom start"
               className="inspectr-theme filter-values-popover"
               data-theme={theme}
-              style={buildFoundationThemeStyle(themeConfig)}
+              style={portalStyle}
               focus
             >
               <Input

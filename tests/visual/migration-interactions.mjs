@@ -183,12 +183,12 @@ try {
     'Guard metadata coexists with request and response inspection',
     'components-operations-requestdetailspanel--info-tab',
     async (page) => {
-      await expect(page.getByText(/Guard \(/)).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Guard \(\d+\)$/ })).toBeVisible();
       await page.getByRole('tab', { name: 'Request', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Request Body', exact: true })).toBeVisible();
       await page.getByRole('tab', { name: 'Metadata', exact: true }).click();
-      await expect(page.getByText(/Guard \(/)).toBeVisible();
-      await expect(page.getByText(/Directives \(/)).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Guard \(\d+\)$/ })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Directives \(\d+\)$/ })).toBeVisible();
     }
   );
 

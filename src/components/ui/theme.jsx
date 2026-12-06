@@ -4,6 +4,7 @@ import { buildThemeStyle } from '../../utils/themeConfig';
 
 const ThemePortalContext = createContext(null);
 const ThemeModeContext = createContext('system');
+const ThemeStyleContext = createContext(undefined);
 
 const subscribeColorScheme = (listener) => {
   const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -21,6 +22,9 @@ export function useInspectrColorScheme() {
 
 // Keep Radix portals inside the same token and font boundary as their trigger.
 export const useThemePortalContainer = () => useContext(ThemePortalContext);
+
+// Portals need the owning boundary's overrides, not a possibly different app provider.
+export const useInspectrThemeStyle = () => useContext(ThemeStyleContext);
 
 const tokenAliases = {
   '--inspectr-surface-background': ['background', 'card'],
@@ -54,18 +58,24 @@ export function InspectrTheme({
   ...props
 }) {
   const [portalContainer, setPortalContainer] = useState(null);
+  const resolvedStyle = buildFoundationThemeStyle(themeConfig, style);
+  const customProperties = Object.fromEntries(
+    Object.entries(resolvedStyle || {}).filter(([key]) => key.startsWith('--'))
+  );
   return (
     <ThemeModeContext.Provider value={theme}>
       <ThemePortalContext.Provider value={portalContainer}>
-        <div
-          {...props}
-          className={cn('inspectr-theme', className)}
-          data-theme={theme}
-          style={buildFoundationThemeStyle(themeConfig, style)}
-        >
-          {children}
-          <div ref={setPortalContainer} data-slot="theme-portals" />
-        </div>
+        <ThemeStyleContext.Provider value={customProperties}>
+          <div
+            {...props}
+            className={cn('inspectr-theme', className)}
+            data-theme={theme}
+            style={resolvedStyle}
+          >
+            {children}
+            <div ref={setPortalContainer} data-slot="theme-portals" />
+          </div>
+        </ThemeStyleContext.Provider>
       </ThemePortalContext.Provider>
     </ThemeModeContext.Provider>
   );

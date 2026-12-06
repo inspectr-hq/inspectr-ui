@@ -358,12 +358,12 @@ async function verifyMode(base, mode) {
     );
 
     const lightCardColor = await page
-      .locator('#kpis .statistics-metrics')
+      .locator('#kpis .statistics-metric-card')
       .first()
       .evaluate((element) => getComputedStyle(element).backgroundColor);
     await page.emulateMedia({ colorScheme: 'dark' });
     const darkCardColor = await page
-      .locator('#kpis .statistics-metrics')
+      .locator('#kpis .statistics-metric-card')
       .first()
       .evaluate((element) => getComputedStyle(element).backgroundColor);
     assert.notEqual(

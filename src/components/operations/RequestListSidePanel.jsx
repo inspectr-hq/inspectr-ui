@@ -2,7 +2,12 @@ import React from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Description } from '@headlessui/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
-import { InspectrTheme, useInspectrColorScheme } from '../ui/theme.jsx';
+import {
+  InspectrTheme,
+  useInspectrColorScheme,
+  useInspectrThemeStyle,
+  buildFoundationThemeStyle
+} from '../ui/theme.jsx';
 import { HTTP_METHOD_OPTIONS, STATUS_CODE_OPTIONS } from '../../utils/operationFilterOptions.js';
 import OperationFilterValues from './OperationFilterValues.jsx';
 import { useInspectr } from '../../context/InspectrContext.jsx';
@@ -95,6 +100,8 @@ const RequestListSidePanel = ({
 }) => {
   const theme = useInspectrColorScheme();
   const { themeConfig } = useInspectr();
+  const ownerStyle = useInspectrThemeStyle();
+  const portalStyle = ownerStyle ?? buildFoundationThemeStyle(themeConfig);
   // Reset sort options
   const handleResetSort = () => {
     setSortField('time');
@@ -202,7 +209,7 @@ const RequestListSidePanel = ({
   const range = typeof filters.timestampRange === 'object' ? filters.timestampRange : {};
   return (
     <Dialog open={isOpen} onClose={onClose} className="relative z-[9999]">
-      <InspectrTheme theme={theme} themeConfig={themeConfig}>
+      <InspectrTheme theme={theme} style={portalStyle}>
         <DialogBackdrop className="fixed inset-0 bg-black/10 backdrop-blur-sm" />
         <DialogPanel className="operation-filter-sheet fixed inset-y-0 left-0 flex w-[440px] max-w-full flex-col border-r border-border bg-background text-foreground shadow-xl">
           <header className="operation-filter-header">
