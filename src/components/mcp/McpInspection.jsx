@@ -4,6 +4,7 @@ import { TabsList } from '../ui/tabs';
 import { ProtocolIcon } from '../ui/operation-labels.jsx';
 import { cn } from '../../lib/utils';
 import McpBadge from './McpBadge.jsx';
+import { useInspectrColorScheme } from '../ui/theme';
 import { pretty, InspectionCopyButton as McpCopyButton } from '../ui/inspection-details.jsx';
 export {
   pretty,
@@ -17,6 +18,7 @@ import {
 } from '../../utils/monacoTheme.js';
 
 export function CodeSurface({ value, language = 'json' }) {
+  const colorScheme = useInspectrColorScheme();
   const text = pretty(value);
   const lines = text.split('\n').length;
   return (
@@ -25,7 +27,7 @@ export function CodeSurface({ value, language = 'json' }) {
         height={`${Math.min(640, Math.max(60, lines * 20 + 20))}px`}
         language={language}
         value={text}
-        theme={getMonacoTheme()}
+        theme={getMonacoTheme(colorScheme)}
         beforeMount={defineMonacoThemes}
         options={{
           readOnly: true,

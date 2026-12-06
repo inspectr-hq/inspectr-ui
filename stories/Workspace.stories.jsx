@@ -649,7 +649,7 @@ const workspaceTraceSummary = {
   sources: ['inspectr-directive']
 };
 
-const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
+const WorkspaceScenario = ({ mode, initialModule = 'inspectr', theme = 'light', initialView }) => {
   const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
   const selectedOperationId =
     mode === 'payload-comparison'
@@ -911,7 +911,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
     const seed = async () => {
       storage.setItem(insightsKey, 'true');
       storage.setItem(requestHistoryViewKey, 'table');
-      storage.setItem(workspaceThemeKey, 'light');
+      storage.setItem(workspaceThemeKey, theme);
       storage.removeItem(recordingKey);
       await eventDB.clearEvents();
 
@@ -925,7 +925,13 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         );
       }
 
-      if (selectedOperationId) {
+      if (initialView) {
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}#${initialView}`
+        );
+      } else if (selectedOperationId) {
         const selectedTab = mode === 'mcp' || mode === 'prototype' ? 'mcp' : 'response';
         window.history.replaceState(
           null,
@@ -936,7 +942,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         window.history.replaceState(
           null,
           '',
-          `${window.location.pathname}${window.location.search}#${initialModule}`
+          `${window.location.pathname}${window.location.search}#${initialView || initialModule}`
         );
       }
 
@@ -967,7 +973,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr' }) => {
         storage.setItem(requestHistoryViewKey, previousRequestHistoryView);
       }
     };
-  }, [eventDB, mode, initialModule]);
+  }, [eventDB, mode, initialModule, theme, initialView]);
 
   if (!isReady) {
     return <div className="min-h-screen bg-gray-50 dark:bg-gray-950" />;
@@ -1040,3 +1046,15 @@ export const McpStream = () => <WorkspaceScenario mode="prototype-stream" />;
 
 export const PayloadViewerComparison = () => <WorkspaceScenario mode="payload-comparison" />;
 PayloadViewerComparison.globals = { payloadViewer: 'compare' };
+
+// Dedicated dark review states keep comparison links deterministic.
+export const DarkHistory = () => <WorkspaceScenario mode="prototype" theme="dark" />;
+export const DarkTrace = () => (
+  <WorkspaceScenario
+    mode="prototype"
+    theme="dark"
+    initialModule="traces"
+    initialView="traces/trace-op-mcp-inventory/op-mcp-inventory"
+  />
+);
+export const DarkStream = () => <WorkspaceScenario mode="prototype-stream" theme="dark" />;

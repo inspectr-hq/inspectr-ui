@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import RequestContent from '../../src/components/operations/RequestContent.jsx';
 import { payloadFixtures, formatFixture } from '../../stories/fixtures/payloadFixtures.js';
 import PayloadViewer from '../../src/components/payload/PayloadViewer.jsx';
+import { InspectrTheme } from '../../src/components/ui/theme.jsx';
 import {
   PayloadExperimentProvider,
   payloadExperimentEnabled
@@ -25,6 +26,26 @@ const enable = async (user) =>
   user.click(screen.getByRole('tab', { name: 'Code Block', exact: true }));
 
 describe('Internal payload viewer', () => {
+  it('updates the default Monaco viewer when the owning Inspectr theme changes', () => {
+    const mounted = render(
+      <InspectrTheme theme="dark">
+        <PayloadViewer value={value} language="json" />
+      </InspectrTheme>
+    );
+    expect(screen.getByTestId('payload-editor')).toHaveAttribute(
+      'data-monaco-theme',
+      'inspectr-dark'
+    );
+    mounted.rerender(
+      <InspectrTheme theme="light">
+        <PayloadViewer value={value} language="json" />
+      </InspectrTheme>
+    );
+    expect(screen.getByTestId('payload-editor')).toHaveAttribute(
+      'data-monaco-theme',
+      'inspectr-light'
+    );
+  });
   it('defaults to Monaco and ignores development URL opt-in in production', () => {
     expect(payloadExperimentEnabled(false, '?inspectr_payload_viewer=compare')).toBe(false);
     expect(payloadExperimentEnabled(true, '?inspectr_payload_viewer=compare')).toBe(true);

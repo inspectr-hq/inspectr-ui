@@ -128,8 +128,8 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
         onClick={() => handleTabClick(navItem)}
         className={classNames(
           navItem.slug === currentNav.slug
-            ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
-            : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
+            ? 'border-primary text-primary'
+            : 'border-transparent text-secondary-foreground hover:border-muted-foreground hover:text-foreground',
           'workspace-nav-item inline-flex h-12 shrink-0 items-center whitespace-nowrap border-b-2 px-0 text-[13px] font-normal'
         )}
         aria-current={navItem.name === currentTab.name ? 'page' : undefined}
@@ -166,14 +166,15 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
 
       <InspectrTheme
         theme={themeMode}
-        className={`flex h-screen min-h-0 flex-col ${themeMode === 'dark' ? 'dark' : ''}`}
+        className={`flex h-screen min-h-0 flex-col bg-background ${themeMode === 'dark' ? 'dark' : ''}`}
       >
-        <div className="inspectr-workspace-header shrink-0 border-b border-border bg-muted/30 dark:border-dark-inspectr-border">
+        <div className="inspectr-workspace-header shrink-0 border-b border-border bg-header">
           <div className="flex min-h-12 items-center gap-6 px-4  max-[900px]:flex-wrap max-[900px]:gap-x-3 max-[900px]:gap-y-0 max-[900px]:pt-2">
             <a
               href="./"
               className="flex shrink-0 items-center gap-2 border-r border-border pr-5 text-xl font-bold tracking-tight text-foreground max-[900px]:border-0 max-[900px]:pr-0 dark:border-dark-inspectr-border"
             >
+              <Logo className="shrink-0" aria-hidden="true" focusable="false" />
               <span>Inspectr</span>
             </a>
             <nav
@@ -296,8 +297,7 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
             <div
               className={cn(
                 'bg-background',
-                !['statistics', 'usage'].includes(currentNav.slug) &&
-                  'p-4 bg-gray-50 dark:bg-gray-950'
+                !['statistics', 'usage'].includes(currentNav.slug) && 'p-4 bg-page-background'
               )}
             >
               <ActiveComponent key={currentNav.slug} route={route} />

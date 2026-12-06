@@ -3,6 +3,32 @@
 @source "..";
 @plugin "@tailwindcss/forms";
 
+/* Explicit Inspectr themes override the OS; unthemed consumers still follow it. */
+@custom-variant dark {
+  &:where(.inspectr-theme[data-theme='dark'], .inspectr-theme[data-theme='dark'] *):not(
+      :where(.inspectr-theme[data-theme='light'], .inspectr-theme[data-theme='light'] *)
+    ) {
+    @slot;
+  }
+  &:where(.dark:not(.inspectr-theme), .dark:not(.inspectr-theme) *):not(
+      :where(.inspectr-theme[data-theme='light'], .inspectr-theme[data-theme='light'] *)
+    ) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(
+      :where(
+        .inspectr-theme[data-theme='light'],
+        .inspectr-theme[data-theme='light'] *,
+        .inspectr-theme[data-theme='dark'],
+        .inspectr-theme[data-theme='dark'] *
+      )
+    ) {
+      @slot;
+    }
+  }
+}
+
 /* Runtime tone names are supplied by domain helpers, not literal class strings. */
 @source inline("{hover:,data-[selected]:,}{bg,text,border}-{slate,gray,zinc,neutral,stone,red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{50,{100..900..100},950}");
 @source inline("{ring,stroke,fill}-{slate,gray,zinc,neutral,stone,red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{50,{100..900..100},950}");
@@ -297,16 +323,16 @@
   --color-dark-inspectr-brand: #3b82f6;
   --color-dark-inspectr-brand-emphasis: #60a5fa;
   --color-dark-inspectr-brand-inverted: #172554;
-  --color-dark-inspectr-background-muted: #131a2b;
-  --color-dark-inspectr-background-subtle: #1f2937;
-  --color-dark-inspectr-background: #111827;
+  --color-dark-inspectr-background-muted: #161a20;
+  --color-dark-inspectr-background-subtle: #1b2027;
+  --color-dark-inspectr-background: #111419;
   --color-dark-inspectr-background-emphasis: #d1d5db;
-  --color-dark-inspectr-border: #1f2937;
-  --color-dark-inspectr-ring: #1f2937;
-  --color-dark-inspectr-content-subtle: #4b5563;
-  --color-dark-inspectr-content: #6b7280;
-  --color-dark-inspectr-content-emphasis: #e5e7eb;
-  --color-dark-inspectr-content-strong: #f9fafb;
+  --color-dark-inspectr-border: #363d48;
+  --color-dark-inspectr-ring: #363d48;
+  --color-dark-inspectr-content-subtle: #b2bac7;
+  --color-dark-inspectr-content: #b2bac7;
+  --color-dark-inspectr-content-emphasis: #dce0e8;
+  --color-dark-inspectr-content-strong: #f0f2f5;
   --color-dark-inspectr-content-inverted: #030712;
   --shadow-inspectr-input: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-inspectr-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
@@ -354,6 +380,9 @@
     --ui-destructive-foreground,
     hsl(var(--destructive-foreground))
   );
+  --color-header: var(--ui-header);
+  --color-selection: var(--ui-selection);
+  --color-page-background: var(--ui-page-background);
   --color-border: var(--ui-border, hsl(var(--border)));
   --color-input: var(--ui-input, hsl(var(--input)));
   --color-ring: var(--ui-ring, hsl(var(--ring)));
@@ -462,15 +491,15 @@
   --ring: 213.33333333333337 96.92307692307693% 87.25490196078431%;
 }
 [data-slot='badge'] {
-  --badge-rgb: 239 246 255;
-  --badge-foreground-rgb: 29 78 216;
-  --badge-ring-rgb: 59 130 246;
-  --badge-opacity: 1;
-  --badge-ring-opacity: 0.2;
+  --badge-rgb: var(--ui-soft-badge-rgb, 239 246 255);
+  --badge-foreground-rgb: var(--ui-soft-badge-foreground-rgb, 29 78 216);
+  --badge-ring-rgb: var(--ui-soft-badge-ring-rgb, 59 130 246);
+  --badge-opacity: var(--ui-soft-badge-opacity, 1);
+  --badge-ring-opacity: var(--ui-tone-badge-ring-opacity, 0.2);
 }
 [data-slot='badge'][data-tone] {
-  --badge-opacity: 0.1;
-  --badge-ring-opacity: 0.2;
+  --badge-opacity: var(--ui-tone-badge-opacity, 0.1);
+  --badge-ring-opacity: var(--ui-tone-badge-ring-opacity, 0.2);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -493,16 +522,6 @@
     --border: 215 27.906976744186046% 16.862745098039216%;
     --input: 215 27.906976744186046% 16.862745098039216%;
     --ring: 226.22950819672133 57.00934579439251% 20.980392156862745%;
-  }
-  [data-slot='badge'] {
-    --badge-rgb: 23 37 84;
-    --badge-foreground-rgb: 59 130 246;
-    --badge-ring-rgb: 30 64 175;
-    --badge-opacity: 0.5;
-  }
-  [data-slot='badge'][data-tone] {
-    --badge-opacity: 0.05;
-    --badge-ring-opacity: 0.6;
   }
 }
 
@@ -705,39 +724,54 @@
   --ui-code-string: #0646be;
   --ui-code-number: #237737;
   --ui-code-punctuation: #586170;
+  --ui-header: #f9fafc;
+  --ui-page-background: #f9fafb;
+  --ui-trace-track: #e2e8f0;
+  --ui-trace-bar-opacity: 80%;
+  --ui-trace-success: #10b981;
+  --ui-trace-warning: #f59e0b;
+  --ui-trace-error: #f43f5e;
+  --ui-trace-blue: #3b82f6;
+  --ui-trace-pending: #94a3b8;
+  --ui-soft-badge-rgb: 239 246 255;
+  --ui-soft-badge-foreground-rgb: 29 78 216;
+  --ui-soft-badge-ring-rgb: 59 130 246;
+  --ui-soft-badge-opacity: 1;
+  --ui-tone-badge-opacity: 0.1;
+  --ui-tone-badge-ring-opacity: 0.2;
 }
 @media (prefers-color-scheme: dark) {
   :root,
   .inspectr-theme[data-theme='system'] {
-    --ui-background: #111827;
-    --ui-foreground: #f9fafb;
-    --ui-card: #111827;
-    --ui-card-foreground: #f9fafb;
-    --ui-popover: #1f2937;
-    --ui-popover-foreground: #f9fafb;
-    --ui-primary: #93b4ff;
-    --ui-primary-emphasis: #b2cbff;
-    --ui-primary-subtle: #93b4ff;
-    --ui-primary-faint: #1e2c47;
-    --ui-primary-foreground: #0f172a;
-    --ui-secondary: #1f2937;
-    --ui-secondary-foreground: #e5e7eb;
-    --ui-muted: #1f2937;
+    --ui-background: #111419;
+    --ui-foreground: #f0f2f5;
+    --ui-card: #111419;
+    --ui-card-foreground: #f0f2f5;
+    --ui-popover: #1c2129;
+    --ui-popover-foreground: #f0f2f5;
+    --ui-primary: #7ba8ff;
+    --ui-primary-emphasis: #92b7ff;
+    --ui-primary-subtle: #7ba8ff;
+    --ui-primary-faint: #25344e;
+    --ui-primary-foreground: #09172f;
+    --ui-secondary: #292f39;
+    --ui-secondary-foreground: #dce0e8;
+    --ui-muted: #1b2027;
     --ui-muted-foreground: #b2bac7;
     --ui-subtle-foreground: #b2bac7;
-    --ui-surface-muted: #182131;
-    --ui-accent: #1e2c47;
-    --ui-accent-foreground: #c5d8ff;
-    --ui-destructive: #fca5a5;
+    --ui-surface-muted: #161a20;
+    --ui-accent: #25344e;
+    --ui-accent-foreground: #92b7ff;
+    --ui-destructive: #ff9b9b;
     --ui-destructive-foreground: #450a0a;
-    --ui-border: #3f4b5d;
+    --ui-border: #363d48;
     --ui-input: #708097;
-  --ui-action-border: #445068;
-    --ui-ring: #93b4ff;
-    --ui-heading-surface: #253044;
-    --ui-section-surface: #1b2536;
-    --ui-selection: #1e2c47;
-    --ui-selection-border: #93b4ff;
+    --ui-action-border: #3e4754;
+    --ui-ring: #8fb3ff;
+    --ui-heading-surface: #292f39;
+    --ui-section-surface: #1b2027;
+    --ui-selection: #222e43;
+    --ui-selection-border: #7ba8ff;
     --ui-success: #234d2c;
     --ui-success-foreground: #d5f5d5;
     --ui-warning: #493512;
@@ -761,42 +795,57 @@
     --ui-method-patch: #ffc08a;
     --ui-method-delete: #fca5a5;
     --ui-request-path: #b2cbff;
-    --ui-code-key: #ffb1a3;
-    --ui-code-string: #a5c8ff;
+    --ui-code-key: #ff8d79;
+    --ui-code-string: #78dce5;
     --ui-code-number: #b5e899;
     --ui-code-punctuation: #b2bac7;
+    --ui-header: #111419;
+    --ui-page-background: #111419;
+    --ui-trace-track: #292f39;
+    --ui-trace-bar-opacity: 100%;
+    --ui-trace-success: #d5f5d5;
+    --ui-trace-warning: #ffe1a6;
+    --ui-trace-error: #ffd3d3;
+    --ui-trace-blue: #7ba8ff;
+    --ui-trace-pending: #b2bac7;
+    --ui-soft-badge-rgb: 32 52 82;
+    --ui-soft-badge-foreground-rgb: 185 212 255;
+    --ui-soft-badge-ring-rgb: 123 168 255;
+    --ui-soft-badge-opacity: 1;
+    --ui-tone-badge-opacity: 0.18;
+    --ui-tone-badge-ring-opacity: 0.5;
   }
 }
 .inspectr-theme[data-theme='dark'] {
-  --ui-background: #111827;
-  --ui-foreground: #f9fafb;
-  --ui-card: #111827;
-  --ui-card-foreground: #f9fafb;
-  --ui-popover: #1f2937;
-  --ui-popover-foreground: #f9fafb;
-  --ui-primary: #93b4ff;
-  --ui-primary-emphasis: #b2cbff;
-  --ui-primary-subtle: #93b4ff;
-  --ui-primary-faint: #1e2c47;
-  --ui-primary-foreground: #0f172a;
-  --ui-secondary: #1f2937;
-  --ui-secondary-foreground: #e5e7eb;
-  --ui-muted: #1f2937;
+  --ui-background: #111419;
+  --ui-foreground: #f0f2f5;
+  --ui-card: #111419;
+  --ui-card-foreground: #f0f2f5;
+  --ui-popover: #1c2129;
+  --ui-popover-foreground: #f0f2f5;
+  --ui-primary: #7ba8ff;
+  --ui-primary-emphasis: #92b7ff;
+  --ui-primary-subtle: #7ba8ff;
+  --ui-primary-faint: #25344e;
+  --ui-primary-foreground: #09172f;
+  --ui-secondary: #292f39;
+  --ui-secondary-foreground: #dce0e8;
+  --ui-muted: #1b2027;
   --ui-muted-foreground: #b2bac7;
   --ui-subtle-foreground: #b2bac7;
-  --ui-surface-muted: #182131;
-  --ui-accent: #1e2c47;
-  --ui-accent-foreground: #c5d8ff;
-  --ui-destructive: #fca5a5;
+  --ui-surface-muted: #161a20;
+  --ui-accent: #25344e;
+  --ui-accent-foreground: #92b7ff;
+  --ui-destructive: #ff9b9b;
   --ui-destructive-foreground: #450a0a;
-  --ui-border: #3f4b5d;
+  --ui-border: #363d48;
   --ui-input: #708097;
-  --ui-action-border: #445068;
-  --ui-ring: #93b4ff;
-  --ui-heading-surface: #253044;
-  --ui-section-surface: #1b2536;
-  --ui-selection: #1e2c47;
-  --ui-selection-border: #93b4ff;
+  --ui-action-border: #3e4754;
+  --ui-ring: #8fb3ff;
+  --ui-heading-surface: #292f39;
+  --ui-section-surface: #1b2027;
+  --ui-selection: #222e43;
+  --ui-selection-border: #7ba8ff;
   --ui-success: #234d2c;
   --ui-success-foreground: #d5f5d5;
   --ui-warning: #493512;
@@ -820,10 +869,25 @@
   --ui-method-patch: #ffc08a;
   --ui-method-delete: #fca5a5;
   --ui-request-path: #b2cbff;
-  --ui-code-key: #ffb1a3;
-  --ui-code-string: #a5c8ff;
+  --ui-code-key: #ff8d79;
+  --ui-code-string: #78dce5;
   --ui-code-number: #b5e899;
   --ui-code-punctuation: #b2bac7;
+  --ui-header: #111419;
+  --ui-page-background: #111419;
+  --ui-trace-track: #292f39;
+  --ui-trace-bar-opacity: 100%;
+  --ui-trace-success: #d5f5d5;
+  --ui-trace-warning: #ffe1a6;
+  --ui-trace-error: #ffd3d3;
+  --ui-trace-blue: #7ba8ff;
+  --ui-trace-pending: #b2bac7;
+  --ui-soft-badge-rgb: 32 52 82;
+  --ui-soft-badge-foreground-rgb: 185 212 255;
+  --ui-soft-badge-ring-rgb: 123 168 255;
+  --ui-soft-badge-opacity: 1;
+  --ui-tone-badge-opacity: 0.18;
+  --ui-tone-badge-ring-opacity: 0.5;
 }
 .inspectr-theme[data-theme='light'] {
   --ui-background: #ffffff;
@@ -882,6 +946,21 @@
   --ui-code-string: #0646be;
   --ui-code-number: #237737;
   --ui-code-punctuation: #586170;
+  --ui-header: #f9fafc;
+  --ui-page-background: #f9fafb;
+  --ui-trace-track: #e2e8f0;
+  --ui-trace-bar-opacity: 80%;
+  --ui-trace-success: #10b981;
+  --ui-trace-warning: #f59e0b;
+  --ui-trace-error: #f43f5e;
+  --ui-trace-blue: #3b82f6;
+  --ui-trace-pending: #94a3b8;
+  --ui-soft-badge-rgb: 239 246 255;
+  --ui-soft-badge-foreground-rgb: 29 78 216;
+  --ui-soft-badge-ring-rgb: 59 130 246;
+  --ui-soft-badge-opacity: 1;
+  --ui-tone-badge-opacity: 0.1;
+  --ui-tone-badge-ring-opacity: 0.2;
 }
 
 .inspectr-theme {

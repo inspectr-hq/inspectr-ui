@@ -32,19 +32,19 @@ export const defineMonacoThemes = (monaco) => {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'string.key.json', foreground: 'ffb1a3' },
-      { token: 'string.value.json', foreground: 'a5c8ff' },
+      { token: 'string.key.json', foreground: 'ff8d79' },
+      { token: 'string.value.json', foreground: '78dce5' },
       { token: 'number', foreground: 'b5e899' },
-      { token: 'attribute.name', foreground: 'ffb1a3' },
-      { token: 'attribute.value', foreground: 'a5c8ff' }
+      { token: 'attribute.name', foreground: 'ff8d79' },
+      { token: 'attribute.value', foreground: '78dce5' }
     ],
     colors: {
-      'editor.background': '#111827',
-      'editor.foreground': '#e1e7ef',
+      'editor.background': '#111419',
+      'editor.foreground': '#f0f2f5',
       'editorLineNumber.foreground': '#b2bac7',
-      'editorLineNumber.activeForeground': '#f9fafb',
-      'editor.selectionBackground': '#1e2c47',
-      'editor.inactiveSelectionBackground': '#253044'
+      'editorLineNumber.activeForeground': '#f0f2f5',
+      'editor.selectionBackground': '#25344e',
+      'editor.inactiveSelectionBackground': '#222e43'
     }
   });
 };
@@ -54,7 +54,10 @@ export const defineMonacoThemes = (monaco) => {
  *
  * @returns {string} The name of the theme to use
  */
-export const getMonacoTheme = () => {
+export const getMonacoTheme = (colorScheme) => {
+  if (colorScheme === 'dark' || colorScheme === 'light') {
+    return `inspectr-${colorScheme}`;
+  }
   // Check if we're in dark mode
   if (typeof window !== 'undefined') {
     const isDarkMode =

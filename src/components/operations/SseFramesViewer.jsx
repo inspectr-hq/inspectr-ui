@@ -1,5 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
 import Editor from '@monaco-editor/react';
+import { useInspectrColorScheme } from '../ui/theme';
 import {
   RiArrowDownSLine,
   RiArrowUpSLine,
@@ -71,13 +72,14 @@ function EventBadge({ type = 'message' }) {
 }
 
 function PayloadEditor({ value, language = 'json', height }) {
+  const colorScheme = useInspectrColorScheme();
   const editorHeight = height ?? Math.max(180, Math.min(480, value.split('\n').length * 20 + 24));
   return (
     <Editor
       height={`${editorHeight}px`}
       language={language}
       value={value}
-      theme={getMonacoTheme()}
+      theme={getMonacoTheme(colorScheme)}
       beforeMount={defineMonacoThemes}
       options={{
         readOnly: true,

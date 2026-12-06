@@ -145,7 +145,7 @@ const SettingsPanel = ({ placement = 'footer' }) => {
         aria-label={isHeaderPlacement ? 'Connection configuration' : undefined}
         aria-hidden={isHeaderPlacement ? !isOpen : undefined}
         inert={isHeaderPlacement && !isOpen ? '' : undefined}
-        className={`bg-background text-foreground transition-all duration-200 ${
+        className={`border-border bg-background text-foreground transition-all duration-200 ${
           isHeaderPlacement
             ? `absolute right-0 top-[calc(100%+8px)] z-50 w-[min(340px,calc(100vw-24px))] rounded-lg border shadow-lg ${isOpen ? 'max-h-[min(36rem,calc(100vh-4rem))] overflow-y-auto opacity-100 py-4' : 'pointer-events-none max-h-[min(36rem,calc(100vh-4rem))] overflow-hidden opacity-0 py-0'}`
             : `overflow-hidden border-t border-gray-300 bg-gray-100 dark:border-dark-inspectr-border dark:bg-dark-inspectr-background ${isOpen ? 'max-h-96 opacity-100 py-4' : 'max-h-0 opacity-0 py-0'}`

@@ -35,6 +35,7 @@ export default function TraceOperationRow({
     >
       <span
         className={cn('trace-timeline-status-dot', getDotColorClass(operation.status ?? null))}
+        data-status={operation.status ?? 'unknown'}
         aria-hidden="true"
       />
       <span className="trace-timeline-row-identity">

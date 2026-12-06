@@ -44,8 +44,8 @@
 }
 .dark,
 .inspectr-theme[data-theme='dark'] {
-  --payload-key: #ffb1a3;
-  --payload-string: #a5c8ff;
+  --payload-key: #ff8d79;
+  --payload-string: #78dce5;
   --payload-number: #b5e899;
   --payload-literal: #d4b8ff;
 }

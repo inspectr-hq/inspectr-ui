@@ -279,6 +279,39 @@
   border-radius: 50%;
   justify-self: center;
 }
+.trace-timeline-track {
+  background: var(--ui-trace-track);
+}
+.trace-timeline-track,
+.trace-timeline-status-dot {
+  --trace-status-color: var(--ui-trace-pending);
+}
+:is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='2'] {
+  --trace-status-color: var(--ui-trace-success);
+}
+:is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='3'] {
+  --trace-status-color: var(--ui-trace-blue);
+}
+:is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='4'] {
+  --trace-status-color: var(--ui-trace-warning);
+}
+:is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='5'] {
+  --trace-status-color: var(--ui-trace-error);
+}
+/* Theme-local colors also cover system mode and independent embedded instances. */
+.trace-timeline-status-dot {
+  background: var(--trace-status-color);
+}
+.trace-timeline-track > span {
+  background: color-mix(
+    in srgb,
+    var(--trace-status-color) var(--ui-trace-bar-opacity),
+    transparent
+  );
+}
+.trace-timeline-track[data-variant='brand'] > span {
+  background: color-mix(in srgb, var(--ui-trace-blue) var(--ui-trace-bar-opacity), transparent);
+}
 @media (min-width: 901px) {
   .trace-overview-panel {
     width: calc(var(--trace-timeline-width) - 12px);

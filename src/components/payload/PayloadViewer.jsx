@@ -28,10 +28,9 @@ export default function PayloadViewer({
       height={height}
       language={language === 'text' ? 'plaintext' : language}
       value={value}
-      theme={getMonacoTheme()}
       beforeMount={defineMonacoThemes}
       {...editorProps}
-      {...(enabled ? { theme: colorScheme === 'dark' ? 'inspectr-dark' : 'inspectr-light' } : {})}
+      theme={getMonacoTheme(colorScheme)}
       options={{
         readOnly: true,
         minimap: { enabled: false },

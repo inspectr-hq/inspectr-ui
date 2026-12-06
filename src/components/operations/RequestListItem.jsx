@@ -6,7 +6,7 @@ import { RiDeleteBinLine } from '@remixicon/react';
 import { MethodLabel, ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
 import { Tooltip } from '../ToolTip.jsx';
 
-const selectedClass = 'border-l-primary bg-primary/5';
+const selectedClass = 'border-l-primary bg-selection';
 
 const RequestListItem = ({
   operation,
@@ -133,12 +133,7 @@ const RequestListItem = ({
           </>
         )}
         {typeof onRemove === 'function' ? (
-          <Tooltip
-            content={`Delete ${method} ${path}`}
-            sideOffset={0}
-            className="px-3"
-            asChild
-          >
+          <Tooltip content={`Delete ${method} ${path}`} sideOffset={0} className="px-3" asChild>
             <button
               type="button"
               aria-label={`Delete ${method} ${path}`}
