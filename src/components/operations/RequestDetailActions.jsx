@@ -1,10 +1,9 @@
 import React from 'react';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { Button } from '../ui/button.jsx';
+import { Tooltip } from '../ToolTip.jsx';
 
 const SplitLeftClasses = 'h-8 rounded-r-none border-r-0 pl-2 pr-2.5 text-[13px] leading-[1.42857]';
-const SplitRightClasses =
-  'inline-flex h-8 w-7 items-center justify-center rounded-r-md rounded-l-none border border-[var(--ui-action-border)] bg-background text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 const TraceButtonClasses =
   'h-8 border-primary/25 bg-primary/5 pl-2 pr-2.5 text-[13px] leading-[1.42857] text-primary hover:bg-primary/10';
 
@@ -123,24 +122,6 @@ const OperationIcon = ({ className = '' }) => (
   </svg>
 );
 
-// Copy Icon
-const CopyIcon = ({ className = '' }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.7}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={`size-4 ${className}`}
-    aria-hidden="true"
-  >
-    <rect x="9" y="9" width="13" height="13" rx="2" />
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-  </svg>
-);
-
 const ChevronDownIcon = ({ className = '' }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -165,8 +146,6 @@ export default function RequestDetailActions({
   onCopyCurl,
   onCopyInspectrCurl,
   onCopyOperation,
-  copyActionKey = 'curl',
-  onCopyActionChange,
   copiedCurl = false,
   copiedOperation = false,
   hasInspectrCurl = false,
@@ -180,13 +159,7 @@ export default function RequestDetailActions({
   allowExport = true,
   allowReplay = true
 }) {
-  const isCurl = copyActionKey === 'curl';
-  const isProxyCurl = copyActionKey === 'proxy_curl';
-  const isCopied = isCurl || isProxyCurl ? copiedCurl : copiedOperation;
-  const label = isProxyCurl ? 'Copy Proxy cURL' : isCurl ? 'Copy cURL' : 'Copy Operation';
-  const copiedLabel = isCurl || isProxyCurl ? 'Copied cURL' : 'Copied Operation';
-  const icon = <CopyIcon />;
-  const handleAction = isProxyCurl ? onCopyInspectrCurl : isCurl ? onCopyCurl : onCopyOperation;
+  const isCopied = copiedCurl;
   const showRefresh = typeof onRefresh === 'function';
   const isOriginalReplay = replayTarget === 'original';
   const replayTargetLabel = isOriginalReplay ? 'Replay to original host' : 'Replay via Inspectr';
@@ -197,110 +170,108 @@ export default function RequestDetailActions({
   return (
     <div className="request-detail-actions flex flex-wrap items-center gap-1.5">
       {hasTrace ? (
-        <Button asChild variant="outline" size="default" className={TraceButtonClasses}>
-          <a
-            href={traceHref || '#traces'}
-            aria-label="View trace"
-            onClick={(event) => {
-              if (typeof onViewTrace !== 'function') return;
-              if (traceHref && window.location.hash === traceHref) {
-                event.preventDefault();
-                onViewTrace();
-              }
-            }}
-          >
-            <TraceIcon className="h-4 w-4" />
-            <span className={labelClass}>Trace</span>
-          </a>
-        </Button>
+        <Tooltip content="View trace" side="top" sideOffset={4} asChild>
+          <Button asChild variant="outline" size="default" className={TraceButtonClasses}>
+            <a
+              href={traceHref || '#traces'}
+              aria-label="View trace"
+              onClick={(event) => {
+                if (typeof onViewTrace !== 'function') return;
+                if (traceHref && window.location.hash === traceHref) {
+                  event.preventDefault();
+                  onViewTrace();
+                }
+              }}
+            >
+              <TraceIcon className="h-4 w-4" />
+              <span className={labelClass}>Trace</span>
+            </a>
+          </Button>
+        </Tooltip>
       ) : null}
       {allowExport ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="h-8 w-8 border-[var(--ui-action-border)]"
-          onClick={onDownload}
-          aria-label="Export as JSON"
-          title="Export as JSON"
-        >
-          <DownloadIcon />
-        </Button>
-      ) : null}
-      <div className="relative flex">
-        <Button
-          type="button"
-          variant="outline"
-          size="default"
-          onClick={handleAction}
-          className={`${SplitLeftClasses} border-[var(--ui-action-border)]`}
-          aria-label={label}
-        >
-          {isCopied ? <CheckIcon /> : icon}
-          <span className={labelClass}>{isCopied ? copiedLabel : label}</span>
-        </Button>
-        <Menu>
-          <MenuButton
-            className={SplitRightClasses}
-            aria-label="Select copy action"
-            title="Copy options"
+        <Tooltip content="Export as JSON" side="top" sideOffset={4} asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 border-[var(--ui-action-border)]"
+            onClick={onDownload}
+            aria-label="Export as JSON"
           >
-            <ChevronDownIcon />
-          </MenuButton>
-          <MenuItems className="absolute right-0 top-full z-20 mt-1 w-52 rounded-md border border-border bg-popover p-1 text-caption text-popover-foreground shadow-lg focus:outline-hidden">
-            <MenuItem>
-              <button
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 data-[focus]:bg-accent data-[focus]:text-accent-foreground"
-                onClick={() => onCopyActionChange?.('curl')}
-              >
-                <CurlIcon />
-                Copy cURL
-              </button>
-            </MenuItem>
-            {hasInspectrCurl ? (
-              <MenuItem>
-                <button
-                  className="flex w-full items-center gap-2 rounded px-2 py-1.5 data-[focus]:bg-accent data-[focus]:text-accent-foreground"
-                  onClick={() => onCopyActionChange?.('proxy_curl')}
-                >
-                  <CurlIcon />
-                  Copy Proxy cURL
-                </button>
-              </MenuItem>
-            ) : null}
-            <MenuItem>
-              <button
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 data-[focus]:bg-accent data-[focus]:text-accent-foreground"
-                onClick={() => onCopyActionChange?.('operation')}
-              >
-                <CopyIcon />
-                Copy Operation
-              </button>
-            </MenuItem>
-          </MenuItems>
-        </Menu>
+            <DownloadIcon />
+          </Button>
+        </Tooltip>
+      ) : null}
+      <div className="flex items-center gap-1">
+        <Tooltip content={isCopied ? 'cURL copied' : 'Copy cURL'} side="top" sideOffset={4} asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 border-[var(--ui-action-border)]"
+            onClick={onCopyCurl}
+            aria-label="Copy cURL"
+          >
+            {isCopied ? <CheckIcon /> : <CurlIcon />}
+          </Button>
+        </Tooltip>
+        {hasInspectrCurl ? (
+          <Tooltip content="Copy proxy cURL" side="top" sideOffset={4} asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 border-[var(--ui-action-border)]"
+              onClick={onCopyInspectrCurl}
+              aria-label="Copy proxy cURL"
+            >
+              <CurlIcon />
+            </Button>
+          </Tooltip>
+        ) : null}
+        <Tooltip
+          content={copiedOperation ? 'Operation JSON copied' : 'Copy operation JSON'}
+          side="top"
+          sideOffset={4}
+          asChild
+        >
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 border-[var(--ui-action-border)]"
+            onClick={onCopyOperation}
+            aria-label="Copy operation JSON"
+          >
+            {copiedOperation ? <CheckIcon /> : <OperationIcon />}
+          </Button>
+        </Tooltip>
       </div>
       {allowReplay ? (
         <div className="relative flex">
-          <Button
-            type="button"
-            variant="default"
-            size="default"
-            onClick={onReplay}
-            className={SplitLeftClasses}
-            aria-label={replayTargetLabel}
-          >
-            {replayed ? <CheckIcon /> : <ReplayIcon />}
-            <span className={labelClass}>{replayed ? 'Replayed' : 'Replay'}</span>
-          </Button>
-          <Menu>
-            <MenuButton
-              className="inline-flex h-8 w-7 items-center justify-center rounded-r-md rounded-l-none border border-transparent border-l-white/30 bg-primary text-primary-foreground hover:bg-primary-emphasis focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Select replay target"
-              title="Replay targets"
+          <Tooltip content={replayed ? 'Request replayed' : 'Replay request'} side="top" sideOffset={4} asChild>
+            <Button
+              type="button"
+              variant="default"
+              size="default"
+              onClick={onReplay}
+              className={SplitLeftClasses}
+              aria-label={replayTargetLabel}
             >
-              <ChevronDownIcon />
-            </MenuButton>
+              {replayed ? <CheckIcon /> : <ReplayIcon />}
+              <span className={labelClass}>{replayed ? 'Replayed' : 'Replay'}</span>
+            </Button>
+          </Tooltip>
+          <Menu>
+            <Tooltip content="Replay targets" side="top" sideOffset={4} asChild>
+              <MenuButton
+                className="inline-flex h-8 w-7 items-center justify-center rounded-r-md rounded-l-none border border-transparent border-l-white/30 bg-primary text-primary-foreground hover:bg-primary-emphasis focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Select replay target"
+              >
+                <ChevronDownIcon />
+              </MenuButton>
+            </Tooltip>
             <MenuItems className="absolute right-0 top-full z-20 mt-1 w-48 rounded-md border border-border bg-popover p-1 text-caption text-popover-foreground shadow-lg focus:outline-hidden">
               <MenuItem>
                 <button
@@ -326,18 +297,24 @@ export default function RequestDetailActions({
         </div>
       ) : null}
       {showRefresh ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="h-8 w-8 border-[var(--ui-action-border)]"
-          onClick={onRefresh}
-          disabled={isRefreshing}
-          aria-label="Refresh operation"
-          title={isRefreshing ? 'Refreshing operation' : 'Refresh operation'}
+        <Tooltip
+          content={isRefreshing ? 'Refreshing operation' : 'Refresh operation'}
+          side="top"
+          sideOffset={4}
+          asChild
         >
-          <RefreshIcon className={isRefreshing ? 'animate-spin' : ''} />
-        </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 border-[var(--ui-action-border)]"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            aria-label="Refresh operation"
+          >
+            <RefreshIcon className={isRefreshing ? 'animate-spin' : ''} />
+          </Button>
+        </Tooltip>
       ) : null}
     </div>
   );

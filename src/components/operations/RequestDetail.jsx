@@ -38,17 +38,10 @@ const RequestDetail = ({
   const [showUrlToast, setShowUrlToast] = useState(false);
   const [showReplayToast, setShowReplayToast] = useState(false);
   const [replayed, setReplayed] = useState(false);
-  const [copyActionValue, setCopyActionValue] = useInspectrStorage('copyActionPreference', 'curl');
   const [replayTargetValue, setReplayTargetValue] = useInspectrStorage(
     'replayTargetPreference',
     'original'
   );
-  const copyActionKey =
-    copyActionValue === 'operation'
-      ? 'operation'
-      : copyActionValue === 'proxy_curl'
-        ? 'proxy_curl'
-        : 'curl';
   const replayTarget = replayTargetValue === 'proxy' ? 'proxy' : 'original';
   const [storedCollapsedValue, setStoredCollapsedValue] = useInspectrStorage(
     'requestDetailCollapsed',
@@ -110,12 +103,6 @@ const RequestDetail = ({
     }
   }, [hasProxy, replayTargetValue, setReplayTargetValue]);
 
-  useEffect(() => {
-    if (!hasInspectrCurl && copyActionValue === 'proxy_curl') {
-      setCopyActionValue('curl');
-    }
-  }, [copyActionValue, hasInspectrCurl, setCopyActionValue]);
-
   // Generate a cURL command string from the request data
   const generateCurlCommand = (targetUrl) => {
     if (!operation?.request) return;
@@ -175,8 +162,7 @@ const RequestDetail = ({
     navigator.clipboard
       .writeText(curlCommand)
       .then(() => {
-        setCopiedCurl(true);
-        setTimeout(() => setCopiedCurl(false), 2500);
+        setToast?.({ message: 'Proxy cURL copied', type: 'success' });
       })
       .catch((err) => {
         console.error('[Inspectr] Failed to copy Inspectr cURL command:', err);
@@ -193,6 +179,7 @@ const RequestDetail = ({
         .then(() => {
           setCopiedOperation(true);
           setTimeout(() => setCopiedOperation(false), 2500);
+          setToast?.({ message: 'Operation JSON copied', type: 'success' });
         })
         .catch((err) => {
           console.error('[Inspectr] Failed to copy operation JSON:', err);
@@ -428,27 +415,35 @@ const RequestDetail = ({
           : null;
   const totalSize = operation?.size || formatSize(requestSize.total + responseSize.total);
   const collapseToggleButton = (
-    <button
-      type="button"
-      onClick={() => setStoredCollapsedValue(isCollapsed ? 'false' : 'true')}
-      aria-expanded={!isCollapsed}
-      aria-controls={contentId}
-      aria-label={isCollapsed ? 'Expand request details' : 'Collapse request details'}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-[var(--ui-action-border)] bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <Tooltip
+      content={isCollapsed ? 'Expand request details' : 'Collapse request details'}
+      side="top"
+      sideOffset={4}
+      asChild
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        className={`h-4 w-4 transition-transform ${isCollapsed ? 'rotate-0' : 'rotate-180'}`}
+      <button
+        type="button"
+        onClick={() => setStoredCollapsedValue(isCollapsed ? 'false' : 'true')}
+        aria-expanded={!isCollapsed}
+        aria-controls={contentId}
+        aria-label={isCollapsed ? 'Expand request details' : 'Collapse request details'}
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-[var(--ui-action-border)] bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <path
-          fillRule="evenodd"
-          d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.293l3.71-4.06a.75.75 0 1 1 1.1 1.02l-4.25 4.65a.75.75 0 0 1-1.1 0l-4.25-4.65a.75.75 0 0 1 .02-1.06Z"
-          clipRule="evenodd"
-        />
-      </svg>
-    </button>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          className={`h-4 w-4 transition-transform ${isCollapsed ? 'rotate-0' : 'rotate-180'}`}
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.293l3.71-4.06a.75.75 0 1 1 1.1 1.02l-4.25 4.65a.75.75 0 0 1-1.1 0l-4.25-4.65a.75.75 0 0 1 .02-1.06Z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </button>
+    </Tooltip>
   );
   const actionsBlock = (
     <RequestDetailActions
@@ -459,8 +454,6 @@ const RequestDetail = ({
       onCopyCurl={handleCopyCurl}
       onCopyInspectrCurl={handleCopyInspectrCurl}
       onCopyOperation={handleCopyOperation}
-      copyActionKey={copyActionKey}
-      onCopyActionChange={setCopyActionValue}
       copiedCurl={copiedCurl}
       copiedOperation={copiedOperation}
       hasInspectrCurl={hasInspectrCurl}
@@ -492,31 +485,33 @@ const RequestDetail = ({
   const protocolBadges = (
     <div className="flex shrink-0 flex-wrap items-center gap-2">
       {isMcpProtocol ? (
-        <button
-          type="button"
-          className="inline-flex items-center gap-0 rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={handleOpenMcp}
-          title="Inspect MCP details"
-        >
-          <ProtocolBadge kind="mcp" className="rounded-r-none" />{' '}
-          {mcpCategory ? (
-            <ProtocolBadge kind={mcpCategory} className="rounded-l-none">
-              {mcpCategory.toUpperCase()}
-            </ProtocolBadge>
-          ) : null}
-        </button>
+        <Tooltip content="Inspect MCP details" side="top" sideOffset={4} asChild>
+          <button
+            type="button"
+            className="inline-flex items-center gap-0 rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={handleOpenMcp}
+          >
+            <ProtocolBadge kind="mcp" className="rounded-r-none" />{' '}
+            {mcpCategory ? (
+              <ProtocolBadge kind={mcpCategory} className="rounded-l-none">
+                {mcpCategory.toUpperCase()}
+              </ProtocolBadge>
+            ) : null}
+          </button>
+        </Tooltip>
       ) : (
         <ProtocolBadge kind={isWebhookProtocol ? 'webhook' : 'api'} />
       )}
       {isSseProtocol ? (
-        <button
-          type="button"
-          className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => setCurrentTab?.('response')}
-          title="Inspect SSE events"
-        >
-          <ProtocolBadge kind="sse" />
-        </button>
+        <Tooltip content="Inspect SSE events" side="top" sideOffset={4} asChild>
+          <button
+            type="button"
+            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setCurrentTab?.('response')}
+          >
+            <ProtocolBadge kind="sse" />
+          </button>
+        </Tooltip>
       ) : null}
       <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />
     </div>
@@ -556,14 +551,15 @@ const RequestDetail = ({
           <span aria-hidden="true">·</span>
           <span>{totalSize}</span>
           <Popover className="relative inline-block">
-            <Popover.Button
-              type="button"
-              aria-label="Show request and response size breakdown"
-              title="Show request and response size breakdown"
-              className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <InfoIcon />
-            </Popover.Button>
+            <Tooltip content="Show request and response size breakdown" side="top" sideOffset={4} asChild>
+              <Popover.Button
+                type="button"
+                aria-label="Show request and response size breakdown"
+                className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <InfoIcon />
+              </Popover.Button>
+            </Tooltip>
             <Popover.Panel className="absolute left-0 z-20 mt-2 w-64 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-lg">
               <div className="mb-2 text-caption font-semibold">Captured size</div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-caption">
