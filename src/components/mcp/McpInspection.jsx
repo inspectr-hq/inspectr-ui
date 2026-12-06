@@ -1,47 +1,29 @@
 import React from 'react';
-import Editor from '@monaco-editor/react';
+import MonacoViewer from '../payload/MonacoViewer.jsx';
 import { TabsList } from '../ui/tabs';
 import { ProtocolIcon } from '../ui/operation-labels.jsx';
 import { cn } from '../../lib/utils';
 import McpBadge from './McpBadge.jsx';
-import { useInspectrColorScheme } from '../ui/theme';
 import { pretty, InspectionCopyButton as McpCopyButton } from '../ui/inspection-details.jsx';
 export {
   pretty,
   InspectionCopyButton as McpCopyButton,
   DetailSection
 } from '../ui/inspection-details.jsx';
-import {
-  defineMonacoThemes,
-  getMonacoTheme,
-  INSPECTR_MONACO_FONT
-} from '../../utils/monacoTheme.js';
 
 export function CodeSurface({ value, language = 'json' }) {
-  const colorScheme = useInspectrColorScheme();
   const text = pretty(value);
   const lines = text.split('\n').length;
   return (
     <div className="code-surface">
-      <Editor
+      <MonacoViewer
         height={`${Math.min(640, Math.max(60, lines * 20 + 20))}px`}
         language={language}
         value={text}
-        theme={getMonacoTheme(colorScheme)}
-        beforeMount={defineMonacoThemes}
         options={{
-          readOnly: true,
           domReadOnly: true,
-          minimap: { enabled: false },
-          automaticLayout: true,
-          fontFamily: INSPECTR_MONACO_FONT,
-          fontSize: 13,
-          lineHeight: 20,
           lineNumbersMinChars: 3,
           padding: { top: 10, bottom: 10 },
-          renderLineHighlight: 'none',
-          tabSize: 2,
-          scrollBeyondLastLine: false,
           wordWrap: 'on',
           folding: true
         }}

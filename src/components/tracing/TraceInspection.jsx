@@ -1,3 +1,5 @@
+import { normalizeHeaders } from '../../utils/normalizeHeaders.js';
+export { normalizeHeaders } from '../../utils/normalizeHeaders.js';
 import React, { useState } from 'react';
 import { Badge } from '../ui/badge';
 import { MethodLabel, StatusBadge } from '../ui/operation-labels.jsx';
@@ -12,16 +14,6 @@ import { parseSseStream } from '../../utils/sse.js';
 import { extractMetaEntries, extractGenericTraceEntries, safeParseUrl } from './traceUtils.js';
 import '../../styles/trace-inspection.css';
 
-export const normalizeHeaders = (input) => {
-  if (!input) return [];
-  if (Array.isArray(input))
-    return input
-      .filter(Boolean)
-      .map((row) => ({ name: row.name ?? row.key ?? '', value: row.value }));
-  if (typeof input !== 'object') return [];
-  if ('name' in input && 'value' in input) return [input];
-  return Object.entries(input).map(([name, value]) => ({ name, value }));
-};
 const display = (value) =>
   typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value ?? '');
 const metadataJson = (value) => {

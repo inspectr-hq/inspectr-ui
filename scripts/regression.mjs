@@ -5,7 +5,9 @@ import path from 'node:path';
 
 const root = process.cwd();
 const output = path.resolve(process.env.REGRESSION_OUTPUT || 'artifacts/regression');
-const baselinePath = path.resolve(process.env.VISUAL_BASELINE_MANIFEST || 'tests/visual/baseline.json');
+const baselinePath = path.resolve(
+  process.env.VISUAL_BASELINE_MANIFEST || 'tests/visual/baseline.json'
+);
 const baseline = JSON.parse(await readFile(baselinePath, 'utf8'));
 const temporary = await mkdtemp(path.join(tmpdir(), 'inspectr-regression-'));
 const servers = [];

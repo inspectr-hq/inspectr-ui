@@ -44,7 +44,11 @@
     "visual:compare": "node tests/visual/compare.mjs",
     "visual:interactions": "node tests/visual/interactions.mjs",
     "test:design-system": "node tests/visual/design-system.mjs",
-    "test:charts": "node tests/visual/charts.mjs"
+    "test:charts": "node tests/visual/charts.mjs",
+    "tokens:generate": "node scripts/generate-theme-palettes.mjs",
+    "tokens:check": "node scripts/generate-theme-palettes.mjs --check",
+    "prebuild": "npm run tokens:check",
+    "prebuild-storybook": "npm run tokens:check"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

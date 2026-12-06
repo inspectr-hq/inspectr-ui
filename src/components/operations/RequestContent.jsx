@@ -1,14 +1,10 @@
 // src/components/operations/RequestContent.jsx
+import { normalizeHeaders } from '../../utils/normalizeHeaders.js';
 import React, { useEffect, useRef, useState } from 'react';
 import PayloadViewer from '../payload/PayloadViewer.jsx';
 import { formatXML } from '../../utils/formatXml.js';
 import DialogJwt from './DialogJwt.jsx';
 import CopyButton from '../CopyButton.jsx';
-import {
-  defineMonacoThemes,
-  getMonacoTheme,
-  INSPECTR_MONACO_FONT
-} from '../../utils/monacoTheme.js';
 
 // Utility to convert Base64 URL strings to standard Base64.
 const base64UrlDecode = (str) => {
@@ -80,20 +76,6 @@ const RequestContent = ({ operation }) => {
   }, []);
   const [jwtDialogOpen, setJwtDialogOpen] = useState(false);
   const [jwtDecoded, setJwtDecoded] = useState(null);
-
-  const normalizeHeaders = (headers) => {
-    if (!headers) return [];
-    if (Array.isArray(headers)) {
-      return headers.map((h) => ({ name: h.name ?? h.key ?? '', value: h.value }));
-    }
-    if (typeof headers === 'object') {
-      if ('name' in headers && 'value' in headers) {
-        return [{ name: headers.name, value: headers.value }];
-      }
-      return Object.entries(headers).map(([name, value]) => ({ name, value }));
-    }
-    return [];
-  };
 
   // Opens the JWT dialog by decoding the token.
   const handleDecodeJWT = (token) => {
@@ -351,20 +333,6 @@ const RequestContent = ({ operation }) => {
                 height={`${requestEditorHeight}px`}
                 language={requestLanguage}
                 value={formatPayload(payload)}
-                theme={getMonacoTheme()}
-                beforeMount={defineMonacoThemes}
-                options={{
-                  readOnly: true,
-                  minimap: { enabled: false },
-                  automaticLayout: true,
-                  fontFamily: INSPECTR_MONACO_FONT,
-                  fontSize: 13,
-                  lineHeight: 20,
-                  padding: { top: 12, bottom: 12 },
-                  renderLineHighlight: 'none',
-                  tabSize: 2,
-                  scrollBeyondLastLine: false
-                }}
               />
             )}
           </div>

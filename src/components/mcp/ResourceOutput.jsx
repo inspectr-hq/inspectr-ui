@@ -1,15 +1,9 @@
 // src/components/mcp/ResourceOutput.jsx
 
 import React from 'react';
-import { useInspectrColorScheme } from '../ui/theme';
 import { Text } from '../ui/typography';
-import Editor from '@monaco-editor/react';
+import MonacoViewer from '../payload/MonacoViewer.jsx';
 import StructuredBlock from './StructuredBlock.jsx';
-import {
-  defineMonacoThemes,
-  getMonacoTheme,
-  INSPECTR_MONACO_FONT
-} from '../../utils/monacoTheme.js';
 import { getMimeLanguage } from '../../utils/mcp.js';
 
 const renderMarkdownPreview = (text) => {
@@ -79,7 +73,6 @@ const htmlTextPreview = (html) => {
 };
 
 const ResourceOutput = ({ resource, mimeType, editorOptions }) => {
-  const colorScheme = useInspectrColorScheme();
   if (typeof resource?.text === 'string') {
     return (
       <>
@@ -102,12 +95,11 @@ const ResourceOutput = ({ resource, mimeType, editorOptions }) => {
             </p>
           </div>
         ) : null}
-        <Editor
+        <MonacoViewer
           value={resource.text}
           language={getMimeLanguage(mimeType)}
-          theme={getMonacoTheme(colorScheme)}
-          beforeMount={defineMonacoThemes}
-          options={{ fontFamily: INSPECTR_MONACO_FONT, fontSize: 13, ...editorOptions }}
+          profile="resource"
+          options={editorOptions}
           height="240px"
         />
       </>

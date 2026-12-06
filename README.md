@@ -110,6 +110,14 @@ Theme token contract (initial):
 - `accentPrimary` -> `--inspectr-accent-primary`
 - `accentPrimaryContrast` -> `--inspectr-accent-primary-contrast`
 
+Default light/dark palette values are authored in `src/styles/theme-palettes.json`. Run
+`npm run tokens:generate` after changing them. The generated `theme-palettes.css` preserves
+system and explicit-theme selectors; builds run `tokens:check` to reject stale output.
+
+The current screenshot gate uses the pinned redesign in `tests/visual/baseline.json`.
+The original Tremor reference remains in `tests/visual/historical-baseline.json`. See
+[release validation](docs/design/2026-11-20-inspectr/release-readiness.md) for the comparison policy.
+
 Bins migration checklist:
 - supply a stable `namespace` per embedded runtime (for storage + Dexie isolation),
 - inject `sessionBootstrap` from Bins runtime credentials (do not rely on global browser state),

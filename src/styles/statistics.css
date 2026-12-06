@@ -200,6 +200,27 @@
   color: var(--ui-foreground);
   font-variant-numeric: tabular-nums;
 }
+.statistics-highlight[data-variant='summary'] {
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-height: 20px;
+  line-height: 20px;
+}
+.statistics-highlight[data-variant='summary'] > span {
+  flex-shrink: 0;
+}
+.statistics-highlight[data-variant='summary'] strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.statistics-highlight-count {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
 .statistics-caption {
   margin-top: 8px;
   font-size: 12px;

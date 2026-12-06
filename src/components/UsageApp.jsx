@@ -294,6 +294,7 @@ export default function UsageApp() {
                 </StatisticsPanel>
                 <StatisticsPanel
                   title={<UsageHeading icon={featuresIcon}>Core features</UsageHeading>}
+                  description="Registrations, token refreshes and feature launches."
                 >
                   <UsageMetrics
                     label="Core feature activity"

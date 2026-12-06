@@ -214,6 +214,25 @@ const RequestList = ({
         </div>
       </div>
 
+      {(filters?.search || activeFiltersCount > 0) && (
+        <div className="flex h-7 shrink-0 items-center justify-between border-b border-border px-3 text-micro text-muted-foreground">
+          <span>
+            {filters?.search
+              ? `Searching “${filters.search}”`
+              : `${activeFiltersCount} active filters`}
+          </span>
+          <button
+            type="button"
+            className="rounded px-1.5 py-0.5 font-medium text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => {
+              setFilters({});
+              onPageChange?.(1);
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
       {viewMode === 'table' && (
         <div className="flex h-8 shrink-0 items-center gap-2 border-b border-border bg-section-surface px-4 font-sans text-[12px] leading-[1.4286] font-semibold text-secondary-foreground [container-type:inline-size] [container-name:requestlist]">
           <span className="w-12 text-center">Status</span>
@@ -229,25 +248,6 @@ const RequestList = ({
         </div>
       )}
       <ul className="min-h-0 flex-1 overflow-y-auto">
-        {(filters?.search || activeFiltersCount > 0) && (
-          <li className="flex h-7 shrink-0 items-center justify-between border-b border-border px-3 text-micro text-muted-foreground">
-            <span>
-              {filters?.search
-                ? `Searching “${filters.search}”`
-                : `${activeFiltersCount} active filters`}
-            </span>
-            <button
-              type="button"
-              className="rounded px-1.5 py-0.5 font-medium text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => {
-                setFilters({});
-                onPageChange?.(1);
-              }}
-            >
-              Clear filters
-            </button>
-          </li>
-        )}
         {loading ? (
           <li
             className="flex items-center justify-center h-full text-sm text-gray-500 dark:text-gray-400"

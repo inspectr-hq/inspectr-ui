@@ -20,7 +20,9 @@ export default function DashBoardLineChart({
   metricKey = [],
   metricUnit = '',
   highlightValue,
-  highlightLabel = ''
+  highlightLabel = '',
+  highlightCount,
+  highlightVariant = 'metric'
 }) {
   const keys = Array.isArray(metricKey) ? metricKey : [metricKey];
   const categories = keys.map((key) => names[key] || key);
@@ -33,13 +35,16 @@ export default function DashBoardLineChart({
   return (
     <StatisticsPanel title={title}>
       {highlightLabel && (
-        <p className="statistics-highlight">
+        <p className="statistics-highlight" data-variant={highlightVariant}>
           <span>{highlightLabel}</span>
-          <strong>
+          <strong title={highlightVariant === 'summary' ? String(highlightValue || '') : undefined}>
             {typeof highlightValue === 'string' && !Number.isFinite(Number(highlightValue))
               ? highlightValue
               : formatMetric(highlightValue, { maximumFractionDigits: 1 })}
           </strong>
+          {highlightCount != null && (
+            <span className="statistics-highlight-count">({formatMetric(highlightCount)})</span>
+          )}
           {metricUnit && highlightValue != null && <span>{metricUnit}</span>}
         </p>
       )}

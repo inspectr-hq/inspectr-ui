@@ -131,7 +131,7 @@ function buildMcpGroup(group, limit = 10) {
 function buildMcpSeriesData(buckets, limit = 5) {
   const rows = Array.isArray(buckets) ? buckets : [];
   if (!rows.length) {
-    return { data: [], keys: [], topLabel: '' };
+    return { data: [], keys: [], topName: '', topCount: null };
   }
 
   const totals = new Map();
@@ -147,7 +147,6 @@ function buildMcpSeriesData(buckets, limit = 5) {
   const sorted = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
   const keys = sorted.map(([name]) => name);
   const topEntry = sorted[0];
-  const topLabel = topEntry ? `${topEntry[0]} (${formatNumber(topEntry[1])})` : '';
 
   const data = rows.map((item) => {
     const row = {
@@ -159,11 +158,11 @@ function buildMcpSeriesData(buckets, limit = 5) {
     return row;
   });
 
-  return { data, keys, topLabel };
+  return { data, keys, topName: topEntry?.[0] || '', topCount: topEntry?.[1] ?? null };
 }
 
 function McpTrendCard(props) {
-  return <DashBoardLineChart {...props} metricKey={props.keys || []} />;
+  return <DashBoardLineChart {...props} metricKey={props.keys || []} highlightVariant="summary" />;
 }
 
 function LoadingStatistics() {
@@ -970,21 +969,24 @@ export default function DashBoardApp({ route }) {
                       data={mcpToolTrend.data}
                       keys={mcpToolTrend.keys}
                       highlightLabel="Top tool"
-                      highlightValue={mcpToolTrend.topLabel}
+                      highlightValue={mcpToolTrend.topName}
+                      highlightCount={mcpToolTrend.topCount}
                     />
                     <McpTrendCard
                       title="Resources over time"
                       data={mcpResourceTrend.data}
                       keys={mcpResourceTrend.keys}
                       highlightLabel="Top resource"
-                      highlightValue={mcpResourceTrend.topLabel}
+                      highlightValue={mcpResourceTrend.topName}
+                      highlightCount={mcpResourceTrend.topCount}
                     />
                     <McpTrendCard
                       title="Prompts over time"
                       data={mcpPromptTrend.data}
                       keys={mcpPromptTrend.keys}
                       highlightLabel="Top prompt"
-                      highlightValue={mcpPromptTrend.topLabel}
+                      highlightValue={mcpPromptTrend.topName}
+                      highlightCount={mcpPromptTrend.topCount}
                     />
                   </StatisticsSection>
                   <StatisticsSection title="MCP breakdown">

@@ -26,8 +26,16 @@ Element.prototype.scrollIntoView = () => {};
 
 // Monaco requires a browser layout/worker. Its real rendering is covered in Storybook.
 vi.mock('@monaco-editor/react', () => ({
-  default: ({ value, theme }) =>
-    createElement('pre', { 'data-testid': 'payload-editor', 'data-monaco-theme': theme }, value)
+  default: ({ value, theme, options }) =>
+    createElement(
+      'pre',
+      {
+        'data-testid': 'payload-editor',
+        'data-monaco-theme': theme,
+        'data-monaco-options': JSON.stringify(options)
+      },
+      value
+    )
 }));
 
 afterEach(() => {

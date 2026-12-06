@@ -1,6 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
-import Editor from '@monaco-editor/react';
-import { useInspectrColorScheme } from '../ui/theme';
+import MonacoViewer from '../payload/MonacoViewer.jsx';
 import {
   RiArrowDownSLine,
   RiArrowUpSLine,
@@ -9,11 +8,6 @@ import {
   RiListUnordered
 } from '@remixicon/react';
 import { parseSseStream, serializeSseFrames } from '../../utils/sse.js';
-import {
-  defineMonacoThemes,
-  getMonacoTheme,
-  INSPECTR_MONACO_FONT
-} from '../../utils/monacoTheme.js';
 import { Button } from '../ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../ui/table';
@@ -72,29 +66,8 @@ function EventBadge({ type = 'message' }) {
 }
 
 function PayloadEditor({ value, language = 'json', height }) {
-  const colorScheme = useInspectrColorScheme();
   const editorHeight = height ?? Math.max(180, Math.min(480, value.split('\n').length * 20 + 24));
-  return (
-    <Editor
-      height={`${editorHeight}px`}
-      language={language}
-      value={value}
-      theme={getMonacoTheme(colorScheme)}
-      beforeMount={defineMonacoThemes}
-      options={{
-        readOnly: true,
-        minimap: { enabled: false },
-        automaticLayout: true,
-        fontFamily: INSPECTR_MONACO_FONT,
-        fontSize: 13,
-        lineHeight: 20,
-        padding: { top: 12, bottom: 12 },
-        renderLineHighlight: 'none',
-        tabSize: 2,
-        scrollBeyondLastLine: false
-      }}
-    />
-  );
+  return <MonacoViewer height={`${editorHeight}px`} language={language} value={value} />;
 }
 
 /** Shared SSE inspection. Capture indices keep repeated/missing event IDs independent. */
