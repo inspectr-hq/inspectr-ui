@@ -142,77 +142,88 @@ const RequestContent = ({ operation }) => {
     </span>
   );
 
-  // Render table rows for a given data array.
+  // Render key/value rows without a redundant table header.
   // For JWT values, display a Decode button next to the value.
   // When isHeaders=true, show an auth badge next to any auth-related header name.
-  const renderTableRows = (data, isHeaders = false) =>
-    data.map((row) => {
-      const authLabel = isHeaders ? getAuthLabelForHeader(row.name, row.value) : null;
-      return (
-        <tr key={row.name}>
-          <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
-            <div className="flex items-center">
-              <span>{row.name}</span>
-              {authLabel && <AuthBadge label={authLabel} />}
+  const renderKeyValues = (data, { isHeaders = false, emptyMessage }) =>
+    data.length ? (
+      <dl className="mx-3 my-1 divide-y divide-border">
+        {data.map((row) => {
+          const authLabel = isHeaders ? getAuthLabelForHeader(row.name, row.value) : null;
+          return (
+            <div
+              key={row.name}
+              className="grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
+            >
+              <dt className="min-w-0 break-words text-muted-foreground">
+                <span className="flex items-center">
+                  <span>{row.name}</span>
+                  {authLabel && <AuthBadge label={authLabel} />}
+                </span>
+              </dt>
+              <dd className="m-0 min-w-0 text-right font-mono text-foreground">
+                <span className="flex flex-wrap items-center">
+                  <span className="min-w-0 break-all flex-1">{row.value}</span>
+                  {isJWT(row.value) && (
+                    <button
+                      onClick={() => handleDecodeJWT(row.value)}
+                      className="ml-2 p-1 text-blue-500 dark:text-blue-400 text-xs border border-slate-600 dark:border-slate-500 rounded-sm cursor-pointer"
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 48 48">
+                        <polygon
+                          fill="#546e7a"
+                          points="21.906,31.772 24.507,29.048 27.107,31.772 27.107,43 21.906,43"
+                        />
+                        <polygon
+                          fill="#f50057"
+                          points="17.737,29.058 21.442,28.383 21.945,32.115 15.345,41.199 11.138,38.141"
+                        />
+                        <polygon
+                          fill="#d500f9"
+                          points="15.962,24.409 19.355,26.041 17.569,29.356 6.89,32.825 5.283,27.879"
+                        />
+                        <polygon
+                          fill="#29b6f6"
+                          points="17.256,19.607 19.042,22.922 15.649,24.554 4.97,21.084 6.577,16.137"
+                        />
+                        <polygon
+                          fill="#00e5ff"
+                          points="21.126,16.482 20.623,20.214 16.918,19.539 10.318,10.455 14.526,7.398"
+                        />
+                        <polygon
+                          fill="#546e7a"
+                          points="26.094,16.228 23.493,18.952 20.893,16.228 20.893,5 26.094,5"
+                        />
+                        <polygon
+                          fill="#f50057"
+                          points="30.262,18.943 26.558,19.618 26.055,15.886 32.654,6.802 36.862,9.859"
+                        />
+                        <polygon
+                          fill="#d500f9"
+                          points="32.039,23.59 28.645,21.958 30.431,18.643 41.11,15.174 42.717,20.12"
+                        />
+                        <polygon
+                          fill="#29b6f6"
+                          points="30.744,28.393 28.958,25.078 32.351,23.447 43.03,26.916 41.423,31.863"
+                        />
+                        <polygon
+                          fill="#00e5ff"
+                          points="26.874,31.518 27.378,27.786 31.082,28.461 37.682,37.545 33.474,40.602"
+                        />
+                      </svg>
+                    </button>
+                  )}
+                </span>
+              </dd>
             </div>
-          </td>
-          <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs dark:text-dark-inspectr-content">
-            <div className="flex flex-wrap items-center">
-              <span className="min-w-0 break-all flex-1">{row.value}</span>
-              {isJWT(row.value) && (
-                <button
-                  onClick={() => handleDecodeJWT(row.value)}
-                  className="ml-2 p-1 text-blue-500 dark:text-blue-400 text-xs border border-slate-600 dark:border-slate-500 rounded-sm cursor-pointer"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 48 48">
-                    <polygon
-                      fill="#546e7a"
-                      points="21.906,31.772 24.507,29.048 27.107,31.772 27.107,43 21.906,43"
-                    />
-                    <polygon
-                      fill="#f50057"
-                      points="17.737,29.058 21.442,28.383 21.945,32.115 15.345,41.199 11.138,38.141"
-                    />
-                    <polygon
-                      fill="#d500f9"
-                      points="15.962,24.409 19.355,26.041 17.569,29.356 6.89,32.825 5.283,27.879"
-                    />
-                    <polygon
-                      fill="#29b6f6"
-                      points="17.256,19.607 19.042,22.922 15.649,24.554 4.97,21.084 6.577,16.137"
-                    />
-                    <polygon
-                      fill="#00e5ff"
-                      points="21.126,16.482 20.623,20.214 16.918,19.539 10.318,10.455 14.526,7.398"
-                    />
-                    <polygon
-                      fill="#546e7a"
-                      points="26.094,16.228 23.493,18.952 20.893,16.228 20.893,5 26.094,5"
-                    />
-                    <polygon
-                      fill="#f50057"
-                      points="30.262,18.943 26.558,19.618 26.055,15.886 32.654,6.802 36.862,9.859"
-                    />
-                    <polygon
-                      fill="#d500f9"
-                      points="32.039,23.59 28.645,21.958 30.431,18.643 41.11,15.174 42.717,20.12"
-                    />
-                    <polygon
-                      fill="#29b6f6"
-                      points="30.744,28.393 28.958,25.078 32.351,23.447 43.03,26.916 41.423,31.863"
-                    />
-                    <polygon
-                      fill="#00e5ff"
-                      points="26.874,31.518 27.378,27.786 31.082,28.461 37.682,37.545 33.474,40.602"
-                    />
-                  </svg>
-                </button>
-              )}
-            </div>
-          </td>
-        </tr>
-      );
-    });
+          );
+        })}
+      </dl>
+    ) : (
+      <p role="status" className="m-3 text-[13px] text-muted-foreground">
+        {emptyMessage}
+      </p>
+    );
 
   // Check if the request body has content.
   const payload = operation.request.body;
@@ -254,30 +265,25 @@ const RequestContent = ({ operation }) => {
       {/* Query Parameters Section */}
       <div className="border-b border-border last:border-b-0">
         <button
-          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-[13px] leading-5 font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           aria-label={`Query Parameters (${(operation?.request?.query_params ?? []).length})`}
           aria-expanded={showQueryParams}
           onClick={() => setShowQueryParams(!showQueryParams)}
           type="button"
         >
-          <span>Query parameters ({(operation?.request?.query_params ?? []).length})</span>
+          <span>
+            Query parameters{' '}
+            <span className="font-normal text-muted-foreground">
+              ({(operation?.request?.query_params ?? []).length})
+            </span>
+          </span>
           <ChevronIcon open={showQueryParams} />
         </button>
         {showQueryParams && (
-          <div className="p-0 border-t border-border">
-            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
-              <thead>
-                <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-sm text-left font-semibold text-gray-700 dark:text-white">
-                    Key
-                  </th>
-                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-sm text-left font-semibold text-gray-700 dark:text-white">
-                    Value
-                  </th>
-                </tr>
-              </thead>
-              <tbody>{renderTableRows(operation?.request?.query_params ?? [], false)}</tbody>
-            </table>
+          <div className="border-t border-border">
+            {renderKeyValues(normalizeHeaders(operation?.request?.query_params), {
+              emptyMessage: 'No query parameters were sent.'
+            })}
           </div>
         )}
       </div>
@@ -285,36 +291,32 @@ const RequestContent = ({ operation }) => {
       {/* Request Headers Section */}
       <div className="border-b border-border last:border-b-0" ref={headersSectionRef}>
         <button
-          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-[13px] leading-5 font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           aria-expanded={showRequestHeaders}
           onClick={() => setShowRequestHeaders(!showRequestHeaders)}
           type="button"
         >
-          <span>Headers ({normalizeHeaders(operation?.request?.headers).length})</span>
+          <span>
+            Headers{' '}
+            <span className="font-normal text-muted-foreground">
+              ({normalizeHeaders(operation?.request?.headers).length})
+            </span>
+          </span>
           <ChevronIcon open={showRequestHeaders} />
         </button>
         {showRequestHeaders && (
-          <div className="p-0">
-            <table className="table-fixed w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
-              <thead>
-                <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
-                    Header
-                  </th>
-                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
-                    Value
-                  </th>
-                </tr>
-              </thead>
-              <tbody>{renderTableRows(normalizeHeaders(operation?.request?.headers), true)}</tbody>
-            </table>
+          <div className="border-t border-border">
+            {renderKeyValues(normalizeHeaders(operation?.request?.headers), {
+              isHeaders: true,
+              emptyMessage: 'No request headers were captured.'
+            })}
           </div>
         )}
       </div>
 
       {/* Request Body Section */}
       <div className="bg-background">
-        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
+        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-[13px] leading-5 font-semibold text-foreground">
           <button
             type="button"
             onClick={() => setShowRequestBody(!showRequestBody)}
@@ -340,8 +342,8 @@ const RequestContent = ({ operation }) => {
         {showRequestBody ? (
           <div className="border-t border-border">
             {isEmptyPayload ? (
-              <div className="p-4 flex-1 bg-background dark:text-dark-inspectr-content">
-                No payload
+              <div role="status" className="m-3 text-[13px] text-muted-foreground">
+                This request has no body.
               </div>
             ) : (
               <PayloadViewer

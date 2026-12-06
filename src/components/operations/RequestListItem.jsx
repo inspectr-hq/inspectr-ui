@@ -4,6 +4,7 @@ import { isMcpOperation, analyzeSseResponse } from '../../utils/mcp.js';
 import { formatDuration } from '../../utils/formatters.js';
 import { RiDeleteBinLine } from '@remixicon/react';
 import { MethodLabel, ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
+import { Tooltip } from '../ToolTip.jsx';
 
 const selectedClass = 'border-l-primary bg-primary/5';
 
@@ -132,18 +133,24 @@ const RequestListItem = ({
           </>
         )}
         {typeof onRemove === 'function' ? (
-          <button
-            type="button"
-            aria-label={`Delete ${method} ${path}`}
-            title="Delete operation"
-            className="flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemove(opId);
-            }}
+          <Tooltip
+            content={`Delete ${method} ${path}`}
+            sideOffset={0}
+            className="px-3"
+            asChild
           >
-            <RiDeleteBinLine aria-hidden="true" className="size-4" />
-          </button>
+            <button
+              type="button"
+              aria-label={`Delete ${method} ${path}`}
+              className="flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemove(opId);
+              }}
+            >
+              <RiDeleteBinLine aria-hidden="true" className="size-4" />
+            </button>
+          </Tooltip>
         ) : null}
       </div>
     </li>

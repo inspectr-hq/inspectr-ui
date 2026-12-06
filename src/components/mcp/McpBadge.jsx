@@ -20,7 +20,7 @@ const getMethodKind = (method = '') => {
   if (value.includes('tool')) return 'tool';
   if (value.includes('prompt')) return 'prompt';
   if (value.includes('system')) return 'system';
-  return null;
+  return 'system';
 };
 
 const colorClassMap = {

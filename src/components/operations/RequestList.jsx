@@ -215,7 +215,7 @@ const RequestList = ({
       </div>
 
       {viewMode === 'table' && (
-        <div className="flex h-8 shrink-0 items-center gap-2 border-b border-border bg-section-surface px-4 font-sans text-micro font-semibold text-muted-foreground [container-type:inline-size] [container-name:requestlist]">
+        <div className="flex h-8 shrink-0 items-center gap-2 border-b border-border bg-section-surface px-4 font-sans text-[12px] leading-[1.4286] font-semibold text-secondary-foreground [container-type:inline-size] [container-name:requestlist]">
           <span className="w-12 text-center">Status</span>
           <span className="w-12 text-center">Method</span>
           <span className="min-w-0 flex-1">Path</span>

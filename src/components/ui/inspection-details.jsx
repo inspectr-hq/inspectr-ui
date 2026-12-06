@@ -63,7 +63,8 @@ export function InspectionCopyButton({ value, label }) {
 // Independent, mounted disclosures preserve tab and editor state while inspecting.
 export function DetailSection({
   title,
-  label = title,
+  count,
+  label = count == null ? title : `${title} (${count})`,
   badge,
   copy,
   copyLabel,
@@ -97,7 +98,10 @@ export function DetailSection({
               onOpenChange?.(!open);
             }}
           >
-            {title}
+            <span>{title}</span>
+            {count != null && (
+              <span className="font-normal text-muted-foreground">({count})</span>
+            )}
             <RiArrowDownSLine aria-hidden="true" />
           </button>
         </Heading>

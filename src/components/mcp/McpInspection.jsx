@@ -1,9 +1,9 @@
 import React from 'react';
 import Editor from '@monaco-editor/react';
-import { Badge } from '../ui/badge';
 import { TabsList } from '../ui/tabs';
 import { ProtocolIcon } from '../ui/operation-labels.jsx';
 import { cn } from '../../lib/utils';
+import McpBadge from './McpBadge.jsx';
 import { pretty, InspectionCopyButton as McpCopyButton } from '../ui/inspection-details.jsx';
 export {
   pretty,
@@ -67,15 +67,7 @@ export function McpCategoryIcon({ category, method }) {
 }
 export function McpCategoryBadge({ category, method, children }) {
   const kind = categoryKind(category, method);
-  return (
-    <Badge
-      variant={['tool', 'resource', 'prompt'].includes(kind) ? `mcp-${kind}` : 'secondary'}
-      className="mcp-category-badge"
-    >
-      <McpCategoryIcon category={kind} />
-      <span className="mcp-category-label">{children}</span>
-    </Badge>
-  );
+  return <McpBadge method={method || kind}>{children}</McpBadge>;
 }
 export function McpOutputToolbar({ value, label, children }) {
   return (

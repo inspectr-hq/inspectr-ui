@@ -138,7 +138,7 @@ export function TraceProperties({ operation }) {
       : [])
   ];
   return (
-    <DetailSection title="Properties" headingLevel={3}>
+    <DetailSection title="Properties" count={items.length} headingLevel={3}>
       <TraceKeyValues items={items} />
     </DetailSection>
   );
@@ -259,7 +259,10 @@ export function TraceMetadata({ operation }) {
     <>
       {basic.length > 0 && (
         <DetailSection title="Metadata" defaultOpen={false} headingLevel={3}>
-          <TraceKeyValues items={basic.map(({ key, value }) => ({ name: key, value }))} />
+          <TraceKeyValues
+            structured
+            items={basic.map(({ key, value }) => ({ name: key, value }))}
+          />
         </DetailSection>
       )}
       {(advanced.length > 0 || generic.length > 0) && (

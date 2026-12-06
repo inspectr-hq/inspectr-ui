@@ -38,39 +38,60 @@ const dataUri = (mimeType, data) => {
   return `data:${mimeType || 'application/octet-stream'};base64,${data}`;
 };
 
+const contentItemTypeTones = {
+  text: 'slate',
+  image: 'violet',
+  audio: 'teal',
+  resource: 'emerald',
+  resource_link: 'amber'
+};
+
+const ContentItemFrame = ({ item, index, annotations, meta, children }) => {
+  const type = item?.type || 'unknown';
+
+  return (
+    <article aria-label={`Content item ${index + 1}`}>
+      <header>
+        <span>Item {index + 1}</span>
+        <Badge
+          variant="soft"
+          tone={contentItemTypeTones[type] || 'slate'}
+          className="mcp-content-type-badge rounded-full"
+        >
+          {type}
+        </Badge>
+        <div className="mcp-content-item-meta">
+          {meta}
+          <AnnotationBadges annotations={annotations} />
+        </div>
+      </header>
+      {children}
+    </article>
+  );
+};
+
 const ContentItem = ({ item, index }) => {
-  const keyLabel = `Item ${index + 1}`;
   switch (item?.type) {
     case 'text':
       return (
-        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
-          <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
-              {keyLabel} · Text
-            </div>
-            <AnnotationBadges annotations={item.annotations} />
-          </div>
-          <pre className="whitespace-pre-wrap break-words text-xs text-slate-700 dark:text-dark-inspectr-content">
-            {item.text || '[empty text]'}
-          </pre>
-        </div>
+        <ContentItemFrame item={item} index={index} annotations={item.annotations}>
+          <pre>{item.text || '[empty text]'}</pre>
+        </ContentItemFrame>
       );
     case 'image':
       return (
-        <div className="space-y-2 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
-          <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
-              {keyLabel} · Image
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {item.mimeType ? (
-                <Badge tone="slate" size="xs">
-                  {item.mimeType}
-                </Badge>
-              ) : null}
-              <AnnotationBadges annotations={item.annotations} />
-            </div>
-          </div>
+        <ContentItemFrame
+          item={item}
+          index={index}
+          annotations={item.annotations}
+          meta={
+            item.mimeType ? (
+              <Badge tone="slate" size="xs">
+                {item.mimeType}
+              </Badge>
+            ) : null
+          }
+        >
           {item.data ? (
             <img
               src={dataUri(item.mimeType, item.data)}
@@ -78,57 +99,53 @@ const ContentItem = ({ item, index }) => {
               className="max-h-64 w-auto rounded-sm"
             />
           ) : (
-            <div className="text-sm text-slate-600 dark:text-dark-inspectr-content">
+            <div className="p-3 text-sm text-slate-600 dark:text-dark-inspectr-content">
               No image data provided.
             </div>
           )}
-        </div>
+        </ContentItemFrame>
       );
     case 'audio':
       return (
-        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
-          <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
-              {keyLabel} · Audio
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {item.mimeType ? (
-                <Badge tone="slate" size="xs">
-                  {item.mimeType}
-                </Badge>
-              ) : null}
-              <AnnotationBadges annotations={item.annotations} />
-            </div>
-          </div>
+        <ContentItemFrame
+          item={item}
+          index={index}
+          annotations={item.annotations}
+          meta={
+            item.mimeType ? (
+              <Badge tone="slate" size="xs">
+                {item.mimeType}
+              </Badge>
+            ) : null
+          }
+        >
           {item.data ? (
-            <audio controls className="w-full">
+            <audio controls className="w-full p-3">
               <source src={dataUri(item.mimeType, item.data)} type={item.mimeType || 'audio/wav'} />
               Your browser does not support the audio element.
             </audio>
           ) : (
-            <div className="text-sm text-slate-600 dark:text-dark-inspectr-content">
+            <div className="p-3 text-sm text-slate-600 dark:text-dark-inspectr-content">
               No audio data provided.
             </div>
           )}
-        </div>
+        </ContentItemFrame>
       );
     case 'resource_link':
       return (
-        <div className="space-y-1 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
-          <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
-              {keyLabel} · Resource link
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {item.mimeType ? (
-                <Badge tone="slate" size="xs">
-                  {item.mimeType}
-                </Badge>
-              ) : null}
-              <AnnotationBadges annotations={item.annotations} />
-            </div>
-          </div>
-          <div className="space-y-1 text-sm text-slate-800 dark:text-dark-inspectr-content">
+        <ContentItemFrame
+          item={item}
+          index={index}
+          annotations={item.annotations}
+          meta={
+            item.mimeType ? (
+              <Badge tone="slate" size="xs">
+                {item.mimeType}
+              </Badge>
+            ) : null
+          }
+        >
+          <div className="space-y-1 p-3 text-sm text-slate-800 dark:text-dark-inspectr-content">
             <div className="font-semibold">{item.name || item.title || 'Unnamed resource'}</div>
             <div className="break-all text-xs text-slate-600 dark:text-dark-inspectr-content">
               {item.uri || 'No URI'}
@@ -139,36 +156,34 @@ const ContentItem = ({ item, index }) => {
               </div>
             ) : null}
           </div>
-        </div>
+        </ContentItemFrame>
       );
     case 'resource': {
       const resource = item.resource || item;
       return (
-        <div className="space-y-2 rounded-inspectr-small border border-slate-200 bg-white p-3 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle">
-          <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
-              {keyLabel} · Resource
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {resource.mimeType ? (
-                <Badge tone="slate" size="xs">
-                  {resource.mimeType}
-                </Badge>
-              ) : null}
-              <AnnotationBadges annotations={resource.annotations || item.annotations} />
-            </div>
+        <ContentItemFrame
+          item={item}
+          index={index}
+          annotations={resource.annotations || item.annotations}
+          meta={
+            resource.mimeType ? (
+              <Badge tone="slate" size="xs">
+                {resource.mimeType}
+              </Badge>
+            ) : null
+          }
+        >
+          <div className="p-3">
+            <ResourceOutput resource={resource} mimeType={resource.mimeType} />
           </div>
-          <ResourceOutput resource={resource} mimeType={resource.mimeType} />
-        </div>
+        </ContentItemFrame>
       );
     }
     default:
       return (
-        <StructuredBlock
-          data={item}
-          title={`${keyLabel} · ${item?.type || 'Unknown type'}`}
-          copyText={JSON.stringify(item, null, 2)}
-        />
+        <ContentItemFrame item={item} index={index}>
+          <StructuredBlock data={item} copyText={JSON.stringify(item, null, 2)} />
+        </ContentItemFrame>
       );
   }
 };
@@ -182,13 +197,7 @@ const McpContentItems = ({ items = [] }) => {
     );
   }
 
-  return (
-    <div className="space-y-2">
-      {items.map((item, idx) => (
-        <ContentItem key={idx} item={item} index={idx} />
-      ))}
-    </div>
-  );
+  return items.map((item, idx) => <ContentItem key={idx} item={item} index={idx} />);
 };
 
 export default McpContentItems;

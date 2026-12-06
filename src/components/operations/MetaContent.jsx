@@ -94,7 +94,8 @@ function MetadataDetails({ operation }) {
     <div className="inspection-details metadata-details">
       {guard.length > 0 && (
         <DetailSection
-          title={`Guard (${guard.length})`}
+          title="Guard"
+          count={guard.length}
           copy={guard}
           copyLabel="Copy Guard fields"
           open={guardOpen}
@@ -112,7 +113,8 @@ function MetadataDetails({ operation }) {
       )}
       {directives.length > 0 && (
         <DetailSection
-          title={`Directives (${directives.length})`}
+          title="Directives"
+          count={directives.length}
           copy={directives}
           copyLabel="Copy Inspectr directives"
         >

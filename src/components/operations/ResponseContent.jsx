@@ -85,19 +85,28 @@ const ResponseContent = ({ operation }) => {
     return [];
   };
 
-  const renderTableRows = (data) =>
-    data.map((row) => (
-      <tr key={row.name}>
-        <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-slate-500 dark:text-dark-inspectr-content text-xs">
-          {row.name}
-        </td>
-        <td className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 font-mono text-xs dark:text-dark-inspectr-content">
-          <div className="flex flex-wrap items-center">
-            <span className="min-w-0 break-all flex-1">{row.value}</span>
+  const renderKeyValues = (data, emptyMessage) =>
+    data.length ? (
+      <dl className="mx-3 my-1 divide-y divide-border">
+        {data.map((row) => (
+          <div
+            key={row.name}
+            className="grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
+          >
+            <dt className="min-w-0 break-words text-muted-foreground">
+              {row.name}
+            </dt>
+            <dd className="m-0 min-w-0 break-all text-right font-mono text-foreground">
+              {row.value}
+            </dd>
           </div>
-        </td>
-      </tr>
-    ));
+        ))}
+      </dl>
+    ) : (
+      <p role="status" className="m-3 text-[13px] text-muted-foreground">
+        {emptyMessage}
+      </p>
+    );
 
   // Raw response payload provided by backend (may be base64-encoded)
   const responseBody =
@@ -372,35 +381,31 @@ const ResponseContent = ({ operation }) => {
       <div className="border-b border-border last:border-b-0">
         <button
           type="button"
-          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-sm font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-[13px] leading-5 font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           aria-expanded={showResponseHeaders}
           onClick={() => setShowResponseHeaders(!showResponseHeaders)}
         >
-          <span>Headers ({normalizeHeaders(operation?.response?.headers).length})</span>
+          <span>
+            Headers{' '}
+            <span className="font-normal text-muted-foreground">
+              ({normalizeHeaders(operation?.response?.headers).length})
+            </span>
+          </span>
           <ChevronIcon open={showResponseHeaders} />
         </button>
         {showResponseHeaders && (
-          <div className="p-0 border-t border-border">
-            <table className="w-full border-collapse border border-gray-300 dark:border-dark-inspectr-border">
-              <thead>
-                <tr className="bg-gray-100 dark:bg-blue-900/30">
-                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 w-1/4 text-left text-sm font-semibold text-gray-700 dark:text-white">
-                    Header
-                  </th>
-                  <th className="border border-slate-200 dark:border-dark-inspectr-border px-2 py-1 text-left text-sm font-semibold text-gray-700 dark:text-white">
-                    Value
-                  </th>
-                </tr>
-              </thead>
-              <tbody>{renderTableRows(normalizeHeaders(operation?.response?.headers))}</tbody>
-            </table>
+          <div className="border-t border-border">
+            {renderKeyValues(
+              normalizeHeaders(operation?.response?.headers),
+              'No response headers were captured.'
+            )}
           </div>
         )}
       </div>
 
       {/* Response Body Section */}
       <div className="bg-background">
-        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-sm font-semibold text-foreground">
+        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-[13px] leading-5 font-semibold text-foreground">
           <button
             type="button"
             onClick={() => setShowResponseBody(!showResponseBody)}
@@ -482,8 +487,8 @@ const ResponseContent = ({ operation }) => {
                 singleJson={hasSingleSseJson ? singleSseJsonPayload : undefined}
               />
             ) : isEmptySourcePayload ? (
-              <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
-                No payload
+              <div role="status" className="m-3 text-[13px] text-muted-foreground">
+                This response has no body.
               </div>
             ) : viewMode === 'preview' && isHTMLContent ? (
               <iframe

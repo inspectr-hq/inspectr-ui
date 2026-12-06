@@ -130,7 +130,7 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
           navItem.slug === currentNav.slug
             ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
             : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
-          'workspace-nav-item inline-flex h-12 shrink-0 items-center whitespace-nowrap border-b-2 px-0 text-sm font-normal'
+          'workspace-nav-item inline-flex h-12 shrink-0 items-center whitespace-nowrap border-b-2 px-0 text-[13px] font-normal'
         )}
         aria-current={navItem.name === currentTab.name ? 'page' : undefined}
       >
@@ -240,8 +240,8 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  <path d="M12 9v12m0 0 4-4m-4 4-4-4" />
-                  <path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6" />
+                  <path d="M12 15V3m0 0 4 4m-4-4L8 7" />
+                  <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
                 </svg>
               </Button>
               {allowExport ? (
@@ -261,8 +261,8 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
-                    <path d="M12 15V3m0 0 4 4m-4-4L8 7" />
-                    <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                    <path d="M12 9v12m0 0 4-4m-4 4-4-4" />
+                    <path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6" />
                   </svg>
                 </Button>
               ) : null}
@@ -432,7 +432,7 @@ const InspectrNavButton = ({ navItem, isActive, onClick, isCurrent }) => {
         isActive
           ? 'dark:text-inspectr-dark-brand border-inspectr-brand text-inspectr-brand'
           : 'border-transparent text-inspectr-content-emphasis hover:border-inspectr-content-subtle hover:text-inspectr-content-strong dark:text-dark-inspectr-content-emphasis hover:dark:border-dark-inspectr-content-subtle hover:dark:text-dark-inspectr-content-strong',
-        'workspace-nav-item inline-flex h-12 items-center whitespace-nowrap border-b-2 px-0 text-sm font-normal relative'
+        'workspace-nav-item inline-flex h-12 items-center whitespace-nowrap border-b-2 px-0 text-[13px] font-normal relative'
       )}
       aria-current={isCurrent ? 'page' : undefined}
     >
