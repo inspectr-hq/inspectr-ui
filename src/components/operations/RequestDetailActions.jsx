@@ -7,10 +7,10 @@ const SplitLeftClasses = 'h-8 rounded-r-none border-r-0 pl-2 pr-2.5 text-[13px] 
 const TraceButtonClasses =
   'h-8 border-primary/25 bg-primary/5 pl-2 pr-2.5 text-[13px] leading-[1.42857] text-primary hover:bg-primary/10';
 
-const CheckIcon = () => (
+const CheckIcon = ({ className = '' }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    className="h-4 w-4"
+    className={`h-4 w-4 ${className}`}
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
@@ -242,9 +242,16 @@ export default function RequestDetailActions({
             size="icon"
             className="h-8 w-8 border-[var(--ui-action-border)]"
             onClick={onCopyOperation}
-            aria-label="Copy operation JSON"
+          aria-label={copiedOperation ? 'Operation JSON copied' : 'Copy operation JSON'}
           >
-            {copiedOperation ? <CheckIcon /> : <OperationIcon />}
+          <span className="relative inline-flex size-4 items-center justify-center" aria-hidden="true">
+            <OperationIcon
+              className={`absolute transition-all duration-150 ease-out motion-reduce:transition-none ${copiedOperation ? 'scale-75 opacity-0' : 'scale-100 opacity-100'}`}
+            />
+            <CheckIcon
+              className={`absolute transition-all duration-150 ease-out motion-reduce:transition-none ${copiedOperation ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
+            />
+          </span>
           </Button>
         </Tooltip>
       </div>

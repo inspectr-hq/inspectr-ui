@@ -1,5 +1,5 @@
 // src/components/operations/RequestDetail.jsx
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import ToastNotification from '../ToastNotification';
 import { getMethodTextClass } from '../../utils/getMethodClass.js';
 import { formatSize } from '../../utils/formatters.js';
@@ -35,6 +35,7 @@ const RequestDetail = ({
 
   const [copiedCurl, setCopiedCurl] = useState(false);
   const [copiedOperation, setCopiedOperation] = useState(false);
+  const copiedOperationTimeoutRef = useRef(null);
   const [showCurlErrorToast, setShowCurlErrorToast] = useState(false);
   const [showUrlToast, setShowUrlToast] = useState(false);
   const [showReplayToast, setShowReplayToast] = useState(false);
@@ -50,6 +51,8 @@ const RequestDetail = ({
   );
   const isCollapsed = storedCollapsedValue === 'true';
   const contentId = useId();
+
+  useEffect(() => () => clearTimeout(copiedOperationTimeoutRef.current), []);
 
   // Local tag state for UI updates after delete
   const [localTagsRaw, setLocalTagsRaw] = useState(() => operation?.meta?.tags || []);
@@ -175,14 +178,17 @@ const RequestDetail = ({
     try {
       const data = operation ? { ...operation } : {};
       const json = JSON.stringify(data, null, 2);
+      clearTimeout(copiedOperationTimeoutRef.current);
+      setCopiedOperation(true);
+      copiedOperationTimeoutRef.current = setTimeout(() => setCopiedOperation(false), 2500);
       navigator.clipboard
         .writeText(json)
         .then(() => {
-          setCopiedOperation(true);
-          setTimeout(() => setCopiedOperation(false), 2500);
           setToast?.({ message: 'Operation JSON copied', type: 'success' });
         })
         .catch((err) => {
+          clearTimeout(copiedOperationTimeoutRef.current);
+          setCopiedOperation(false);
           console.error('[Inspectr] Failed to copy operation JSON:', err);
           setToast?.({
             type: 'error',
@@ -191,6 +197,8 @@ const RequestDetail = ({
           });
         });
     } catch (err) {
+      clearTimeout(copiedOperationTimeoutRef.current);
+      setCopiedOperation(false);
       console.error('[Inspectr] Failed to copy operation JSON:', err);
       setToast?.({
         type: 'error',
