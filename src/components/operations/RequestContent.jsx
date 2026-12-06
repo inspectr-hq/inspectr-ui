@@ -5,6 +5,7 @@ import PayloadViewer from '../payload/PayloadViewer.jsx';
 import { formatXML } from '../../utils/formatXml.js';
 import DialogJwt from './DialogJwt.jsx';
 import CopyButton from '../CopyButton.jsx';
+import DisclosureSection from './DisclosureSection.jsx';
 
 // Utility to convert Base64 URL strings to standard Base64.
 const base64UrlDecode = (str) => {
@@ -40,23 +41,6 @@ const isJWT = (token) => {
   const jwtRegex = /^[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+$/;
   return jwtRegex.test(token);
 };
-
-// ChevronIcon for expand/collapse indication
-const ChevronIcon = ({ open, className = '' }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 20 20"
-    fill="currentColor"
-    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : '-rotate-90'} ${className}`}
-    aria-hidden="true"
-  >
-    <path
-      fillRule="evenodd"
-      d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.084l3.71-3.854a.75.75 0 0 1 1.08 1.04l-4.25 4.417a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
 
 const RequestContent = ({ operation }) => {
   const [showQueryParams, setShowQueryParams] = useState(false);
@@ -244,100 +228,52 @@ const RequestContent = ({ operation }) => {
 
   return (
     <div className="overflow-hidden rounded-md border border-border bg-background">
-      {/* Query Parameters Section */}
-      <div className="border-b border-border last:border-b-0">
-        <button
-          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-[13px] leading-5 font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          aria-label={`Query Parameters (${(operation?.request?.query_params ?? []).length})`}
-          aria-expanded={showQueryParams}
-          onClick={() => setShowQueryParams(!showQueryParams)}
-          type="button"
-        >
-          <span>
-            Query parameters{' '}
-            <span className="font-normal text-muted-foreground">
-              ({(operation?.request?.query_params ?? []).length})
-            </span>
-          </span>
-          <ChevronIcon open={showQueryParams} />
-        </button>
-        {showQueryParams && (
-          <div className="border-t border-border">
-            {renderKeyValues(normalizeHeaders(operation?.request?.query_params), {
-              emptyMessage: 'No query parameters were sent.'
-            })}
+      <DisclosureSection
+        label="Query parameters"
+        count={(operation?.request?.query_params ?? []).length}
+        ariaLabel={`Query Parameters (${(operation?.request?.query_params ?? []).length})`}
+        open={showQueryParams}
+        onOpenChange={setShowQueryParams}
+      >
+        {renderKeyValues(normalizeHeaders(operation?.request?.query_params), {
+          emptyMessage: 'No query parameters were sent.'
+        })}
+      </DisclosureSection>
+
+      <DisclosureSection
+        label="Headers"
+        count={normalizeHeaders(operation?.request?.headers).length}
+        open={showRequestHeaders}
+        onOpenChange={setShowRequestHeaders}
+        sectionRef={headersSectionRef}
+      >
+        {renderKeyValues(normalizeHeaders(operation?.request?.headers), {
+          isHeaders: true,
+          emptyMessage: 'No request headers were captured.'
+        })}
+      </DisclosureSection>
+
+      <DisclosureSection
+        label="Body"
+        ariaLabel="Request Body"
+        toggleLabel="request body"
+        open={showRequestBody}
+        onOpenChange={setShowRequestBody}
+        headerActions={<CopyButton textToCopy={formatPayload(payload)} showLabel={true} />}
+      >
+        {isEmptyPayload ? (
+          <div role="status" className="m-3 text-[13px] text-muted-foreground">
+            This request has no body.
           </div>
+        ) : (
+          <PayloadViewer
+            scopeKey={operation?.id || operation?.operation_id || ''}
+            height={`${requestEditorHeight}px`}
+            language={requestLanguage}
+            value={formatPayload(payload)}
+          />
         )}
-      </div>
-
-      {/* Request Headers Section */}
-      <div className="border-b border-border last:border-b-0" ref={headersSectionRef}>
-        <button
-          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-[13px] leading-5 font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          aria-expanded={showRequestHeaders}
-          onClick={() => setShowRequestHeaders(!showRequestHeaders)}
-          type="button"
-        >
-          <span>
-            Headers{' '}
-            <span className="font-normal text-muted-foreground">
-              ({normalizeHeaders(operation?.request?.headers).length})
-            </span>
-          </span>
-          <ChevronIcon open={showRequestHeaders} />
-        </button>
-        {showRequestHeaders && (
-          <div className="border-t border-border">
-            {renderKeyValues(normalizeHeaders(operation?.request?.headers), {
-              isHeaders: true,
-              emptyMessage: 'No request headers were captured.'
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Request Body Section */}
-      <div className="bg-background">
-        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-[13px] leading-5 font-semibold text-foreground">
-          <button
-            type="button"
-            onClick={() => setShowRequestBody(!showRequestBody)}
-            aria-label="Request Body"
-            aria-expanded={showRequestBody}
-            className="min-w-0 flex-1 text-left cursor-pointer"
-          >
-            <span>Body</span>
-          </button>
-          <span className="flex items-center gap-2">
-            <CopyButton textToCopy={formatPayload(payload)} showLabel={true} />
-            <button
-              type="button"
-              onClick={() => setShowRequestBody(!showRequestBody)}
-              className="inline-flex items-center justify-center cursor-pointer"
-              aria-label={showRequestBody ? 'Collapse request body' : 'Expand request body'}
-            >
-              <ChevronIcon open={showRequestBody} />
-            </button>
-          </span>
-        </div>
-
-        {showRequestBody ? (
-          <div className="border-t border-border">
-            {isEmptyPayload ? (
-              <div role="status" className="m-3 text-[13px] text-muted-foreground">
-                This request has no body.
-              </div>
-            ) : (
-              <PayloadViewer
-                scopeKey={operation?.id || operation?.operation_id || ''}
-                height={`${requestEditorHeight}px`}
-                language={requestLanguage}
-                value={formatPayload(payload)}
-              />
-            )}
-          </div>
-        ) : null}
-      </div>
+      </DisclosureSection>
 
       {/* JWT Dialog */}
       <DialogJwt

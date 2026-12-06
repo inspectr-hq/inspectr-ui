@@ -8,6 +8,7 @@ import { formatXML } from '../../utils/formatXml.js';
 import SseFramesViewer from './SseFramesViewer.jsx';
 import { analyzeSseResponse } from '../../utils/mcp.js';
 import { serializeSseFrames } from '../../utils/sse.js';
+import DisclosureSection from './DisclosureSection.jsx';
 
 // Decode base64 payloads in a browser-safe way so Source view can show raw bytes
 const decodeBase64ToBinaryString = (value) => {
@@ -27,7 +28,7 @@ const decodeBase64ToBinaryString = (value) => {
       return Buffer.from(trimmed, 'base64').toString('binary');
     }
   } catch {
-    // Ignore—no usable fallback in this environment
+    // Ignore, no usable fallback in this environment
   }
 
   return '';
@@ -42,24 +43,6 @@ const binaryStringToUint8Array = (binaryString) => {
   }
   return bytes;
 };
-
-const ChevronIcon = ({ open, className = '' }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 20 20"
-    fill="currentColor"
-    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${
-      open ? 'rotate-180' : '-rotate-90'
-    } ${className}`}
-    aria-hidden="true"
-  >
-    <path
-      fillRule="evenodd"
-      d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.084l3.71-3.854a.75.75 0 0 1 1.08 1.04l-4.25 4.417a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
 
 const ResponseContent = ({ operation }) => {
   const [showResponseHeaders, setShowResponseHeaders] = useState(false);
@@ -357,146 +340,114 @@ const ResponseContent = ({ operation }) => {
 
   return (
     <div className="overflow-hidden rounded-md border border-border bg-background">
-      {/* Response Headers Section */}
-      <div className="border-b border-border last:border-b-0">
-        <button
-          type="button"
-          className="flex min-h-8 w-full items-center justify-between bg-section-surface px-3 text-left font-sans text-[13px] leading-5 font-semibold text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          aria-expanded={showResponseHeaders}
-          onClick={() => setShowResponseHeaders(!showResponseHeaders)}
-        >
-          <span>
-            Headers{' '}
-            <span className="font-normal text-muted-foreground">
-              ({normalizeHeaders(operation?.response?.headers).length})
-            </span>
-          </span>
-          <ChevronIcon open={showResponseHeaders} />
-        </button>
-        {showResponseHeaders && (
-          <div className="border-t border-border">
-            {renderKeyValues(
-              normalizeHeaders(operation?.response?.headers),
-              'No response headers were captured.'
-            )}
-          </div>
+      <DisclosureSection
+        label="Headers"
+        count={normalizeHeaders(operation?.response?.headers).length}
+        open={showResponseHeaders}
+        onOpenChange={setShowResponseHeaders}
+      >
+        {renderKeyValues(
+          normalizeHeaders(operation?.response?.headers),
+          'No response headers were captured.'
         )}
-      </div>
+      </DisclosureSection>
 
-      {/* Response Body Section */}
-      <div className="bg-background">
-        <div className="flex min-h-8 w-full items-center justify-between gap-2 bg-section-surface px-3 font-sans text-[13px] leading-5 font-semibold text-foreground">
-          <button
-            type="button"
-            onClick={() => setShowResponseBody(!showResponseBody)}
-            aria-label={`Response Body${streamState ? ` ${streamState.label}` : ''}`}
-            aria-expanded={showResponseBody}
-            className="min-w-0 flex-1 text-left cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-2">
-              <span>Body</span>{' '}
-              {streamState ? (
-                <span
-                  className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ${streamState.className}`}
-                >
-                  {streamState.label}
-                </span>
-              ) : null}
-            </span>
-          </button>
-          <span className="flex items-center gap-2">
-            <div className="mr-1 flex min-w-0 items-center gap-2">
-              {supportsPreview && !isSseContent && (
-                <div
-                  role="group"
-                  aria-label="Response representation"
-                  className="flex shrink-0 items-center gap-1"
-                >
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-pressed={viewMode === 'source'}
-                    onClick={() => setViewMode('source')}
-                    className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-                  >
-                    Source
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    aria-pressed={viewMode === 'preview'}
-                    onClick={() => setViewMode('preview')}
-                    className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-                  >
-                    Preview
-                  </Button>
-                </div>
-              )}
-              {shouldShowDownloadButton && (
-                <button
-                  type="button"
-                  onClick={handleDownloadResponse}
-                  className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 font-sans text-caption text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  Download
-                </button>
-              )}
-              <CopyButton textToCopy={copyValue} showLabel={true} />
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowResponseBody(!showResponseBody)}
-              className="inline-flex items-center justify-center cursor-pointer"
-              aria-label={showResponseBody ? 'Collapse response body' : 'Expand response body'}
+      <DisclosureSection
+        label="Body"
+        ariaLabel={`Response Body${streamState ? ` ${streamState.label}` : ''}`}
+        toggleLabel="response body"
+        status={
+          streamState ? (
+            <span
+              className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ${streamState.className}`}
             >
-              <ChevronIcon open={showResponseBody} />
-            </button>
-          </span>
-        </div>
-        {showResponseBody ? (
-          <div className="border-t border-border">
-            {isSseContent ? (
-              <SseFramesViewer
-                key={currentOperationId}
-                frames={availableSseFrames}
-                raw={sourcePayload ?? ''}
-                mode={viewMode}
-                onModeChange={setViewMode}
-                singleJson={hasSingleSseJson ? singleSseJsonPayload : undefined}
-              />
-            ) : isEmptySourcePayload ? (
-              <div role="status" className="m-3 text-[13px] text-muted-foreground">
-                This response has no body.
+              {streamState.label}
+            </span>
+          ) : null
+        }
+        open={showResponseBody}
+        onOpenChange={setShowResponseBody}
+        headerActions={
+          <div className="mr-1 flex min-w-0 items-center gap-2">
+            {supportsPreview && !isSseContent && (
+              <div
+                role="group"
+                aria-label="Response representation"
+                className="flex shrink-0 items-center gap-1"
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  aria-pressed={viewMode === 'source'}
+                  onClick={() => setViewMode('source')}
+                  className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                >
+                  Source
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  aria-pressed={viewMode === 'preview'}
+                  onClick={() => setViewMode('preview')}
+                  className="aria-pressed:border-primary/30 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                >
+                  Preview
+                </Button>
               </div>
-            ) : viewMode === 'preview' && isHTMLContent ? (
-              <iframe
-                title="HTML Preview"
-                srcDoc={sourcePayload ?? ''}
-                className="h-96 w-full border-none"
-              />
-            ) : viewMode === 'preview' && isImageContent ? (
-              imagePreviewSrc ? (
-                <div className="flex-1 w-full h-full overflow-auto bg-background">
-                  <img alt="Response Preview" src={imagePreviewSrc} className="max-w-none" />
-                </div>
-              ) : (
-                <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
-                  Unable to render image preview
-                </div>
-              )
-            ) : (
-              <PayloadViewer
-                scopeKey={operation?.id || operation?.operation_id || ''}
-                height={`${responseEditorHeight}px`}
-                language={editorLanguage}
-                value={formatPayload(sourcePayload, contentType) ?? ''}
-              />
             )}
+            {shouldShowDownloadButton && (
+              <button
+                type="button"
+                onClick={handleDownloadResponse}
+                className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 font-sans text-caption text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Download
+              </button>
+            )}
+            <CopyButton textToCopy={copyValue} showLabel={true} />
           </div>
-        ) : null}
-      </div>
+        }
+      >
+        {isSseContent ? (
+          <SseFramesViewer
+            key={currentOperationId}
+            frames={availableSseFrames}
+            raw={sourcePayload ?? ''}
+            mode={viewMode}
+            onModeChange={setViewMode}
+            singleJson={hasSingleSseJson ? singleSseJsonPayload : undefined}
+          />
+        ) : isEmptySourcePayload ? (
+          <div role="status" className="m-3 text-[13px] text-muted-foreground">
+            This response has no body.
+          </div>
+        ) : viewMode === 'preview' && isHTMLContent ? (
+          <iframe
+            title="HTML Preview"
+            srcDoc={sourcePayload ?? ''}
+            className="h-96 w-full border-none"
+          />
+        ) : viewMode === 'preview' && isImageContent ? (
+          imagePreviewSrc ? (
+            <div className="flex-1 w-full h-full overflow-auto bg-background">
+              <img alt="Response Preview" src={imagePreviewSrc} className="max-w-none" />
+            </div>
+          ) : (
+            <div className="p-4 flex-1 bg-background rounded-b shadow-sm dark:shadow-dark-inspectr-shadow dark:text-dark-inspectr-content">
+              Unable to render image preview
+            </div>
+          )
+        ) : (
+          <PayloadViewer
+            scopeKey={operation?.id || operation?.operation_id || ''}
+            height={`${responseEditorHeight}px`}
+            language={editorLanguage}
+            value={formatPayload(sourcePayload, contentType) ?? ''}
+          />
+        )}
+      </DisclosureSection>
     </div>
   );
 };
