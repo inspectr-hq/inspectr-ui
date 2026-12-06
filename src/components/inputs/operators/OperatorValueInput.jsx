@@ -2,6 +2,7 @@
 import React from 'react';
 import { Input, inputStyles } from '../../ui/input';
 import { cn } from '../../../lib/utils';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../../ui/select';
 
 const baseInputClassName = cn(inputStyles, 'block h-control px-2.5 py-0');
 
@@ -43,15 +44,15 @@ export default function OperatorValueInput({
 
   if (valueType === 'boolean') {
     return (
-      <select
-        id={id}
-        value={getBooleanValue(value)}
-        onChange={(event) => onChange?.(event.target.value)}
-        className={cn(baseInputClassName, className)}
-      >
-        <option value="true">true</option>
-        <option value="false">false</option>
-      </select>
+      <Select value={getBooleanValue(value)} onValueChange={(next) => onChange?.(next)}>
+        <SelectTrigger id={id} className={className}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="true">true</SelectItem>
+          <SelectItem value="false">false</SelectItem>
+        </SelectContent>
+      </Select>
     );
   }
 

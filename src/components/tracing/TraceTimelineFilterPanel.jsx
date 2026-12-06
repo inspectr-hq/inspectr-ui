@@ -3,12 +3,7 @@ import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Description } from '@
 import { RiCloseLine, RiRestartLine } from '@remixicon/react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import {
-  InspectrTheme,
-  useInspectrColorScheme,
-  useInspectrThemeStyle,
-  buildFoundationThemeStyle
-} from '../ui/theme';
+import { InspectrTheme, useInspectrColorScheme, useInspectrPortalStyle } from '../ui/theme';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import OperationFilterValues from '../operations/OperationFilterValues.jsx';
 import { countTraceFilters } from '../../utils/traceFilters.js';
@@ -65,8 +60,7 @@ export default function TraceTimelineFilterPanel({
 }) {
   const theme = useInspectrColorScheme();
   const { themeConfig } = useInspectr();
-  const ownerStyle = useInspectrThemeStyle();
-  const portalStyle = ownerStyle ?? buildFoundationThemeStyle(themeConfig);
+  const portalStyle = useInspectrPortalStyle(themeConfig);
   const update = (key, value) => setFilters((previous) => ({ ...previous, [key]: value }));
   const reset = (keys) =>
     setFilters((previous) =>

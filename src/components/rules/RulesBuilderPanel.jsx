@@ -10,6 +10,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
 import { FieldGroup, Field, FieldLabel, FieldDescription } from '../ui/field';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../ui/select';
 import RuleStepIcon from './RuleStepIcon.jsx';
 import '../../styles/rules.css';
 
@@ -155,18 +156,29 @@ export default function RulesBuilderPanel({
         <FlowSection variant="event" title="Event" description="Choose when this rule runs.">
           <Field>
             <FieldLabel htmlFor={`${id}-event`}>Event trigger</FieldLabel>
-            <select
-              id={`${id}-event`}
-              value={form.event}
-              onChange={(event) => onFieldChange('event', event.target.value)}
+            <Select
+              value={form.event || '__no-events__'}
+              onValueChange={(value) =>
+                onFieldChange('event', value === '__no-events__' ? '' : value)
+              }
             >
-              {events.length === 0 && <option value="">No events available</option>}
-              {events.map((item) => (
-                <option key={item.type} value={item.type}>
-                  {item.label || item.name || item.type}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id={`${id}-event`} aria-label="Event trigger">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {events.length === 0 ? (
+                  <SelectItem value="__no-events__" disabled>
+                    No events available
+                  </SelectItem>
+                ) : (
+                  events.map((item) => (
+                    <SelectItem key={item.type} value={item.type}>
+                      {item.label || item.name || item.type}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
             {events.length > 0 && (
               <FieldDescription>
                 {selectedEventDescription || 'Select the event to monitor.'}
@@ -184,18 +196,21 @@ export default function RulesBuilderPanel({
                 Condition Logic
               </FieldLabel>
               <div className="rule-logic-select">
-                <select
-                  id={`${id}-logic`}
+                <Select
                   value={form.expressionType}
-                  onChange={(event) => onFieldChange('expressionType', event.target.value)}
+                  onValueChange={(value) => onFieldChange('expressionType', value)}
                 >
-                  {aggregatorOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <RiArrowDownSLine aria-hidden="true" />
+                  <SelectTrigger id={`${id}-logic`} aria-label="Condition Logic">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {aggregatorOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </Field>
           }
@@ -260,20 +275,25 @@ export default function RulesBuilderPanel({
                     <FieldLabel htmlFor={`${prefix}-type`}>
                       <span className="sr-only">Condition {index + 1} </span>Value type
                     </FieldLabel>
-                    <select
-                      id={`${prefix}-type`}
+                    <Select
                       value={condition.valueType}
                       disabled={!valueRequired}
-                      onChange={(event) =>
-                        onConditionChange(index, 'valueType', event.target.value)
-                      }
+                      onValueChange={(value) => onConditionChange(index, 'valueType', value)}
                     >
-                      {valueTypeOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        id={`${prefix}-type`}
+                        aria-label={`Condition ${index + 1} value type`}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {valueTypeOptions.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                   <Field className="rule-value-field">
                     <FieldLabel htmlFor={`${prefix}-value`}>
@@ -335,22 +355,32 @@ export default function RulesBuilderPanel({
                   <FieldLabel htmlFor={actionTypeId}>
                     <span className="sr-only">Action {index + 1} </span>Type
                   </FieldLabel>
-                  <select
-                    id={actionTypeId}
-                    value={action.type}
-                    onChange={(event) => onActionTypeChange(action.id, event.target.value)}
+                  <Select
+                    value={action.type || '__no-actions__'}
+                    onValueChange={(value) =>
+                      onActionTypeChange(action.id, value === '__no-actions__' ? '' : value)
+                    }
                   >
-                    {!actionsCatalog.length && <option value="">No actions available</option>}
-                    {isImpacted && <option value={action.type}>{action.type}</option>}
-                    {actionsCatalog.map((item) => {
-                      const label = item.label || item.name;
-                      return (
-                        <option key={item.type} value={item.type}>
-                          {label && label !== item.type ? `${label} (${item.type})` : item.type}
-                        </option>
-                      );
-                    })}
-                  </select>
+                    <SelectTrigger id={actionTypeId} aria-label={`Action ${index + 1} type`}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {!actionsCatalog.length && (
+                        <SelectItem value="__no-actions__" disabled>
+                          No actions available
+                        </SelectItem>
+                      )}
+                      {isImpacted && <SelectItem value={action.type}>{action.type}</SelectItem>}
+                      {actionsCatalog.map((item) => {
+                        const label = item.label || item.name;
+                        return (
+                          <SelectItem key={item.type} value={item.type}>
+                            {label && label !== item.type ? `${label} (${item.type})` : item.type}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
                   {definition.description && (
                     <FieldDescription>{definition.description}</FieldDescription>
                   )}

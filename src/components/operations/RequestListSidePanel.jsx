@@ -2,12 +2,7 @@ import React from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Description } from '@headlessui/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
-import {
-  InspectrTheme,
-  useInspectrColorScheme,
-  useInspectrThemeStyle,
-  buildFoundationThemeStyle
-} from '../ui/theme.jsx';
+import { InspectrTheme, useInspectrColorScheme, useInspectrPortalStyle } from '../ui/theme.jsx';
 import { HTTP_METHOD_OPTIONS, STATUS_CODE_OPTIONS } from '../../utils/operationFilterOptions.js';
 import OperationFilterValues from './OperationFilterValues.jsx';
 import { useInspectr } from '../../context/InspectrContext.jsx';
@@ -100,8 +95,7 @@ const RequestListSidePanel = ({
 }) => {
   const theme = useInspectrColorScheme();
   const { themeConfig } = useInspectr();
-  const ownerStyle = useInspectrThemeStyle();
-  const portalStyle = ownerStyle ?? buildFoundationThemeStyle(themeConfig);
+  const portalStyle = useInspectrPortalStyle(themeConfig);
   // Reset sort options
   const handleResetSort = () => {
     setSortField('time');

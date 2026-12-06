@@ -26,6 +26,12 @@ export const useThemePortalContainer = () => useContext(ThemePortalContext);
 // Portals need the owning boundary's overrides, not a possibly different app provider.
 export const useInspectrThemeStyle = () => useContext(ThemeStyleContext);
 
+// Keep portalled UI on the owning theme, with provider tokens as the fallback.
+export function useInspectrPortalStyle(themeConfig) {
+  const ownerStyle = useInspectrThemeStyle();
+  return ownerStyle ?? buildFoundationThemeStyle(themeConfig);
+}
+
 const tokenAliases = {
   '--inspectr-surface-background': ['background', 'card'],
   '--inspectr-surface-muted': ['muted', 'secondary', 'surface-muted', 'heading-surface', 'popover'],
