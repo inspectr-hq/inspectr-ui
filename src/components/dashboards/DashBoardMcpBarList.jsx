@@ -5,7 +5,8 @@ import { formatMetric } from './StatisticsMetrics.jsx';
 
 export default function DashBoardMcpBarList({ title, items }) {
   const data = (Array.isArray(items) ? items : []).map((item) => ({
-    name: `${item.name}${item.totalTokens != null ? ` (${formatMetric(item.totalTokens)} tokens)` : ''}`,
+    name: item.name,
+    description: item.totalTokens != null ? `${formatMetric(item.totalTokens)} tokens` : undefined,
     value: item.count
   }));
   return (

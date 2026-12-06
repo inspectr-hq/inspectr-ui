@@ -202,7 +202,7 @@ function Labels() {
         {['GET', 'POST', 'PATCH', 'DELETE'].map((method) => (
           <MethodLabel method={method} key={method} />
         ))}
-        {[200, 201, 301, 404, 500].map((status) => (
+        {[101, 200, 201, 301, 404, 500, 'Unavailable'].map((status) => (
           <StatusBadge key={status} status={status} />
         ))}
         <Badge variant="secondary">env:staging</Badge>
@@ -511,6 +511,31 @@ export const EmbeddedThemes = {
           </InspectrTheme>
         ))}
       </div>
+    </div>
+  )
+};
+
+export const HttpStatusRanges = {
+  render: () => (
+    <div className="grid grid-cols-2 max-[700px]:grid-cols-1">
+      {['light', 'dark'].map((theme) => (
+        <InspectrTheme key={theme} theme={theme} className="flex flex-col gap-5 bg-background p-6">
+          <h2 className="text-sm font-semibold">HTTP status ranges, {theme}</h2>
+          {[
+            [101, '1xx Informational'],
+            [200, '2xx Success'],
+            [302, '3xx Redirection'],
+            [404, '4xx Client error'],
+            [503, '5xx Server error'],
+            ['Unavailable', 'No response']
+          ].map(([status, label]) => (
+            <div key={label} className="flex items-center justify-between gap-4 text-[13px]">
+              <span>{label}</span>
+              <StatusBadge status={status} />
+            </div>
+          ))}
+        </InspectrTheme>
+      ))}
     </div>
   )
 };

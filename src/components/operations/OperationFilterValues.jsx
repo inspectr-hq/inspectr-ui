@@ -5,6 +5,7 @@ import { Input } from '../ui/input.jsx';
 import { Badge } from '../ui/badge.jsx';
 import { useInspectrColorScheme, buildFoundationThemeStyle } from '../ui/theme.jsx';
 import { useInspectr } from '../../context/InspectrContext.jsx';
+import { getStatusVariant } from '../../utils/getStatusClass.js';
 
 // Multi-value filter picker, with the selected values above its searchable menu.
 export default function OperationFilterValues({ name, label, options, selected = [], onChange }) {
@@ -27,7 +28,7 @@ export default function OperationFilterValues({ name, label, options, selected =
     input.current?.focus();
   };
   const badgeVariant = (value) => {
-    if (name === 'status') return Number(value) >= 400 ? 'destructive' : 'success';
+    if (name === 'status') return getStatusVariant(value);
     if (name === 'mcpTool' || /^(tools?|tools?\/)/.test(value)) return 'mcp-tool';
     if (name === 'mcpResource' || /^(resources?|resources?\/)/.test(value)) return 'mcp-resource';
     if (name === 'mcpPrompt' || /^(prompts?|prompts?\/)/.test(value)) return 'mcp-prompt';

@@ -286,11 +286,14 @@
 .trace-timeline-status-dot {
   --trace-status-color: var(--ui-trace-pending);
 }
+:is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='1'] {
+  --trace-status-color: var(--ui-status-info-foreground);
+}
 :is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='2'] {
   --trace-status-color: var(--ui-trace-success);
 }
 :is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='3'] {
-  --trace-status-color: var(--ui-trace-blue);
+  --trace-status-color: var(--ui-status-redirect-foreground);
 }
 :is(.trace-timeline-track, .trace-timeline-status-dot)[data-status^='4'] {
   --trace-status-color: var(--ui-trace-warning);

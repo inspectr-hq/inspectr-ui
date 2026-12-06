@@ -432,22 +432,22 @@
 
 /* Embeddable shell classes */
 .inspectr-embedded-root {
-  background-color: var(--inspectr-surface-background);
-  color: var(--inspectr-text-primary);
+  background-color: var(--ui-background);
+  color: var(--ui-foreground);
 }
 
 .inspectr-embedded-tabs {
-  border-bottom: 1px solid var(--inspectr-border-subtle);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 .inspectr-embedded-tab {
-  background-color: var(--inspectr-surface-muted);
-  color: var(--inspectr-text-secondary);
+  background-color: var(--ui-surface-muted);
+  color: var(--ui-muted-foreground);
 }
 
 .inspectr-embedded-tab[data-active='true'] {
-  background-color: var(--inspectr-accent-primary);
-  color: var(--inspectr-accent-primary-contrast);
+  background-color: var(--ui-primary);
+  color: var(--ui-primary-foreground);
 }
 
 /* Brand utility classes */
@@ -614,6 +614,10 @@
   --color-section-surface: var(--ui-section-surface);
   --color-selection: var(--ui-selection);
   --color-selection-border: var(--ui-selection-border);
+  --color-status-info: var(--ui-status-info);
+  --color-status-info-foreground: var(--ui-status-info-foreground);
+  --color-status-redirect: var(--ui-status-redirect);
+  --color-status-redirect-foreground: var(--ui-status-redirect-foreground);
   --color-success: var(--ui-success);
   --color-success-foreground: var(--ui-success-foreground);
   --color-warning: var(--ui-warning);
@@ -699,6 +703,10 @@
   --ui-success-foreground: #14551f;
   --ui-service-up: #22c55e;
   --ui-service-down: #ef4444;
+  --ui-status-info: #cff4fa;
+  --ui-status-info-foreground: #15566b;
+  --ui-status-redirect: #ede3ff;
+  --ui-status-redirect-foreground: #6033a5;
   --ui-warning: #fff1d6;
   --ui-warning-foreground: #805000;
   --ui-error: #ffd9d9;
@@ -774,6 +782,10 @@
     --ui-selection-border: #7ba8ff;
     --ui-success: #234d2c;
     --ui-success-foreground: #d5f5d5;
+    --ui-status-info: #123f4a;
+    --ui-status-info-foreground: #a5eaf5;
+    --ui-status-redirect: #3d285c;
+    --ui-status-redirect-foreground: #dec5ff;
     --ui-warning: #493512;
     --ui-warning-foreground: #ffe1a6;
     --ui-error: #692d30;
@@ -848,6 +860,10 @@
   --ui-selection-border: #7ba8ff;
   --ui-success: #234d2c;
   --ui-success-foreground: #d5f5d5;
+  --ui-status-info: #123f4a;
+  --ui-status-info-foreground: #a5eaf5;
+  --ui-status-redirect: #3d285c;
+  --ui-status-redirect-foreground: #dec5ff;
   --ui-warning: #493512;
   --ui-warning-foreground: #ffe1a6;
   --ui-error: #692d30;
@@ -921,6 +937,10 @@
   --ui-selection-border: #2563eb;
   --ui-success: #d2f3d6;
   --ui-success-foreground: #14551f;
+  --ui-status-info: #cff4fa;
+  --ui-status-info-foreground: #15566b;
+  --ui-status-redirect: #ede3ff;
+  --ui-status-redirect-foreground: #6033a5;
   --ui-warning: #fff1d6;
   --ui-warning-foreground: #805000;
   --ui-error: #ffd9d9;
@@ -1005,27 +1025,8 @@
 }
 
 /* Existing embedded CSS overrides also reach the shared component roles. */
-.inspectr-embedded-root {
-  --ui-background: var(--inspectr-surface-background);
-  --ui-card: var(--inspectr-surface-background);
-  --ui-popover: var(--inspectr-surface-muted);
-  --ui-muted: var(--inspectr-surface-muted);
-  --ui-secondary: var(--inspectr-surface-muted);
-  --ui-surface-muted: var(--inspectr-surface-muted);
-  --ui-heading-surface: var(--inspectr-surface-muted);
-  --ui-border: var(--inspectr-border-subtle);
-  --ui-input: var(--inspectr-border-subtle);
-  --ui-action-border: var(--inspectr-border-subtle);
-  --ui-foreground: var(--inspectr-text-primary);
-  --ui-card-foreground: var(--inspectr-text-primary);
-  --ui-popover-foreground: var(--inspectr-text-primary);
-  --ui-muted-foreground: var(--inspectr-text-secondary);
-  --ui-secondary-foreground: var(--inspectr-text-secondary);
-  --ui-primary: var(--inspectr-accent-primary);
-  --ui-primary-emphasis: var(--inspectr-accent-primary);
-  --ui-ring: var(--inspectr-accent-primary);
-  --ui-primary-foreground: var(--inspectr-accent-primary-contrast);
-}
+/* Custom embedded tokens are aliased by buildFoundationThemeStyle.
+   Keep unspecified roles on the owning light/dark palette. */
 :root,
 .inspectr-theme {
   --ui-tone-ink: black;

@@ -64,6 +64,7 @@ Use `InspectrProvider` in `embedded` mode and mount `InspectrEmbeddedApp` when c
 
 - Embedded mode applies `sessionBootstrap` values as the source of truth and skips hosted `app/auth/bootstrap` auto-fetch.
 - Theme precedence contract: when `InspectrEmbeddedApp` receives a `themeConfig` prop, it takes precedence over provider `themeConfig` (no deep merge).
+- Set `theme="light"`, `theme="dark"` or `theme="system"` (the default) on `InspectrEmbeddedApp` to select the base palette, controls and payload-viewer mode independently of custom color tokens. Custom dark colors should be paired with `theme="dark"`.
 
 ```jsx
 import React from 'react';

@@ -2,6 +2,7 @@ import React from 'react';
 import { RiPulseLine } from '@remixicon/react';
 import { Badge } from './badge';
 import { cn } from '../../lib/utils';
+import { getStatusVariant } from '../../utils/getStatusClass.js';
 import mcpIcon from '../../assets/icons/mcp.svg';
 import apiIcon from '../../assets/icons/braces.svg';
 import webhookIcon from '../../assets/icons/webhook.svg';
@@ -36,11 +37,8 @@ export function MethodLabel({ method, className }) {
 }
 
 export function StatusBadge({ status, ...props }) {
-  const code = Number(status);
-  const variant =
-    code >= 500 ? 'destructive' : code >= 300 ? 'warning' : code >= 200 ? 'success' : 'secondary';
   return (
-    <Badge variant={variant} size="xs" {...props}>
+    <Badge variant={getStatusVariant(status)} size="xs" {...props}>
       {status}
     </Badge>
   );

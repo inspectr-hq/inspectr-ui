@@ -1,5 +1,6 @@
 import React from 'react';
 import InspectrEmbeddedApp from '../src/components/InspectrEmbeddedApp.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 import InspectrContext from '../src/context/InspectrContext.jsx';
 import { createEventDB } from '../src/utils/eventDB.js';
 import {
@@ -161,14 +162,17 @@ export default {
 
 const Template = (args) => (
   <EmbeddedStory>
-    <div className="p-4 bg-slate-100 min-h-[600px]">
+    <InspectrTheme theme={args.theme || 'system'} className="p-4 bg-surface-muted min-h-[600px]">
       <InspectrEmbeddedApp {...args} />
-    </div>
+    </InspectrTheme>
   </EmbeddedStory>
 );
 
 export const Default = Template.bind({});
-Default.args = {};
+Default.args = { theme: 'light' };
+
+export const Dark = Template.bind({});
+Dark.args = { theme: 'dark' };
 
 export const HistoryOnly = Template.bind({});
 HistoryOnly.args = {
@@ -216,6 +220,7 @@ ThemedAndGated.args = {
 
 export const FullyThemed = Template.bind({});
 FullyThemed.args = {
+  theme: 'dark',
   defaultModule: 'history',
   themeConfig: {
     tokens: {

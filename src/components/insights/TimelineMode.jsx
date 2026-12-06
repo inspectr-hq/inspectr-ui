@@ -36,8 +36,9 @@ const formatAxisTimestamp = (timestampMs) => {
 const getTimelineStatusColor = (status) => {
   if (status >= 500) return 'bg-rose-400/90';
   if (status >= 400 && status < 500) return 'bg-amber-400/90';
-  if (status >= 300 && status < 400) return 'bg-blue-400/90';
+  if (status >= 300 && status < 400) return 'bg-status-redirect-foreground/90';
   if (status >= 200 && status < 300) return 'bg-emerald-400/90';
+  if (status >= 100 && status < 200) return 'bg-status-info-foreground/90';
   return 'bg-slate-400/90';
 };
 

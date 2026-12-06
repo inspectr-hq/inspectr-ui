@@ -45,3 +45,7 @@ Library and comparison Storybook builds passed. All 179 component tests and 64 N
 ## Review boundaries
 
 This is desktop theming, not a layout redesign or full accessibility certification. Visual acceptance of dark mode remains with the user. Monaco's global editor-theme behavior for simultaneously mounted editors with different themes in one document is not resolved by this pass. The earlier light-mode assessment remains a separate set of recommendations.
+
+## HTTP status range refinement, 6 December 2026
+
+Status badges now use one mapping across History, details, tracing, Insights, legacy status classes and selected status filters. Informational responses use cyan and redirects use violet; client errors remain amber. The approved success green and server-error red pairs are unchanged. Trace indicators follow the informational and redirect roles. Review all five ranges and unavailable values in both themes in the [HTTP Status Ranges story](http://127.0.0.1:6206/?path=/story/foundation-design-system--http-status-ranges).

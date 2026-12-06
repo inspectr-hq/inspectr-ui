@@ -440,7 +440,7 @@ const InspectrApp = ({
 
   return (
     <div
-      className={`flex min-h-0 flex-col bg-white dark:bg-dark-inspectr-background ${fillContainer ? 'h-full flex-1' : 'h-screen'}`}
+      className={`flex min-h-0 flex-col bg-background ${fillContainer ? 'h-full flex-1' : 'h-screen'}`}
       style={fillContainer ? undefined : { maxHeight: 'calc(100vh - 64px)' }}
     >
       <div ref={panelLayoutRef} className="flex min-h-0 grow [container-type:inline-size]">
@@ -484,12 +484,12 @@ const InspectrApp = ({
           />
         </div>
         <div
-          className="relative hidden w-px shrink-0 cursor-col-resize bg-gray-300 dark:bg-dark-inspectr-border [@container(min-width:901px)]:block"
+          className="relative hidden w-px shrink-0 cursor-col-resize bg-border [@container(min-width:901px)]:block"
           onMouseDown={startResizing}
         >
           <button
             type="button"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center px-0 py-2 rounded-md border border-gray-300 bg-white/80 backdrop-blur-sm shadow-xs cursor-col-resize dark:border-dark-inspectr-border dark:bg-dark-inspectr-background/80"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center px-0 py-2 rounded-md border border-border bg-background/80 backdrop-blur-sm shadow-xs cursor-col-resize"
             title="Drag to resize. Double-click to reset."
             aria-label="Resize panels"
             onMouseDown={(e) => {
@@ -505,7 +505,7 @@ const InspectrApp = ({
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="currentColor"
-              className="w-4 h-4 text-gray-600 dark:text-gray-400"
+              className="w-4 h-4 text-muted-foreground"
               aria-hidden
             >
               <path d="M8.5 7C9.32843 7 10 6.32843 10 5.5C10 4.67157 9.32843 4 8.5 4C7.67157 4 7 4.67157 7 5.5C7 6.32843 7.67157 7 8.5 7ZM8.5 13.5C9.32843 13.5 10 12.8284 10 12C10 11.1716 9.32843 10.5 8.5 10.5C7.67157 10.5 7 11.1716 7 12C7 12.8284 7.67157 13.5 8.5 13.5ZM10 18.5C10 19.3284 9.32843 20 8.5 20C7.67157 20 7 19.3284 7 18.5C7 17.6716 7.67157 17 8.5 17C9.32843 17 10 17.6716 10 18.5ZM15.5 7C16.3284 7 17 6.32843 17 5.5C17 4.67157 16.3284 4 15.5 4C14.6716 4 14 4.67157 14 5.5C14 6.32843 14.6716 7 15.5 7ZM17 12C17 12.8284 16.3284 13.5 15.5 13.5C14.6716 13.5 14 12.8284 14 12C14 11.1716 14.6716 10.5 15.5 10.5C16.3284 10.5 17 11.1716 17 12ZM15.5 20C16.3284 20 17 19.3284 17 18.5C17 17.6716 16.3284 17 15.5 17C14.6716 17 14 17.6716 14 18.5C14 19.3284 14.6716 20 15.5 20Z" />
@@ -515,7 +515,7 @@ const InspectrApp = ({
 
         {/* Right Panel */}
         <div
-          className={`flex h-full min-w-0 flex-1 flex-col overflow-y-auto bg-white p-4 text-inspectr-content-strong dark:bg-dark-inspectr-background dark:text-dark-inspectr-content-strong ${isMobileDetailOpen ? '' : 'hidden [@container(min-width:901px)]:flex'} [@container(min-width:901px)]:flex`}
+          className={`flex h-full min-w-0 flex-1 flex-col overflow-y-auto bg-background p-4 text-foreground ${isMobileDetailOpen ? '' : 'hidden [@container(min-width:901px)]:flex'} [@container(min-width:901px)]:flex`}
         >
           {isMobileDetailOpen && selectedOperation ? (
             <button

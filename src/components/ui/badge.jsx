@@ -14,6 +14,8 @@ const badgeVariants = cva(
         destructive: 'bg-error text-error-foreground ring-transparent',
         success: 'bg-success text-success-foreground ring-transparent',
         warning: 'bg-warning text-warning-foreground ring-transparent',
+        'status-info': 'bg-status-info text-status-info-foreground ring-transparent',
+        'status-redirect': 'bg-status-redirect text-status-redirect-foreground ring-transparent',
         protocol: 'bg-protocol text-protocol-foreground ring-transparent',
         authentication: 'bg-authentication text-authentication-foreground ring-transparent',
         stream: 'bg-stream text-stream-foreground ring-transparent',

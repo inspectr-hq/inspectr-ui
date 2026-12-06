@@ -96,6 +96,7 @@ export default function InspectrEmbeddedApp({
   style,
   featureConfig,
   themeConfig,
+  theme = 'system',
   moduleOrder = DEFAULT_MODULE_ORDER,
   defaultModule = 'history',
   activeModule,
@@ -133,11 +134,12 @@ export default function InspectrEmbeddedApp({
   if (visibleModules.length === 0) {
     return (
       <InspectrTheme
+        theme={theme}
         className={classNames('inspectr-embedded-root', className)}
         themeConfig={effectiveThemeConfig}
         style={style}
       >
-        <div className="rounded-sm border border-[var(--inspectr-border-subtle)] bg-[var(--inspectr-surface-muted)] px-4 py-3 text-sm text-[var(--inspectr-text-secondary)]">
+        <div className="rounded-sm border border-border bg-surface-muted px-4 py-3 text-sm text-muted-foreground">
           No embedded modules are enabled.
         </div>
       </InspectrTheme>
@@ -166,6 +168,7 @@ export default function InspectrEmbeddedApp({
 
   return (
     <InspectrTheme
+      theme={theme}
       className={classNames('inspectr-embedded-root', className)}
       themeConfig={effectiveThemeConfig}
       style={style}
