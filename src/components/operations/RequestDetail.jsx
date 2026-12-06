@@ -17,6 +17,7 @@ import RequestDetailActions from './RequestDetailActions.jsx';
 import { shouldIncludeHeaderInCurl } from '../../utils/curlHeaders.js';
 import { isMcpOperation, getMcpMetadata, parseJson, analyzeSseResponse } from '../../utils/mcp.js';
 import { ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
+import { RiArrowDownSLine } from '@remixicon/react';
 
 const RequestDetail = ({
   operation,
@@ -429,19 +430,10 @@ const RequestDetail = ({
         aria-label={isCollapsed ? 'Expand request details' : 'Collapse request details'}
         className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-[var(--ui-action-border)] bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          className={`h-4 w-4 transition-transform ${isCollapsed ? 'rotate-0' : 'rotate-180'}`}
+        <RiArrowDownSLine
+          className={`size-4 transition-transform duration-150 ${isCollapsed ? '-rotate-90' : 'rotate-0'}`}
           aria-hidden="true"
-        >
-          <path
-            fillRule="evenodd"
-            d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.293l3.71-4.06a.75.75 0 1 1 1.1 1.02l-4.25 4.65a.75.75 0 0 1-1.1 0l-4.25-4.65a.75.75 0 0 1 .02-1.06Z"
-            clipRule="evenodd"
-          />
-        </svg>
+        />
       </button>
     </Tooltip>
   );
