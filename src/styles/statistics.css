@@ -195,7 +195,7 @@
 .statistics-highlight strong {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--ui-foreground);
   font-variant-numeric: tabular-nums;
@@ -235,10 +235,49 @@
 .statistics-status-totals li {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-background);
   gap: 6px;
   font-size: 12px;
   color: var(--ui-muted-foreground);
+}
+.statistics-series-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.statistics-series-summary li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface-muted);
+  font-size: 12px;
+  color: var(--ui-muted-foreground);
+}
+.statistics-series-summary li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.statistics-series-summary i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.statistics-series-summary strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-foreground);
 }
 .statistics-status-totals strong {
   margin-left: auto;

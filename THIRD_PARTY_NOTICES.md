@@ -24,7 +24,7 @@ IBM Plex Sans and JetBrains Mono copyright and SIL Open Font License notices are
 
 ## Protocol icons
 
-The Braces, Webhook and Shield Check SVG icons in `src/assets/icons/` come from Lucide, matching the approved prototype.
+The Braces, Webhook and Shield Check SVG icons in `src/assets/icons/`, and the Refresh CW, Save and Plug Zap icons in `SettingsPanel.jsx`, come from Lucide, matching the approved prototype.
 
 ISC License
 

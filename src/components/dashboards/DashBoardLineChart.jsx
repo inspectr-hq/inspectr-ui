@@ -2,6 +2,7 @@ import React from 'react';
 import { AreaChart } from '../ui/cartesian-chart';
 import StatisticsPanel from './StatisticsPanel.jsx';
 import { formatMetric } from './StatisticsMetrics.jsx';
+import { chartColor } from '../ui/chart-adapters';
 
 const names = {
   min_response_time: 'Minimum',
@@ -48,8 +49,29 @@ export default function DashBoardLineChart({
           {metricUnit && highlightValue != null && <span>{metricUnit}</span>}
         </p>
       )}
+      {keys.every((key) => key === 'success' || key === 'errors') && (
+        <ul className="statistics-series-summary" aria-label="Request outcome totals">
+          {categories.map((category, index) => (
+            <li key={category}>
+              <span>
+                <i
+                  aria-hidden="true"
+                  style={{
+                    background: chartColor(keys[index] === 'success' ? 'emerald' : 'red', index)
+                  }}
+                />
+                {category}
+              </span>
+              <strong>
+                {formatMetric(rows.reduce((total, row) => total + Number(row[category] || 0), 0))}
+              </strong>
+            </li>
+          ))}
+        </ul>
+      )}
       <AreaChart
         className="statistics-chart"
+        showLegend={!keys.every((key) => key === 'success' || key === 'errors')}
         data={rows}
         index="date"
         categories={categories}

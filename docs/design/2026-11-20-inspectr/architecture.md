@@ -172,3 +172,26 @@ Do not claim unsaved changes, replay results, latency reductions or connection s
 - [Tailwind upgrade guide](https://tailwindcss.com/docs/upgrade-guide): infrastructure and browser-compatibility constraints for the later migration.
 
 The architecture above is a project-specific proposal based on those sources and the local code, not an upstream-prescribed migration order.
+
+
+## Shared form treatment (2026-12-06)
+
+The approved connection popover sets the form baseline: 13px IBM Plex Sans values,
+32px single-line controls, 6px corners, 10px horizontal inset, quiet neutral borders
+and muted placeholders. Keyboard focus remains visibly blue; validation stays red.
+The input border role is `--ui-input` (`#cdd4df` light, `#3e4754` dark), including
+shared selects and existing scoped Rules and Settings controls. Embedded theme overrides
+continue to supply that role.
+
+`ui/input.jsx` owns shared text-control classes. `ui/textarea.jsx` reuses them while
+allowing multiline height. Connection, schema text/number/password/array inputs,
+object fields, rule descriptions/import payloads, connector descriptions and license
+entry use those primitives. Payload-specific monospace styles remain deliberate overrides.
+
+Connection actions use the prototype's Refresh CW, Save and Plug Zap stroke icons.
+The field labels are associated with unique input IDs. The new Header Light and Header
+Dark SettingsPanel stories use local fixtures so service discovery cannot replace their
+example values.
+
+Verified with 187 component tests, palette-generation unit checks, library and Storybook
+builds, and browser review of connection forms, rule editors and shared Settings inputs.

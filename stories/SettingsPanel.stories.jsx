@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SettingsPanel from '../src/components/operations/SettingsPanel.jsx';
-import { InspectrProvider, useInspectr } from '../src/context/InspectrContext';
+import InspectrContext, { InspectrProvider, useInspectr } from '../src/context/InspectrContext';
 import { InspectrTheme } from '../src/components/ui/theme';
 
 export default {
@@ -58,15 +58,43 @@ Reconnecting.args = {
   channel: 'Channel2'
 };
 
-const HeaderTemplate = ({ theme, ...args }) => (
-  <InspectrTheme theme={theme} className="min-h-[480px] bg-background p-4 text-foreground">
-    <InspectrProvider>
-      <div className="flex justify-end">
-        <Wrapper {...args} placement="header" />
-      </div>
-    </InspectrProvider>
-  </InspectrTheme>
-);
+function HeaderTemplate({ theme, apiEndpoint, channel, channelCode, connectionStatus }) {
+  const [endpoint, setEndpoint] = useState(apiEndpoint);
+  const [selectedChannel, setSelectedChannel] = useState(channel);
+  const [code, setCode] = useState(channelCode);
+  const userInitiatedRegistrationRef = useRef(false);
+  useEffect(() => {
+    setEndpoint(apiEndpoint);
+    setSelectedChannel(channel);
+    setCode(channelCode);
+  }, [apiEndpoint, channel, channelCode]);
+
+  // Keep the visual specimen independent of service discovery and saved browser settings.
+  return (
+    <InspectrTheme theme={theme} className="min-h-[480px] bg-background p-4 text-foreground">
+      <InspectrContext.Provider
+        value={{
+          apiEndpoint: endpoint,
+          setApiEndpoint: setEndpoint,
+          channel: selectedChannel,
+          setChannel: setSelectedChannel,
+          channelCode: code,
+          setChannelCode: setCode,
+          connectionStatus,
+          client: { configure: () => {} },
+          userInitiatedRegistrationRef,
+          handleRegister: () => {},
+          attemptReRegistration: () => {},
+          resetReRegistration: () => {}
+        }}
+      >
+        <div className="flex justify-end">
+          <SettingsPanel placement="header" />
+        </div>
+      </InspectrContext.Provider>
+    </InspectrTheme>
+  );
+}
 
 export const HeaderLight = {
   render: HeaderTemplate,
