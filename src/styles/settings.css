@@ -339,7 +339,7 @@
 .settings-dialog-form textarea {
   width: 100%;
   border: 1px solid var(--ui-input);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--ui-background);
   color: var(--ui-foreground);
   font-size: 13px;

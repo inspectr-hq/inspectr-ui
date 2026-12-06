@@ -1,13 +1,13 @@
 // src/components/inputs/fields/MultiSelectInput.jsx
 import React from 'react';
+import { Input } from '../../ui/input';
+import { Textarea } from '../../ui/textarea';
 
 export default function MultiSelectInput({ id, descriptor, value, onChange, provider, readOnly }) {
   if (!descriptor || descriptor.hidden) return null;
   const label = descriptor.label || descriptor.name;
   const isReadOnly = readOnly ?? Boolean(descriptor.readonly);
   const helpText = descriptor.help || descriptor.description;
-  const inputClass =
-    'block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30';
 
   const selectedValues = value && typeof value === 'object' && value !== null ? value : {};
 
@@ -79,22 +79,20 @@ export default function MultiSelectInput({ id, descriptor, value, onChange, prov
               {checked && (
                 <div className="mt-2">
                   {metaType === 'object' ? (
-                    <textarea
+                    <Textarea
                       rows={3}
                       disabled={isReadOnly}
                       value={valueForInput}
                       onChange={(e) => handleValueChange(key, e.target.value)}
                       placeholder={choice.label}
-                      className={inputClass}
                     />
                   ) : (
-                    <input
+                    <Input
                       type={metaType === 'integer' || metaType === 'number' ? 'number' : 'text'}
                       disabled={isReadOnly}
                       value={valueForInput}
                       onChange={(e) => handleValueChange(key, e.target.value)}
                       placeholder={choice.label}
-                      className={inputClass}
                     />
                   )}
                 </div>

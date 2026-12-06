@@ -1,9 +1,28 @@
 // src/components/operations/SettingsPanel.jsx
-import React, { useState, useEffect, useRef } from 'react';
-import { RiPlugLine, RiRefreshLine, RiSaveLine } from '@remixicon/react';
+import React, { useState, useEffect, useRef, useId } from 'react';
+import { Input } from '../ui/input';
+import { FieldLabel } from '../ui/field';
 import logo from '../../assets/brand_logo_app.svg';
 import ConnectionStatusIndicator from '../ConnectionStatusIndicator.jsx';
 import { useInspectr } from '../../context/InspectrContext';
+
+// Match the stroke icons in the approved connection prototype.
+function ConnectionIcon({ children }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-3.5 shrink-0"
+    >
+      {children}
+    </svg>
+  );
+}
 
 const SettingsPanel = ({ placement = 'footer' }) => {
   const {
@@ -27,6 +46,7 @@ const SettingsPanel = ({ placement = 'footer' }) => {
   const [channelInput, setChannelInput] = useState(channel);
   const isHeaderPlacement = placement === 'header';
   const settingsRef = useRef(null);
+  const fieldId = useId();
 
   const connectionColors = {
     connected: 'bg-emerald-500',
@@ -156,7 +176,7 @@ const SettingsPanel = ({ placement = 'footer' }) => {
             className={`${isHeaderPlacement ? 'mb-3' : 'mb-4'} flex items-center justify-between gap-3`}
           >
             <h2
-              className={`font-semibold text-gray-800 dark:text-dark-inspectr-content-strong ${isHeaderPlacement ? 'text-sm' : 'text-lg'}`}
+              className={`font-medium text-foreground ${isHeaderPlacement ? 'text-ui' : 'text-lg'}`}
             >
               {isHeaderPlacement ? 'Connection' : 'Configuration'}
             </h2>
@@ -164,13 +184,15 @@ const SettingsPanel = ({ placement = 'footer' }) => {
               <button
                 type="button"
                 disabled={connectionStatus === 'reconnecting'}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-input bg-background px-2.5 text-ui font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                 onClick={() => {
                   resetReRegistration();
                   onReconnect();
                 }}
               >
-                <RiRefreshLine aria-hidden="true" className="size-3.5" />
+                <ConnectionIcon>
+                  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5" />
+                </ConnectionIcon>
                 {connectionStatus === 'reconnecting' ? 'Reconnecting' : 'Reconnect'}
               </button>
             ) : null}
@@ -178,21 +200,29 @@ const SettingsPanel = ({ placement = 'footer' }) => {
           <div className={`grid ${isHeaderPlacement ? 'grid-cols-1 gap-3' : 'grid-cols-3 gap-6'}`}>
             {/* Column 1: API Endpoint */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-foreground">
+              <FieldLabel htmlFor={`${fieldId}-endpoint`} className="mb-1.5 block font-normal">
                 Inspectr API endpoint
-              </label>
-              <input
+              </FieldLabel>
+              <Input
+                id={`${fieldId}-endpoint`}
                 type={isHeaderPlacement ? 'url' : 'text'}
                 placeholder="Enter API Endpoint..."
                 value={endpointInput}
                 onChange={(e) => setEndpointInput(e.target.value)}
-                className={`${isHeaderPlacement ? 'h-8' : 'h-9'} w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                autoComplete="off"
+                spellCheck={false}
+                className={isHeaderPlacement ? undefined : 'h-9'}
               />
               <button
                 onClick={handleSaveEndpoint}
-                className={`${isHeaderPlacement ? 'mt-2 inline-flex h-7 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted' : 'mt-2 rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                className={`${isHeaderPlacement ? 'mt-2.5 inline-flex h-7 items-center gap-1 rounded-md border border-input bg-background px-2.5 text-ui font-medium text-foreground hover:bg-muted' : 'mt-2 rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
               >
-                {isHeaderPlacement ? <RiSaveLine aria-hidden="true" className="size-3.5" /> : null}
+                {isHeaderPlacement ? (
+                  <ConnectionIcon>
+                    <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+                    <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7" />
+                  </ConnectionIcon>
+                ) : null}
                 Save
                 {isHeaderPlacement ? ' endpoint' : null}
               </button>
@@ -204,13 +234,17 @@ const SettingsPanel = ({ placement = 'footer' }) => {
 
             {/* Column 2: Access Code */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-foreground">Channel</label>
-              <input
+              <FieldLabel htmlFor={`${fieldId}-channel`} className="mb-1.5 block font-normal">
+                Channel
+              </FieldLabel>
+              <Input
+                id={`${fieldId}-channel`}
                 type="text"
                 placeholder="Enter Channel..."
                 value={channelInput}
                 onChange={(e) => setChannelInput(e.target.value)}
-                className={`${isHeaderPlacement ? 'h-8' : 'h-9'} w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                autoComplete="off"
+                className={isHeaderPlacement ? undefined : 'h-9'}
               />
               {!isHeaderPlacement ? (
                 <button
@@ -224,23 +258,28 @@ const SettingsPanel = ({ placement = 'footer' }) => {
 
             {/* Column 3: Channel */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-foreground">Access code</label>
-              <input
-                type="text"
+              <FieldLabel htmlFor={`${fieldId}-code`} className="mb-1.5 block font-normal">
+                Access code
+              </FieldLabel>
+              <Input
+                id={`${fieldId}-code`}
                 type={isHeaderPlacement ? 'password' : 'text'}
                 placeholder={isHeaderPlacement ? 'Enter access code' : 'Enter Access Code...'}
                 value={channelCodeInput}
                 onChange={(e) => setChannelCodeInput(e.target.value)}
-                className={`${isHeaderPlacement ? 'h-8' : 'h-9'} w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                autoComplete="off"
+                className={isHeaderPlacement ? undefined : 'h-9'}
               />
             </div>
           </div>
           {isHeaderPlacement ? (
             <button
               onClick={handleRegister}
-              className="mt-3 inline-flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-2.5 inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-ui font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <RiPlugLine aria-hidden="true" className="size-3.5" />
+              <ConnectionIcon>
+                <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4ZM2 22l3-3M7.5 13.5 10 11M10.5 16.5 13 14M18 3l-4 4h6l-4 4" />
+              </ConnectionIcon>
               Register channel
             </button>
           ) : null}

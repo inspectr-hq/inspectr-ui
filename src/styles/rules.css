@@ -438,7 +438,7 @@
   height: 32px;
   padding: 4px 9px;
   border: 1px solid var(--ui-input);
-  border-radius: 5px;
+  border-radius: 6px;
   box-shadow: none;
   background: var(--ui-background);
   color: var(--ui-foreground);
@@ -573,7 +573,7 @@
   width: 100%;
   min-height: 160px;
   border: 1px solid var(--ui-input);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--ui-background);
   color: var(--ui-foreground);
   padding: 10px;
@@ -589,7 +589,7 @@
 .rule-import-fields input[type='file']::file-selector-button {
   margin-right: 12px;
   border: 1px solid var(--ui-input);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--ui-background);
   color: var(--ui-foreground);
   padding: 5px 10px;
@@ -901,7 +901,7 @@
   height: 32px;
   min-width: 0;
   border: 1px solid var(--ui-input);
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 0 28px 0 9px;
   font-size: 13px;
   background: var(--ui-background);

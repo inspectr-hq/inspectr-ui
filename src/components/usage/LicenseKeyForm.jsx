@@ -1,3 +1,4 @@
+import { Textarea } from '../ui/textarea';
 import React, { useId, useRef, useState } from 'react';
 import { RiUpload2Line } from '@remixicon/react';
 import { Button } from '../ui/button';
@@ -60,7 +61,7 @@ export default function LicenseKeyForm({ onSubmit, onCancel, onPending, upload =
         <Field data-invalid={!!error || undefined}>
           <FieldLabel htmlFor={id}>License key</FieldLabel>
           {upload ? (
-            <textarea
+            <Textarea
               id={id}
               ref={field}
               value={text}

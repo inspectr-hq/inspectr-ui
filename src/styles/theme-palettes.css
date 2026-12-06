@@ -23,7 +23,7 @@
   --ui-destructive: #b42323;
   --ui-destructive-foreground: #ffffff;
   --ui-border: #d8dde5;
-  --ui-input: #8793a3;
+  --ui-input: #cdd4df;
   --ui-action-border: #cdd4df;
   --ui-ring: #2563eb;
   --ui-heading-surface: #edf0f4;
@@ -104,7 +104,7 @@
     --ui-destructive: #ff9b9b;
     --ui-destructive-foreground: #450a0a;
     --ui-border: #363d48;
-    --ui-input: #708097;
+    --ui-input: #3e4754;
     --ui-action-border: #3e4754;
     --ui-ring: #8fb3ff;
     --ui-heading-surface: #292f39;
@@ -182,7 +182,7 @@
   --ui-destructive: #ff9b9b;
   --ui-destructive-foreground: #450a0a;
   --ui-border: #363d48;
-  --ui-input: #708097;
+  --ui-input: #3e4754;
   --ui-action-border: #3e4754;
   --ui-ring: #8fb3ff;
   --ui-heading-surface: #292f39;
@@ -259,7 +259,7 @@
   --ui-destructive: #b42323;
   --ui-destructive-foreground: #ffffff;
   --ui-border: #d8dde5;
-  --ui-input: #8793a3;
+  --ui-input: #cdd4df;
   --ui-action-border: #cdd4df;
   --ui-ring: #2563eb;
   --ui-heading-surface: #edf0f4;

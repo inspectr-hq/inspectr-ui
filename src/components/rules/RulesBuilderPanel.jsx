@@ -1,3 +1,4 @@
+import { Textarea } from '../ui/textarea';
 import React, { useEffect, useId, useRef } from 'react';
 import { Field as SwitchField, Description } from '@headlessui/react';
 import { RiAddLine, RiArrowUpSLine, RiArrowDownSLine, RiDeleteBinLine } from '@remixicon/react';
@@ -117,7 +118,7 @@ export default function RulesBuilderPanel({
             <FieldLabel htmlFor={`${id}-description`}>
               Description <span className="rule-optional">(optional)</span>
             </FieldLabel>
-            <textarea
+            <Textarea
               id={`${id}-description`}
               rows={2}
               value={form.description}

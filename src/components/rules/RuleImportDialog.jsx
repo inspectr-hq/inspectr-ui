@@ -1,4 +1,5 @@
 // src/components/rules/RuleImportDialog.jsx
+import { Textarea } from '../ui/textarea';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../ui/button';
 import { FieldGroup, Field, FieldLabel, FieldDescription } from '../ui/field';
@@ -153,7 +154,7 @@ export default function RuleImportDialog({ open, onCancel, onImport, onImported 
           </Field>
           <Field>
             <FieldLabel htmlFor={`${id}-yaml`}>Or paste YAML</FieldLabel>
-            <textarea
+            <Textarea
               id={`${id}-yaml`}
               value={text}
               onChange={(event) => setText(event.target.value)}

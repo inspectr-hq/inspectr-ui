@@ -1,4 +1,5 @@
 // src/components/settings/DialogConnectorForm.jsx
+import { Textarea } from '../ui/textarea';
 import ConfigurationDialog from '../ui/configuration-dialog.jsx';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -223,7 +224,7 @@ export default function DialogConnectorForm({
             </Field>
             <Field>
               <FieldLabel htmlFor={`${id}-description`}>Description</FieldLabel>
-              <textarea
+              <Textarea
                 id={`${id}-description`}
                 rows={2}
                 value={description}

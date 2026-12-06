@@ -1,8 +1,9 @@
 // src/components/inputs/operators/OperatorValueInput.jsx
 import React from 'react';
+import { Input, inputStyles } from '../../ui/input';
+import { cn } from '../../../lib/utils';
 
-const baseInputClassName =
-  'block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30';
+const baseInputClassName = cn(inputStyles, 'block h-control px-2.5 py-0');
 
 const valueHintClassName =
   'rounded-md border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400';
@@ -46,7 +47,7 @@ export default function OperatorValueInput({
         id={id}
         value={getBooleanValue(value)}
         onChange={(event) => onChange?.(event.target.value)}
-        className={className || baseInputClassName}
+        className={cn(baseInputClassName, className)}
       >
         <option value="true">true</option>
         <option value="false">false</option>
@@ -55,13 +56,13 @@ export default function OperatorValueInput({
   }
 
   return (
-    <input
+    <Input
       id={id}
       type="text"
       value={value ?? ''}
       onChange={(event) => onChange?.(event.target.value)}
       placeholder={getPlaceholder(multiValue, valueType)}
-      className={className || baseInputClassName}
+      className={className}
     />
   );
 }
