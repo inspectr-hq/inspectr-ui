@@ -151,7 +151,7 @@ describe('Internal payload viewer', () => {
     await enable(user);
     await user.click(screen.getByRole('button', { name: 'Fold object at line 2' }));
     await user.click(screen.getByRole('button', { name: 'Query Parameters (1)' }));
-    await user.click(screen.getByRole('button', { name: 'Headers (1)' }));
+    await user.click(screen.getByRole('button', { name: 'Headers', exact: true }));
     expect(screen.getByRole('region', { name: 'Payload code' })).not.toHaveTextContent(
       'second needle'
     );

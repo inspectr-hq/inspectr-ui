@@ -48,7 +48,9 @@ try {
     'components-operations-requestdetailspanel--default-panel',
     async (page) => {
       await page.getByRole('button', { name: 'Query Parameters (1)', exact: true }).click();
-      await page.getByRole('button', { name: 'Headers (1)', exact: true }).click();
+      const headers = page.getByRole('button', { name: 'Headers', exact: true });
+      await expect(headers).toHaveText(/^Headers\s*\(1\)$/);
+      await headers.click();
       await expect(page.getByText('search', { exact: true })).toBeVisible();
       await expect(page.getByText('Content-Type', { exact: true })).toBeVisible();
       const body = page.getByRole('button', { name: 'Request Body', exact: true });

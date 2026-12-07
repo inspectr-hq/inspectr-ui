@@ -5,13 +5,10 @@ import userEvent from '@testing-library/user-event';
 import RequestDetailActions from '../../src/components/operations/RequestDetailActions.jsx';
 
 function Actions({ callbacks, ...props }) {
-  const [copyActionKey, onCopyActionChange] = useState('curl');
   const [replayTarget, onReplayTargetChange] = useState('original');
   return (
     <RequestDetailActions
       {...callbacks}
-      copyActionKey={copyActionKey}
-      onCopyActionChange={onCopyActionChange}
       replayTarget={replayTarget}
       onReplayTargetChange={onReplayTargetChange}
       {...props}
@@ -20,7 +17,7 @@ function Actions({ callbacks, ...props }) {
 }
 
 describe('RequestDetailActions migration contract', () => {
-  it('routes copy choices to the appropriate action without copying on selection', async () => {
+  it('copies each format directly without invoking sibling actions', async () => {
     const user = userEvent.setup();
     const callbacks = {
       onCopyCurl: vi.fn(),
@@ -28,17 +25,20 @@ describe('RequestDetailActions migration contract', () => {
       onCopyOperation: vi.fn()
     };
     render(<Actions callbacks={callbacks} hasInspectrCurl />);
+    expect(callbacks.onCopyCurl).not.toHaveBeenCalled();
+    expect(callbacks.onCopyInspectrCurl).not.toHaveBeenCalled();
+    expect(callbacks.onCopyOperation).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Copy cURL', exact: true }));
     expect(callbacks.onCopyCurl).toHaveBeenCalledOnce();
-    await user.click(screen.getByRole('button', { name: 'Select copy action' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Copy Proxy cURL' }));
     expect(callbacks.onCopyInspectrCurl).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Copy Proxy cURL', exact: true }));
+    expect(callbacks.onCopyOperation).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Copy proxy cURL', exact: true }));
     expect(callbacks.onCopyInspectrCurl).toHaveBeenCalledOnce();
-    await user.click(screen.getByRole('button', { name: 'Select copy action' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Copy Operation' }));
-    await user.click(screen.getByRole('button', { name: 'Copy Operation', exact: true }));
+    expect(callbacks.onCopyOperation).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Copy operation JSON', exact: true }));
     expect(callbacks.onCopyOperation).toHaveBeenCalledOnce();
+    expect(callbacks.onCopyCurl).toHaveBeenCalledOnce();
+    expect(callbacks.onCopyInspectrCurl).toHaveBeenCalledOnce();
   });
 
   it('switches replay targets without sending a request until Replay is pressed', async () => {
@@ -78,6 +78,7 @@ describe('RequestDetailActions migration contract', () => {
 
   it('respects export and replay feature gates', () => {
     render(<Actions allowExport={false} allowReplay={false} />);
+    expect(screen.queryByRole('button', { name: 'Copy proxy cURL' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Export as JSON' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Select replay target' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'View trace' })).not.toBeInTheDocument();

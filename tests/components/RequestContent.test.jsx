@@ -20,7 +20,9 @@ describe('RequestContent migration contract', () => {
     expect(screen.queryByText('warehouse', { exact: true })).not.toBeInTheDocument();
     expect(screen.getByTestId('payload-editor')).toHaveTextContent('cart-1');
     await user.click(screen.getByRole('button', { name: 'Query Parameters (1)' }));
-    await user.click(screen.getByRole('button', { name: 'Headers (1)' }));
+    const headers = screen.getByRole('button', { name: 'Headers', exact: true });
+    expect(headers).toHaveTextContent(/^Headers\s*\(1\)$/);
+    await user.click(headers);
     expect(screen.getByText('eu-west')).toBeVisible();
     expect(screen.getByText('req-123')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Query Parameters (1)' }));
@@ -44,7 +46,7 @@ describe('RequestContent migration contract', () => {
         }}
       />
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Headers (1)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Headers', exact: true }));
     expect(screen.getByText('Bearer')).toBeVisible();
     expect(screen.getByText('Bearer example-token')).toBeVisible();
   });

@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "2666a56d2c5fc6cd3c8eef1a18ec4e4ee4d9a2ad",
-  "description": "Signal Workbench redesign reference, reviewed 6 December 2026. Preserve historical-baseline.json for the original Tremor UI; do not advance this revision without reviewing differences.",
+  "sourceCommit": "5e23f7b06e2ec821cc3a8b103f2170ebf33a9dce",
+  "description": "Signal Workbench with the latest intended disclosure, action, selector and chart refinements, confirmed 7 December 2026. Preserve historical-baseline.json for the original Tremor UI; do not advance this revision without reviewing differences.",
   "clock": "2026-01-15T12:00:00Z",
   "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
   "jsonEditorStories": [

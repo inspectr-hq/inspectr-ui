@@ -98,12 +98,11 @@ describe('Rules migration contracts', () => {
     const props = builderProps();
     render(<RulesBuilderPanel {...props} />);
     expect(screen.getAllByRole('combobox', { name: 'Event trigger' })).toHaveLength(1);
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Event trigger' }),
-      mockEvents[1].type
-    );
+    await user.click(screen.getByRole('combobox', { name: 'Event trigger' }));
+    await user.click(screen.getByRole('option', { name: mockEvents[1].name }));
     expect(props.onFieldChange).toHaveBeenCalledWith('event', mockEvents[1].type);
-    await user.selectOptions(screen.getByLabelText('Condition 1 Value type'), 'number');
+    await user.click(screen.getByRole('combobox', { name: 'Condition 1 value type' }));
+    await user.click(screen.getByRole('option', { name: 'Number', exact: true }));
     expect(props.onConditionChange).toHaveBeenCalledWith(0, 'valueType', 'number');
     await user.click(screen.getByRole('button', { name: 'Move condition 1 down' }));
     expect(props.onMoveCondition).toHaveBeenCalledWith(0, 1);
@@ -126,12 +125,21 @@ describe('Rules migration contracts', () => {
     expect(props.onFieldChange).toHaveBeenLastCalledWith('active', !props.form.active);
     expect(props.onSubmit).not.toHaveBeenCalled();
   });
-  it('retains unavailable connector configuration and renders provider fields', () => {
+  it('retains unavailable connector configuration and renders provider fields', async () => {
+    const user = userEvent.setup();
     const props = builderProps();
     props.form.actions = [{ id: 'offline', type: 'offline.action', params: { secret: 'keep' } }];
     render(<RulesBuilderPanel {...props} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Action unavailable');
-    expect(screen.getByLabelText('Action 1 Type')).toHaveValue('offline.action');
+    const actionType = screen.getByRole('combobox', { name: 'Action 1 type' });
+    expect(actionType).toHaveTextContent('offline.action');
+    await user.click(actionType);
+    expect(screen.getByRole('option', { name: 'offline.action', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    await user.keyboard('{Escape}');
+    expect(props.onActionTypeChange).not.toHaveBeenCalled();
     expect(props.onActionParamChange).not.toHaveBeenCalled();
   });
   it('preserves nested provider values, including zero and false, when a sibling is edited', async () => {

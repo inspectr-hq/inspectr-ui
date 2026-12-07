@@ -242,6 +242,12 @@ try {
     buffer: Buffer.from('{invalid')
   });
   await page.getByRole('button', { name: 'Import', exact: true }).click();
+  const failedImportDialog = page.getByRole('dialog', { name: 'Import Operations', exact: true });
+  await expect(failedImportDialog).toBeVisible();
+  // The fixture records toast callbacks outside the modal, where Headless UI
+  // intentionally hides background content from assistive technology.
+  await expect(page.getByRole('status', { includeHidden: true })).toContainText('Import failed');
+  await failedImportDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Import failed');
   await page.goto(storyUrl('components-operations-operationdatadialogs--export-operations-ready'));
   const exportDownloadPromise = page.waitForEvent('download');

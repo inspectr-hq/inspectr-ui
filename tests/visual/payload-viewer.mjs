@@ -156,7 +156,7 @@ try {
   await engine('Code Block');
   await page.getByRole('button', { name: 'Fold all', exact: true }).click();
   await page.getByRole('button', { name: 'Query Parameters (1)' }).click();
-  await page.getByRole('button', { name: 'Headers (1)' }).click();
+  await page.getByRole('button', { name: 'Headers', exact: true }).click();
   assert.equal(await code().locator('[data-source-line]').count(), 1);
   await scan('request-panel');
   await page.screenshot({ path: `${output}/request-panel.png` });

@@ -40,3 +40,13 @@ The latest comparison Storybook is refreshed at port 6206. `artifacts/release-ha
 The baseline's technical acceptance protects the implemented redesign from accidental changes. It does not replace the user's final product/design acceptance. Hosted Linux CI still requires a user push. The original prototype, old Storybook, concept screenshots and historical manifest remain available.
 
 Suggested review checkpoints: `fix(ui): preserve embedded overlay themes`, `test(ui): establish redesign regression baseline`, and `refactor(ui): share inspection foundations`. No commits were created or staged by this task.
+
+## CI repair, 7 December 2026
+
+GitHub Actions run 47682076926 stopped in the component suite with six failures after further UI refinements. The tests still expected counted accessible header names, a copy-action menu and native rule selects. They now exercise the intended plain Headers label while checking its visible count, separate copy buttons, and Radix options. The import-failure browser check also accounts for its fixture status being outside the modal: it verifies the callback result, keeps the failed dialog open and confirms the status after cancellation. No production files were changed.
+
+The user confirmed that the latest UI is the intended state. The visual reference now pins committed revision `5e23f7b06e2ec821cc3a8b103f2170ebf33a9dce`. An independently archived and built copy of that revision matches all 130 current captures at the unchanged threshold. Against the previous redesign reference, 66 states differ after the intended control and chart refinements. The original historical manifest remains unchanged, and the previous redesign revision remains in Git history.
+
+Fresh local verification passed 69 unit tests, 187 component tests, library and Storybook builds, ESM/UMD packaged consumers, nine migration scenarios, existing workflows, owned UI keyboard/chart checks and the payload-viewer browser suite. The regression layers were run independently, using matching installed dependencies for the archived reference build; hosted CI performs its own isolated install. Evidence is under `artifacts/ci-repair/`. A new hosted run is still needed after the changes are committed and pushed.
+
+Suggested checkpoint: `test: align regression gate with current UI`.
