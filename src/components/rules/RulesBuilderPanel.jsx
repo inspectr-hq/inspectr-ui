@@ -133,6 +133,7 @@ export default function RulesBuilderPanel({
               <Input
                 id={`${id}-priority`}
                 type="number"
+                className="max-w-25"
                 value={form.priority}
                 onChange={(event) => onFieldChange('priority', event.target.value)}
               />
@@ -314,7 +315,7 @@ export default function RulesBuilderPanel({
           })}
           <Button type="button" variant="outline" size="sm" onClick={onAddCondition}>
             <RiAddLine />
-            Add Condition
+            Add condition
           </Button>
         </FlowSection>
         <FlowSection
@@ -477,7 +478,7 @@ export default function RulesBuilderPanel({
           })}
           <Button type="button" variant="outline" size="sm" onClick={onAddAction}>
             <RiAddLine />
-            Add Action
+            Add action
           </Button>
         </FlowSection>
       </fieldset>
@@ -487,7 +488,7 @@ export default function RulesBuilderPanel({
             {isEditing ? 'Cancel edit' : 'Reset'}
           </Button>
           <Button type="submit" size="sm" disabled={saving}>
-            {saving ? 'Saving…' : isEditing ? 'Update Rule' : 'Save Rule'}
+            {saving ? 'Saving…' : isEditing ? 'Update rule' : 'Save rule'}
           </Button>
         </footer>
       )}

@@ -3,9 +3,10 @@ import { BarChart } from '../ui/cartesian-chart';
 import StatisticsPanel from './StatisticsPanel.jsx';
 import { chartColor } from '../ui/chart-adapters';
 import { formatMetric } from './StatisticsMetrics.jsx';
+import { getStatusChartColor } from '../../utils/getStatusClass.js';
 
 const keys = ['2xx', '3xx', '4xx', '5xx'];
-const colors = ['blue', 'orange', 'cyan', 'red'];
+const colors = [200, 300, 400, 500].map(getStatusChartColor);
 export default function DashBoardBarChart({ title = 'Traffic volume', data, valueFormatter }) {
   const rows = Array.isArray(data) ? data : [];
   const formatter = valueFormatter || formatMetric;

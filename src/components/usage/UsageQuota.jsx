@@ -4,6 +4,14 @@ import { Badge } from '../ui/badge';
 import { formatCount } from './usageModel';
 
 export default function UsageQuota({ name, quota, noun }) {
+  const hasFiniteUsage =
+    !quota.disabled && !quota.unlimited && quota.limit !== null && quota.used !== null;
+  const usedPercent =
+    hasFiniteUsage && quota.limit > 0
+      ? new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(
+          (quota.used / quota.limit) * 100
+        )
+      : null;
   return (
     <section className="usage-quota" aria-label={`${name} usage`}>
       <div className="usage-quota-summary">
@@ -26,6 +34,13 @@ export default function UsageQuota({ name, quota, noun }) {
           value={quota.percent}
           tone={quota.percent >= 90 ? 'amber' : 'blue'}
         />
+      )}
+      {hasFiniteUsage && (
+        <p className="usage-caption">
+          {usedPercent !== null ? `${usedPercent}% used` : 'No allowance available'}
+          {' · '}
+          {formatCount(Math.max(0, quota.limit - quota.used))} remaining
+        </p>
       )}
       {(quota.window || quota.start || quota.end) && (
         <p className="usage-caption">

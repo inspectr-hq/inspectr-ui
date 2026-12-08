@@ -45,7 +45,7 @@ export default function RuleBuilderDialog({
               size="sm"
               disabled={saving}
             >
-              {saving ? 'Saving…' : isEditing ? 'Update Rule' : 'Save Rule'}
+              {saving ? 'Saving…' : isEditing ? 'Update rule' : 'Save rule'}
             </Button>
           </>
         ) : null)

@@ -263,7 +263,7 @@
   background: var(--ui-muted);
 }
 .rule-priority-field {
-  max-width: 100px;
+  min-width: 0;
 }
 .rule-identity-options > .rule-status-field {
   display: flex;

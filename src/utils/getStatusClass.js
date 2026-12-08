@@ -20,3 +20,14 @@ const statusClasses = {
 };
 
 export const getStatusClass = (status) => statusClasses[getStatusVariant(status)];
+
+const statusChartColors = {
+  success: 'emerald',
+  destructive: 'red',
+  warning: 'amber',
+  'status-info': 'cyan',
+  'status-redirect': 'var(--ui-status-redirect-foreground)',
+  secondary: 'var(--ui-muted-foreground)'
+};
+
+export const getStatusChartColor = (status) => statusChartColors[getStatusVariant(status)];

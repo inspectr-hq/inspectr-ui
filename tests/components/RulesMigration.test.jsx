@@ -181,7 +181,7 @@ describe('Rules migration contracts', () => {
     expect(screen.getByLabelText('Rule name')).toBeDisabled();
     expect(screen.getByRole('spinbutton', { name: 'Priority' })).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'Rule is active' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add Action' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add action' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
   });
   it('focuses validation errors after submit without dropping form values', () => {

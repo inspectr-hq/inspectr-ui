@@ -26,7 +26,7 @@ try {
   await addRule.click();
   const ruleDialog = page.getByRole('dialog', { name: 'Create rule', exact: true });
   await expect(ruleDialog).toBeVisible();
-  await ruleDialog.getByRole('button', { name: 'Save Rule', exact: true }).click();
+  await ruleDialog.getByRole('button', { name: 'Save rule', exact: true }).click();
   await expect(ruleDialog.getByRole('alert')).toContainText('Rule name is required.');
   await expect(ruleDialog.getByRole('alert')).toBeFocused();
   await ruleDialog.getByRole('button', { name: 'Close builder dialog' }).press('Escape');
@@ -43,7 +43,7 @@ try {
   await expect(
     editor.getByRole('combobox', { name: 'JSON path for condition 1', exact: true })
   ).toHaveValue('operation.amount');
-  await editor.getByRole('button', { name: 'Update Rule', exact: true }).click();
+  await editor.getByRole('button', { name: 'Update rule', exact: true }).click();
   await expect(editor).toHaveCount(0);
   await expect(page.getByText('Reviewed payment threshold', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Edit rule', exact: true }).click();

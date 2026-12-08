@@ -3,17 +3,8 @@ import { DonutChart } from '../ui/donut-chart';
 import { chartColor } from '../ui/chart-adapters';
 import StatisticsPanel from './StatisticsPanel.jsx';
 import { formatMetric } from './StatisticsMetrics.jsx';
-import { getStatusVariant } from '../../utils/getStatusClass.js';
+import { getStatusChartColor } from '../../utils/getStatusClass.js';
 import { methodStyles } from '../../utils/getMethodClass.js';
-
-const statusColors = {
-  success: 'emerald',
-  destructive: 'red',
-  warning: 'amber',
-  'status-info': 'cyan',
-  'status-redirect': 'var(--ui-status-redirect-foreground)',
-  secondary: 'var(--ui-muted-foreground)'
-};
 
 export default function DashBoardDonutChart({
   title = 'Distribution',
@@ -28,7 +19,7 @@ export default function DashBoardDonutChart({
     : Object.entries(data || {}).map(([name, amount]) => ({ name, amount }));
   const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
   const seriesColors = rows.map((row, index) => {
-    if (colorBy === 'status') return statusColors[getStatusVariant(row.name)];
+    if (colorBy === 'status') return getStatusChartColor(row.name);
     if (colorBy === 'method') {
       return methodStyles[String(row.name).trim().toUpperCase()]?.color || 'var(--ui-muted-foreground)';
     }

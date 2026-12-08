@@ -134,7 +134,7 @@ try {
       await expect(
         page.getByRole('combobox', { name: 'JSON path for condition 1', exact: true }).first()
       ).toHaveValue('operation.amount');
-      await page.getByRole('button', { name: 'Update Rule', exact: true }).click();
+      await page.getByRole('button', { name: 'Update rule', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Edit rule', exact: true })).toHaveCount(0);
       await expect(page.getByText('Reviewed payment threshold', { exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Edit rule', exact: true }).click();
