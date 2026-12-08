@@ -14,6 +14,7 @@ import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import DialogDeleteConfirm from '../DialogDeleteConfirm.jsx';
 import TagPill from '../TagPill.jsx';
 import RequestDetailActions from './RequestDetailActions.jsx';
+import { requestDetailLabelVisibility } from './requestDetailLayout.js';
 import { shouldIncludeHeaderInCurl } from '../../utils/curlHeaders.js';
 import { isMcpOperation, getMcpMetadata, parseJson, analyzeSseResponse } from '../../utils/mcp.js';
 import { ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
@@ -482,18 +483,33 @@ const RequestDetail = ({
       </span>
     </div>
   );
+  const badgeLabelClass = requestDetailLabelVisibility(hasTrace);
   const protocolBadges = (
     <div className="flex shrink-0 flex-wrap items-center gap-2">
       {isMcpProtocol ? (
-        <Tooltip content="Inspect MCP details" side="top" sideOffset={4} asChild>
+        <Tooltip
+          content={mcpCategory ? `Inspect MCP ${mcpCategory} details` : 'Inspect MCP details'}
+          side="top"
+          sideOffset={4}
+          asChild
+        >
           <button
             type="button"
             className="inline-flex items-center gap-0 rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={handleOpenMcp}
+            aria-label={mcpCategory ? `Inspect MCP ${mcpCategory} details` : 'Inspect MCP details'}
           >
-            <ProtocolBadge kind="mcp" className="rounded-r-none" />{' '}
+            <ProtocolBadge
+              kind="mcp"
+              className={mcpCategory ? 'rounded-r-none' : undefined}
+              labelClassName={badgeLabelClass}
+            />
             {mcpCategory ? (
-              <ProtocolBadge kind={mcpCategory} className="rounded-l-none">
+              <ProtocolBadge
+                kind={mcpCategory}
+                className="rounded-l-none"
+                labelClassName={badgeLabelClass}
+              >
                 {mcpCategory.toUpperCase()}
               </ProtocolBadge>
             ) : null}
@@ -513,7 +529,11 @@ const RequestDetail = ({
           </button>
         </Tooltip>
       ) : null}
-      <AuthIndicator operation={operation} onClick={handleAuthIndicatorClick} />
+      <AuthIndicator
+        operation={operation}
+        onClick={handleAuthIndicatorClick}
+        labelClassName={badgeLabelClass}
+      />
     </div>
   );
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { Button } from '../ui/button.jsx';
 import { Tooltip } from '../ToolTip.jsx';
+import { requestDetailLabelVisibility } from './requestDetailLayout.js';
 
 const SplitLeftClasses = 'h-8 rounded-r-none border-r-0 pl-2 pr-2.5 text-[13px] leading-[1.42857]';
 const TraceButtonClasses =
@@ -163,9 +164,7 @@ export default function RequestDetailActions({
   const showRefresh = typeof onRefresh === 'function';
   const isOriginalReplay = replayTarget === 'original';
   const replayTargetLabel = isOriginalReplay ? 'Replay to original host' : 'Replay via Inspectr';
-  const labelClass = hasTrace
-    ? 'text-[13px] leading-[1.42857] hidden [@container(min-width:900px)]:inline'
-    : 'text-[13px] leading-[1.42857] hidden [@container(min-width:520px)]:inline';
+  const labelClass = `text-[13px] leading-[1.42857] ${requestDetailLabelVisibility(hasTrace)}`;
 
   return (
     <div className="request-detail-actions flex flex-wrap items-center gap-1.5">

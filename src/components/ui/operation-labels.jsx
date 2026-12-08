@@ -71,7 +71,7 @@ export function ProtocolIcon({ kind, className }) {
   );
 }
 
-export function ProtocolBadge({ kind, children, className, ...props }) {
+export function ProtocolBadge({ kind, children, className, labelClassName, ...props }) {
   const entry = protocols[kind] || protocols.api;
   const Icon = entry.icon;
   return (
@@ -82,7 +82,11 @@ export function ProtocolBadge({ kind, children, className, ...props }) {
       {...props}
     >
       {entry.asset ? <AssetIcon src={entry.asset} /> : <Icon aria-hidden="true" />}
-      {children ?? entry.label}
+      {labelClassName ? (
+        <span className={labelClassName}>{children ?? entry.label}</span>
+      ) : (
+        children ?? entry.label
+      )}
     </Badge>
   );
 }
