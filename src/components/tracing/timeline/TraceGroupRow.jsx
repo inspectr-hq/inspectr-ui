@@ -28,17 +28,20 @@ export default function TraceGroupRow({
         type="button"
         onClick={() => onToggle(group.id)}
         className="trace-timeline-group-heading"
-        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${group.label} group`}
+        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${group.label}${group.subtitle ? ` ${group.subtitle}` : ''} ${formatTraceDuration(durationMs)} ${group.operations.length} group`}
         aria-expanded={isExpanded}
         aria-controls={contentId}
       >
         <RiArrowDownSLine aria-hidden="true" />
         <span className="trace-timeline-group-identity">
           <strong>{group.label}</strong>
+          {' '}
           {group.subtitle && <span>{group.subtitle}</span>}
         </span>
+        {' '}
         <div className="trace-timeline-row-timing">
           <strong>{formatTraceDuration(durationMs)}</strong>
+          {' '}
           <TraceTimelineBar
             start={startMs ?? baseStart}
             duration={durationMs}

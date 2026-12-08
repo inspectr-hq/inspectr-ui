@@ -41,7 +41,8 @@ describe('Request protocol badges', () => {
     const user = userEvent.setup(),
       setCurrentTab = vi.fn();
     render(detail(stream, { setCurrentTab }));
-    const mcp = screen.getByRole('button', { name: 'MCP TOOL' });
+    const mcp = screen.getByRole('button', { name: 'Inspect MCP tool details', exact: true });
+    expect(mcp).toHaveTextContent('MCP TOOL');
     expect(screen.queryByText('API', { exact: true })).toBeNull();
     await user.click(mcp);
     expect(setCurrentTab).toHaveBeenLastCalledWith('mcp');
@@ -50,18 +51,30 @@ describe('Request protocol badges', () => {
   });
   it.each(['tool', 'resource', 'prompt'])(
     'uses nested %s metadata even when the top-level MCP object is empty',
-    (category) => {
+    async (category) => {
+      const user = userEvent.setup();
+      const setCurrentTab = vi.fn();
       const method = { tool: 'tools/call', resource: 'resources/read', prompt: 'prompts/get' }[
         category
       ];
       render(
-        detail({
-          ...stream,
-          meta: { mcp: {}, tags: [] },
-          response: { status: 200, meta: { trace: { mcp: { category, method } } } }
-        })
+        detail(
+          {
+            ...stream,
+            meta: { mcp: {}, tags: [] },
+            response: { status: 200, meta: { trace: { mcp: { category, method } } } }
+          },
+          { setCurrentTab }
+        )
       );
-      expect(screen.getByRole('button', { name: `MCP ${category.toUpperCase()}` })).toBeVisible();
+      const badge = screen.getByRole('button', {
+        name: `Inspect MCP ${category} details`,
+        exact: true
+      });
+      expect(badge).toBeVisible();
+      expect(badge).toHaveTextContent(`MCP ${category.toUpperCase()}`);
+      await user.click(badge);
+      expect(setCurrentTab).toHaveBeenLastCalledWith('mcp');
     }
   );
   it('recognizes MCP in list mode while retaining API classification for ordinary JSON-RPC', () => {

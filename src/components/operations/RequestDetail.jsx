@@ -504,6 +504,7 @@ const RequestDetail = ({
               className={mcpCategory ? 'rounded-r-none' : undefined}
               labelClassName={badgeLabelClass}
             />
+            {' '}
             {mcpCategory ? (
               <ProtocolBadge
                 kind={mcpCategory}

@@ -33,9 +33,11 @@ const DisclosureSection = ({
     >
       <span className="inline-flex min-w-0 items-center gap-2">
         <span>{label}</span>
+        {' '}
         {count !== undefined && count !== null ? (
           <span className="font-normal text-muted-foreground">({count})</span>
         ) : null}
+        {' '}
         {status}
       </span>
       {showChevron ? <ChevronIcon open={open} /> : null}

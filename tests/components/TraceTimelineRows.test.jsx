@@ -52,13 +52,13 @@ describe('Trace timeline row interactions', () => {
         baseDuration={group.durationMs}
       />
     );
-    const selected = screen.getByRole('button', { name: /^POST \/mcp\/tools\/call lookup_1/ });
+    const selected = screen.getByRole('button', { name: /^POST \/mcp\/tools\/call .*lookup_1/ });
     expect(selected).toHaveAttribute('aria-pressed', 'true');
     const time = selected.querySelector('time');
     expect(time).toHaveAttribute('datetime', operations[1].timestamp);
     expect(time).toHaveTextContent(/^\d{2}:\d{2}:\d{2}\.100$/);
-    expect(selected).toHaveAccessibleName(/2026-11-20/);
-    await user.click(screen.getByRole('button', { name: /^POST \/mcp\/tools\/call lookup_0/ }));
+    expect(selected).toHaveAccessibleDescription(/2026-11-20/);
+    await user.click(screen.getByRole('button', { name: /^POST \/mcp\/tools\/call .*lookup_0/ }));
     expect(onOperationSelect).toHaveBeenCalledWith('step-0');
     // The existing badge copy action must not change the selected operation.
     await user.click(within(selected).getByText('lookup_1'));
@@ -97,15 +97,14 @@ describe('Trace timeline row interactions', () => {
       </InspectrContext.Provider>
     );
     const collapse = await screen.findByRole('button', {
-      name: 'Collapse inspectr-directive group'
+      name: /^Collapse inspectr-directive .* group$/
     });
     await user.click(collapse);
-    expect(screen.getByRole('button', { name: 'Expand inspectr-directive group' })).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(
+      screen.getByRole('button', { name: /^Expand inspectr-directive .* group$/ })
+    ).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('button', { name: /^GET \/health/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Expand inspectr-directive group' }));
+    await user.click(screen.getByRole('button', { name: /^Expand inspectr-directive .* group$/ }));
     expect(screen.getByRole('button', { name: /^GET \/health/ })).toHaveAttribute(
       'aria-pressed',
       'true'

@@ -36,7 +36,7 @@ try {
   };
   await page.goto(`${base}/iframe.html?id=apps-workspace-workspace--mcp-stream&viewMode=story`);
   await expect(page.getByRole('heading', { name: '/mcp/stream', exact: true })).toBeVisible();
-  const mcp = page.getByRole('button', { name: 'MCP TOOL', exact: true });
+  const mcp = page.getByRole('button', { name: 'Inspect MCP tool details', exact: true });
   const sse = page.getByRole('button', { name: 'SSE', exact: true });
   await expect(mcp).toBeVisible();
   await expect(sse).toBeVisible();
