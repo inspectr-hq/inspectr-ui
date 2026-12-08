@@ -67,9 +67,9 @@ export default function StatisticsContent({ stats, intervalData }) {
         description="Shares of the captured HTTP traffic."
         columns={3}
       >
-        <DashBoardDonutChart title="Methods" data={stats?.totals?.method} />
+        <DashBoardDonutChart title="Methods" data={stats?.totals?.method} colorBy="method" />
         <DashBoardDonutChart title="Protocols" data={stats?.totals?.protocol} />
-        <DashBoardDonutChart title="Status codes" data={stats?.totals?.status} />
+        <DashBoardDonutChart title="Status codes" data={stats?.totals?.status} colorBy="status" />
       </StatisticsSection>
     </div>
   );

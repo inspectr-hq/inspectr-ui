@@ -142,61 +142,6 @@ const RequestList = ({
               className={`relative inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeFiltersCount ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
               onClick={() => setIsSidePanelOpen(true)}
             >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth="1.7"
-              stroke="currentColor"
-              className="size-4"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
-              />
-            </svg>
-            {activeFiltersCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold leading-none text-primary-foreground">
-                {activeFiltersCount}
-              </span>
-            )}
-            </button>
-          </Tooltip>
-          <Tooltip content={isSyncing ? 'Syncing operations' : 'Sync operations'} side="top" sideOffset={4} asChild>
-            <button
-              type="button"
-              aria-label={isSyncing ? 'Syncing operations' : 'Sync operations'}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50"
-              onClick={syncOperations}
-              disabled={isSyncing}
-            >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth="1.7"
-              stroke="currentColor"
-              className={`size-4 ${isSyncing ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M16.0228 9.34841H21.0154M21.0154 9.34841V4.3558M21.0154 9.34841L17.8342 6.1655C16.8437 5.17312 15.5866 4.4202 14.1349 4.03121C9.73377 2.85194 5.21 5.46374 4.03073 9.86484M7.97677 14.6517H2.98413M2.98413 14.6517V19.6444M2.98413 14.6517L6.16502 17.8347C7.15555 18.8271 8.41261 19.589 9.86436 19.969C14.2654 21.1483 18.7892 18.5364 19.9685 14.1353"
-              />
-            </svg>
-            </button>
-          </Tooltip>
-          {allowDeleteActions && (
-            <Tooltip content="Delete all operations" side="top" sideOffset={4} asChild>
-              <button
-                type="button"
-                aria-label="Delete all operations"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => setIsDialogOpen(true)}
-              >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -209,9 +154,69 @@ const RequestList = ({
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.668 0 0 0-7.5 0"
+                  d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
                 />
               </svg>
+              {activeFiltersCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold leading-none text-primary-foreground">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </button>
+          </Tooltip>
+          <Tooltip
+            content={isSyncing ? 'Syncing operations' : 'Sync operations'}
+            side="top"
+            sideOffset={4}
+            asChild
+          >
+            <button
+              type="button"
+              aria-label={isSyncing ? 'Syncing operations' : 'Sync operations'}
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50"
+              onClick={syncOperations}
+              disabled={isSyncing}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth="1.7"
+                stroke="currentColor"
+                className={`size-4 ${isSyncing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M16.0228 9.34841H21.0154M21.0154 9.34841V4.3558M21.0154 9.34841L17.8342 6.1655C16.8437 5.17312 15.5866 4.4202 14.1349 4.03121C9.73377 2.85194 5.21 5.46374 4.03073 9.86484M7.97677 14.6517H2.98413M2.98413 14.6517V19.6444M2.98413 14.6517L6.16502 17.8347C7.15555 18.8271 8.41261 19.589 9.86436 19.969C14.2654 21.1483 18.7892 18.5364 19.9685 14.1353"
+                />
+              </svg>
+            </button>
+          </Tooltip>
+          {allowDeleteActions && (
+            <Tooltip content="Delete all operations" side="top" sideOffset={4} asChild>
+              <button
+                type="button"
+                aria-label="Delete all operations"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => setIsDialogOpen(true)}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.7"
+                  stroke="currentColor"
+                  className="size-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.668 0 0 0-7.5 0"
+                  />
+                </svg>
               </button>
             </Tooltip>
           )}
@@ -309,7 +314,12 @@ const RequestList = ({
               {totalCount} {totalCount === 1 ? 'operation' : 'operations'}
             </span>
             <div className="ml-auto flex shrink-0 items-center gap-1" aria-label="Operation view">
-              <Tooltip content={showQueryParams ? 'Hide query parameters' : 'Show query parameters'} side="top" sideOffset={4} asChild>
+              <Tooltip
+                content={showQueryParams ? 'Hide query parameters' : 'Show query parameters'}
+                side="top"
+                sideOffset={4}
+                asChild
+              >
                 <button
                   type="button"
                   aria-label={showQueryParams ? 'Hide query parameters' : 'Show query parameters'}
@@ -328,17 +338,17 @@ const RequestList = ({
                   className={`inline-flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === 'table' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
                   onClick={() => setViewModeValue('table')}
                 >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  className="size-4"
-                >
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <path d="M3 10h18M9 10v10M16 10v10" />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    className="size-4"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M3 10h18M9 10v10M16 10v10" />
+                  </svg>
                 </button>
               </Tooltip>
               <Tooltip content="List view" side="top" sideOffset={4} asChild>
@@ -349,19 +359,19 @@ const RequestList = ({
                   className={`inline-flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${viewMode === 'list' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
                   onClick={() => setViewModeValue('list')}
                 >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  className="size-4"
-                >
-                  <path d="M9 6h12M9 12h12M9 18h12" />
-                  <circle cx="4" cy="6" r=".7" fill="currentColor" />
-                  <circle cx="4" cy="12" r=".7" fill="currentColor" />
-                  <circle cx="4" cy="18" r=".7" fill="currentColor" />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    className="size-4"
+                  >
+                    <path d="M9 6h12M9 12h12M9 18h12" />
+                    <circle cx="4" cy="6" r=".7" fill="currentColor" />
+                    <circle cx="4" cy="12" r=".7" fill="currentColor" />
+                    <circle cx="4" cy="18" r=".7" fill="currentColor" />
+                  </svg>
                 </button>
               </Tooltip>
             </div>

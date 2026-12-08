@@ -20,3 +20,17 @@ Default.args = {
   description: 'Distribution',
   data
 };
+
+export const HttpStatuses = Template.bind({});
+HttpStatuses.args = {
+  title: 'Status codes',
+  colorBy: 'status',
+  data: { 500: 12, 200: 60, 302: 10, 404: 8, 101: 4, unknown: 6 }
+};
+
+export const HttpMethods = Template.bind({});
+HttpMethods.args = {
+  title: 'Methods',
+  colorBy: 'method',
+  data: { DELETE: 10, GET: 40, POST: 25, PUT: 10, PATCH: 5, HEAD: 4, OPTIONS: 4, CUSTOM: 2 }
+};

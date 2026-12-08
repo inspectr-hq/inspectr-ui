@@ -551,7 +551,12 @@ const RequestDetail = ({
           <span aria-hidden="true">·</span>
           <span>{totalSize}</span>
           <Popover className="relative inline-block">
-            <Tooltip content="Show request and response size breakdown" side="top" sideOffset={4} asChild>
+            <Tooltip
+              content="Show request and response size breakdown"
+              side="top"
+              sideOffset={4}
+              asChild
+            >
               <Popover.Button
                 type="button"
                 aria-label="Show request and response size breakdown"

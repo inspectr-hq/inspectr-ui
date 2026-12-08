@@ -3,6 +3,7 @@ import { RiPulseLine } from '@remixicon/react';
 import { Badge } from './badge';
 import { cn } from '../../lib/utils';
 import { getStatusVariant } from '../../utils/getStatusClass.js';
+import { methodStyles } from '../../utils/getMethodClass.js';
 import mcpIcon from '../../assets/icons/mcp.svg';
 import apiIcon from '../../assets/icons/braces.svg';
 import webhookIcon from '../../assets/icons/webhook.svg';
@@ -12,22 +13,13 @@ import promptIcon from '../../assets/icons/message-square.svg';
 import serverIcon from '../../assets/icons/server.svg';
 import shieldCheckIcon from '../../assets/icons/shield-check.svg';
 
-const methodClasses = {
-  GET: 'text-method-get',
-  HEAD: 'text-method-get',
-  OPTIONS: 'text-method-get',
-  POST: 'text-method-post',
-  PUT: 'text-method-post',
-  PATCH: 'text-method-patch',
-  DELETE: 'text-method-delete'
-};
 export function MethodLabel({ method, className }) {
   const label = String(method || '').toUpperCase();
   return (
     <span
       className={cn(
         'font-mono text-caption font-semibold',
-        methodClasses[label] || 'text-secondary-foreground',
+        methodStyles[label]?.className || 'text-secondary-foreground',
         className
       )}
     >

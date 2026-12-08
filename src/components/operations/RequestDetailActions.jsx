@@ -242,22 +242,30 @@ export default function RequestDetailActions({
             size="icon"
             className="h-8 w-8 border-[var(--ui-action-border)]"
             onClick={onCopyOperation}
-          aria-label={copiedOperation ? 'Operation JSON copied' : 'Copy operation JSON'}
+            aria-label={copiedOperation ? 'Operation JSON copied' : 'Copy operation JSON'}
           >
-          <span className="relative inline-flex size-4 items-center justify-center" aria-hidden="true">
-            <OperationIcon
-              className={`absolute transition-all duration-150 ease-out motion-reduce:transition-none ${copiedOperation ? 'scale-75 opacity-0' : 'scale-100 opacity-100'}`}
-            />
-            <CheckIcon
-              className={`absolute transition-all duration-150 ease-out motion-reduce:transition-none ${copiedOperation ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
-            />
-          </span>
+            <span
+              className="relative inline-flex size-4 items-center justify-center"
+              aria-hidden="true"
+            >
+              <OperationIcon
+                className={`absolute transition-all duration-150 ease-out motion-reduce:transition-none ${copiedOperation ? 'scale-75 opacity-0' : 'scale-100 opacity-100'}`}
+              />
+              <CheckIcon
+                className={`absolute transition-all duration-150 ease-out motion-reduce:transition-none ${copiedOperation ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
+              />
+            </span>
           </Button>
         </Tooltip>
       </div>
       {allowReplay ? (
         <div className="relative flex">
-          <Tooltip content={replayed ? 'Request replayed' : 'Replay request'} side="top" sideOffset={4} asChild>
+          <Tooltip
+            content={replayed ? 'Request replayed' : 'Replay request'}
+            side="top"
+            sideOffset={4}
+            asChild
+          >
             <Button
               type="button"
               variant="default"
