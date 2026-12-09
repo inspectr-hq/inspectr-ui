@@ -55,7 +55,6 @@
     "@monaco-editor/react": "^4.7.0",
     "@radix-ui/react-progress": "1.1.7",
     "@radix-ui/react-select": "2.4.1",
-    "@radix-ui/react-separator": "1.1.8",
     "@radix-ui/react-slot": "1.2.4",
     "@radix-ui/react-tabs": "1.2.1",
     "@radix-ui/react-tooltip": "^1.2.10",
@@ -69,7 +68,6 @@
     "react-is": "18.3.1",
     "recharts": "3.11.2",
     "tailwind-merge": "3.4.0",
-    "tailwindcss": "4.3.5",
     "xml-formatter": "^3.7.1"
   },
   "peerDependencies": {
@@ -93,6 +91,7 @@
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "storybook": "^10.6.7",
+    "tailwindcss": "4.3.5",
     "vite": "^8.4.1",
     "vitest": "5.1.2"
   },
