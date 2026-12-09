@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "5e23f7b06e2ec821cc3a8b103f2170ebf33a9dce",
-  "description": "Signal Workbench with the latest intended disclosure, action, selector and chart refinements, confirmed 7 December 2026. Preserve historical-baseline.json for the original Tremor UI; do not advance this revision without reviewing differences.",
+  "sourceCommit": "c34e82efed2dcc94a6320e606f56387a3e20f21b",
+  "description": "Reviewed redesign and Radix checkpoint before the React 19 tooling upgrade, confirmed 9 December 2026. Preserve historical-baseline.json for the original Tremor UI; review differences before advancing this revision.",
   "clock": "2026-01-15T12:00:00Z",
   "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
   "jsonEditorStories": [
