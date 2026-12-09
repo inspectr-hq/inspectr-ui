@@ -34,14 +34,10 @@ export default function TraceGroupRow({
       >
         <RiArrowDownSLine aria-hidden="true" />
         <span className="trace-timeline-group-identity">
-          <strong>{group.label}</strong>
-          {' '}
-          {group.subtitle && <span>{group.subtitle}</span>}
-        </span>
-        {' '}
+          <strong>{group.label}</strong> {group.subtitle && <span>{group.subtitle}</span>}
+        </span>{' '}
         <div className="trace-timeline-row-timing">
-          <strong>{formatTraceDuration(durationMs)}</strong>
-          {' '}
+          <strong>{formatTraceDuration(durationMs)}</strong>{' '}
           <TraceTimelineBar
             start={startMs ?? baseStart}
             duration={durationMs}

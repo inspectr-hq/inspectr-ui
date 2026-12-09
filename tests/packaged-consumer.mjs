@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { build } from 'esbuild';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './visual/browser.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
 const packageMetadata = JSON.parse(await readFile(path.join(repoRoot, 'package.json'), 'utf8'));
 const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'inspectr-packaged-consumer-'));
 const packageDir = path.join(tempRoot, 'package');
@@ -57,20 +59,9 @@ const html = (mode) => `<!doctype html>
         ...(mode === 'esm' ? { '@inspectr/ui': esmEntryUrl } : {})
       }
     })}</script>
-    ${
-      mode === 'umd'
-        ? `<script type="module">
-      import * as React from '/react.mjs';
-      import * as ReactDOM from '/react-dom.mjs';
-      window.React = React;
-      window.ReactDOM = ReactDOM;
-      const script = document.createElement('script');
-      script.src = '${umdEntryUrl}';
-      script.onload = () => window.dispatchEvent(new Event('inspectr-umd-ready'));
-      document.head.append(script);
-    </script>`
-        : ''
-    }
+    <script src="/react-global.js"></script>
+    <script src="/react-dom-global.js"></script>
+    <script src="/react-dom-client-global.js"></script>
     ${mode === 'umd' ? `<script src="${umdEntryUrl}"></script>` : ''}
     <link rel="stylesheet" href="${cssEntryUrl}" />
     <link rel="stylesheet" href="/host.css" />
@@ -98,9 +89,6 @@ const consumerModule = `import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const mode = new URL(import.meta.url).searchParams.get('mode');
-if (mode === 'umd' && !window.InspectrUI) {
-  await new Promise((resolve) => window.addEventListener('inspectr-umd-ready', resolve, { once: true }));
-}
 const UI = mode === 'esm' ? await import('@inspectr/ui') : window.InspectrUI;
 const h = React.createElement;
 const themes = [
@@ -175,29 +163,53 @@ async function startServer(extractedPackage) {
   const reactPath = path.join(tempRoot, 'react.mjs');
   const reactDomPath = path.join(tempRoot, 'react-dom.mjs');
   const reactDomClientPath = path.join(tempRoot, 'react-dom-client.mjs');
-  await build({
-    entryPoints: ['react'],
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    outfile: reactPath
-  });
-  await build({
-    entryPoints: ['react-dom'],
-    bundle: true,
-    external: ['react'],
-    format: 'esm',
-    platform: 'browser',
-    outfile: reactDomPath
-  });
-  await build({
-    entryPoints: ['react-dom/client'],
-    bundle: true,
-    external: ['react', 'react-dom'],
-    format: 'esm',
-    platform: 'browser',
-    outfile: reactDomClientPath
-  });
+  const reactRoot = path.dirname(require.resolve('react'));
+  const reactDomRoot = path.dirname(require.resolve('react-dom'));
+  const reactShim = path.join(tempRoot, 'react-global-shim.cjs');
+  await writeFile(reactShim, 'module.exports = window.React;\n');
+  const bundleGlobal = (entry, outfile, globalName) =>
+    build({
+      entryPoints: [entry],
+      bundle: true,
+      format: 'iife',
+      globalName,
+      platform: 'browser',
+      alias: { react: reactShim },
+      define: { 'process.env.NODE_ENV': '"production"' },
+      outfile
+    });
+  const reactGlobalPath = path.join(tempRoot, 'react-global.js');
+  const reactDomGlobalPath = path.join(tempRoot, 'react-dom-global.js');
+  const reactDomClientGlobalPath = path.join(tempRoot, 'react-dom-client-global.js');
+  await bundleGlobal(path.join(reactRoot, 'cjs/react.production.js'), reactGlobalPath, 'React');
+  await bundleGlobal(
+    path.join(reactDomRoot, 'cjs/react-dom.production.js'),
+    reactDomGlobalPath,
+    'ReactDOM'
+  );
+  await bundleGlobal(
+    path.join(reactDomRoot, 'cjs/react-dom-client.production.js'),
+    reactDomClientGlobalPath,
+    'ReactDOMClient'
+  );
+  const exportBridge = (globalName) => {
+    const exports =
+      globalName === 'React'
+        ? require('react')
+        : globalName === 'ReactDOMClient'
+          ? require('react-dom/client')
+          : require('react-dom');
+    const names = Object.keys(exports).filter(
+      (name) => name !== 'default' && /^[A-Za-z_$][\w$]*$/.test(name)
+    );
+    const target = globalName === 'ReactDOMClient' ? 'ReactDOMClient' : globalName;
+    return `${names.map((name) => `export const ${name} = window.${target}.${name};`).join('\n')}\nexport default window.${target};\n`;
+  };
+  const bridges = {
+    '/react.mjs': exportBridge('React'),
+    '/react-dom.mjs': exportBridge('ReactDOM'),
+    '/react-dom-client.mjs': exportBridge('ReactDOMClient')
+  };
   const serverPackageRoot = extractedPackage;
 
   server = createServer(async (request, response) => {
@@ -216,10 +228,14 @@ async function startServer(extractedPackage) {
         response.writeHead(200, { 'content-type': 'text/css; charset=utf-8' });
         return response.end(hostCss);
       }
+      if (bridges[url.pathname]) {
+        response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+        return response.end(bridges[url.pathname]);
+      }
       let filePath;
-      if (url.pathname === '/react.mjs') filePath = reactPath;
-      else if (url.pathname === '/react-dom.mjs') filePath = reactDomPath;
-      else if (url.pathname === '/react-dom-client.mjs') filePath = reactDomClientPath;
+      if (url.pathname === '/react-global.js') filePath = reactGlobalPath;
+      else if (url.pathname === '/react-dom-global.js') filePath = reactDomGlobalPath;
+      else if (url.pathname === '/react-dom-client-global.js') filePath = reactDomClientGlobalPath;
       else if (url.pathname.startsWith('/package/')) {
         filePath = path.resolve(
           serverPackageRoot,

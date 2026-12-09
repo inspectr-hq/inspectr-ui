@@ -21,7 +21,9 @@ export default function DashBoardDonutChart({
   const seriesColors = rows.map((row, index) => {
     if (colorBy === 'status') return getStatusChartColor(row.name);
     if (colorBy === 'method') {
-      return methodStyles[String(row.name).trim().toUpperCase()]?.color || 'var(--ui-muted-foreground)';
+      return (
+        methodStyles[String(row.name).trim().toUpperCase()]?.color || 'var(--ui-muted-foreground)'
+      );
     }
     return colors[index % colors.length];
   });

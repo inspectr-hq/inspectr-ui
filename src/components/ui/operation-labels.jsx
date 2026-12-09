@@ -85,7 +85,7 @@ export function ProtocolBadge({ kind, children, className, labelClassName, ...pr
       {labelClassName ? (
         <span className={labelClassName}>{children ?? entry.label}</span>
       ) : (
-        children ?? entry.label
+        (children ?? entry.label)
       )}
     </Badge>
   );

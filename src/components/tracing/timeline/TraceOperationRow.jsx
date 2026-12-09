@@ -41,23 +41,17 @@ export default function TraceOperationRow({
       />
       <span className="trace-timeline-row-identity">
         <span className="trace-timeline-row-path">
-          <MethodBadge method={operation.method} />
-          {' '}
-          <span>{operation.path}</span>
-        </span>
-        {' '}
+          <MethodBadge method={operation.method} /> <span>{operation.path}</span>
+        </span>{' '}
         <span className="trace-timeline-row-meta">
           <time dateTime={operation.timestamp || undefined} title={timestampLabel}>
             {timeLabel}
-          </time>
-          {' '}
+          </time>{' '}
           {mcpLabel && <McpBadge method={mcpMeta?.method || ''}>{mcpLabel}</McpBadge>}
         </span>
-      </span>
-      {' '}
+      </span>{' '}
       <div className="trace-timeline-row-timing">
-        <strong>{formatTraceDuration(operation.duration)}</strong>
-        {' '}
+        <strong>{formatTraceDuration(operation.duration)}</strong>{' '}
         <TraceTimelineBar
           start={start}
           duration={duration}

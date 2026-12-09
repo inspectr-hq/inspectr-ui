@@ -33,7 +33,8 @@
     "storybook": "storybook dev --ci -p 6006",
     "storybook:compare": "node scripts/compare-storybooks.mjs",
     "build-storybook": "storybook build",
-    "format": "npx prettier --write \"src/**/*.{js,jsx,css}\" --config ./.prettierrc",
+    "format": "oxfmt \"src/**/*.{js,jsx,css}\"",
+    "format:check": "oxfmt --check \"src/**/*.{js,jsx,css}\"",
     "test": "node --test tests/unit/**/*.test.mjs",
     "test:components": "vitest run --maxWorkers=2",
     "test:all": "npm test && npm run test:components",
@@ -80,7 +81,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "^1.65.1",
-    "@storybook/react-vite": "^10.6.7",
+    "@storybook/react-vite": "11.0.3",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
@@ -91,14 +92,16 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "31.0.1",
+    "oxfmt": "0.82.0",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "storybook": "^10.6.7",
+    "storybook": "11.0.3",
     "tailwindcss": "4.3.5",
-    "vite": "^8.4.1",
-    "vitest": "5.1.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "typescript": "6.0.2"
   },
   "publishConfig": {
     "access": "public"
