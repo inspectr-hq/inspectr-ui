@@ -1,5 +1,11 @@
 import React from 'react';
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem
+} from '../ui/dropdown-menu.jsx';
 import { Button } from '../ui/button.jsx';
 import { Tooltip } from '../ToolTip.jsx';
 import { requestDetailLabelVisibility } from './requestDetailLayout.js';
@@ -277,37 +283,32 @@ export default function RequestDetailActions({
               <span className={labelClass}>{replayed ? 'Replayed' : 'Replay'}</span>
             </Button>
           </Tooltip>
-          <Menu>
+          <DropdownMenu modal={false}>
             <Tooltip content="Replay targets" side="top" sideOffset={4} asChild>
-              <MenuButton
+              <DropdownMenuTrigger
                 className="inline-flex h-8 w-7 items-center justify-center rounded-r-md rounded-l-none border border-transparent border-l-white/30 bg-primary text-primary-foreground hover:bg-primary-emphasis focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Select replay target"
               >
                 <ChevronDownIcon />
-              </MenuButton>
+              </DropdownMenuTrigger>
             </Tooltip>
-            <MenuItems className="absolute right-0 top-full z-20 mt-1 w-48 rounded-md border border-border bg-popover p-1 text-caption text-popover-foreground shadow-lg focus:outline-hidden">
-              <MenuItem>
-                <button
-                  className="flex w-full items-center gap-2 rounded px-2 py-1.5 data-[focus]:bg-accent data-[focus]:text-accent-foreground"
-                  onClick={() => onReplayTargetChange?.('original')}
-                >
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => onReplayTargetChange?.('original')}>
                   {isOriginalReplay ? <CheckIcon /> : null}
                   Replay to host
-                </button>
-              </MenuItem>
-              <MenuItem disabled={!hasProxy}>
-                <button
-                  className="flex w-full items-center gap-2 rounded px-2 py-1.5 data-[focus]:bg-accent data-[focus]:text-accent-foreground data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                  onClick={() => onReplayTargetChange?.('proxy')}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-center"
                   disabled={!hasProxy}
+                  onSelect={() => onReplayTargetChange?.('proxy')}
                 >
                   {!isOriginalReplay ? <CheckIcon /> : null}
                   Replay via Inspectr {hasProxy ? '' : ' (unavailable)'}
-                </button>
-              </MenuItem>
-            </MenuItems>
-          </Menu>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       ) : null}
       {showRefresh ? (

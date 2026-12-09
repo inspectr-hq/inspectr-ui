@@ -684,6 +684,7 @@
   color-scheme: dark;
 }
 .inspectr-theme [data-slot='theme-portals'] {
+  display: contents;
   font-size: 13px;
 }
 [data-slot='button'],
@@ -836,7 +837,8 @@
   border-radius: 0;
   background: var(--filter-primary-surface, var(--ui-heading-surface));
 }
-.inspectr-theme[data-theme='light'] .operation-filter-sheet {
+.inspectr-theme[data-theme='light'] .operation-filter-sheet,
+.inspectr-theme.operation-filter-sheet[data-theme='light'] {
   --filter-primary-surface: #e3e8ef;
 }
 .operation-filter-sheet .filter-section-reset {
@@ -987,7 +989,6 @@
   height: 12px;
 }
 .filter-values-popover {
-  --anchor-gap: 4px;
   z-index: 10001;
   display: flex;
   flex-direction: column;

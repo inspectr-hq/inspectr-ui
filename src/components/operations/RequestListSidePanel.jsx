@@ -1,11 +1,9 @@
 import React from 'react';
-import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Description } from '@headlessui/react';
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '../ui/sheet.jsx';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
-import { InspectrTheme, useInspectrColorScheme, useInspectrPortalStyle } from '../ui/theme.jsx';
 import { HTTP_METHOD_OPTIONS, STATUS_CODE_OPTIONS } from '../../utils/operationFilterOptions.js';
 import OperationFilterValues from './OperationFilterValues.jsx';
-import { useInspectr } from '../../context/InspectrContext.jsx';
 
 function Reset({ onClick, label }) {
   return (
@@ -93,9 +91,6 @@ const RequestListSidePanel = ({
   totalCount,
   activeFiltersCount = 0
 }) => {
-  const theme = useInspectrColorScheme();
-  const { themeConfig } = useInspectr();
-  const portalStyle = useInspectrPortalStyle(themeConfig);
   // Reset sort options
   const handleResetSort = () => {
     setSortField('time');
@@ -202,195 +197,198 @@ const RequestListSidePanel = ({
   ].filter(([key, , options]) => options.length || filters[key]?.length);
   const range = typeof filters.timestampRange === 'object' ? filters.timestampRange : {};
   return (
-    <Dialog open={isOpen} onClose={onClose} className="relative z-[9999]">
-      <InspectrTheme theme={theme} style={portalStyle}>
-        <DialogBackdrop className="fixed inset-0 bg-black/10 backdrop-blur-sm" />
-        <DialogPanel className="operation-filter-sheet fixed inset-y-0 left-0 flex w-[440px] max-w-full flex-col border-r border-border bg-background text-foreground shadow-xl">
-          <header className="operation-filter-header">
-            <DialogTitle className="text-base font-medium">Filter & Sort</DialogTitle>
-            <Description className="mt-1 text-[13px] text-muted-foreground">
-              Changes apply immediately to request history.
-            </Description>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="absolute right-2 top-2"
-              aria-label="Close"
-              onClick={onClose}
+    <Sheet
+      open={isOpen}
+      onOpenChange={(next) => {
+        if (!next) onClose?.();
+      }}
+    >
+      <SheetContent showCloseButton={false} className="operation-filter-sheet">
+        <header className="operation-filter-header">
+          <SheetTitle className="text-base font-medium">Filter & Sort</SheetTitle>
+          <SheetDescription className="mt-1 text-[13px] text-muted-foreground">
+            Changes apply immediately to request history.
+          </SheetDescription>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="absolute right-2 top-2"
+            aria-label="Close"
+            autoFocus
+            onClick={onClose}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
+              <path d="m6 6 12 12M6 18 18 6" />
+            </svg>
+          </Button>
+        </header>
+        <div className="operation-filter-scroll">
+          <section className="operation-filter-sorting" aria-label="Sorting">
+            <Heading title="Sorting" reset={handleResetSort} primary>
+              <KeepOnReload
+                label="Keep sorting on reload"
+                checked={persistSort}
+                onChange={onPersistSortChange}
+              />
+            </Heading>
+            <div className="operation-filter-columns">
+              {[
+                [
+                  'By field',
+                  'sortField',
+                  sortField,
+                  setSortField,
+                  [
+                    ['time', 'Timestamp'],
+                    ['status_code', 'Status'],
+                    ['method', 'Method']
+                  ]
+                ],
+                [
+                  'Direction',
+                  'sortDirection',
+                  sortDirection,
+                  setSortDirection,
+                  [
+                    ['asc', 'Ascending'],
+                    ['desc', 'Descending']
+                  ]
+                ]
+              ].map(([legend, name, selected, change, options]) => (
+                <fieldset key={name} className="filter-sort-options">
+                  <legend>{legend}</legend>
+                  <div>
+                    {options.map(([value, label]) => (
+                      <label key={value}>
+                        <input
+                          type="radio"
+                          name={name}
+                          value={value}
+                          checked={selected === value}
+                          onChange={() => change(value)}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          </section>
+          <div className="filter-main-heading">
+            <Heading title="Filters" reset={handleResetFilters} primary>
+              <KeepOnReload
+                label="Keep filters on reload"
+                checked={persistFilters}
+                onChange={onPersistFiltersChange}
+              />
+            </Heading>
+          </div>
+          <Section title="Time" reset={handleResetTimeFilters}>
+            <div className="operation-filter-field">
+              <label htmlFor="operation-time-range">Quick time range</label>
+              <select
+                id="operation-time-range"
+                value={typeof filters.timestampRange === 'string' ? filters.timestampRange : ''}
+                onChange={handlePresetTimeRangeChange}
               >
-                <path d="m6 6 12 12M6 18 18 6" />
-              </svg>
-            </Button>
-          </header>
-          <div className="operation-filter-scroll">
-            <section className="operation-filter-sorting" aria-label="Sorting">
-              <Heading title="Sorting" reset={handleResetSort} primary>
-                <KeepOnReload
-                  label="Keep sorting on reload"
-                  checked={persistSort}
-                  onChange={onPersistSortChange}
-                />
-              </Heading>
+                <option value="">Any</option>
+                {[
+                  ['5M', 'Last 5 minutes'],
+                  ['15M', 'Last 15 minutes'],
+                  ['30M', 'Last 30 minutes'],
+                  ['1H', 'Last 1 hour'],
+                  ['3H', 'Last 3 hours'],
+                  ['6H', 'Last 6 hours'],
+                  ['12H', 'Last 12 hours'],
+                  ['24H', 'Last 24 hours'],
+                  ['48H', 'Last 48 hours'],
+                  ['week', 'Last Week'],
+                  ['month', 'Last Month']
+                ].map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <fieldset className="operation-filter-field">
+              <legend>Specific time range</legend>
               <div className="operation-filter-columns">
                 {[
-                  [
-                    'By field',
-                    'sortField',
-                    sortField,
-                    setSortField,
-                    [
-                      ['time', 'Timestamp'],
-                      ['status_code', 'Status'],
-                      ['method', 'Method']
-                    ]
-                  ],
-                  [
-                    'Direction',
-                    'sortDirection',
-                    sortDirection,
-                    setSortDirection,
-                    [
-                      ['asc', 'Ascending'],
-                      ['desc', 'Descending']
-                    ]
-                  ]
-                ].map(([legend, name, selected, change, options]) => (
-                  <fieldset key={name} className="filter-sort-options">
-                    <legend>{legend}</legend>
-                    <div>
-                      {options.map(([value, label]) => (
-                        <label key={value}>
-                          <input
-                            type="radio"
-                            name={name}
-                            value={value}
-                            checked={selected === value}
-                            onChange={() => change(value)}
-                          />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
+                  ['start', 'From'],
+                  ['end', 'To']
+                ].map(([key, label]) => (
+                  <div key={key} className="operation-filter-field">
+                    <label htmlFor={`operation-date-${key}`}>{label}</label>
+                    <Input
+                      id={`operation-date-${key}`}
+                      type="datetime-local"
+                      value={range?.[key] || ''}
+                      onChange={(event) => handleCustomRangeChange(key, event.target.value)}
+                    />
+                  </div>
                 ))}
               </div>
-            </section>
-            <div className="filter-main-heading">
-              <Heading title="Filters" reset={handleResetFilters} primary>
-                <KeepOnReload
-                  label="Keep filters on reload"
-                  checked={persistFilters}
-                  onChange={onPersistFiltersChange}
-                />
-              </Heading>
-            </div>
-            <Section title="Time" reset={handleResetTimeFilters}>
-              <div className="operation-filter-field">
-                <label htmlFor="operation-time-range">Quick time range</label>
-                <select
-                  id="operation-time-range"
-                  value={typeof filters.timestampRange === 'string' ? filters.timestampRange : ''}
-                  onChange={handlePresetTimeRangeChange}
-                >
-                  <option value="">Any</option>
-                  {[
-                    ['5M', 'Last 5 minutes'],
-                    ['15M', 'Last 15 minutes'],
-                    ['30M', 'Last 30 minutes'],
-                    ['1H', 'Last 1 hour'],
-                    ['3H', 'Last 3 hours'],
-                    ['6H', 'Last 6 hours'],
-                    ['12H', 'Last 12 hours'],
-                    ['24H', 'Last 24 hours'],
-                    ['48H', 'Last 48 hours'],
-                    ['week', 'Last Week'],
-                    ['month', 'Last Month']
-                  ].map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+            </fieldset>
+          </Section>
+          <Section title="HTTP" reset={handleResetHttpFilters}>
+            {multi('status', 'HTTP status', STATUS_CODE_OPTIONS)}
+            {multi('method', 'HTTP method', HTTP_METHOD_OPTIONS)}
+            {text('path', 'Path', 'e.g. /api/users')}
+          </Section>
+          <Section title="Tags" reset={handleResetTagFilters}>
+            {multi('tags', 'Tags', tagOptions)}
+          </Section>
+          {mcpFields.length > 0 && (
+            <Section title="MCP" reset={handleResetMcpFilters}>
+              {mcpFields.map(([key, label, options]) => multi(key, label, options))}
+            </Section>
+          )}
+          <Section title="Timing & Host" reset={handleResetTimingFilters}>
+            <fieldset className="operation-filter-field">
+              <legend>Duration (ms)</legend>
+              <div className="operation-filter-columns">
+                {[
+                  ['durationMin', 'Minimum duration', 'Min'],
+                  ['durationMax', 'Maximum duration', 'Max']
+                ].map(([key, label, placeholder]) => (
+                  <div key={key} className="operation-filter-field">
+                    <label htmlFor={`operation-filter-${key}`}>{label}</label>
+                    <Input
+                      id={`operation-filter-${key}`}
+                      type="number"
+                      min="0"
+                      placeholder={placeholder}
+                      value={filters[key] ?? ''}
+                      onChange={(event) => update(key, event.target.value)}
+                    />
+                  </div>
+                ))}
               </div>
-              <fieldset className="operation-filter-field">
-                <legend>Specific time range</legend>
-                <div className="operation-filter-columns">
-                  {[
-                    ['start', 'From'],
-                    ['end', 'To']
-                  ].map(([key, label]) => (
-                    <div key={key} className="operation-filter-field">
-                      <label htmlFor={`operation-date-${key}`}>{label}</label>
-                      <Input
-                        id={`operation-date-${key}`}
-                        type="datetime-local"
-                        value={range?.[key] || ''}
-                        onChange={(event) => handleCustomRangeChange(key, event.target.value)}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </fieldset>
-            </Section>
-            <Section title="HTTP" reset={handleResetHttpFilters}>
-              {multi('status', 'HTTP status', STATUS_CODE_OPTIONS)}
-              {multi('method', 'HTTP method', HTTP_METHOD_OPTIONS)}
-              {text('path', 'Path', 'e.g. /api/users')}
-            </Section>
-            <Section title="Tags" reset={handleResetTagFilters}>
-              {multi('tags', 'Tags', tagOptions)}
-            </Section>
-            {mcpFields.length > 0 && (
-              <Section title="MCP" reset={handleResetMcpFilters}>
-                {mcpFields.map(([key, label, options]) => multi(key, label, options))}
-              </Section>
-            )}
-            <Section title="Timing & Host" reset={handleResetTimingFilters}>
-              <fieldset className="operation-filter-field">
-                <legend>Duration (ms)</legend>
-                <div className="operation-filter-columns">
-                  {[
-                    ['durationMin', 'Minimum duration', 'Min'],
-                    ['durationMax', 'Maximum duration', 'Max']
-                  ].map(([key, label, placeholder]) => (
-                    <div key={key} className="operation-filter-field">
-                      <label htmlFor={`operation-filter-${key}`}>{label}</label>
-                      <Input
-                        id={`operation-filter-${key}`}
-                        type="number"
-                        min="0"
-                        placeholder={placeholder}
-                        value={filters[key] ?? ''}
-                        onChange={(event) => update(key, event.target.value)}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </fieldset>
-              {text('host', 'Host', 'e.g. localhost')}
-            </Section>
-          </div>
-          <footer className="operation-filter-footer" aria-live="polite">
-            {totalCount != null && (
-              <>
-                <strong>{totalCount}</strong> matching operations
-              </>
-            )}
-            <span>
-              {activeFiltersCount} active {activeFiltersCount === 1 ? 'filter' : 'filters'}
-            </span>
-          </footer>
-        </DialogPanel>
-      </InspectrTheme>
-    </Dialog>
+            </fieldset>
+            {text('host', 'Host', 'e.g. localhost')}
+          </Section>
+        </div>
+        <footer className="operation-filter-footer" aria-live="polite">
+          {totalCount != null && (
+            <>
+              <strong>{totalCount}</strong> matching operations
+            </>
+          )}
+          <span>
+            {activeFiltersCount} active {activeFiltersCount === 1 ? 'filter' : 'filters'}
+          </span>
+        </footer>
+      </SheetContent>
+    </Sheet>
   );
 };
 

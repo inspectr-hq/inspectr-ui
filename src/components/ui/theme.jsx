@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useState, useSyncExternalStore } from 'react';
+import React, {
+  createContext,
+  forwardRef,
+  useContext,
+  useState,
+  useSyncExternalStore
+} from 'react';
 import { cn } from '../../lib/utils';
 import { buildThemeStyle } from '../../utils/themeConfig';
 
@@ -55,14 +61,10 @@ export function buildFoundationThemeStyle(themeConfig, style) {
   return { ...aliases, ...tokens };
 }
 
-export function InspectrTheme({
-  children,
-  theme = 'system',
-  themeConfig,
-  className,
-  style,
-  ...props
-}) {
+export const InspectrTheme = forwardRef(function InspectrTheme(
+  { children, theme = 'system', themeConfig, className, style, ...props },
+  ref
+) {
   const [portalContainer, setPortalContainer] = useState(null);
   const resolvedStyle = buildFoundationThemeStyle(themeConfig, style);
   const customProperties = Object.fromEntries(
@@ -74,6 +76,7 @@ export function InspectrTheme({
         <ThemeStyleContext.Provider value={customProperties}>
           <div
             {...props}
+            ref={ref}
             className={cn('inspectr-theme', className)}
             data-theme={theme}
             style={resolvedStyle}
@@ -85,4 +88,4 @@ export function InspectrTheme({
       </ThemePortalContext.Provider>
     </ThemeModeContext.Provider>
   );
-}
+});

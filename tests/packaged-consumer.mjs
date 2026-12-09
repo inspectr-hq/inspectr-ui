@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
+import { build } from 'esbuild';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './visual/browser.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(import.meta.url);
 const packageMetadata = JSON.parse(await readFile(path.join(repoRoot, 'package.json'), 'utf8'));
 const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'inspectr-packaged-consumer-'));
 const packageDir = path.join(tempRoot, 'package');
@@ -36,6 +35,7 @@ const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.ttf': 'font/ttf',
@@ -49,16 +49,28 @@ const html = (mode) => `<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Packaged Inspectr consumer, ${mode}</title>
-    <script src="/react-umd.js"></script>
-    <script src="/react-dom-umd.js"></script>
     <script type="importmap">${JSON.stringify({
       imports: {
-        react: '/react-bridge.js',
-        'react-dom': '/react-dom-bridge.js',
-        'react-dom/client': '/react-dom-client-bridge.js',
+        react: '/react.mjs',
+        'react-dom': '/react-dom.mjs',
+        'react-dom/client': '/react-dom-client.mjs',
         ...(mode === 'esm' ? { '@inspectr/ui': esmEntryUrl } : {})
       }
     })}</script>
+    ${
+      mode === 'umd'
+        ? `<script type="module">
+      import * as React from '/react.mjs';
+      import * as ReactDOM from '/react-dom.mjs';
+      window.React = React;
+      window.ReactDOM = ReactDOM;
+      const script = document.createElement('script');
+      script.src = '${umdEntryUrl}';
+      script.onload = () => window.dispatchEvent(new Event('inspectr-umd-ready'));
+      document.head.append(script);
+    </script>`
+        : ''
+    }
     ${mode === 'umd' ? `<script src="${umdEntryUrl}"></script>` : ''}
     <link rel="stylesheet" href="${cssEntryUrl}" />
     <link rel="stylesheet" href="/host.css" />
@@ -86,6 +98,9 @@ const consumerModule = `import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const mode = new URL(import.meta.url).searchParams.get('mode');
+if (mode === 'umd' && !window.InspectrUI) {
+  await new Promise((resolve) => window.addEventListener('inspectr-umd-ready', resolve, { once: true }));
+}
 const UI = mode === 'esm' ? await import('@inspectr/ui') : window.InspectrUI;
 const h = React.createElement;
 const themes = [
@@ -140,14 +155,6 @@ const hostCss = `.consumer-host { color: #152d43; font-family: Georgia, serif; }
 .consumer-host button { background: #0c2238; border: 2px solid #0c2238; border-radius: 9px; color: white; padding: 12px 18px; }
 .consumer-host input { background: #fff7dd; border: 2px solid #795400; border-radius: 7px; color: #372600; padding: 9px; }`;
 
-function exportBridge(globalName, keys) {
-  const names = keys.filter((key) => key !== 'default' && /^[A-Za-z_$][\w$]*$/.test(key));
-  const exports = names
-    .map((key) => `export const ${key} = window.${globalName}.${key};`)
-    .join('\n');
-  return `${exports}\nexport default window.${globalName};\n`;
-}
-
 async function packageDirectory() {
   await mkdir(packedDir, { recursive: true });
   const packed = JSON.parse(
@@ -165,19 +172,32 @@ async function packageDirectory() {
 }
 
 async function startServer(extractedPackage) {
-  const reactPath = path.join(repoRoot, 'node_modules/react/umd/react.production.min.js');
-  const reactDomPath = path.join(
-    repoRoot,
-    'node_modules/react-dom/umd/react-dom.production.min.js'
-  );
-  const reactExports = Object.keys(require('react'));
-  const reactDomExports = Object.keys(require('react-dom'));
-  const reactDomClientExports = Object.keys(require('react-dom/client'));
-  const bridges = {
-    '/react-bridge.js': exportBridge('React', reactExports),
-    '/react-dom-bridge.js': exportBridge('ReactDOM', reactDomExports),
-    '/react-dom-client-bridge.js': exportBridge('ReactDOM', reactDomClientExports)
-  };
+  const reactPath = path.join(tempRoot, 'react.mjs');
+  const reactDomPath = path.join(tempRoot, 'react-dom.mjs');
+  const reactDomClientPath = path.join(tempRoot, 'react-dom-client.mjs');
+  await build({
+    entryPoints: ['react'],
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    outfile: reactPath
+  });
+  await build({
+    entryPoints: ['react-dom'],
+    bundle: true,
+    external: ['react'],
+    format: 'esm',
+    platform: 'browser',
+    outfile: reactDomPath
+  });
+  await build({
+    entryPoints: ['react-dom/client'],
+    bundle: true,
+    external: ['react', 'react-dom'],
+    format: 'esm',
+    platform: 'browser',
+    outfile: reactDomClientPath
+  });
   const serverPackageRoot = extractedPackage;
 
   server = createServer(async (request, response) => {
@@ -196,13 +216,10 @@ async function startServer(extractedPackage) {
         response.writeHead(200, { 'content-type': 'text/css; charset=utf-8' });
         return response.end(hostCss);
       }
-      if (bridges[url.pathname]) {
-        response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
-        return response.end(bridges[url.pathname]);
-      }
       let filePath;
-      if (url.pathname === '/react-umd.js') filePath = reactPath;
-      else if (url.pathname === '/react-dom-umd.js') filePath = reactDomPath;
+      if (url.pathname === '/react.mjs') filePath = reactPath;
+      else if (url.pathname === '/react-dom.mjs') filePath = reactDomPath;
+      else if (url.pathname === '/react-dom-client.mjs') filePath = reactDomClientPath;
       else if (url.pathname.startsWith('/package/')) {
         filePath = path.resolve(
           serverPackageRoot,

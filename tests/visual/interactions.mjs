@@ -187,12 +187,12 @@ try {
     'true'
   );
   await expect(page.getByRole('region', { name: 'Response body', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /^POST \/mcp initialize/ }).click();
+  await page.getByRole('button', { name: /^POST \/mcp .* initialize / }).click();
   await expect(page.getByRole('tab', { name: 'Session', exact: true })).toHaveAttribute(
     'aria-selected',
     'true'
   );
-  await page.getByRole('button', { name: /^POST \/mcp tools\/list/ }).click();
+  await page.getByRole('button', { name: /^POST \/mcp .* tools\/list / }).click();
   await expect(page.getByRole('tab', { name: 'Tools list', exact: true })).toHaveAttribute(
     'aria-selected',
     'true'
@@ -200,7 +200,7 @@ try {
   await expect(
     page.getByRole('table', { name: 'lookup_inventory input schema', exact: true })
   ).toBeVisible();
-  await page.getByRole('button', { name: /^POST \/mcp lookup_inventory/ }).click();
+  await page.getByRole('button', { name: /^POST \/mcp .* lookup_inventory / }).click();
   await expect(page.getByRole('tab', { name: 'Tool call', exact: true })).toHaveAttribute(
     'aria-selected',
     'true'
@@ -244,7 +244,7 @@ try {
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   const failedImportDialog = page.getByRole('dialog', { name: 'Import Operations', exact: true });
   await expect(failedImportDialog).toBeVisible();
-  // The fixture records toast callbacks outside the modal, where Headless UI
+  // The fixture records toast callbacks outside the modal, where the modal
   // intentionally hides background content from assistive technology.
   await expect(page.getByRole('status', { includeHidden: true })).toContainText('Import failed');
   await failedImportDialog.getByRole('button', { name: 'Cancel', exact: true }).click();

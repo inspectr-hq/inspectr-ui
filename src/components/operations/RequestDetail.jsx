@@ -3,7 +3,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import ToastNotification from '../ToastNotification';
 import { getMethodTextClass } from '../../utils/getMethodClass.js';
 import { formatSize } from '../../utils/formatters.js';
-import { Popover } from '@headlessui/react';
+import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover.jsx';
 import CopyButton from '../CopyButton.jsx';
 import { useInspectr } from '../../context/InspectrContext';
 import { Tooltip } from '../ToolTip.jsx';
@@ -503,8 +503,7 @@ const RequestDetail = ({
               kind="mcp"
               className={mcpCategory ? 'rounded-r-none' : undefined}
               labelClassName={badgeLabelClass}
-            />
-            {' '}
+            />{' '}
             {mcpCategory ? (
               <ProtocolBadge
                 kind={mcpCategory}
@@ -571,22 +570,22 @@ const RequestDetail = ({
           <span>{operation?.timing?.duration ?? operation?.duration ?? 'N/A'} ms</span>
           <span aria-hidden="true">·</span>
           <span>{totalSize}</span>
-          <Popover className="relative inline-block">
+          <Popover>
             <Tooltip
               content="Show request and response size breakdown"
               side="top"
               sideOffset={4}
               asChild
             >
-              <Popover.Button
+              <PopoverTrigger
                 type="button"
                 aria-label="Show request and response size breakdown"
                 className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <InfoIcon />
-              </Popover.Button>
+              </PopoverTrigger>
             </Tooltip>
-            <Popover.Panel className="absolute left-0 z-20 mt-2 w-64 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+            <PopoverContent aria-label="Captured size" sideOffset={8} className="w-64">
               <div className="mb-2 text-caption font-semibold">Captured size</div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-caption">
                 <span>Request headers</span>
@@ -598,7 +597,7 @@ const RequestDetail = ({
                 <span>Response body</span>
                 <span className="text-right font-mono">{formatSize(responseSize.body)}</span>
               </div>
-            </Popover.Panel>
+            </PopoverContent>
           </Popover>
           {operation?.meta?.proxy?.url ? (
             <Tooltip

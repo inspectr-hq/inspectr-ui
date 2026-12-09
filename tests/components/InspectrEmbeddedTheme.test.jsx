@@ -35,11 +35,13 @@ describe('Embedded theme ownership', () => {
         </InspectrTheme>
       </InspectrContext.Provider>
     );
-    const themeRoot = screen.getByRole('dialog').querySelector('.inspectr-theme');
+    const themeRoot = screen.getByRole('dialog').closest('.inspectr-theme');
     expect(themeRoot).toHaveAttribute('data-theme', 'dark');
     expect(themeRoot.style.getPropertyValue('--inspectr-accent-primary')).toBe('#cc88ff');
     expect(themeRoot.style.getPropertyValue('--ui-selection')).toBe('#314159');
-    await user.click(screen.getByRole('combobox', { name: 'Add HTTP status' }));
+    const trigger = screen.getByRole('combobox', { name: 'Add HTTP status' });
+    expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+    await user.click(trigger);
     const picker = screen
       .getByRole('listbox', { name: 'HTTP status options' })
       .closest('.inspectr-theme');

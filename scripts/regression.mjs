@@ -124,6 +124,14 @@ try {
     ['tests/visual/owned-ui-interactions.mjs'],
     { env }
   );
+  await run(
+    'Radix overlay interaction contracts',
+    process.execPath,
+    ['tests/visual/radix-overlays.mjs'],
+    {
+      env
+    }
+  );
   completed = true;
 } finally {
   for (const server of servers) server.kill('SIGTERM');

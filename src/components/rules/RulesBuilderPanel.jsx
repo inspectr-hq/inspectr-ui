@@ -1,6 +1,5 @@
 import { Textarea } from '../ui/textarea';
 import React, { useEffect, useId, useRef } from 'react';
-import { Field as SwitchField, Description } from '@headlessui/react';
 import { RiAddLine, RiArrowUpSLine, RiArrowDownSLine, RiDeleteBinLine } from '@remixicon/react';
 import { aggregatorOptions, valueTypeOptions } from '../../utils/rulesHelpers.js';
 import ParamInput from '../inputs/ParamInput.jsx';
@@ -138,20 +137,21 @@ export default function RulesBuilderPanel({
                 onChange={(event) => onFieldChange('priority', event.target.value)}
               />
             </Field>
-            <SwitchField as={Field} className="rule-status-field">
+            <Field className="rule-status-field">
               <div>
                 <FieldLabel htmlFor={`${id}-active`}>Rule is active</FieldLabel>
-                <Description as={FieldDescription}>
+                <FieldDescription id={`${id}-active-description`}>
                   Run this rule when its event and conditions match.
-                </Description>
+                </FieldDescription>
               </div>
               <Switch
                 id={`${id}-active`}
+                aria-describedby={`${id}-active-description`}
                 checked={form.active}
                 onCheckedChange={(checked) => onFieldChange('active', checked)}
                 disabled={saving}
               />
-            </SwitchField>
+            </Field>
           </div>
         </FieldGroup>
         <FlowSection variant="event" title="Event" description="Choose when this rule runs.">

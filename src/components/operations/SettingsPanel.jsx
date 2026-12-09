@@ -164,7 +164,7 @@ const SettingsPanel = ({ placement = 'footer' }) => {
         role={isHeaderPlacement ? 'region' : undefined}
         aria-label={isHeaderPlacement ? 'Connection configuration' : undefined}
         aria-hidden={isHeaderPlacement ? !isOpen : undefined}
-        inert={isHeaderPlacement && !isOpen ? '' : undefined}
+        inert={isHeaderPlacement && !isOpen}
         className={`border-border bg-background text-foreground transition-all duration-200 ${
           isHeaderPlacement
             ? `absolute right-0 top-[calc(100%+8px)] z-50 w-[min(340px,calc(100vw-24px))] rounded-lg border shadow-lg ${isOpen ? 'max-h-[min(36rem,calc(100vh-4rem))] overflow-y-auto opacity-100 py-4' : 'pointer-events-none max-h-[min(36rem,calc(100vh-4rem))] overflow-hidden opacity-0 py-0'}`
