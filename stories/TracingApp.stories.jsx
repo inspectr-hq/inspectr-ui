@@ -6,6 +6,7 @@ import { createNamespacedStorageAdapter } from '../src/utils/storageAdapter.js';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
 import { initialOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.js';
+import { websiteMcpToolsTrace } from './fixtures/websiteMcpTrace.js';
 
 export default {
   title: 'Apps/Tracing/TracingApp',
@@ -1081,3 +1082,24 @@ function PrototypeTrace({ operationId }) {
 export const PrototypeMcpTrace = () => <PrototypeTrace operationId="op-mcp-stream" />;
 export const PrototypeMcpInventoryTrace = () => <PrototypeTrace operationId="op-mcp-inventory" />;
 export const PrototypeWebhookTrace = () => <PrototypeTrace operationId="op-payment-webhook" />;
+
+export const WebsiteMcpToolsList = () => {
+  const { trace, operations, selectedOperationId } = websiteMcpToolsTrace;
+  const client = createMockClient({
+    listResponse: { traces: [trace], meta: { total: 1, page: 1, limit: 50, total_pages: 1 } },
+    detailResponses: {
+      [trace.trace_id]: {
+        trace,
+        operations,
+        meta: { total: operations.length, page: 1, limit: 50, total_pages: 1 }
+      }
+    },
+    listDelay: 0,
+    detailDelay: 0
+  });
+  return (
+    <MockProvider client={client}>
+      <TracingApp route={{ params: { trace: trace.trace_id, operation: selectedOperationId } }} />
+    </MockProvider>
+  );
+};

@@ -6,16 +6,14 @@ import DialogImportOperations from '../src/components/operations/DialogImportOpe
 import { createEventDB } from '../src/utils/eventDB.js';
 import { createNamespacedStorageAdapter } from '../src/utils/storageAdapter.js';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 
 const RECORDING_START = '2026-01-15T10:00:00.000Z';
 
-const DialogScenario = ({ kind, mode = 'success' }) => {
+const DialogScenario = ({ kind, mode = 'success', theme = 'system' }) => {
   const [open, setOpen] = useState(true);
   const [toast, setToast] = useState(null);
-  const eventDB = useMemo(
-    () => createEventDB({ dbName: 'InspectrOperationDataDialogsStory' }),
-    []
-  );
+  const eventDB = useMemo(() => createEventDB({ dbName: 'InspectrOperationDataDialogsStory' }), []);
   const storageAdapter = useMemo(
     () => createNamespacedStorageAdapter('storybook/operation-data-dialogs'),
     []
@@ -60,7 +58,7 @@ const DialogScenario = ({ kind, mode = 'success' }) => {
 
   return (
     <InspectrContext.Provider value={value}>
-      <div className="min-h-[360px] bg-gray-100 p-8 dark:bg-gray-950">
+      <InspectrTheme theme={theme} className="min-h-[360px] bg-muted p-8">
         {kind === 'import' ? <DialogImportOperations open={open} onClose={close} /> : null}
         {kind === 'export' ? <DialogExportOperations open={open} onClose={close} /> : null}
         {kind === 'recording' ? (
@@ -78,7 +76,7 @@ const DialogScenario = ({ kind, mode = 'success' }) => {
             {toast.subMessage ? `: ${toast.subMessage}` : ''}
           </p>
         ) : null}
-      </div>
+      </InspectrTheme>
     </InspectrContext.Provider>
   );
 };
@@ -91,7 +89,7 @@ export default {
 export const ImportReady = () => <DialogScenario kind="import" />;
 export const ImportFailure = () => <DialogScenario kind="import" mode="import-error" />;
 export const ExportOperationsReady = () => <DialogScenario kind="export" />;
-export const ExportOperationsFailure = () => (
-  <DialogScenario kind="export" mode="export-error" />
-);
+export const ExportOperationsFailure = () => <DialogScenario kind="export" mode="export-error" />;
 export const ExportRecording = () => <DialogScenario kind="recording" />;
+export const ExportRecordingDark = () => <DialogScenario kind="recording" theme="dark" />;
+export const ExportRecordingFailure = () => <DialogScenario kind="recording" mode="export-error" />;

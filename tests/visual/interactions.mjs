@@ -261,8 +261,8 @@ try {
   await expect(page.getByRole('alert')).toHaveText('Export service unavailable');
   await page.goto(storyUrl('components-operations-operationdatadialogs--export-recording'));
   await expect(page.getByText(/4 operations recorded since/)).toBeVisible();
-  await page.getByRole('button', { name: 'Continue Recording', exact: true }).click();
-  await expect(page.getByText('Export Recording', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Continue recording', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Export recording', exact: true })).toHaveCount(0);
   await page.goto(storyUrl('components-operations-sseframesviewer--representative-stream'));
   await expect(page.getByRole('tab', { name: 'Events', exact: true })).toHaveAttribute(
     'aria-selected',
