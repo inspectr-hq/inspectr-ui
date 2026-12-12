@@ -23,7 +23,7 @@ describe('Trace overview controls', () => {
     await user.click(screen.getByRole('button', { name: 'Filters 2 for trace operations' }));
     expect(onOpenFilters).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Refreshing trace' })).toBeDisabled();
-    expect(screen.getByText('3 steps')).toBeVisible();
+    expect(screen.getByText('3 operations')).toBeVisible();
   });
   it('keeps token zero values and only shows pagination context when there are multiple pages', () => {
     const props = {
@@ -44,5 +44,17 @@ describe('Trace overview controls', () => {
     expect(screen.getByText('First step')).toBeVisible();
     rerender(<TraceMetadata {...props} traceDetailMeta={{ page: 2, total_pages: 4 }} />);
     expect(screen.getByText('Page 2 of 4')).toBeVisible();
+  });
+  it('distinguishes filtered visible operations without showing single-page pagination', () => {
+    render(
+      <TraceMetadata
+        traceSummary={{ trace_id: 'trace-1' }}
+        traceDetailMeta={{ page: 1, total_pages: 1 }}
+        operationCount={1}
+        hasActiveFilters
+      />
+    );
+    expect(screen.getByText('1 visible operation')).toBeVisible();
+    expect(screen.queryByText(/Page 1 of 1/)).not.toBeInTheDocument();
   });
 });

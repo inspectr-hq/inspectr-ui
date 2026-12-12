@@ -96,7 +96,7 @@ export default function TraceTimelineHeader({
           )
         )}
         <Badge size="toolbar" variant={hasError ? 'destructive' : 'secondary'}>
-          {operationCount} {operationCount === 1 ? 'step' : 'steps'}
+          {operationCount.toLocaleString()} {operationCount === 1 ? 'operation' : 'operations'}
         </Badge>
       </div>
     </header>

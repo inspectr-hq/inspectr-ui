@@ -9,6 +9,7 @@ export default function TraceMetadata({
   traceDetailMeta,
   isTraceDetailLoading,
   operationCount,
+  hasActiveFilters = false,
   tokenTotals
 }) {
   const pages = traceDetailMeta?.total_pages || 1;
@@ -51,12 +52,18 @@ export default function TraceMetadata({
           </div>
         )}
       </dl>
-      {pages > 1 && (
+      {(pages > 1 || hasActiveFilters) && (
         <div className="trace-overview-page">
+          {pages > 1 && (
+            <span>
+              Page {traceDetailMeta?.page || 1} of {pages}
+            </span>
+          )}
           <span>
-            Page {traceDetailMeta?.page || 1} of {pages}
+            {operationCount} {hasActiveFilters ? 'visible ' : ''}
+            {operationCount === 1 ? 'operation' : 'operations'}
+            {pages > 1 ? ' on this page' : ''}
           </span>
-          <span>{operationCount} operations on this page</span>
         </div>
       )}
       {isTraceDetailLoading && (

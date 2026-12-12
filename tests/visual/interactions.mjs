@@ -172,7 +172,7 @@ try {
     `${baseUrl}/iframe.html?id=apps-tracing-tracingapp--mcp-operations&viewMode=story`
   );
   await expect(page.getByText('Trace timeline', { exact: true })).toBeVisible();
-  await expect(page.getByText('3 steps', { exact: true })).toBeVisible();
+  await expect(page.getByText('3 operations', { exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Tool call', exact: true })).toBeVisible();
   await expect(page.getByText('lookup_inventory').first()).toBeVisible();
   await expect(page.getByText('linen-shirt', { exact: true })).toBeVisible();
@@ -306,16 +306,16 @@ try {
   await expect(page.getByPlaceholder('e.g. /mcp', { exact: true })).toBeVisible();
   await page.goto(`${baseUrl}/iframe.html?id=apps-tracing-tracingapp--large-trace&viewMode=story`);
   await expect(page.getByText('Trace timeline', { exact: true })).toBeVisible();
-  await expect(page.getByText('75 steps', { exact: true })).toBeVisible();
+  await expect(page.getByText('75 operations', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Filters for trace operations', exact: true }).click();
   await page.getByPlaceholder('e.g. /mcp', { exact: true }).fill('/missing-endpoint');
-  await expect(page.getByText('0 steps', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 visible operations', { exact: true })).toBeVisible();
   await expect(
     page.getByText('No operations recorded for this trace.', { exact: true })
   ).toBeVisible();
   await page.getByRole('switch', { name: 'Keep trace filters on reload' }).click();
   await page.getByRole('button', { name: 'Reset all filters', exact: true }).click();
-  await expect(page.getByText('75 steps', { exact: true })).toBeVisible();
+  await expect(page.getByText('75 operations', { exact: true })).toBeVisible();
   await expect(
     page.getByRole('dialog').getByText('0 active filters', { exact: true })
   ).toBeVisible();

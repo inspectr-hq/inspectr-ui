@@ -110,4 +110,60 @@ describe('Trace timeline row interactions', () => {
       'true'
     );
   });
+  it.each([
+    { meta: { total: 25, page: 1, total_pages: 3 }, summaryCount: 24, expected: 25 },
+    { meta: { page: 1, total_pages: 1 }, summaryCount: 24, expected: 24 },
+    { meta: { page: 1, total_pages: 1 }, summaryCount: undefined, expected: 2 },
+    { meta: { total: 0, page: 1, total_pages: 1 }, summaryCount: 24, expected: 0 }
+  ])(
+    'uses the trace total independently of the loaded page: $expected',
+    async ({ meta, summaryCount, expected }) => {
+      const user = userEvent.setup();
+      const setTraceDetailPage = vi.fn();
+      const summary = { trace_id: 'trace-1', operation_count: summaryCount, sources: ['mcp'] };
+      useTraceExplorer.mockReturnValue({
+        supportsTraces: true,
+        traceList: [summary],
+        traceSummary: summary,
+        traceSources: summary.sources,
+        traceDetailMeta: meta,
+        traceDetailPage: 1,
+        setTraceDetailPage,
+        normalizedOperations: operations,
+        selectedTraceId: summary.trace_id,
+        selectedOperationId: null,
+        selectedOperation: null,
+        setSelectedOperationId: vi.fn(),
+        timeline: { start: group.startMs, duration: 140 },
+        refreshTraceList: vi.fn(),
+        refreshTraceDetail: vi.fn()
+      });
+      render(
+        <InspectrContext.Provider value={{}}>
+          <TraceTimelineMode />
+        </InspectrContext.Provider>
+      );
+      expect(screen.getByText(`${expected} operations`)).toBeVisible();
+      if (meta.total_pages > 1) {
+        expect(screen.getByText('Page 1 of 3')).toBeVisible();
+        expect(screen.getByText('2 operations on this page')).toBeVisible();
+        await user.click(
+          within(screen.getByRole('navigation', { name: 'Trace operations pagination' })).getByRole(
+            'button',
+            { name: 'Next' }
+          )
+        );
+        expect(setTraceDetailPage).toHaveBeenCalledWith(2);
+        await user.click(screen.getByRole('button', { name: 'Filters for trace operations' }));
+        await user.type(screen.getByPlaceholderText('e.g. /mcp'), '/missing-path');
+        expect(screen.getByText(`${expected} operations`)).toBeVisible();
+        expect(screen.getByText('0 visible operations on this page')).toBeVisible();
+      } else {
+        expect(
+          screen.queryByRole('navigation', { name: 'Trace operations pagination' })
+        ).not.toBeInTheDocument();
+        expect(screen.queryByText('Page 1 of 1')).not.toBeInTheDocument();
+      }
+    }
+  );
 });

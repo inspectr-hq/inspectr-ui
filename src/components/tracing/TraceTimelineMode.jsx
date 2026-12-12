@@ -420,6 +420,10 @@ export default function TraceTimelineMode({
   }, [filteredOperations]);
 
   const operationCount = filteredOperations.length;
+  const totalOperationCount =
+    toFiniteNumber(
+      traceDetailMeta?.total ?? traceSummary?.operation_count ?? normalizedOperations.length
+    ) ?? normalizedOperations.length;
   const activeFiltersCount = countTraceFilters(filters);
   const statusOptions = useMemo(() => {
     const values = new Set();
@@ -530,7 +534,7 @@ export default function TraceTimelineMode({
         style={{ maxHeight: PANEL_MAX_HEIGHT }}
       >
         <TraceTimelineHeader
-          operationCount={operationCount}
+          operationCount={totalOperationCount}
           onRefresh={handleRefresh}
           isRefreshing={isRefreshingTrace}
           hasError={!!traceDetailError}
@@ -552,6 +556,7 @@ export default function TraceTimelineMode({
             traceListMeta={traceListMeta}
             isTraceDetailLoading={isTraceDetailLoading}
             operationCount={operationCount}
+            hasActiveFilters={activeFiltersCount > 0}
             tokenTotals={tokenTotals}
           />
 
@@ -602,6 +607,8 @@ export default function TraceTimelineMode({
           currentPage={traceDetailPage}
           onPageChange={setTraceDetailPage}
           alwaysShow={false}
+          compact
+          ariaLabel="Trace operations pagination"
         />
       </Card>
 

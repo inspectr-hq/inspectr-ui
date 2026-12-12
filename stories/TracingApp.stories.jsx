@@ -632,7 +632,7 @@ const richMcpTraceSummary = {
   operation_count: richMcpTraceOperations.length,
   first_seen: richMcpTraceOperations[0].request.timestamp,
   last_seen: richMcpTraceOperations.at(-1).response.timestamp,
-  sources: ['mcp', 'traceparent']
+  sources: ['mcp']
 };
 
 const richMcpTraceListResponse = {
@@ -915,7 +915,8 @@ const createMockClient = ({
         throw detailError;
       }
       if (detailResponses && detailResponses[traceId]) {
-        return detailResponses[traceId];
+        const response = detailResponses[traceId];
+        return typeof response === 'function' ? response(options) : response;
       }
       const summaries = listResponse?.traces || [];
       const summary = summaries.find((trace) => trace.trace_id === traceId);
@@ -1103,3 +1104,23 @@ export const WebsiteMcpToolsList = () => {
     </MockProvider>
   );
 };
+
+// A small page size makes the total/page distinction easy to review.
+export const PaginatedTrace = () => (
+  <MockProvider
+    client={createMockClient({
+      listResponse: largeTraceListResponse,
+      detailResponses: {
+        [largeTraceId]: ({ page = 1 }) => ({
+          trace: largeTraceSummary,
+          operations: largeTraceOperations.slice((page - 1) * 10, page * 10),
+          meta: { total: 75, page, limit: 10, total_pages: 8 }
+        })
+      },
+      listDelay: 0,
+      detailDelay: 0
+    })}
+  >
+    <TracingApp route={{ params: { trace: largeTraceId } }} />
+  </MockProvider>
+);

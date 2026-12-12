@@ -131,6 +131,11 @@ export default function SettingsGuard() {
             </SettingRow>
             <SettingRow label="inspectr-auth-token">
               <SettingsUrl value={authInfo.auth_token} label="authentication token" />
+            </SettingRow>
+            <SettingRow label="inspectr-auth-token Expiration">
+              {expiration && !Number.isNaN(expiration.getTime())
+                ? expiration.toLocaleString()
+                : 'Not set'}
               <Button
                 type="button"
                 variant="outline"
@@ -140,11 +145,6 @@ export default function SettingsGuard() {
               >
                 Renew
               </Button>
-            </SettingRow>
-            <SettingRow label="inspectr-auth-token Expiration">
-              {expiration && !Number.isNaN(expiration.getTime())
-                ? expiration.toLocaleString()
-                : 'Not set'}
             </SettingRow>
           </SettingsRows>
         )}
