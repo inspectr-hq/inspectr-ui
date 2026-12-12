@@ -9,8 +9,27 @@ export default {
   component: RequestDetailsPanel
 };
 
+// Keep the production controlled tabs interactive in every detail fixture.
+const InteractiveRequestDetails = ({
+  currentTab = 'request',
+  setCurrentTab: onTabChange,
+  ...props
+}) => {
+  const [tab, setTab] = React.useState(currentTab);
+  return (
+    <RequestDetailsPanel
+      {...props}
+      currentTab={tab}
+      setCurrentTab={(next) => {
+        setTab(next);
+        onTabChange?.(next);
+      }}
+    />
+  );
+};
+
 export const DefaultPanel = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -39,7 +58,7 @@ export const DefaultPanel = () => (
 );
 
 export const ResponseTab = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -68,7 +87,7 @@ export const ResponseTab = () => (
 );
 
 export const ImportedMcpOperation = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-mcp-op',
       request: {
@@ -136,8 +155,117 @@ export const ImportedMcpOperation = () => (
   />
 );
 
+export const RichMcpToolCall = () => (
+  <InteractiveRequestDetails
+    operation={{
+      id: 'story-mcp-order-tool-call',
+      request: {
+        method: 'POST',
+        url: 'https://mcp.shop.example/mcp',
+        path: '/mcp',
+        headers: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Accept', value: 'application/json, text/event-stream' },
+          { name: 'Mcp-Session-Id', value: 'session-shop-2026-0142' },
+          { name: 'Traceparent', value: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' }
+        ],
+        body: JSON.stringify(
+          {
+            jsonrpc: '2.0',
+            id: 'call-204',
+            method: 'tools/call',
+            params: {
+              name: 'prepare_order_fulfillment',
+              arguments: {
+                order_id: 'ord_2026_008421',
+                warehouse: 'ams-01',
+                include: ['line_items', 'inventory_reservations', 'shipping_options'],
+                options: { reserve_inventory: true, preferred_carrier: 'dhl' }
+              }
+            }
+          },
+          null,
+          2
+        ),
+        timestamp: '2026-11-22T10:14:32.120Z'
+      },
+      response: {
+        status: 200,
+        status_text: 'OK',
+        headers: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Mcp-Session-Id', value: 'session-shop-2026-0142' }
+        ],
+        body: JSON.stringify(
+          {
+            jsonrpc: '2.0',
+            id: 'call-204',
+            result: {
+              structuredContent: {
+                order_id: 'ord_2026_008421',
+                fulfillment_status: 'ready_to_ship',
+                currency: 'EUR',
+                items: [
+                  {
+                    sku: 'linen-shirt-sand-m',
+                    quantity: 2,
+                    unit_price: 49.5,
+                    inventory: { warehouse: 'ams-01', available: 12, reserved: 2 }
+                  },
+                  {
+                    sku: 'canvas-tote-natural',
+                    quantity: 1,
+                    unit_price: 18,
+                    inventory: { warehouse: 'ams-01', available: 34, reserved: 1 }
+                  }
+                ],
+                reservation: {
+                  id: 'res_01JCV8C2D6KQ',
+                  expires_at: '2026-11-22T10:29:32.000Z'
+                },
+                shipping_options: [
+                  { carrier: 'dhl', service: 'parcel_connect', estimated_days: 2, cost: 6.95 },
+                  { carrier: 'postnl', service: 'standard', estimated_days: 3, cost: 5.5 }
+                ],
+                totals: { subtotal: 117, shipping: 6.95, tax: 26.03, total: 149.98 }
+              },
+              content: [
+                {
+                  type: 'text',
+                  text: 'Order ord_2026_008421 is ready to ship. Inventory reserved at ams-01.'
+                }
+              ],
+              isError: false
+            }
+          },
+          null,
+          2
+        ),
+        timestamp: '2026-11-22T10:14:32.384Z'
+      },
+      timing: { duration: 264 },
+      meta: {
+        protocol: 'mcp',
+        trace: {
+          trace_id: 'trace-order-fulfillment-8421',
+          source: 'traceparent',
+          parent_span_id: '00f067aa0ba902b7'
+        },
+        mcp: {
+          method: 'tools/call',
+          name: 'prepare_order_fulfillment',
+          category: 'tool',
+          tokens: { request: 146, response: 782, total: 928 }
+        }
+      }
+    }}
+    currentTab="mcp"
+    setCurrentTab={() => {}}
+  />
+);
+
 export const SseResponseBasic = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -155,11 +283,7 @@ export const SseResponseBasic = () => (
           { event: 'message', data: 'hello' },
           { event: 'update', data: '{"count":1}' }
         ],
-        body:
-          'event: message\n' +
-          'data: hello\n\n' +
-          'event: update\n' +
-          'data: {"count":1}\n\n'
+        body: 'event: message\n' + 'data: hello\n\n' + 'event: update\n' + 'data: {"count":1}\n\n'
       },
       timing: {
         duration: 123
@@ -171,7 +295,7 @@ export const SseResponseBasic = () => (
 );
 
 export const SseResponse = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -236,8 +360,7 @@ export const SseResponse = () => (
                     {
                       name: 'search_tags',
                       title: 'Search Tags',
-                      description:
-                        'Find or list TrendMiner tags by name or equipment identifier.',
+                      description: 'Find or list TrendMiner tags by name or equipment identifier.',
                       inputSchema: {
                         type: 'object',
                         required: ['name'],
@@ -330,7 +453,7 @@ export const SseResponse = () => (
 );
 
 export const SseSingleJsonDefaultsToJson = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -364,8 +487,11 @@ export const SseSingleJsonDefaultsToJson = () => (
   />
 );
 
+// Preserve story IDs used by existing baselines while correcting their display names.
+SseSingleJsonDefaultsToJson.storyName = 'SSE Single JSON defaults to Events';
+
 export const SseSingleJsonMcpDefaultsToJson = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -405,8 +531,10 @@ export const SseSingleJsonMcpDefaultsToJson = () => (
   />
 );
 
+SseSingleJsonMcpDefaultsToJson.storyName = 'SSE Single JSON MCP defaults to Events';
+
 export const SseMultiFrameStaysEvents = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -436,11 +564,11 @@ export const SseMultiFrameStaysEvents = () => (
 );
 
 export const NoOperation = () => (
-  <RequestDetailsPanel operation={null} currentTab="request" setCurrentTab={() => {}} />
+  <InteractiveRequestDetails operation={null} currentTab="request" setCurrentTab={() => {}} />
 );
 
 export const InfoTab = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -478,7 +606,7 @@ export const InfoTab = () => (
 export const AuthToken = () => {
   const [tab, setTab] = React.useState('request');
   return (
-    <RequestDetailsPanel
+    <InteractiveRequestDetails
       operation={{
         id: 'story-op',
         request: {
@@ -502,7 +630,7 @@ AuthToken.storyName = 'Guard Token';
 export const AuthKey = () => {
   const [tab, setTab] = React.useState('request');
   return (
-    <RequestDetailsPanel
+    <InteractiveRequestDetails
       operation={{
         id: 'story-op',
         request: {
@@ -524,7 +652,7 @@ export const AuthKey = () => {
 AuthKey.storyName = 'Guard Key';
 
 export const ApiKeyHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -546,7 +674,7 @@ export const ApiKeyHeader = () => (
 );
 
 export const ApiKeyHeaderVariants = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -569,7 +697,7 @@ export const ApiKeyHeaderVariants = () => (
 );
 
 export const BasicAuthHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -591,7 +719,7 @@ export const BasicAuthHeader = () => (
 );
 
 export const BearerAuthHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -613,7 +741,7 @@ export const BearerAuthHeader = () => (
 );
 
 export const OtherAuthHeader = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -635,7 +763,7 @@ export const OtherAuthHeader = () => (
 );
 
 export const NoAuth = () => (
-  <RequestDetailsPanel
+  <InteractiveRequestDetails
     operation={{
       id: 'story-op',
       request: {
@@ -654,19 +782,22 @@ export const NoAuth = () => (
 );
 
 const RequestDetailState = ({ mode }) => {
-  const client = React.useMemo(() => ({
-    operations: {
-      getOperation: async () => {
-        if (mode === 'loading') await new Promise((resolve) => setTimeout(resolve, 30000));
-        if (mode === 'error') throw new Error('Operation service unavailable');
-        return httpOperations[0];
+  const client = React.useMemo(
+    () => ({
+      operations: {
+        getOperation: async () => {
+          if (mode === 'loading') await new Promise((resolve) => setTimeout(resolve, 30000));
+          if (mode === 'error') throw new Error('Operation service unavailable');
+          return httpOperations[0];
+        }
       }
-    }
-  }), [mode]);
+    }),
+    [mode]
+  );
   return (
     <InspectrContext.Provider value={{ client, setToast: () => {} }}>
       <div className="min-h-96 p-4">
-        <RequestDetailsPanel
+        <InteractiveRequestDetails
           operation={{ id: httpOperations[0].id }}
           currentTab="request"
           setCurrentTab={() => {}}

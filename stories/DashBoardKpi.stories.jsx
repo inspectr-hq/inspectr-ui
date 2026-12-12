@@ -1,9 +1,17 @@
 import React from 'react';
 import DashBoardKpi from '../src/components/dashboards/DashBoardKpi.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 
 export default {
   title: 'Components/Dashboard/DashBoardKpi',
-  component: DashBoardKpi
+  component: DashBoardKpi,
+  decorators: [
+    (Story) => (
+      <InspectrTheme theme="light">
+        <Story />
+      </InspectrTheme>
+    )
+  ]
 };
 
 const overall = {

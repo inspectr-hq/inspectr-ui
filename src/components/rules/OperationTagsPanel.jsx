@@ -3,6 +3,9 @@ import React, { useEffect, useState } from 'react';
 import { useInspectr } from '../../context/InspectrContext';
 import DialogDeleteConfirm from '../DialogDeleteConfirm.jsx';
 import TagPill from '../TagPill.jsx';
+import { Button } from '../ui/button';
+import { RiRestartLine, RiDeleteBinLine } from '@remixicon/react';
+import '../../styles/rules.css';
 
 export default function OperationTagsPanel({ onTagsUpdate }) {
   const { client, setToast } = useInspectr();
@@ -112,82 +115,58 @@ export default function OperationTagsPanel({ onTagsUpdate }) {
   };
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 px-4 py-4 dark:border-gray-800">
-        <div>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-50">
-            Operation Tags
-          </h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            View and remove tags across operations.
-          </p>
+    <section className="rules-panel" aria-label="Operation tags">
+      <header className="rules-panel-header">
+        <div className="rules-heading">
+          <div className="rules-title">
+            <h2>Operation tags</h2>
+          </div>
+          <p>Manage tags across captured operations.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={refreshTags}
-            title="Refresh tags"
-            disabled={isRefreshing || loading}
-            className="inline-flex items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-70 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900"
-          >
-            {isRefreshing ? 'Refreshing…' : 'Refresh'}
-          </button>
-        </div>
-      </div>
-
-      <div className="px-4 pt-2 pb-4">
-        {error && (
-          <div className="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950 dark:text-red-300">
-            {error}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-            Loading tags…
-          </div>
-        ) : tags.length === 0 ? (
-          <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-            No tags found.
-          </div>
-        ) : (
-          <ul className="divide-y divide-gray-200 dark:divide-gray-800">
-            {tags.map((tag) => (
-              <li key={tag} className="flex items-center justify-between gap-3 py-2">
-                <div className="inline-flex items-center gap-2">
-                  <TagPill tag={tag} />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleRequestDelete(tag)}
-                  className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50 dark:border-red-900/40 dark:text-red-300 dark:hover:bg-red-950"
-                  title={`Remove tag \"${tag}\" from operations`}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="-ms-0.5"
-                  >
-                    <path d="M3 6h18" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    <line x1="10" x2="10" y1="11" y2="17" />
-                    <line x1="14" x2="14" y1="11" y2="17" />
-                  </svg>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label="Refresh tags"
+          title="Refresh tags"
+          onClick={refreshTags}
+          disabled={isRefreshing || loading}
+        >
+          <RiRestartLine />
+        </Button>
+      </header>
+      {error && (
+        <p className="rules-state rules-error" role="alert">
+          {error}
+        </p>
+      )}
+      {loading ? (
+        <p className="rules-state" role="status">
+          Loading tags…
+        </p>
+      ) : tags.length === 0 ? (
+        <p className="rules-state">No tags found.</p>
+      ) : (
+        <ul className="rules-tags-list">
+          {tags.map((tag) => (
+            <li key={tag}>
+              <div>
+                <TagPill tag={tag} />
+              </div>
+              <Button
+                type="button"
+                variant="destructiveOutline"
+                size="icon-sm"
+                aria-label={`Remove tag "${tag}" from operations`}
+                title={`Remove tag "${tag}" from operations`}
+                onClick={() => handleRequestDelete(tag)}
+              >
+                <RiDeleteBinLine />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <DialogDeleteConfirm
         open={Boolean(pendingTag)}

@@ -15,9 +15,7 @@ export default function TraceTimelineBar({
   variant = 'status'
 }) {
   if (!Number.isFinite(total) || total <= 0) {
-    return (
-      <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-dark-tremor-background-subtle" />
-    );
+    return <div className="trace-timeline-track h-2 w-full rounded-full" />;
   }
 
   // Use `total` (not baseDuration) and compute right edge to avoid 0px widths at ~100% offsets
@@ -48,12 +46,16 @@ export default function TraceTimelineBar({
   }
 
   return (
-    <div className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-dark-tremor-background-subtle">
+    <div
+      className="trace-timeline-track relative h-2 min-w-0 flex-1 overflow-hidden rounded-full"
+      data-status={status ?? 'unknown'}
+      data-variant={variant}
+    >
       <span
         className={classNames(
           'absolute top-0 h-2 rounded-full transition-all',
           variant === 'brand'
-            ? 'bg-tremor-brand/80 dark:bg-tremor-brand/60'
+            ? 'bg-inspectr-brand/80 dark:bg-inspectr-brand/60'
             : getBarColorClass(status ?? null)
         )}
         style={{ left: `${offset}%`, width: `${width}%` }}

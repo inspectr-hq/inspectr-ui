@@ -1,0 +1,25 @@
+# Consolidated v6 generation prompts
+
+Built-in ImageGen,20 November2026. All preceding mock files are retained. The Table default and Metadata wording are the current recommendations visualized for review; the user's single-open accordion preference supersedes the earlier multiple-open proposal.
+
+## Dark
+
+Edit the attached Inspectr Signal Workbench mock into the CONSOLIDATED latest design. Preserve its neutralgraphite/cobalt palette,flat inspector,directsplitnavigation,compactactions,badges,metadata,tags,resizegrip,perrowdeleteandpinnedpagination. One DARK desktop screenshot1487x1058,no collage,annotations or decorativebackdrop.
+CHANGE1 LEFT VIEW CHOICE:SearchstillsharesONErowwith3ICONONLYbuttonsFilter/Sync/Deleteall. Underitshowaquiet'4operations'labelandasmallshadcn-styleTWOOPTIONToggleGroup 'Table' 'List',withTableSELECTED. This givesusersone-linetableortwo-linelistwithoutnewmodules. QueryparameterdisplaycontrolstaysavailablebesidePathheadingasasmalltoggle/icon.
+CHANGE2 DEFAULTTABLE:Replacecurrenttwo-linerowswithONE-LINE TABLE ROWS and a clearlyreadablecolumnHEADER:Status,Method,Path,Time,Duration,andunlabeledrowactions. Approxleftpanewidth500px,finealignedcolumns,small14pxtext. 4rowswithstatus/method/path/time/durationINONELINEPERROW:200POST/mcp/tools/call13:58:00241ms(selected);202POST/webhooks/payments13:56:0092ms;504GET/v2/stock13:52:003024ms;201POST/v1/checkouts13:48:00184ms. Use12pxfortime/durationifneededbutkeepreadablepaths,nooverlaps. Perrowdeleteiconatright. Selectedrowpalesubtlecobalttint/leadingline. Headerthinneutralandcalm,nohugeboldband. No extrabigOperationsheading,noverboseEuropeBrusselsdatecaption. KeepbottomPrevious1Next/Page1of1footer andgrip.
+CHANGE3 DETAILTABS:primarytexttabsreadRequest(active),Response,MCP,Metadata. RenameInfo→Metadata. Samefineunderlineandquietweightsasreference,noraisedpills.
+CHANGE4 SINGLE-OPEN ACCORDION:REMOVEhorizontalBody/Headers/Querysecondarytabstripentirely. InsteadshowTHREEVERTICALLY-STACKEDCOMPACTSECTIONHEADINGS: 'Query parameters(0)'withright-pointingchevron,COLLAPSED; 'Headers(2)'withright-pointingchevron,COLLAPSED; 'Body'withdownchevron,EXPANDED. Thesearethincompact32pxrowsseparatedbyhairlines,onSAMEbackground,noboxedorgrayfilledgiantbars. AllthreeheadingsVISIBLEatonce,butONLYBodycontentvisible. CopyandbodycollapseiconsatrightofBodyheading. Implementedbehaviorlaterwillopenoneandcloseprevious;donotdrawtabsordrawallcontentexpanded. ExpandedBodyshowsline-numberedJSONforlookup_inventorytoolcallasreference,validindentationandclosingbraces. Largeflatcodearea,notcardinsidecard.
+LEAVEUNCHANGED:topnavleftRequestHistoryInsightsStatisticsRules,rightUsageSettings,separateConnected/ImportExporticons/Startrecording;nomoduledropdownorsidebar. FlatrequstsummaryPOST/mcp/tools/call200OK,compacttrace/export/copycURLsplit/replaysplit/refresh/summarycollapseactions;URLhttps://mcp.acme.test/mcp/tools/callwithcopy;MCPTool/GuardTokenbadges;Received20Nov2026,13:58:00/241ms/1.25KBsizepopovertrigger;removabletags. No genericRequestDetailsheading,nooutlinedsummarycard,noexpandedRequestinfoblock. KEEPallfunctions,onlymakeabovechanges.
+STYLE:graphite#141518,surface#1B1D21,text#ECEEF2,secondary#A5A7AE,quietborders#30333A,cobalt#8AABFFwithdarklabelonReplay,green/rednumericstatuslabels.14pxUI,12pxmetadata,4pxspacingrhythm,6pxcontrolradii. No glows,gloss,gradients,neon,textureorbluewashedcanvas. Currentdateanchor20Nov2026Europe/Brussels. BeforefinishingverifyTable/Listtogglevisible,Tableactive,one-linerowswithcolumnheaders,andSINGLEOPENaccordionnotsecondarytabs.
+
+Reference: `../signal-workflow-v5/signal-workflow-dark.png`.
+
+## Light
+
+Convert the attached consolidated Inspectr screenshot to LIGHT mode. Strict color-only transformation: preserve ALLgeometry,content,controlsandstates. Oneframe1487x1058.
+KeepTable/ListtogglewithTableactive,one-linerows,columnheadersStatusMethodPathTimeDuration,allfourrowsanddeleteactions,pinnedpaginationandresizegrip. Preserve compactSearch+FilterSyncDeleteicons andnavsplitdirectlinks. Keepflatinspectorendpoint,badges,metadata,tags,compactactionsandcollapse.
+PrimarytabsMUSTremainRequestResponseMCPMetadata. PreserveverticalSINGLE-OPENaccordion:Queryparameters0collapsed,Headers2collapsed,BodyexpandedwithCopyandcollapse. Allsectionheadingsvisible,onlyBodycontentopen. DO NOTreintroduceBody/Headers/Querysecondarytabsorreverttotwo-linerows. Matchingcompositionisessential.
+LIGHT:canvas#F7F8FA,panelswhite#FFFFFF,divider#D8DDE5,text#20232A,secondary#60646C,cobalt#2459D3,whiteReplaylabel,paleblue#E9EFFCselectedrowwithcobaltkeyline,green/rednumericstatuseswithsoftfills.Codewhitewithdarkblue/brick/greensyntax.Noglows,gradients,glossorbeigewashes.Dateanchor20November2026Europe/Brussels,samefixtureandtimestamps. Nofeaturesaddedordeleted,onlycolorschange.
+
+Reference:the resulting consolidated dark image,for a matching color-only conversion.
+

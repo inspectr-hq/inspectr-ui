@@ -1,0 +1,26 @@
+[
+  {
+    "background": "rgb(227, 232, 239)",
+    "leftInset": 0,
+    "rightInset": 1,
+    "title": "Sorting"
+  },
+  {
+    "background": "rgb(227, 232, 239)",
+    "leftInset": 0,
+    "rightInset": 1,
+    "title": "Filters"
+  },
+  {
+    "background": "rgb(237, 240, 244)",
+    "leftInset": 16,
+    "rightInset": 17,
+    "title": "Time"
+  },
+  {
+    "background": "rgb(237, 240, 244)",
+    "leftInset": 16,
+    "rightInset": 17,
+    "title": "HTTP"
+  }
+]

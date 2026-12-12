@@ -61,7 +61,7 @@ const TagsInput = ({
 
   return (
     <div className="w-full max-w-md relative">
-      <div className="flex flex-wrap items-center border border-gray-300 dark:border-dark-tremor-border rounded-md shadow-sm px-2 py-1 bg-white dark:bg-dark-tremor-background-subtle">
+      <div className="flex flex-wrap items-center border border-gray-300 dark:border-dark-inspectr-border rounded-md shadow-xs px-2 py-1 bg-white dark:bg-dark-inspectr-background-subtle">
         {selected.map((tag) => (
           <div
             key={tag}
@@ -75,7 +75,7 @@ const TagsInput = ({
             <button
               type="button"
               onClick={() => removeTag(tag)}
-              className="ml-1 focus:outline-none cursor-pointer"
+              className="ml-1 focus:outline-hidden cursor-pointer"
               aria-label={`Remove ${tag}`}
             >
               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -93,7 +93,7 @@ const TagsInput = ({
         <input
           ref={inputRef}
           type="text"
-          className="flex-grow outline-none p-1 text-sm text-gray-900 dark:text-dark-tremor-content placeholder-gray-400 dark:placeholder-dark-tremor-content-subtle bg-transparent dark:bg-dark-tremor-background-subtle border-0"
+          className="grow outline-hidden p-1 text-sm text-gray-900 dark:text-dark-inspectr-content placeholder-gray-400 dark:placeholder-dark-inspectr-content-subtle bg-transparent dark:bg-dark-inspectr-background-subtle border-0"
           placeholder={selected.length > 0 ? '' : placeholder}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
@@ -103,15 +103,15 @@ const TagsInput = ({
         />
       </div>
       {isFocused && filteredOptions.length > 0 && (
-        <ul className="absolute left-0 right-0 border border-gray-300 dark:border-dark-tremor-border mt-1 rounded-md shadow-lg bg-white dark:bg-dark-tremor-background-subtle max-h-40 overflow-y-auto z-10">
+        <ul className="absolute left-0 right-0 border border-gray-300 dark:border-dark-inspectr-border mt-1 rounded-md shadow-lg bg-white dark:bg-dark-inspectr-background-subtle max-h-40 overflow-y-auto z-10">
           {filteredOptions.map((option, index) => (
             <li
               key={option}
-              className={`cursor-pointer px-2 py-1 hover:bg-indigo-100 dark:hover:bg-dark-tremor-background ${
+              className={`cursor-pointer px-2 py-1 hover:bg-indigo-100 dark:hover:bg-dark-inspectr-background ${
                 index === highlightedIndex
-                  ? 'bg-indigo-200 dark:bg-dark-tremor-background-muted'
+                  ? 'bg-indigo-200 dark:bg-dark-inspectr-background-muted'
                   : ''
-              } text-gray-900 dark:text-dark-tremor-content`}
+              } text-gray-900 dark:text-dark-inspectr-content`}
               onMouseEnter={() => setHighlightedIndex(index)}
               onMouseDown={() => addTag(option)}
             >

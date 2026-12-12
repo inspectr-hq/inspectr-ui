@@ -1,77 +1,90 @@
-// src/components/DashBoardLineChart.jsx
+import React from 'react';
+import { AreaChart } from '../ui/cartesian-chart';
+import StatisticsPanel from './StatisticsPanel.jsx';
+import { formatMetric } from './StatisticsMetrics.jsx';
+import { chartColor } from '../ui/chart-adapters';
 
-import { AreaChart, Card } from '@tremor/react';
-
-function valueFormatter(number, unit) {
-  // For milliseconds
-  if (unit === 'ms') {
-    return `${Math.round(number)}`;
-  }
-
-  // Default formatting for other units
-  const formatter = new Intl.NumberFormat('en-US', {
-    maximumFractionDigits: 0,
-    notation: 'compact',
-    compactDisplay: 'short'
-  });
-  return formatter.format(number);
-}
-
+const names = {
+  min_response_time: 'Minimum',
+  average_response_time: 'Average',
+  max_response_time: 'Maximum',
+  success: 'Success',
+  errors: 'Errors',
+  mcp_count: 'Requests',
+  mcp_request_tokens: 'Request tokens',
+  mcp_response_tokens: 'Response tokens',
+  mcp_total_tokens: 'Total tokens'
+};
 export default function DashBoardLineChart({
-  title = 'Response Times',
+  title = 'Response times',
   data,
   metricKey = [],
   metricUnit = '',
-  highlightValue = '',
-  highlightLabel = ''
+  highlightValue,
+  highlightLabel = '',
+  highlightCount,
+  highlightVariant = 'metric'
 }) {
-  // Ensure that metricKey is an array
-  const categories = Array.isArray(metricKey) ? metricKey : [metricKey];
-
-  // Create a formatter function that includes the metricUnit
-  const formatWithUnit = (number) => valueFormatter(number, metricUnit);
-
+  const keys = Array.isArray(metricKey) ? metricKey : [metricKey];
+  const categories = keys.map((key) => names[key] || key);
+  const rows = (Array.isArray(data) ? data : []).map((row) =>
+    Object.fromEntries([
+      ...Object.entries(row),
+      ...keys.map((key, index) => [categories[index], row[key] ?? null])
+    ])
+  );
   return (
-    <Card className="mt-4 h-120 rounded-tremor-small p-2">
-      <h3 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
-        {title}
-      </h3>
-      <div className="p-6">
-        <p className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
-          {highlightLabel}
+    <StatisticsPanel title={title}>
+      {highlightLabel && (
+        <p className="statistics-highlight" data-variant={highlightVariant}>
+          <span>{highlightLabel}</span>
+          <strong title={highlightVariant === 'summary' ? String(highlightValue || '') : undefined}>
+            {typeof highlightValue === 'string' && !Number.isFinite(Number(highlightValue))
+              ? highlightValue
+              : formatMetric(highlightValue, { maximumFractionDigits: 1 })}
+          </strong>
+          {highlightCount != null && (
+            <span className="statistics-highlight-count">({formatMetric(highlightCount)})</span>
+          )}
+          {metricUnit && highlightValue != null && <span>{metricUnit}</span>}
         </p>
-        <p className="text-2xl font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
-          {highlightValue}
-          {metricUnit ? ` ${metricUnit}` : ''}
-        </p>
-        <AreaChart
-          data={data}
-          index="date"
-          categories={categories}
-          // showLegend={false}
-          showGradient={false}
-          // yAxisWidth={45}
-          // startEndOnly={true}
-          // xAxisLabel="Month"
-          // yAxisLabel="MS"
-          // tickGap={2}
-          valueFormatter={formatWithUnit}
-          className="mt-8 hidden h-80 w-full sm:block"
-        />
-        <AreaChart
-          data={data}
-          index="date"
-          categories={categories}
-          // showLegend={true}
-          showGradient={false}
-          // showYAxis={false}
-          // startEndOnly={true}
-          // yAxisLabel="MS"
-          // tickGap={2}
-          valueFormatter={formatWithUnit}
-          className="mt-8 h-48 w-full sm:hidden"
-        />
-      </div>
-    </Card>
+      )}
+      {keys.every((key) => key === 'success' || key === 'errors') && (
+        <ul className="statistics-series-summary" aria-label="Request outcome totals">
+          {categories.map((category, index) => (
+            <li key={category}>
+              <span>
+                <i
+                  aria-hidden="true"
+                  style={{
+                    background: chartColor(keys[index] === 'success' ? 'emerald' : 'red', index)
+                  }}
+                />
+                {category}
+              </span>
+              <strong>
+                {formatMetric(rows.reduce((total, row) => total + Number(row[category] || 0), 0))}
+              </strong>
+            </li>
+          ))}
+        </ul>
+      )}
+      <AreaChart
+        className="statistics-chart"
+        showLegend={!keys.every((key) => key === 'success' || key === 'errors')}
+        data={rows}
+        index="date"
+        categories={categories}
+        colors={
+          keys.every((key) => key === 'success' || key === 'errors')
+            ? keys.map((key) => (key === 'success' ? 'emerald' : 'red'))
+            : undefined
+        }
+        showGradient={false}
+        valueFormatter={(value) =>
+          `${formatMetric(value, { maximumFractionDigits: metricUnit === 'ms' ? 1 : 0 })}${metricUnit ? ` ${metricUnit}` : ''}`
+        }
+      />
+    </StatisticsPanel>
   );
 }

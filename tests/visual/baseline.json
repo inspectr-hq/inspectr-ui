@@ -1,0 +1,74 @@
+{
+  "sourceCommit": "c34e82efed2dcc94a6320e606f56387a3e20f21b",
+  "description": "Reviewed redesign and Radix checkpoint before the React 19 tooling upgrade, confirmed 9 December 2026. Preserve historical-baseline.json for the original Tremor UI; review differences before advancing this revision.",
+  "clock": "2026-01-15T12:00:00Z",
+  "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
+  "jsonEditorStories": [
+    "apps-workspace-workspace--reference-request-history",
+    "components-operations-requestdetailspanel--default-panel",
+    "components-operations-requestdetailspanel--response-tab"
+  ],
+  "themes": ["light", "dark"],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "stories": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--mcp-examples",
+    "apps-workspace-workspace--large-operations-with-trace",
+    "apps-history-inspectrapp--empty",
+    "apps-history-inspectrapp--loading",
+    "apps-history-inspectrapp--error",
+    "components-operations-requestdetailspanel--default-panel",
+    "components-operations-requestdetailspanel--response-tab",
+    "components-operations-requestdetailspanel--rich-mcp-tool-call",
+    "components-operations-requestdetailspanel--info-tab",
+    "components-operations-requestdetailspanel--sse-response-basic",
+    "components-operations-requestdetailspanel--loading-details",
+    "components-operations-requestdetailspanel--details-error",
+    "components-mcp-mcpcontent--tools-list-operation",
+    "components-mcp-mcpcontent--resources-list-operation",
+    "components-mcp-mcpcontent--prompts-list-operation",
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--large-trace",
+    "apps-rules-rulesapp--populated-workspace",
+    "apps-rules-rulesapp--error",
+    "apps-insights-insightsapp--populated",
+    "apps-dashboard-dashboardapp--populated",
+    "apps-usage-usageapp--usage-licensed",
+    "apps-settings-settingsapp--default",
+    "apps-settings-authenticationguard--fetch-error",
+    "components-settings-settingsconnector--lifecycle-states",
+    "apps-inspectr-inspectrembeddedapp--fully-themed",
+    "apps-workspace-workspace--default",
+    "apps-workspace-workspace--dark-history",
+    "apps-workspace-workspace--dark-trace",
+    "apps-workspace-workspace--dark-stream"
+  ],
+  "additionalCases": [
+    {
+      "story": "apps-dashboard-dashboardapp--populated",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 1600
+    },
+    {
+      "story": "apps-workspace-workspace--reference-request-history",
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "story": "components-operations-requestdetailspanel--rich-mcp-tool-call",
+      "width": 1440,
+      "height": 1024
+    }
+  ],
+  "historicalManifest": "historical-baseline.json"
+}

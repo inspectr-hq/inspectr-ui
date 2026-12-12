@@ -20,7 +20,7 @@ const getMethodKind = (method = '') => {
   if (value.includes('tool')) return 'tool';
   if (value.includes('prompt')) return 'prompt';
   if (value.includes('system')) return 'system';
-  return null;
+  return 'system';
 };
 
 const colorClassMap = {
@@ -110,7 +110,16 @@ const McpBadge = ({ method, children, color, size = 'xs', showIcon = true, copyT
   const icon = rawIcon ? rawIcon.replace('<svg', '<svg class="h-full w-full block"') : null;
 
   const normalizedColor = normalizeColor(derivedColor);
-  const colorClasses = colorClassMap[normalizedColor].root;
+  const semanticClasses = {
+    tool: 'bg-mcp-tool text-mcp-tool-foreground ring-primary/20',
+    resource: 'bg-mcp-resource text-mcp-resource-foreground ring-mcp-resource-foreground/20',
+    prompt: 'bg-mcp-prompt text-mcp-prompt-foreground ring-mcp-prompt-foreground/20',
+    system: 'bg-secondary text-secondary-foreground ring-border'
+  };
+  const colorClasses =
+    !color && (kind !== 'system' || normalizedColor === 'slate')
+      ? semanticClasses[kind]
+      : colorClassMap[normalizedColor].root;
   const sizeClasses = sizeClassMap[size] || sizeClassMap.xs;
   const textValue =
     copyText ??
@@ -130,7 +139,7 @@ const McpBadge = ({ method, children, color, size = 'xs', showIcon = true, copyT
 
   return (
     <span
-      className={`w-max shrink-0 inline-flex items-center justify-center cursor-pointer rounded-tremor-small ring-1 ring-inset ${sizeClasses} ${colorClasses}`}
+      className={`w-max shrink-0 inline-flex items-center justify-center cursor-pointer rounded-inspectr-small font-normal ring-1 ring-inset ${sizeClasses} ${colorClasses}`}
       onClick={handleClick}
     >
       <span className="inline-flex items-center gap-1 leading-none">

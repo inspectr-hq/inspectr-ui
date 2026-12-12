@@ -1,13 +1,8 @@
-// src/components/insights/MethodBadge.jsx
-
 import React from 'react';
-import { getMethodTagClass } from '../../utils/getMethodClass.js';
-
+import '../../styles/insights.css';
 export default function MethodBadge({ method }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${getMethodTagClass(method)}`}
-    >
+    <span className="insights-method" data-method={method?.toUpperCase()}>
       {method || 'N/A'}
     </span>
   );

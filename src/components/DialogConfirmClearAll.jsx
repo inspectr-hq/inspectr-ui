@@ -20,7 +20,7 @@ const DialogConfirmClearAll = ({
       {/* Dialog panel */}
       <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6 z-10">
         <div className="flex items-center">
-          <div className="flex-shrink-0 bg-red-100 rounded-full p-2">
+          <div className="shrink-0 bg-red-100 rounded-full p-2">
             <svg
               className="size-6 text-red-600"
               fill="none"
@@ -45,7 +45,7 @@ const DialogConfirmClearAll = ({
         <div className="mt-6 flex justify-end space-x-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 text-sm"
+            className="px-4 py-2 bg-gray-200 rounded-sm hover:bg-gray-300 text-sm"
           >
             Cancel
           </button>
@@ -54,7 +54,7 @@ const DialogConfirmClearAll = ({
               onConfirm();
               onClose();
             }}
-            className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-sm"
+            className="px-4 py-2 bg-red-600 text-white rounded-sm hover:bg-red-700 text-sm"
           >
             {confirmButtonText}
           </button>

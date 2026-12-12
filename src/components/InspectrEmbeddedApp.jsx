@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useInspectr } from '../context/InspectrContext.jsx';
 import { mergeFeatureConfig } from '../utils/featureConfig.js';
-import { buildThemeStyle } from '../utils/themeConfig.js';
+import { InspectrTheme } from './ui/theme.jsx';
 import InspectrApp from './InspectrApp.jsx';
 import RequestDetailsPanel from './operations/RequestDetailsPanel.jsx';
 import TracingApp from './tracing/TracingApp.jsx';
@@ -96,6 +96,7 @@ export default function InspectrEmbeddedApp({
   style,
   featureConfig,
   themeConfig,
+  theme = 'system',
   moduleOrder = DEFAULT_MODULE_ORDER,
   defaultModule = 'history',
   activeModule,
@@ -108,11 +109,8 @@ export default function InspectrEmbeddedApp({
     () => mergeEmbeddedFeatureConfig(context?.featureConfig, featureConfig),
     [context?.featureConfig, featureConfig]
   );
-  const effectiveThemeStyle = useMemo(
-    // Contract: local prop themeConfig fully overrides provider themeConfig.
-    () => buildThemeStyle(themeConfig || context?.themeConfig),
-    [themeConfig, context?.themeConfig]
-  );
+  // Contract: local prop themeConfig fully overrides provider themeConfig.
+  const effectiveThemeConfig = themeConfig || context?.themeConfig;
 
   const visibleModules = useMemo(() => {
     return moduleOrder.filter((key) => {
@@ -135,11 +133,16 @@ export default function InspectrEmbeddedApp({
 
   if (visibleModules.length === 0) {
     return (
-      <div className={classNames('inspectr-embedded-root', className)} style={style}>
-        <div className="rounded border border-[var(--inspectr-border-subtle)] bg-[var(--inspectr-surface-muted)] px-4 py-3 text-sm text-[var(--inspectr-text-secondary)]">
+      <InspectrTheme
+        theme={theme}
+        className={classNames('inspectr-embedded-root', className)}
+        themeConfig={effectiveThemeConfig}
+        style={style}
+      >
+        <div className="rounded-sm border border-border bg-surface-muted px-4 py-3 text-sm text-muted-foreground">
           No embedded modules are enabled.
         </div>
-      </div>
+      </InspectrTheme>
     );
   }
 
@@ -164,9 +167,11 @@ export default function InspectrEmbeddedApp({
   if (!ActiveModuleComponent) return null;
 
   return (
-    <div
+    <InspectrTheme
+      theme={theme}
       className={classNames('inspectr-embedded-root', className)}
-      style={{ ...effectiveThemeStyle, ...style }}
+      themeConfig={effectiveThemeConfig}
+      style={style}
     >
       {showModuleTabs && visibleModules.length > 1 ? (
         <div className="inspectr-embedded-tabs mb-3 flex flex-wrap gap-2 pb-2" role="tablist">
@@ -178,7 +183,7 @@ export default function InspectrEmbeddedApp({
               role="tab"
               aria-selected={selectedModule === moduleKey}
               data-active={selectedModule === moduleKey ? 'true' : 'false'}
-              className="inspectr-embedded-tab rounded px-3 py-1.5 text-sm"
+              className="inspectr-embedded-tab rounded-sm px-3 py-1.5 text-sm"
             >
               {MODULE_LABELS[moduleKey] || moduleKey}
             </button>
@@ -186,6 +191,6 @@ export default function InspectrEmbeddedApp({
         </div>
       ) : null}
       <ActiveModuleComponent {...(moduleProps[selectedModule] || {})} />
-    </div>
+    </InspectrTheme>
   );
 }

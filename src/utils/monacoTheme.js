@@ -1,41 +1,50 @@
 // src/utils/monacoTheme.js
 
+export const INSPECTR_MONACO_FONT = '"JetBrains Mono", "SFMono-Regular", Consolas, monospace';
+
 /**
- * Defines a custom Monaco Editor theme that matches the Tremor dark mode colors.
+ * Defines a custom Monaco Editor theme that matches the Inspectr dark mode colors.
  * This theme is based on the VS Dark theme but with colors adjusted to match
- * the Tremor dark mode palette.
+ * the Inspectr dark mode palette.
  *
  * @param {Object} monaco - The Monaco Editor instance
  */
 export const defineMonacoThemes = (monaco) => {
-  monaco.editor.defineTheme('tremor-dark', {
+  monaco.editor.defineTheme('inspectr-light', {
+    base: 'vs',
+    inherit: true,
+    rules: [
+      { token: 'string.key.json', foreground: 'ac291d' },
+      { token: 'string.value.json', foreground: '0646be' },
+      { token: 'number', foreground: '237737' },
+      { token: 'attribute.name', foreground: 'ac291d' },
+      { token: 'attribute.value', foreground: '0646be' }
+    ],
+    colors: {
+      'editor.background': '#ffffff',
+      'editor.foreground': '#171b22',
+      'editorLineNumber.foreground': '#586170',
+      'editor.selectionBackground': '#dbe8ff',
+      'editor.inactiveSelectionBackground': '#edf0f4'
+    }
+  });
+  monaco.editor.defineTheme('inspectr-dark', {
     base: 'vs-dark',
     inherit: true,
-    rules: [],
+    rules: [
+      { token: 'string.key.json', foreground: 'ff8d79' },
+      { token: 'string.value.json', foreground: '78dce5' },
+      { token: 'number', foreground: 'b5e899' },
+      { token: 'attribute.name', foreground: 'ff8d79' },
+      { token: 'attribute.value', foreground: '78dce5' }
+    ],
     colors: {
-      // Background colors
-      'editor.background': '#334155', // Match dark-tremor-background-subtle
-      'editor.foreground': '#e1e7ef' // Match dark-tremor-content
-
-      // Editor UI colors
-      // 'editorCursor.foreground': '#e1e7ef',
-      // 'editorLineNumber.foreground': '#64748b', // Muted color for line numbers
-      // 'editorLineNumber.activeForeground': '#94a3b8',
-
-      // Selection colors
-      // 'editor.selectionBackground': '#334155',
-      // 'editor.selectionHighlightBackground': '#334155aa',
-
-      // Syntax highlighting is inherited from vs-dark
-
-      // Scrollbar
-      // 'scrollbarSlider.background': '#334155aa',
-      // 'scrollbarSlider.hoverBackground': '#475569aa',
-      // 'scrollbarSlider.activeBackground': '#64748baa',
-
-      // Line highlight
-      // 'editor.lineHighlightBackground': '#1e293b',
-      // 'editor.lineHighlightBorder': '#1e293b00',
+      'editor.background': '#111419',
+      'editor.foreground': '#f0f2f5',
+      'editorLineNumber.foreground': '#b2bac7',
+      'editorLineNumber.activeForeground': '#f0f2f5',
+      'editor.selectionBackground': '#25344e',
+      'editor.inactiveSelectionBackground': '#222e43'
     }
   });
 };
@@ -45,7 +54,10 @@ export const defineMonacoThemes = (monaco) => {
  *
  * @returns {string} The name of the theme to use
  */
-export const getMonacoTheme = () => {
+export const getMonacoTheme = (colorScheme) => {
+  if (colorScheme === 'dark' || colorScheme === 'light') {
+    return `inspectr-${colorScheme}`;
+  }
   // Check if we're in dark mode
   if (typeof window !== 'undefined') {
     const isDarkMode =
@@ -54,10 +66,10 @@ export const getMonacoTheme = () => {
     const hasDarkClass = document.documentElement.classList.contains('dark');
 
     if (isDarkMode || hasDarkClass) {
-      return 'tremor-dark';
+      return 'inspectr-dark';
     }
   }
 
   // Default to light theme
-  return 'light';
+  return 'inspectr-light';
 };

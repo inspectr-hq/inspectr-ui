@@ -1,6 +1,8 @@
 // src/components/operations/DialogImportOperations.jsx
 import React, { useState } from 'react';
 import { useInspectr } from '../../context/InspectrContext';
+import ConfigurationDialog from '../ui/configuration-dialog.jsx';
+import { Button } from '../ui/button.jsx';
 
 export default function DialogImportOperations({ open, onClose }) {
   const { client, setToast } = useInspectr();
@@ -22,46 +24,33 @@ export default function DialogImportOperations({ open, onClose }) {
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black opacity-50" onClick={onClose}></div>
-      <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6 z-10">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-medium text-gray-900">Import Operations</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
-            aria-label="Close"
-          >
-            &times;
-          </button>
-        </div>
-        <div className="mb-4">
-          <input
-            type="file"
-            accept=".json"
-            onChange={(e) => setFile(e.target.files[0])}
-            className="mt-1 block w-full text-sm"
-          />
-        </div>
-        <div className="flex justify-end space-x-3">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-          >
+    <ConfigurationDialog
+      open={open}
+      title="Import Operations"
+      closeLabel="Close import dialog"
+      onClose={onClose}
+      size="compact"
+      busy={importing}
+      footer={
+        <>
+          <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={importing}>
             Cancel
-          </button>
-          <button
-            onClick={handleImport}
-            disabled={!file || importing}
-            className={`px-4 py-2 text-white rounded ${!file || importing ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}`}
-          >
+          </Button>
+          <Button type="button" size="sm" onClick={handleImport} disabled={!file || importing}>
             {importing ? 'Importing…' : 'Import'}
-          </button>
-        </div>
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <input
+          type="file"
+          accept=".json"
+          onChange={(e) => setFile(e.target.files[0])}
+          className="block w-full text-ui text-foreground file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-2 file:py-1 file:text-caption file:text-foreground hover:file:bg-muted"
+        />
       </div>
-    </div>
+    </ConfigurationDialog>
   );
 }

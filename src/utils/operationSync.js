@@ -89,7 +89,8 @@ export function createOperationSync(
           const count = data.record_count;
           // Legacy replay mixes full history and live events in the default message stream.
           const validCount =
-            Number.isSafeInteger(count) && count >= 0 &&
+            Number.isSafeInteger(count) &&
+            count >= 0 &&
             (syncId ? received === count : replayed.size >= count);
           if (!validCount) throw new Error('Incomplete operation sync');
 

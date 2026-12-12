@@ -4,8 +4,8 @@ import React, { useMemo, useState } from 'react';
 import CollapsibleSection from './CollapsibleSection.jsx';
 
 const TokenChip = ({ label, value }) => (
-  <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle dark:text-dark-tremor-content-strong">
-    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-tremor-content">
+  <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle dark:text-dark-inspectr-content-strong">
+    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-inspectr-content">
       {label}
     </span>
     <span className="font-mono text-sm">{value ?? '—'}</span>
@@ -31,7 +31,7 @@ const McpTokensCard = ({ tokens, title = 'MCP Tokens', defaultOpen = true }) => 
       title={title}
       defaultOpen={defaultOpen}
       onToggle={setOpen}
-      className="rounded-lg border border-slate-200 bg-white shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle"
+      className="rounded-lg border border-slate-200 bg-white shadow-xs dark:border-dark-inspectr-border dark:bg-dark-inspectr-background-subtle"
       withBorderTop={false}
     >
       {open ? (
@@ -41,7 +41,7 @@ const McpTokensCard = ({ tokens, title = 'MCP Tokens', defaultOpen = true }) => 
               <TokenChip key={item.label} label={item.label} value={item.value} />
             ))
           ) : (
-            <div className="text-sm text-slate-500 dark:text-dark-tremor-content">
+            <div className="text-sm text-slate-500 dark:text-dark-inspectr-content">
               No token counts
             </div>
           )}

@@ -42,14 +42,33 @@ const getOperationMetaSources = (operation = {}) =>
     (meta) => meta && typeof meta === 'object'
   );
 
+// Captures and normalized trace rows can carry metadata at different levels.
+// An empty placeholder must not mask richer metadata on another source.
+export const getMcpMetadata = (operation = {}) =>
+  [
+    operation?.meta?.mcp,
+    operation?.raw?.meta?.mcp,
+    operation?.meta?.trace?.mcp,
+    operation?.raw?.meta?.trace?.mcp,
+    operation?.response?.meta?.mcp,
+    operation?.response?.meta?.trace?.mcp
+  ].find(
+    (meta) =>
+      meta && typeof meta === 'object' && Object.values(meta).some((value) => value !== undefined)
+  ) || null;
+
 export const isMcpOperation = (operation = {}) => {
-  return getOperationMetaSources(operation).some((meta) => {
-    const hasMcpMeta = Boolean(meta?.mcp && Object.keys(meta.mcp).length);
-    const hasTraceMcpMeta = Boolean(meta?.trace?.mcp && Object.keys(meta.trace.mcp).length);
-    return (
-      meta.protocol === 'mcp' || meta?.trace?.source === 'mcp' || hasMcpMeta || hasTraceMcpMeta
-    );
-  });
+  return (
+    operation?.protocol === 'mcp' ||
+    Boolean(operation?.mcp_method || operation?.mcp_category) ||
+    getOperationMetaSources(operation).some((meta) => {
+      const hasMcpMeta = Boolean(meta?.mcp && Object.keys(meta.mcp).length);
+      const hasTraceMcpMeta = Boolean(meta?.trace?.mcp && Object.keys(meta.trace.mcp).length);
+      return (
+        meta.protocol === 'mcp' || meta?.trace?.source === 'mcp' || hasMcpMeta || hasTraceMcpMeta
+      );
+    })
+  );
 };
 
 const extractListArray = (payload, key) => {

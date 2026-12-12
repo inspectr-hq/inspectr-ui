@@ -64,6 +64,7 @@ Use `InspectrProvider` in `embedded` mode and mount `InspectrEmbeddedApp` when c
 
 - Embedded mode applies `sessionBootstrap` values as the source of truth and skips hosted `app/auth/bootstrap` auto-fetch.
 - Theme precedence contract: when `InspectrEmbeddedApp` receives a `themeConfig` prop, it takes precedence over provider `themeConfig` (no deep merge).
+- Set `theme="light"`, `theme="dark"` or `theme="system"` (the default) on `InspectrEmbeddedApp` to select the base palette, controls and payload-viewer mode independently of custom color tokens. Custom dark colors should be paired with `theme="dark"`.
 
 ```jsx
 import React from 'react';
@@ -109,6 +110,14 @@ Theme token contract (initial):
 - `accentPrimary` -> `--inspectr-accent-primary`
 - `accentPrimaryContrast` -> `--inspectr-accent-primary-contrast`
 
+Default light/dark palette values are authored in `src/styles/theme-palettes.json`. Run
+`npm run tokens:generate` after changing them. The generated `theme-palettes.css` preserves
+system and explicit-theme selectors; builds run `tokens:check` to reject stale output.
+
+The current screenshot gate uses the pinned redesign in `tests/visual/baseline.json`.
+The original Tremor reference remains in `tests/visual/historical-baseline.json`. See
+[release validation](docs/design/2026-11-20-inspectr/release-readiness.md) for the comparison policy.
+
 Bins migration checklist:
 - supply a stable `namespace` per embedded runtime (for storage + Dexie isolation),
 - inject `sessionBootstrap` from Bins runtime credentials (do not rely on global browser state),
@@ -130,6 +139,9 @@ npm run storybook
 ```
 npm run build-storybook
 ```
+
+For repeatable screenshots from curated deterministic stories, see the
+[product screenshot guide](docs/product-screenshots.md).
 
 ## Contributing
 
