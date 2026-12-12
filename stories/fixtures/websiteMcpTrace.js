@@ -430,6 +430,7 @@ const operations = session.map(
     const request = method ? { jsonrpc: '2.0', id, method, params: name ? { name } : {} } : null;
     const response = result === undefined ? null : { jsonrpc: '2.0', id, result };
     return {
+      id: operationId,
       version: '1.0',
       operation_id: operationId,
       correlation_id: 'xyz-7890',

@@ -21,7 +21,7 @@ export default function TraceOperationRow({
   const mcpMeta = getMcpMetadata(operation);
   const mcpLabel = mcpMeta?.name || mcpMeta?.method || null;
   const timestampLabel = formatTraceTimestamp(operation.timestamp);
-  const timeLabel = formatTraceTimestamp(operation.timestamp, { timeOnly: true });
+  const timeLabel = formatTraceTimestamp(operation.timestamp, { item: true });
 
   return (
     <button
@@ -42,12 +42,20 @@ export default function TraceOperationRow({
       <span className="trace-timeline-row-identity">
         <span className="trace-timeline-row-path">
           <MethodBadge method={operation.method} /> <span>{operation.path}</span>
-        </span>{' '}
+          {mcpLabel && (
+            <McpBadge
+              method={mcpMeta?.method || ''}
+              size="compact"
+              className="trace-timeline-mcp-badge"
+            >
+              {mcpLabel}
+            </McpBadge>
+          )}
+        </span>
         <span className="trace-timeline-row-meta">
           <time dateTime={operation.timestamp || undefined} title={timestampLabel}>
             {timeLabel}
-          </time>{' '}
-          {mcpLabel && <McpBadge method={mcpMeta?.method || ''}>{mcpLabel}</McpBadge>}
+          </time>
         </span>
       </span>{' '}
       <div className="trace-timeline-row-timing">

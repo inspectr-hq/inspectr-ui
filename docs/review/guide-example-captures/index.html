@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inspectr Guide and Example Storybook Captures</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; background: #f5f7fb; }
+      body { margin: 0; padding: 32px; }
+      header { max-width: 1440px; margin: 0 auto 24px; }
+      h1 { margin: 0 0 8px; font-size: 24px; }
+      p { color: #667085; margin: 0; }
+      main { max-width: 1440px; margin: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+      article { overflow: hidden; border: 1px solid #d8deea; border-radius: 12px; background: white; box-shadow: 0 2px 6px #1018280d; }
+      article header { margin: 0; padding: 16px 18px 12px; }
+      h2 { margin: 0 0 6px; font-size: 16px; }
+      .source { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #667085; }
+      .description { font-size: 13px; margin-top: 8px; }
+      img { display: block; width: 100%; height: auto; border-top: 1px solid #e4e7ec; }
+      footer { padding: 12px 18px; }
+      a { color: #245ff5; font-size: 13px; font-weight: 600; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      @media (max-width: 600px) { body { padding: 16px; } main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Inspectr docs screen captures</h1>
+      <p>Desktop captures at 1600 × 1000 from the matching Storybook states. Select a Storybook link to inspect the live component.</p>
+    </header>
+    <main>
+      <article>
+        <header><h2>API traffic debugging</h2><div class="source">guides/api-traffic-debugging</div><p class="description">Inspect a normal API request and its response.</p></header>
+        <a href="api-traffic-debugging.png"><img src="api-traffic-debugging.png" alt="Inspectr API versions request details" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--api-traffic-debugging">Open Storybook</a></footer>
+      </article>
+      <article>
+        <header><h2>n8n webhook capture</h2><div class="source">examples/expose-n8n-workflow</div><p class="description">Captured order.paid webhook with payload and delivery response.</p></header>
+        <a href="n-8-n-webhook.png"><img src="n-8-n-webhook.png" alt="Inspectr webhook request details" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--n-8-n-webhook">Open Storybook</a></footer>
+      </article>
+      <article>
+        <header><h2>Ollama generate request</h2><div class="source">examples/expose-ollama</div><p class="description">Prompt, model options, and generated response.</p></header>
+        <a href="ollama-generate.png"><img src="ollama-generate.png" alt="Inspectr Ollama generate request" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--ollama-generate">Open Storybook</a></footer>
+      </article>
+      <article>
+        <header><h2>Proxied API success</h2><div class="source">guides/proxy-public-api</div><p class="description">Successful public API response captured through Inspectr.</p></header>
+        <a href="public-api-success.png"><img src="public-api-success.png" alt="Inspectr proxied public API success" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--public-api-success">Open Storybook</a></footer>
+      </article>
+      <article>
+        <header><h2>Proxied API error</h2><div class="source">guides/proxy-public-api</div><p class="description">Upstream 502 response with a structured error body.</p></header>
+        <a href="public-api-error.png"><img src="public-api-error.png" alt="Inspectr proxied public API error" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--public-api-error">Open Storybook</a></footer>
+      </article>
+      <article>
+        <header><h2>FastMCP tool discovery</h2><div class="source">examples/expose-your-fastmcp</div><p class="description">tools/list response and exposed tool input schema.</p></header>
+        <a href="fast-mcp-tools-list.png"><img src="fast-mcp-tools-list.png" alt="Inspectr FastMCP tools list" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--fast-mcp-tools-list">Open Storybook</a></footer>
+      </article>
+      <article>
+        <header><h2>FastMCP tool call</h2><div class="source">examples/expose-your-fastmcp</div><p class="description">get_weather call with structured output and content items.</p></header>
+        <a href="fast-mcp-tool-call.png"><img src="fast-mcp-tool-call.png" alt="Inspectr FastMCP get_weather call" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--fast-mcp-tool-call">Open Storybook</a></footer>
+      </article>
+      <article>
+        <header><h2>FastMCP trace</h2><div class="source">examples/expose-your-fastmcp</div><p class="description">Initialization, tool discovery, and the weather tool call in one trace.</p></header>
+        <a href="fast-mcp-trace.png"><img src="fast-mcp-trace.png" alt="Inspectr FastMCP trace timeline and details" /></a>
+        <footer><a href="http://127.0.0.1:6206/?path=/story/docs-examples-and-guides--fast-mcp-trace">Open Storybook</a></footer>
+      </article>
+    </main>
+  </body>
+</html>

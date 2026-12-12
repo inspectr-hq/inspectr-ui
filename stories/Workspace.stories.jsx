@@ -19,6 +19,8 @@ import { createUsageClient } from './fixtures/usageFixtures.js';
 import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
 import { initialOperations as createPrototypeOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.js';
+import { websiteMcpToolsTrace } from './fixtures/websiteMcpTrace.js';
+import { guideExampleOperations } from './fixtures/guideExampleFixtures.js';
 
 const STORY_NAMESPACE = 'storybook/workspace';
 const STORY_DB_NAME = 'InspectrWorkspaceStory';
@@ -107,7 +109,7 @@ const requestHistoryExamples = [
     statusText: 'OK',
     response: {
       name: 'Inspectr',
-      description: 'Simplifying API and webhook debugging',
+      description: 'Simplifying API, MCP calls and webhook debugging',
       version: 'latest',
       status: 'ok'
     }
@@ -222,7 +224,12 @@ const requestHistoryReferenceOperations = Array.from({ length: 36 }, (_, index) 
       timestamp: new Date(Date.parse(timestamp) + 185).toISOString()
     },
     timing: { duration: 176 + ((index * 29) % 71) },
-    meta: { tags: ['storybook', 'local-playground'] }
+    meta: {
+      tags: ['ENV: production', 'SOURCE: API'],
+      ...(index === 1
+        ? { trace: { trace_id: 'trace-inspectr-api', source: 'inspectr-directive' } }
+        : {})
+    }
   };
 });
 
@@ -649,9 +656,16 @@ const workspaceTraceSummary = {
   sources: ['inspectr-directive']
 };
 
-const WorkspaceScenario = ({ mode, initialModule = 'inspectr', theme = 'light', initialView }) => {
+const WorkspaceScenario = ({
+  mode,
+  initialModule = 'inspectr',
+  theme = 'light',
+  initialView,
+  initialOperationId,
+  initialTab
+}) => {
   const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
-  const selectedOperationId =
+  const defaultSelectedOperationId =
     mode === 'payload-comparison'
       ? 'op-payment-webhook'
       : mode === 'prototype-stream'
@@ -662,9 +676,14 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr', theme = 'light', 
             ? REFERENCE_SELECTED_OPERATION_ID
             : mode === 'methods'
               ? allMethodsSelectedOperationId
-              : mode === 'mcp'
-                ? mcpSelectedOperationId
-                : null;
+              : mode === 'guide-examples'
+                ? guideExampleOperations[0].id
+                : mode === 'website-mcp-trace'
+                  ? websiteMcpToolsTrace.selectedOperationId
+                  : mode === 'mcp'
+                    ? mcpSelectedOperationId
+                    : null;
+  const selectedOperationId = initialOperationId || defaultSelectedOperationId;
   const operations = ['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)
     ? prototypeHistoryOperations
     : mode === 'large'
@@ -673,9 +692,13 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr', theme = 'light', 
         ? requestHistoryReferenceOperations
         : mode === 'methods'
           ? allMethodsAndStatusesOperations
-          : mode === 'mcp'
-            ? mcpWorkspaceOperations
-            : httpOperations;
+          : mode === 'guide-examples'
+            ? guideExampleOperations
+            : mode === 'website-mcp-trace'
+              ? websiteMcpToolsTrace.operations
+              : mode === 'mcp'
+                ? mcpWorkspaceOperations
+                : httpOperations;
   const traceFixtures = useMemo(() => {
     const fixtures = new Map([
       [WORKSPACE_TRACE_ID, { trace: workspaceTraceSummary, operations: [workspaceTraceOperation] }]
@@ -932,7 +955,8 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr', theme = 'light', 
           `${window.location.pathname}${window.location.search}#${initialView}`
         );
       } else if (selectedOperationId) {
-        const selectedTab = mode === 'mcp' || mode === 'prototype' ? 'mcp' : 'response';
+        const selectedTab =
+          initialTab || (mode === 'mcp' || mode === 'prototype' ? 'mcp' : 'response');
         window.history.replaceState(
           null,
           '',
@@ -973,7 +997,7 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr', theme = 'light', 
         storage.setItem(requestHistoryViewKey, previousRequestHistoryView);
       }
     };
-  }, [eventDB, mode, initialModule, theme, initialView]);
+  }, [eventDB, mode, initialModule, theme, initialView, initialTab, selectedOperationId]);
 
   if (!isReady) {
     return <div className="min-h-screen bg-gray-50 dark:bg-gray-950" />;
@@ -1024,10 +1048,21 @@ const WorkspaceScenario = ({ mode, initialModule = 'inspectr', theme = 'light', 
   );
 };
 
+export const GuideExampleScreen = ({ operationId, tab = 'request', initialView }) => (
+  <WorkspaceScenario
+    mode="guide-examples"
+    initialOperationId={operationId}
+    initialTab={tab === 'trace' ? undefined : tab}
+    initialModule={tab === 'trace' ? 'traces' : 'inspectr'}
+    initialView={initialView}
+  />
+);
+
 export default {
   title: 'Apps/Workspace/Workspace',
   component: WorkspaceContent,
-  parameters: { layout: 'fullscreen' }
+  parameters: { layout: 'fullscreen' },
+  excludeStories: ['GuideExampleScreen']
 };
 
 export const Default = () => <WorkspaceScenario mode="prototype" />;
@@ -1039,6 +1074,13 @@ export const ReferenceRequestHistory = () => <WorkspaceScenario mode="reference"
 export const AllMethodsAndStatuses = () => <WorkspaceScenario mode="methods" />;
 export const McpExamples = () => <WorkspaceScenario mode="mcp" />;
 export const LargeOperationsWithTrace = () => <WorkspaceScenario mode="large" />;
+export const WebsiteMcpTrace = () => (
+  <WorkspaceScenario
+    mode="website-mcp-trace"
+    initialModule="traces"
+    initialView={`traces/${websiteMcpToolsTrace.trace.trace_id}/${websiteMcpToolsTrace.selectedOperationId}`}
+  />
+);
 
 export const Usage = () => <WorkspaceScenario mode="populated" initialModule="usage" />;
 

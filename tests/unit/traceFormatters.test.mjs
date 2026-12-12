@@ -9,6 +9,10 @@ test('trace timestamps preserve milliseconds and normalize offset dates to UTC',
   assert.equal(formatTraceTimestamp('2026-11-20T13:57:59.650Z'), '2026-11-20 13:57:59.650 UTC');
   assert.equal(formatTraceTimestamp('2026-11-21T00:30:00+02:00'), '2026-11-20 22:30:00.000 UTC');
   assert.equal(
+    formatTraceTimestamp('2026-11-20T13:57:59.650Z', { item: true }),
+    '2026-11-20 at 13:57:59.650'
+  );
+  assert.equal(
     formatTraceTimestamp('2026-11-21T00:30:00+02:00', { timeOnly: true }),
     '22:30:00.000'
   );

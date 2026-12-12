@@ -228,6 +228,18 @@
 .trace-timeline-row-path .insights-method {
   flex-shrink: 0;
 }
+.trace-timeline-row-path .trace-timeline-mcp-badge {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 70%;
+}
+.trace-timeline-row-path .trace-timeline-mcp-badge > span,
+.trace-timeline-row-path .trace-timeline-mcp-badge > span > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .trace-timeline-row-path > span:last-child {
   color: var(--ui-request-path);
   font-weight: 500;

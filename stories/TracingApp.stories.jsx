@@ -486,7 +486,7 @@ const makeRichMcpOperation = ({
       },
       trace: {
         trace_id: richMcpTraceId,
-        source: 'traceparent',
+        source: 'mcp',
         parent_span_id: '00f067aa0ba902b7'
       }
     }
@@ -889,6 +889,71 @@ const largeTraceDetailResponses = {
   }
 };
 
+const websiteInspectrTraceId = '345HGJ45767TYI8H';
+const websiteInspectrOperations = Array.from({ length: 84 }, (_, index) => {
+  const isPing = index % 2 === 1;
+  const group = Math.floor(index / 2) + 1;
+  const operationId = `website-inspectr-operation-${String(index + 1).padStart(3, '0')}`;
+  const requestTime = new Date(Date.UTC(2025, 11, 13, 23, 34, 45, index * 250)).toISOString();
+  const responseTime = new Date(Date.parse(requestTime) + 1).toISOString();
+  const responseBody = isPing
+    ? { status: 'ok' }
+    : {
+        name: 'Inspectr',
+        description: 'Simplifying API, MCP calls and webhook debugging',
+        version: 'latest',
+        status: 'ok'
+      };
+
+  return {
+    version: '1.0',
+    operation_id: operationId,
+    correlation_id: `req-${String(group).padStart(3, '0')}`,
+    request: {
+      method: 'GET',
+      url: `http://localhost:4005${isPing ? '/api/ping' : '/api'}`,
+      path: isPing ? '/api/ping' : '/api',
+      server: 'http://localhost:4005',
+      timestamp: requestTime,
+      headers: [{ name: 'Accept', value: 'application/json' }],
+      body: '',
+      body_size: 0
+    },
+    response: {
+      status: 200,
+      status_text: 'OK',
+      headers: [{ name: 'Content-Type', value: 'application/json' }],
+      body: JSON.stringify(responseBody),
+      timestamp: responseTime
+    },
+    timing: { request: requestTime, response: responseTime, duration: 1 },
+    meta: { trace: { trace_id: websiteInspectrTraceId, source: 'x-request-id' } }
+  };
+});
+
+const websiteInspectrTraceSummary = {
+  trace_id: websiteInspectrTraceId,
+  operation_count: websiteInspectrOperations.length,
+  first_seen: websiteInspectrOperations[0].request.timestamp,
+  last_seen: websiteInspectrOperations.at(-1).request.timestamp,
+  sources: ['x-request-id']
+};
+
+const websiteInspectrTraceListResponse = {
+  traces: [websiteInspectrTraceSummary],
+  meta: { total: 1, page: 1, limit: 50, total_pages: 1 },
+  links: { current: '/api/traces?limit=50&page=1' }
+};
+
+const websiteInspectrTraceDetailResponses = {
+  [websiteInspectrTraceId]: {
+    trace: websiteInspectrTraceSummary,
+    operations: websiteInspectrOperations,
+    meta: { total: websiteInspectrOperations.length, page: 1, limit: 100, total_pages: 1 },
+    links: { current: `/api/traces/${websiteInspectrTraceId}?limit=100&page=1` }
+  }
+};
+
 const createMockClient = ({
   listResponse = traceListResponse,
   detailResponses = traceDetailResponses,
@@ -1054,6 +1119,26 @@ export const LargeTrace = () => (
     })}
   >
     <TracingApp route={{ params: { trace: largeTraceId } }} />
+  </MockProvider>
+);
+
+export const WebsiteInspectrTrace = () => (
+  <MockProvider
+    client={createMockClient({
+      listResponse: websiteInspectrTraceListResponse,
+      detailResponses: websiteInspectrTraceDetailResponses,
+      listDelay: 0,
+      detailDelay: 0
+    })}
+  >
+    <TracingApp
+      route={{
+        params: {
+          trace: websiteInspectrTraceId,
+          operation: 'website-inspectr-operation-001'
+        }
+      }}
+    />
   </MockProvider>
 );
 

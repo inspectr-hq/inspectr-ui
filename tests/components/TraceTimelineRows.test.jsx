@@ -39,7 +39,7 @@ const group = {
 };
 
 describe('Trace timeline row interactions', () => {
-  it('exposes selection and full timestamps while keeping the visible row time compact', async () => {
+  it('shows full date and time on rows and exposes the timestamp accessibly', async () => {
     const user = userEvent.setup();
     const onOperationSelect = vi.fn();
     render(
@@ -56,7 +56,7 @@ describe('Trace timeline row interactions', () => {
     expect(selected).toHaveAttribute('aria-pressed', 'true');
     const time = selected.querySelector('time');
     expect(time).toHaveAttribute('datetime', operations[1].timestamp);
-    expect(time).toHaveTextContent(/^\d{2}:\d{2}:\d{2}\.100$/);
+    expect(time).toHaveTextContent('2026-11-20 at 13:58:00.100');
     expect(selected).toHaveAccessibleDescription(/2026-11-20/);
     await user.click(screen.getByRole('button', { name: /^POST \/mcp\/tools\/call .*lookup_0/ }));
     expect(onOperationSelect).toHaveBeenCalledWith('step-0');
