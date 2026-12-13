@@ -8,6 +8,9 @@ const makeHttpOperation = ({
   statusText = 'OK',
   requestBody,
   responseBody,
+  requestHeaders,
+  responseHeaders,
+  scheme = 'https',
   server = 'api.example.test',
   timestamp = '2026-11-22T12:00:00.000Z',
   duration = 184,
@@ -17,11 +20,11 @@ const makeHttpOperation = ({
   id,
   request: {
     method,
-    url: `https://${server}${path}`,
+    url: `${scheme}://${server}${path}`,
     path,
     server,
     timestamp,
-    headers: [
+    headers: requestHeaders || [
       { name: 'Accept', value: 'application/json' },
       ...(requestBody ? [{ name: 'Content-Type', value: 'application/json' }] : [])
     ],
@@ -30,7 +33,7 @@ const makeHttpOperation = ({
   response: {
     status,
     status_text: statusText,
-    headers: [{ name: 'Content-Type', value: 'application/json' }],
+    headers: responseHeaders || [{ name: 'Content-Type', value: 'application/json' }],
     body: responseBody == null ? '' : json(responseBody),
     timestamp: new Date(Date.parse(timestamp) + duration).toISOString()
   },
@@ -38,13 +41,24 @@ const makeHttpOperation = ({
   meta: { tags, ...(trace ? { trace } : {}) }
 });
 
-const makeMcpOperation = ({ id, method, name, params, result, timestamp, duration, traceId }) => ({
+const makeMcpOperation = ({
+  id,
+  method,
+  name,
+  params,
+  result,
+  timestamp,
+  duration,
+  traceId,
+  server = 'weather.example.test',
+  tags = ['ENV: production', 'SOURCE: MCP']
+}) => ({
   id,
   request: {
     method: 'POST',
-    url: 'https://weather.example.test/mcp',
+    url: `https://${server}/mcp`,
     path: '/mcp',
-    server: 'weather.example.test',
+    server,
     timestamp,
     headers: [
       { name: 'Content-Type', value: 'application/json' },
@@ -70,7 +84,7 @@ const makeMcpOperation = ({ id, method, name, params, result, timestamp, duratio
       category: method === 'tools/call' ? 'tool' : 'tools',
       tokens: { request: 24, response: 68, total: 92 }
     },
-    tags: ['ENV: production', 'SOURCE: MCP']
+    tags
   }
 });
 
@@ -210,8 +224,328 @@ export const guideExampleOperations = [
     timestamp: '2026-11-22T12:00:00.220Z',
     duration: 91,
     traceId: fastMcpTraceId
+  }),
+  makeMcpOperation({
+    id: 'op-doc-mcp-server-tools-call',
+    method: 'tools/call',
+    name: 'lookup_inventory',
+    params: { name: 'lookup_inventory', arguments: { sku: 'linen-shirt', warehouse: 'eu-west' } },
+    result: {
+      structuredContent: { sku: 'linen-shirt', available: 18, reserved: 3 },
+      content: [{ type: 'text', text: '18 units are available in eu-west.' }]
+    },
+    timestamp: '2026-11-22T12:05:00.000Z',
+    duration: 54,
+    traceId: 'trace-doc-mcp-server',
+    server: 'mcp-demo.in-spectr.dev'
+  }),
+  makeMcpOperation({
+    id: 'op-doc-mcp-openai-search',
+    method: 'tools/call',
+    name: 'search_products',
+    params: { name: 'search_products', arguments: { query: 'wireless headphones', limit: 3 } },
+    result: {
+      structuredContent: {
+        results: [
+          { id: 'sku-301', name: 'Studio headphones', price: 129 },
+          { id: 'sku-482', name: 'Wireless earbuds', price: 89 }
+        ]
+      },
+      content: [{ type: 'text', text: 'Found two matching products.' }]
+    },
+    timestamp: '2026-11-22T12:10:00.000Z',
+    duration: 112,
+    traceId: 'trace-doc-openai-mcp',
+    server: 'catalog-mcp.in-spectr.dev',
+    tags: ['ENV: production', 'SOURCE: OPENAI']
   })
 ];
+
+guideExampleOperations.push(
+  makeHttpOperation({
+    id: 'op-doc-eventcatalog-home',
+    method: 'GET',
+    path: '/',
+    server: 'catalog.in-spectr.dev',
+    responseBody: {
+      catalog: 'Acme EventCatalog',
+      domains: 4,
+      services: 12,
+      events: 38,
+      status: 'ready'
+    },
+    duration: 36,
+    tags: ['ENV: local', 'SOURCE: INGRESS']
+  }),
+  makeHttpOperation({
+    id: 'op-doc-generic-webhook',
+    method: 'POST',
+    path: '/my-webhook-endpoint',
+    server: 'webhooks.in-spectr.dev',
+    status: 200,
+    requestBody: {
+      event: 'invoice.paid',
+      invoice_id: 'inv_2048',
+      customer_id: 'cus_8421',
+      amount: 6400,
+      currency: 'eur'
+    },
+    responseBody: { captured: true, replayable: true },
+    duration: 28,
+    tags: ['ENV: staging', 'SOURCE: WEBHOOK']
+  }),
+  makeHttpOperation({
+    id: 'op-doc-stripe-webhook',
+    method: 'POST',
+    path: '/stripe',
+    server: 'stripe-webhooks.in-spectr.dev',
+    status: 202,
+    statusText: 'Accepted',
+    requestBody: {
+      id: 'evt_1P8sFZ2eZvKYlo2C0aBc1234',
+      type: 'payment_intent.succeeded',
+      data: {
+        object: {
+          id: 'pi_3Qh1dK2eZvKYlo2C1xYzAbCd',
+          amount: 6400,
+          currency: 'eur',
+          status: 'succeeded'
+        }
+      }
+    },
+    requestHeaders: [
+      { name: 'Content-Type', value: 'application/json' },
+      { name: 'Stripe-Signature', value: 't=1732276800,v1=demo_signature' }
+    ],
+    responseBody: { received: true, event_id: 'evt_1P8sFZ2eZvKYlo2C0aBc1234' },
+    duration: 67,
+    tags: ['ENV: test', 'SOURCE: WEBHOOK']
+  }),
+  makeHttpOperation({
+    id: 'op-doc-github-actions-request',
+    method: 'GET',
+    path: '/api/health',
+    server: 'api.staging.test',
+    responseBody: { status: 'ok', build: 'run-1842', commit: 'a7c31d2' },
+    duration: 92,
+    tags: ['ENV: staging', 'SOURCE: INGRESS']
+  }),
+  makeHttpOperation({
+    id: 'op-doc-api-client-request',
+    method: 'GET',
+    path: '/api/users/42',
+    responseBody: { id: 42, name: 'Avery Chen', role: 'engineer', active: true },
+    duration: 118,
+    tags: ['ENV: local', 'SOURCE: API']
+  }),
+  makeHttpOperation({
+    id: 'op-doc-dotnet-weatherforecast',
+    method: 'GET',
+    path: '/weatherforecast',
+    server: 'dotnet-api.example.test',
+    responseBody: [
+      { date: '2026-11-23', temperatureC: 18, summary: 'Mild' },
+      { date: '2026-11-24', temperatureC: 14, summary: 'Cloudy' }
+    ],
+    duration: 44
+  }),
+  makeHttpOperation({
+    id: 'op-doc-express-post-data',
+    method: 'POST',
+    path: '/api/data',
+    server: 'express-api.example.test',
+    requestBody: { message: 'Inspect this Express request', source: 'docs-example' },
+    responseBody: { received: true, message: 'Inspect this Express request' },
+    duration: 39
+  }),
+  makeHttpOperation({
+    id: 'op-doc-spring-api-hello',
+    method: 'GET',
+    path: '/api/hello',
+    server: 'spring-api.example.test',
+    responseBody: { message: 'Hello from Spring Boot', service: 'greeting-api' },
+    duration: 51
+  }),
+  makeHttpOperation({
+    id: 'op-doc-laravel-api-user',
+    method: 'GET',
+    path: '/api/user',
+    server: 'laravel-api.example.test',
+    responseBody: { id: 42, name: 'Avery Chen', email: 'avery@example.test' },
+    duration: 62
+  }),
+  makeHttpOperation({
+    id: 'op-doc-php-home',
+    method: 'GET',
+    path: '/',
+    server: 'php-api.example.test',
+    responseBody: { message: 'Hello from PHP', runtime: '8.4' },
+    duration: 48
+  }),
+  makeHttpOperation({
+    id: 'op-doc-django-home',
+    method: 'GET',
+    path: '/',
+    server: 'django-api.example.test',
+    responseBody: { message: 'Hello from Django', framework: 'Django' },
+    duration: 73
+  }),
+  makeHttpOperation({
+    id: 'op-doc-fastapi-hello',
+    method: 'GET',
+    path: '/hello',
+    server: 'fastapi-api.example.test',
+    responseBody: { message: 'Hello from FastAPI' },
+    duration: 32
+  }),
+  makeHttpOperation({
+    id: 'op-doc-flask-hello',
+    method: 'GET',
+    path: '/hello',
+    server: 'flask-api.example.test',
+    responseBody: { message: 'Hello from Flask' },
+    duration: 46
+  })
+);
+
+guideExampleOperations.push(
+  makeHttpOperation({
+    id: 'op-guide-webhook-debugging-event',
+    method: 'POST',
+    path: '/events',
+    server: 'webhooks.in-spectr.dev',
+    status: 200,
+    requestBody: {
+      id: 'evt_order_paid_8421',
+      type: 'order.paid',
+      created: '2026-11-22T12:15:00Z',
+      data: { order_id: 'ord_8421', amount: 14998, currency: 'EUR' }
+    },
+    responseBody: { captured: true, replayable: true },
+    duration: 31,
+    tags: ['ENV: staging', 'SOURCE: WEBHOOK']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-cors-preflight',
+    method: 'OPTIONS',
+    path: '/data',
+    scheme: 'http',
+    server: 'localhost:8080',
+    status: 204,
+    statusText: 'No Content',
+    requestHeaders: [
+      { name: 'Origin', value: 'http://localhost:5173' },
+      { name: 'Access-Control-Request-Method', value: 'GET' },
+      { name: 'Access-Control-Request-Headers', value: 'authorization,content-type' }
+    ],
+    responseHeaders: [
+      { name: 'Access-Control-Allow-Origin', value: 'http://localhost:5173' },
+      { name: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' },
+      { name: 'Access-Control-Allow-Headers', value: 'Authorization, Content-Type' },
+      { name: 'Vary', value: 'Origin' }
+    ],
+    timestamp: '2026-11-22T12:00:00.000Z',
+    duration: 8,
+    tags: ['ENV: local', 'SOURCE: API']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-cors-data-request',
+    method: 'GET',
+    path: '/data',
+    scheme: 'http',
+    server: 'localhost:8080',
+    requestHeaders: [
+      { name: 'Accept', value: 'application/json' },
+      { name: 'Origin', value: 'http://localhost:5173' }
+    ],
+    responseBody: {
+      data: [
+        { id: 'usr_42', name: 'Avery Chen', plan: 'pro' },
+        { id: 'usr_57', name: 'Morgan Lee', plan: 'starter' }
+      ],
+      total: 2
+    },
+    responseHeaders: [
+      { name: 'Content-Type', value: 'application/json' },
+      { name: 'Access-Control-Allow-Origin', value: 'http://localhost:5173' },
+      { name: 'Vary', value: 'Origin' }
+    ],
+    timestamp: '2026-11-22T12:00:01.000Z',
+    duration: 116,
+    tags: ['ENV: local', 'SOURCE: API']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-frontend-inspection-data',
+    method: 'GET',
+    path: '/data',
+    scheme: 'http',
+    server: 'localhost:8080',
+    requestHeaders: [
+      { name: 'Accept', value: 'application/json' },
+      { name: 'Origin', value: 'http://localhost:5173' },
+      { name: 'Referer', value: 'http://localhost:5173/dashboard' }
+    ],
+    responseBody: {
+      data: [
+        { id: 'usr_42', name: 'Avery Chen', plan: 'pro' },
+        { id: 'usr_57', name: 'Morgan Lee', plan: 'starter' }
+      ],
+      total: 2
+    },
+    responseHeaders: [
+      { name: 'Content-Type', value: 'application/json' },
+      { name: 'Access-Control-Allow-Origin', value: 'http://localhost:5173' }
+    ],
+    duration: 116,
+    tags: ['ENV: local', 'SOURCE: API']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-proxy-public-api-breweries',
+    method: 'GET',
+    path: '/v1/breweries',
+    scheme: 'http',
+    server: 'localhost:8080',
+    responseBody: [
+      {
+        id: '5128df48-79fc-4f0f-8b52-d06be54d0cec',
+        name: '(405) Brewing Co',
+        brewery_type: 'micro',
+        city: 'Norman',
+        state: 'Oklahoma',
+        country: 'United States'
+      }
+    ],
+    duration: 202,
+    tags: ['ENV: local', 'SOURCE: API']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-expose-publicly-hello',
+    method: 'GET',
+    path: '/api/hello',
+    server: 'my-api.in-spectr.dev',
+    requestHeaders: [
+      { name: 'Accept', value: 'application/json' },
+      { name: 'X-Forwarded-Proto', value: 'https' },
+      { name: 'X-Forwarded-Host', value: 'my-api.in-spectr.dev' }
+    ],
+    responseBody: { message: 'Hello from your local API', service: 'my-api' },
+    duration: 94,
+    tags: ['ENV: staging', 'SOURCE: INGRESS']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-api-traffic-users',
+    method: 'GET',
+    path: '/api/users',
+    scheme: 'http',
+    server: 'localhost:8080',
+    responseBody: [
+      { id: 42, name: 'Avery Chen', email: 'avery@example.test', role: 'engineer' },
+      { id: 57, name: 'Morgan Lee', email: 'morgan@example.test', role: 'designer' }
+    ],
+    duration: 84,
+    tags: ['ENV: local', 'SOURCE: API']
+  })
+);
 
 export const guideExampleStoryMap = [
   {
@@ -219,7 +553,7 @@ export const guideExampleStoryMap = [
     title: 'API traffic debugging',
     source: 'guides/api-traffic-debugging',
     operationId: 'op-guide-api-versions',
-    tab: 'request',
+    tab: 'response',
     description: 'Inspect a normal API request and its response.'
   },
   {
@@ -285,5 +619,242 @@ export const guideExampleStoryMap = [
     operationId: 'op-guide-fastmcp-tools-call',
     tab: 'trace',
     description: 'Follow initialization, discovery, and the weather tool call.'
+  }
+];
+
+export const websiteExampleStoryMap = [
+  {
+    story: 'McpServer',
+    title: 'Exposing a MCP Server',
+    docsPath: 'examples/expose-mcp-server',
+    operationId: 'op-doc-mcp-server-tools-call',
+    operationIds: ['op-doc-mcp-server-tools-call'],
+    tab: 'mcp',
+    description: 'Inspect the tool invocation and structured response from an exposed MCP server.'
+  },
+  {
+    story: 'McpServerOpenAI',
+    title: 'Exposing a MCP Server to OpenAI',
+    docsPath: 'examples/expose-mcp-server-openai',
+    operationId: 'op-doc-mcp-openai-search',
+    operationIds: ['op-doc-mcp-openai-search'],
+    tab: 'mcp',
+    description: 'Inspect a tool call made through the OpenAI MCP connector.'
+  },
+  {
+    story: 'N8nWorkflow',
+    title: 'Exposing n8n Workflows',
+    docsPath: 'examples/expose-n8n-workflow',
+    operationId: 'op-guide-n8n-webhook',
+    operationIds: ['op-guide-n8n-webhook'],
+    tab: 'request',
+    description: 'Review a captured order.paid webhook event and its response.'
+  },
+  {
+    story: 'OllamaLLM',
+    title: 'Exposing Ollama LLM',
+    docsPath: 'examples/expose-ollama',
+    operationId: 'op-guide-ollama-generate',
+    operationIds: ['op-guide-ollama-generate'],
+    tab: 'request',
+    description: 'Inspect the model prompt, generation settings, and output.'
+  },
+  {
+    story: 'OnPremRESTAPI',
+    title: 'Exposing an On-Premise REST API',
+    docsPath: 'examples/expose-onprem-rest-api',
+    operationId: 'op-guide-onprem-health',
+    operationIds: ['op-guide-onprem-health'],
+    tab: 'response',
+    description: 'Inspect a successful health check through the public Inspectr endpoint.'
+  },
+  {
+    story: 'EventCatalog',
+    title: 'Exposing Local EventCatalog',
+    docsPath: 'examples/expose-your-event-catalog',
+    operationId: 'op-doc-eventcatalog-home',
+    operationIds: ['op-doc-eventcatalog-home'],
+    tab: 'response',
+    description: 'Inspect a request forwarded to a locally hosted EventCatalog site.'
+  },
+  {
+    story: 'FastMCPServer',
+    title: 'Exposing a FastMCP server',
+    docsPath: 'examples/expose-your-fastmcp',
+    operationId: 'op-guide-fastmcp-tools-call',
+    operationIds: [
+      'op-guide-fastmcp-initialize',
+      'op-guide-fastmcp-tools-list',
+      'op-guide-fastmcp-tools-call'
+    ],
+    tab: 'mcp',
+    description:
+      'Review initialize, tools/list, and a get_weather tool call from the FastMCP server.'
+  },
+  {
+    story: 'GenericWebhooks',
+    title: 'Handling Generic Webhooks',
+    docsPath: 'examples/handling-generic-webhooks',
+    operationId: 'op-doc-generic-webhook',
+    operationIds: ['op-doc-generic-webhook'],
+    tab: 'request',
+    description: 'Review a captured invoice.paid webhook event and its acknowledgement.'
+  },
+  {
+    story: 'StripeWebhooks',
+    title: 'Handling Stripe Webhooks',
+    docsPath: 'examples/handling-stripe-webhooks',
+    operationId: 'op-doc-stripe-webhook',
+    operationIds: ['op-doc-stripe-webhook'],
+    tab: 'request',
+    description: 'Inspect a signed payment_intent.succeeded delivery from Stripe.'
+  },
+  {
+    story: 'GitHubActions',
+    title: 'Using with GitHub Actions',
+    docsPath: 'examples/use-github-actions-ingress',
+    operationId: 'op-doc-github-actions-request',
+    operationIds: ['op-doc-github-actions-request'],
+    tab: 'response',
+    description: 'Review a health check captured from a GitHub Actions ingress run.'
+  },
+  {
+    story: 'PostmanNewmanBruno',
+    title: 'Using with Newman, Bruno & Postman',
+    docsPath: 'examples/use-inspectr-with-postman-newman-bruno',
+    operationId: 'op-doc-api-client-request',
+    operationIds: ['op-doc-api-client-request'],
+    tab: 'response',
+    description: 'Inspect a request sent from an API client or collection runner.'
+  },
+  {
+    story: 'DotNet',
+    title: 'Using Inspectr with .NET',
+    docsPath: 'examples/using-with-dotnet',
+    operationId: 'op-doc-dotnet-weatherforecast',
+    operationIds: ['op-doc-dotnet-weatherforecast'],
+    tab: 'response',
+    description: 'Inspect a WeatherForecast response from a .NET API.'
+  },
+  {
+    story: 'Express',
+    title: 'Using Inspectr with Express',
+    docsPath: 'examples/using-with-express',
+    operationId: 'op-doc-express-post-data',
+    operationIds: ['op-doc-express-post-data'],
+    tab: 'request',
+    description: 'Inspect the JSON request and response for an Express POST route.'
+  },
+  {
+    story: 'JavaSpring',
+    title: 'Using Inspectr with Java Spring',
+    docsPath: 'examples/using-with-java-spring',
+    operationId: 'op-doc-spring-api-hello',
+    operationIds: ['op-doc-spring-api-hello'],
+    tab: 'response',
+    description: 'Inspect a greeting API response from Spring Boot.'
+  },
+  {
+    story: 'LaravelPHP',
+    title: 'Using Inspectr with Laravel PHP',
+    docsPath: 'examples/using-with-laravel-php',
+    operationId: 'op-doc-laravel-api-user',
+    operationIds: ['op-doc-laravel-api-user'],
+    tab: 'response',
+    description: 'Inspect a user endpoint response from a Laravel API.'
+  },
+  {
+    story: 'PHP',
+    title: 'Using Inspectr with PHP',
+    docsPath: 'examples/using-with-php',
+    operationId: 'op-doc-php-home',
+    operationIds: ['op-doc-php-home'],
+    tab: 'response',
+    description: 'Inspect the root response from a PHP service.'
+  },
+  {
+    story: 'Django',
+    title: 'Using Inspectr with Django',
+    docsPath: 'examples/using-with-python-django',
+    operationId: 'op-doc-django-home',
+    operationIds: ['op-doc-django-home'],
+    tab: 'response',
+    description: 'Inspect a request and response from a Django service.'
+  },
+  {
+    story: 'FastAPI',
+    title: 'Using Inspectr with FastAPI',
+    docsPath: 'examples/using-with-python-fastapi',
+    operationId: 'op-doc-fastapi-hello',
+    operationIds: ['op-doc-fastapi-hello'],
+    tab: 'response',
+    description: 'Inspect the greeting endpoint from a FastAPI service.'
+  },
+  {
+    story: 'Flask',
+    title: 'Using Inspectr with Flask',
+    docsPath: 'examples/using-with-python-flask',
+    operationId: 'op-doc-flask-hello',
+    operationIds: ['op-doc-flask-hello'],
+    tab: 'response',
+    description: 'Inspect the greeting endpoint from a Flask service.'
+  }
+];
+
+export const websiteGuideStoryMap = [
+  {
+    story: 'WebhookDebugging',
+    title: 'Webhook debugging',
+    docsPath: 'guides/webhook-debugging',
+    anchor: 'step-3-trigger-the-webhook',
+    operationId: 'op-guide-webhook-debugging-event',
+    tab: 'request',
+    description: 'Inspect the captured order.paid event sent to the public webhook endpoint.'
+  },
+  {
+    story: 'HandlingCors',
+    title: 'Handling CORS preflight',
+    docsPath: 'guides/handling-cors',
+    anchor: 'step-3-inspect-traffic',
+    operationId: 'op-guide-cors-data-request',
+    operationIds: ['op-guide-cors-preflight', 'op-guide-cors-data-request'],
+    tab: 'response',
+    description: 'Review the OPTIONS preflight and the Access-Control-Allow response headers.'
+  },
+  {
+    story: 'FrontendInspection',
+    title: 'Frontend request inspection',
+    docsPath: 'guides/frontend-inspection',
+    anchor: 'step-3-inspect-in-the-ui',
+    operationId: 'op-guide-frontend-inspection-data',
+    tab: 'response',
+    description: 'Inspect a frontend data request forwarded through the local Inspectr proxy.'
+  },
+  {
+    story: 'ProxyPublicApi',
+    title: 'Proxying a public API',
+    docsPath: 'guides/proxy-public-api',
+    anchor: 'step-3-send-requests-through-inspectr',
+    operationId: 'op-guide-proxy-public-api-breweries',
+    tab: 'response',
+    description: 'Inspect the Open Brewery DB response captured through the local Inspectr proxy.'
+  },
+  {
+    story: 'ExposingPublicly',
+    title: 'Exposing a service publicly',
+    docsPath: 'guides/exposing-publicly',
+    anchor: 'step-2-send-remote-requests',
+    operationId: 'op-guide-expose-publicly-hello',
+    tab: 'response',
+    description: 'Review a remote request routed through Inspectr ingress to a local service.'
+  },
+  {
+    story: 'ApiTrafficDebugging',
+    title: 'API traffic debugging',
+    docsPath: 'guides/api-traffic-debugging',
+    anchor: 'step-4-explore-in-the-ui',
+    operationId: 'op-guide-api-traffic-users',
+    tab: 'response',
+    description: 'Inspect the method, request and forwarded user-list response in the UI.'
   }
 ];

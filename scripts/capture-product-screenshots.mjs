@@ -23,7 +23,7 @@ const usage = `Usage:
   npm run screenshots:product -- --set <name> --out <directory> [options]
 
 Options:
-  --set       Curated set: workspace, http, mcp, tracing, product, guide-examples
+  --set       Curated set: workspace, http, mcp, tracing, product, guide-examples, website-examples, website-guides
   --out       Required output directory for generated PNG files
   --theme     light, dark, or both. Defaults to light.
   --viewport  desktop, mobile, both, WIDTHxHEIGHT, or comma-separated sizes. Defaults to desktop.
@@ -162,7 +162,9 @@ const main = async () => {
   const sets = JSON.parse(await readFile(manifestPath, 'utf8'));
   const storyIds = sets[options.set];
   if (!storyIds) {
-    throw new Error(`Unknown screenshot set "${options.set}". Available sets: ${Object.keys(sets).join(', ')}.`);
+    throw new Error(
+      `Unknown screenshot set "${options.set}". Available sets: ${Object.keys(sets).join(', ')}.`
+    );
   }
 
   console.log('Building Storybook for screenshot export...');
@@ -174,7 +176,9 @@ const main = async () => {
   );
   const missingIds = storyIds.filter((id) => !storybookIndex.entries[id]);
   if (missingIds.length) {
-    throw new Error(`Screenshot set "${options.set}" references unknown stories: ${missingIds.join(', ')}.`);
+    throw new Error(
+      `Screenshot set "${options.set}" references unknown stories: ${missingIds.join(', ')}.`
+    );
   }
 
   const { server, url } = await createStaticServer();

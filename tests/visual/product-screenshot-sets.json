@@ -40,5 +40,34 @@
     "docs-examples-and-guides--fast-mcp-tools-list",
     "docs-examples-and-guides--fast-mcp-tool-call",
     "docs-examples-and-guides--fast-mcp-trace"
+  ],
+  "website-examples": [
+    "docs-website-examples--mcp-server",
+    "docs-website-examples--mcp-server-open-ai",
+    "docs-website-examples--n-8-n-workflow",
+    "docs-website-examples--ollama-llm",
+    "docs-website-examples--on-prem-restapi",
+    "docs-website-examples--event-catalog",
+    "docs-website-examples--fast-mcp-server",
+    "docs-website-examples--generic-webhooks",
+    "docs-website-examples--stripe-webhooks",
+    "docs-website-examples--git-hub-actions",
+    "docs-website-examples--postman-newman-bruno",
+    "docs-website-examples--dot-net",
+    "docs-website-examples--express",
+    "docs-website-examples--java-spring",
+    "docs-website-examples--laravel-php",
+    "docs-website-examples--php",
+    "docs-website-examples--django",
+    "docs-website-examples--fast-api",
+    "docs-website-examples--flask"
+  ],
+  "website-guides": [
+    "docs-website-guides--webhook-debugging",
+    "docs-website-guides--handling-cors",
+    "docs-website-guides--frontend-inspection",
+    "docs-website-guides--proxy-public-api",
+    "docs-website-guides--exposing-publicly",
+    "docs-website-guides--api-traffic-debugging"
   ]
 }

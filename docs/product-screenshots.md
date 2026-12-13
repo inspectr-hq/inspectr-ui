@@ -14,13 +14,16 @@ The command builds Storybook and saves PNGs plus an `errors-light.json` report u
 
 ## Reusable sets
 
-| Set | Stories |
-| --- | --- |
-| `product` | Workspace request history and MCP examples, Rules workspace, rich MCP trace, and fully themed embedded app |
-| `workspace` | Screenshot-style request history, all HTTP methods and response status classes, and MCP examples |
-| `http` | Request history, method and status examples, and request details |
-| `mcp` | Workspace MCP history, MCP request details, imported MCP tool call, and rich MCP trace |
-| `tracing` | Rich MCP workflow, high-volume trace, and Workspace operation linked to a trace |
+| Set                | Stories                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `product`          | Workspace request history and MCP examples, Rules workspace, rich MCP trace, and fully themed embedded app                        |
+| `workspace`        | Screenshot-style request history, all HTTP methods and response status classes, and MCP examples                                  |
+| `http`             | Request history, method and status examples, and request details                                                                  |
+| `mcp`              | Workspace MCP history, MCP request details, imported MCP tool call, and rich MCP trace                                            |
+| `tracing`          | Rich MCP workflow, high-volume trace, and Workspace operation linked to a trace                                                   |
+| `guide-examples`   | API, webhook, Ollama, on-prem, public API, and FastMCP guide screens                                                              |
+| `website-examples` | One focused Inspectr request, webhook, or MCP state for each of the 19 website example pages                                      |
+| `website-guides`   | Six focused request states for webhook debugging, CORS, frontend inspection, public API proxying, ingress, and API traffic guides |
 
 The story set definitions live in `tests/visual/product-screenshot-sets.json`. They reference Storybook IDs, so screenshots always use the same source fixtures and component implementation as Storybook.
 
@@ -31,9 +34,11 @@ npm run screenshots:product -- --set mcp --theme dark --viewport mobile --out we
 npm run screenshots:product -- --set tracing --theme both --viewport both --out docs/assets/tracing
 npm run screenshots:product -- --set http --theme light --viewport 1600x1000 --out website/public/images/inspectr-wide
 npm run screenshots:product -- --set guide-examples --theme light --viewport 1600x900,1280x720 --out docs/review/guide-example-captures/dimension-variants
+npm run screenshots:product -- --set website-examples --theme light --viewport 1600x900,1280x720 --out docs/review/website-example-captures
+npm run screenshots:product -- --set website-guides --theme light --viewport 1600x900,1280x720 --out docs/review/website-guide-captures
 ```
 
-- `--set`: `product`, `workspace`, `http`, `mcp`, `tracing`, or `guide-examples`.
+- `--set`: `product`, `workspace`, `http`, `mcp`, `tracing`, `guide-examples`, `website-examples`, or `website-guides`.
 - `--out`: required destination directory. Existing files with matching names are replaced.
 - `--theme`: `light`, `dark`, or `both`. Defaults to `light`.
 - `--viewport`: `desktop` (1440 by 900), `mobile` (390 by 844), `both`, a custom `WIDTHxHEIGHT`, or a comma-separated list such as `1600x900,1280x720`. Defaults to `desktop`. Use 1280 by 720 as the standard guide image size, and 1600 by 900 when a larger full-screen review image is useful.

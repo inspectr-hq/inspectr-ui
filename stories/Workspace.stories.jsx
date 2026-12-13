@@ -662,7 +662,8 @@ const WorkspaceScenario = ({
   theme = 'light',
   initialView,
   initialOperationId,
-  initialTab
+  initialTab,
+  operationsOverride
 }) => {
   const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
   const defaultSelectedOperationId =
@@ -684,21 +685,23 @@ const WorkspaceScenario = ({
                     ? mcpSelectedOperationId
                     : null;
   const selectedOperationId = initialOperationId || defaultSelectedOperationId;
-  const operations = ['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)
-    ? prototypeHistoryOperations
-    : mode === 'large'
-      ? largeWorkspaceOperations
-      : mode === 'reference'
-        ? requestHistoryReferenceOperations
-        : mode === 'methods'
-          ? allMethodsAndStatusesOperations
-          : mode === 'guide-examples'
-            ? guideExampleOperations
-            : mode === 'website-mcp-trace'
-              ? websiteMcpToolsTrace.operations
-              : mode === 'mcp'
-                ? mcpWorkspaceOperations
-                : httpOperations;
+  const operations =
+    operationsOverride ||
+    (['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)
+      ? prototypeHistoryOperations
+      : mode === 'large'
+        ? largeWorkspaceOperations
+        : mode === 'reference'
+          ? requestHistoryReferenceOperations
+          : mode === 'methods'
+            ? allMethodsAndStatusesOperations
+            : mode === 'guide-examples'
+              ? guideExampleOperations
+              : mode === 'website-mcp-trace'
+                ? websiteMcpToolsTrace.operations
+                : mode === 'mcp'
+                  ? mcpWorkspaceOperations
+                  : httpOperations);
   const traceFixtures = useMemo(() => {
     const fixtures = new Map([
       [WORKSPACE_TRACE_ID, { trace: workspaceTraceSummary, operations: [workspaceTraceOperation] }]
@@ -1053,13 +1056,18 @@ const WorkspaceScenario = ({
   );
 };
 
-export const GuideExampleScreen = ({ operationId, tab = 'request', initialView }) => (
+export const GuideExampleScreen = ({ operationId, operationIds, tab = 'request', initialView }) => (
   <WorkspaceScenario
     mode="guide-examples"
     initialOperationId={operationId}
     initialTab={tab === 'trace' ? undefined : tab}
     initialModule={tab === 'trace' ? 'traces' : 'inspectr'}
     initialView={initialView}
+    operationsOverride={
+      operationIds
+        ? guideExampleOperations.filter((operation) => operationIds.includes(operation.id))
+        : undefined
+    }
   />
 );
 
