@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "c34e82efed2dcc94a6320e606f56387a3e20f21b",
-  "description": "Reviewed redesign and Radix checkpoint before the React 19 tooling upgrade, confirmed 9 December 2026. Preserve historical-baseline.json for the original Tremor UI; review differences before advancing this revision.",
+  "sourceCommit": "918af8d73f62ef3f131cb8f3bf5e2d3d159e68a3",
+  "description": "Reviewed Inspectr UI checkpoint with the accepted trace, MCP badge, request history and guide fixture updates, confirmed 13 December 2026. Preserve historical-baseline.json for the original Tremor UI.",
   "clock": "2026-01-15T12:00:00Z",
   "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
   "jsonEditorStories": [

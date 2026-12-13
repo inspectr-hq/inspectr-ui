@@ -1014,7 +1014,12 @@ const WorkspaceScenario = ({
         eventDB,
         apiEndpoint: 'https://api.inspectr.test',
         setApiEndpoint: () => {},
-        connectionStatus: ['prototype', 'prototype-stream', 'payload-comparison'].includes(mode)
+        connectionStatus: [
+          'prototype',
+          'prototype-stream',
+          'payload-comparison',
+          'guide-examples'
+        ].includes(mode)
           ? 'connected'
           : 'disconnected',
         setConnectionStatus: () => {},

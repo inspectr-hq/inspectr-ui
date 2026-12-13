@@ -339,7 +339,7 @@ try {
   await workspaceTraceLink.click();
   await expect(page.getByText('Trace timeline', { exact: true })).toBeVisible();
   await expect(page.getByText('Trace trace-checkout-batch-01', { exact: true })).toBeVisible();
-  await expect(page.getByText('1 step', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 operation', { exact: true })).toBeVisible();
   await page.goto(
     `${baseUrl}/iframe.html?id=apps-inspectr-inspectrembeddedapp--fully-themed&viewMode=story`
   );

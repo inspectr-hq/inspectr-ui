@@ -8,6 +8,7 @@ const makeHttpOperation = ({
   statusText = 'OK',
   requestBody,
   responseBody,
+  server = 'api.example.test',
   timestamp = '2026-11-22T12:00:00.000Z',
   duration = 184,
   tags = ['ENV: production', 'SOURCE: API'],
@@ -16,9 +17,9 @@ const makeHttpOperation = ({
   id,
   request: {
     method,
-    url: `https://api.example.test${path}`,
+    url: `https://${server}${path}`,
     path,
-    server: 'api.example.test',
+    server,
     timestamp,
     headers: [
       { name: 'Accept', value: 'application/json' },
@@ -105,6 +106,7 @@ export const guideExampleOperations = [
     method: 'POST',
     path: '/api/generate',
     requestBody: { model: 'llama3.2', prompt: 'Why is the sky blue?', stream: false },
+    server: 'ollama-demo.in-spectr.dev',
     responseBody: {
       model: 'llama3.2',
       response:
@@ -114,6 +116,15 @@ export const guideExampleOperations = [
       eval_count: 24
     },
     duration: 1240
+  }),
+  makeHttpOperation({
+    id: 'op-guide-onprem-health',
+    method: 'GET',
+    path: '/health',
+    server: 'internal-api.in-spectr.dev',
+    responseBody: { status: 'ok', service: 'internal-api' },
+    duration: 43,
+    tags: ['ENV: production', 'SOURCE: API']
   }),
   makeHttpOperation({
     id: 'op-guide-public-api-success',
@@ -226,6 +237,14 @@ export const guideExampleStoryMap = [
     operationId: 'op-guide-ollama-generate',
     tab: 'request',
     description: 'Inspect the model prompt, generation settings, and output.'
+  },
+  {
+    story: 'GuideOnPremHealth',
+    title: 'On-prem API health check',
+    source: 'examples/expose-onprem-rest-api',
+    operationId: 'op-guide-onprem-health',
+    tab: 'response',
+    description: 'Inspect a successful health check through the public Inspectr endpoint.'
   },
   {
     story: 'GuidePublicApiSuccess',

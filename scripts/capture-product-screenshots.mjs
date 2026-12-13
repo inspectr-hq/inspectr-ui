@@ -10,6 +10,10 @@ const captureScriptPath = path.join(projectRoot, 'tests/visual/capture.mjs');
 const storybookDirectory = path.join(projectRoot, 'storybook-static');
 const availableThemes = ['light', 'dark', 'both'];
 const availableViewports = ['desktop', 'mobile', 'both'];
+const defaultViewports = {
+  desktop: { width: 1440, height: 900 },
+  mobile: { width: 390, height: 844 }
+};
 let activeChild = null;
 
 process.on('SIGINT', () => activeChild?.kill('SIGINT'));
@@ -19,10 +23,10 @@ const usage = `Usage:
   npm run screenshots:product -- --set <name> --out <directory> [options]
 
 Options:
-  --set       Curated set: workspace, http, mcp, tracing, product
+  --set       Curated set: workspace, http, mcp, tracing, product, guide-examples
   --out       Required output directory for generated PNG files
   --theme     light, dark, or both. Defaults to light.
-  --viewport  desktop, mobile, both, or WIDTHxHEIGHT. Defaults to desktop.
+  --viewport  desktop, mobile, both, WIDTHxHEIGHT, or comma-separated sizes. Defaults to desktop.
   --help      Show this message`;
 
 const parseArguments = (args) => {
@@ -51,19 +55,24 @@ const parseArguments = (args) => {
   if (!availableThemes.includes(options.theme)) {
     throw new Error(`Invalid theme "${options.theme}". Choose ${availableThemes.join(', ')}.`);
   }
-  if (
-    !availableViewports.includes(options.viewport) &&
-    !/^\d+x\d+$/.test(options.viewport)
-  ) {
-    throw new Error(
-      `Invalid viewport "${options.viewport}". Choose ${availableViewports.join(', ')} or WIDTHxHEIGHT.`
-    );
+  const viewportOptions = options.viewport.split(',').map((value) => value.trim());
+  if (viewportOptions.some((value) => !value)) {
+    throw new Error('Viewport lists cannot contain empty sizes.');
   }
-
-  if (/^\d+x\d+$/.test(options.viewport)) {
-    const [width, height] = options.viewport.split('x').map(Number);
-    if (width < 1 || height < 1) {
-      throw new Error('Custom viewport width and height must be positive integers.');
+  if (viewportOptions.length > 1 && viewportOptions.some((value) => !/^\d+x\d+$/.test(value))) {
+    throw new Error('Comma-separated viewport lists must contain WIDTHxHEIGHT values only.');
+  }
+  for (const viewport of viewportOptions) {
+    if (!availableViewports.includes(viewport) && !/^\d+x\d+$/.test(viewport)) {
+      throw new Error(
+        `Invalid viewport "${viewport}". Choose ${availableViewports.join(', ')}, WIDTHxHEIGHT, or a comma-separated size list.`
+      );
+    }
+    if (/^\d+x\d+$/.test(viewport)) {
+      const [width, height] = viewport.split('x').map(Number);
+      if (width < 1 || height < 1) {
+        throw new Error('Custom viewport width and height must be positive integers.');
+      }
     }
   }
 
@@ -149,6 +158,7 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const main = async () => {
   const options = parseArguments(process.argv.slice(2));
+  const viewportOptions = options.viewport.split(',').map((value) => value.trim());
   const sets = JSON.parse(await readFile(manifestPath, 'utf8'));
   const storyIds = sets[options.set];
   if (!storyIds) {
@@ -179,18 +189,17 @@ const main = async () => {
   if (options.theme !== 'both') environment.THEME = options.theme;
   else delete environment.THEME;
 
-  if (options.viewport === 'desktop') {
-    environment.VIEWPORT_WIDTH = '1440';
-    environment.VIEWPORT_HEIGHT = '900';
-  } else if (options.viewport === 'mobile') {
-    environment.VIEWPORT_WIDTH = '390';
-    environment.VIEWPORT_HEIGHT = '844';
-  } else if (/^\d+x\d+$/.test(options.viewport)) {
-    [environment.VIEWPORT_WIDTH, environment.VIEWPORT_HEIGHT] = options.viewport.split('x');
-  } else {
-    delete environment.VIEWPORT_WIDTH;
-    delete environment.VIEWPORT_HEIGHT;
-  }
+  const viewports = viewportOptions.flatMap((viewport) => {
+    if (/^\d+x\d+$/.test(viewport)) {
+      const [width, height] = viewport.split('x').map(Number);
+      return [{ width, height }];
+    }
+    if (viewport === 'both') return [defaultViewports.desktop, defaultViewports.mobile];
+    return [defaultViewports[viewport]];
+  });
+  environment.VIEWPORTS = JSON.stringify(viewports);
+  delete environment.VIEWPORT_WIDTH;
+  delete environment.VIEWPORT_HEIGHT;
 
   try {
     console.log(`Capturing ${storyIds.length} stories to ${outputDirectory}`);

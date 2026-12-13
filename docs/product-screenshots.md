@@ -1,6 +1,6 @@
 # Product screenshots from Storybook
 
-Use deterministic Storybook stories as the source for screenshots on the website and in documentation. The export command builds Storybook, starts a temporary local server, and reuses the existing Playwright capture flow. It captures the app canvas without Storybook's manager interface.
+Use deterministic Storybook stories as the source for screenshots on the website and in documentation. The export command builds Storybook, starts a temporary local server, and reuses the existing Playwright capture flow. It captures the app canvas without Storybook's manager interface. Compare multiple full-screen sizes in one run with a comma-separated viewport list.
 
 Google Chrome must be installed. Screenshots are generated only when requested and are not committed automatically.
 
@@ -30,12 +30,13 @@ The story set definitions live in `tests/visual/product-screenshot-sets.json`. T
 npm run screenshots:product -- --set mcp --theme dark --viewport mobile --out website/public/images/inspectr
 npm run screenshots:product -- --set tracing --theme both --viewport both --out docs/assets/tracing
 npm run screenshots:product -- --set http --theme light --viewport 1600x1000 --out website/public/images/inspectr-wide
+npm run screenshots:product -- --set guide-examples --theme light --viewport 1600x1000,1200x1000 --out docs/review/guide-example-captures/dimension-variants
 ```
 
-- `--set`: `product`, `workspace`, `http`, `mcp`, or `tracing`.
+- `--set`: `product`, `workspace`, `http`, `mcp`, `tracing`, or `guide-examples`.
 - `--out`: required destination directory. Existing files with matching names are replaced.
 - `--theme`: `light`, `dark`, or `both`. Defaults to `light`.
-- `--viewport`: `desktop` (1440 by 900), `mobile` (390 by 844), `both`, or a custom `WIDTHxHEIGHT`. Defaults to `desktop`.
+- `--viewport`: `desktop` (1440 by 900), `mobile` (390 by 844), `both`, a custom `WIDTHxHEIGHT`, or a comma-separated list such as `1600x1000,1200x1000`. Defaults to `desktop`.
 - `--help`: list command options.
 
 The generated PNGs are full-page captures of each selected story. The browser clock is fixed and animations are disabled to keep repeated exports stable.

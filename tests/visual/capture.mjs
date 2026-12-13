@@ -5,8 +5,9 @@ import path from 'node:path';
 const output = process.argv[2];
 if (!output) throw new Error('Provide an output directory');
 const baseUrl = process.env.STORYBOOK_URL || 'http://127.0.0.1:6106';
-const viewports =
-  process.env.VIEWPORT_WIDTH || process.env.VIEWPORT_HEIGHT
+const viewports = process.env.VIEWPORTS
+  ? JSON.parse(process.env.VIEWPORTS)
+  : process.env.VIEWPORT_WIDTH || process.env.VIEWPORT_HEIGHT
     ? [
         {
           width: Number(process.env.VIEWPORT_WIDTH || 1440),

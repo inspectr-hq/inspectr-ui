@@ -40,6 +40,12 @@ OllamaGenerate.parameters = {
   docs: { description: { story: storyFor('GuideOllamaGenerate').description } }
 };
 
+export const OnPremHealthCheck = () => renderGuideExample('GuideOnPremHealth');
+OnPremHealthCheck.storyName = 'On-prem API health check';
+OnPremHealthCheck.parameters = {
+  docs: { description: { story: storyFor('GuideOnPremHealth').description } }
+};
+
 export const PublicApiSuccess = () => renderGuideExample('GuidePublicApiSuccess');
 PublicApiSuccess.storyName = 'Proxied API success';
 PublicApiSuccess.parameters = {

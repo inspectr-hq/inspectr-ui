@@ -29,5 +29,16 @@
     "apps-tracing-tracingapp--rich-mcp-workflow",
     "apps-tracing-tracingapp--observed-trend-miner-trace",
     "apps-inspectr-inspectrembeddedapp--fully-themed"
+  ],
+  "guide-examples": [
+    "docs-examples-and-guides--api-traffic-debugging",
+    "docs-examples-and-guides--n-8-n-webhook",
+    "docs-examples-and-guides--ollama-generate",
+    "docs-examples-and-guides--on-prem-health-check",
+    "docs-examples-and-guides--public-api-success",
+    "docs-examples-and-guides--public-api-error",
+    "docs-examples-and-guides--fast-mcp-tools-list",
+    "docs-examples-and-guides--fast-mcp-tool-call",
+    "docs-examples-and-guides--fast-mcp-trace"
   ]
 }
