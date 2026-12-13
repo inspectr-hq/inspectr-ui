@@ -9,6 +9,7 @@ const renderGuideExample = (id) => {
   return (
     <GuideExampleScreen
       operationId={example.operationId}
+      operationIds={example.operationIds}
       tab={example.tab}
       initialView={
         isTrace ? 'traces/trace-fastmcp-weather-demo/op-guide-fastmcp-tools-call' : undefined

@@ -1,9 +1,10 @@
 // src/components/operations/RequestListItem.jsx
 import React from 'react';
-import { isMcpOperation, analyzeSseResponse } from '../../utils/mcp.js';
+import { getMcpMetadata, isMcpOperation, analyzeSseResponse, parseJson } from '../../utils/mcp.js';
 import { formatDuration } from '../../utils/formatters.js';
 import { RiDeleteBinLine } from '@remixicon/react';
 import { MethodLabel, ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
+import McpBadge from '../mcp/McpBadge.jsx';
 import { Tooltip } from '../ToolTip.jsx';
 
 const selectedClass = 'border-l-primary bg-selection';
@@ -58,6 +59,20 @@ const RequestListItem = ({
       : operation?.protocol === 'sse' || analyzeSseResponse(operation).hasEvents
         ? 'sse'
         : 'api';
+  const mcpMeta = isMcp ? getMcpMetadata(operation) : null;
+  const mcpRequest = isMcp
+    ? parseJson(operation?.request?.body || operation?.request_body || operation?.body)
+    : null;
+  const mcpMethod = mcpMeta?.method || operation?.mcp_method || mcpRequest?.method;
+  const mcpLabel =
+    mcpMeta?.name ||
+    operation?.mcp_tool ||
+    operation?.mcp_resource ||
+    operation?.mcp_prompt ||
+    mcpRequest?.params?.name ||
+    mcpRequest?.params?.uri ||
+    mcpMethod ||
+    null;
 
   return (
     <li
@@ -86,11 +101,22 @@ const RequestListItem = ({
                   fullPath
                 )}
               </div>
+              {mcpLabel && (
+                <McpBadge method={mcpMethod || ''} size="compact" className="pointer-events-none">
+                  {mcpLabel}
+                </McpBadge>
+              )}
             </div>
             <div className="flex items-center gap-2 pl-1 font-sans text-micro text-muted-foreground">
               <span>{formatTime(operation?.time || operation?.request?.timestamp)}</span>
               <span>{formatDuration(operation?.duration ?? operation?.timing?.duration)}</span>
-              <ProtocolBadge kind={protocol} />
+              {mcpLabel ? (
+                <McpBadge method={mcpMethod || ''} size="compact" className="pointer-events-none">
+                  {mcpLabel}
+                </McpBadge>
+              ) : (
+                <ProtocolBadge kind={protocol} />
+              )}
             </div>
           </div>
         ) : (
@@ -112,6 +138,11 @@ const RequestListItem = ({
                 fullPath
               )}
             </div>
+            {mcpLabel && (
+              <McpBadge method={mcpMethod || ''} size="compact" className="pointer-events-none">
+                {mcpLabel}
+              </McpBadge>
+            )}
             <div className="hidden w-[72px] shrink-0 text-center font-sans text-caption text-muted-foreground [@container(min-width:520px)]:block">
               {operation?.time
                 ? formatTime(operation.time)

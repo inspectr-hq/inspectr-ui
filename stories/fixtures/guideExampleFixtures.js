@@ -81,6 +81,7 @@ const makeMcpOperation = ({
     mcp: {
       method,
       name,
+      ...(method === 'tools/call' ? { tool: name } : {}),
       category: method === 'tools/call' ? 'tool' : 'tools',
       tokens: { request: 24, response: 68, total: 92 }
     },
@@ -102,8 +103,14 @@ export const guideExampleOperations = [
     id: 'op-guide-n8n-webhook',
     method: 'POST',
     path: '/webhook-test/inspectr',
+    server: 'n8n-demo.in-spectr.dev',
     status: 202,
     statusText: 'Accepted',
+    requestHeaders: [
+      { name: 'Content-Type', value: 'application/json' },
+      { name: 'Stripe-Signature', value: 't=1795350000,v1=demo_signature' },
+      { name: 'X-Webhook-Source', value: 'stripe' }
+    ],
     requestBody: {
       event: 'order.paid',
       order_id: 'ord_8421',
@@ -174,7 +181,7 @@ export const guideExampleOperations = [
     result: {
       protocolVersion: '2025-03-26',
       capabilities: { tools: {}, resources: {} },
-      serverInfo: { name: 'FastMCP Weather', version: '1.2.0' }
+      serverInfo: { name: 'weather-tools', version: '1.0.0' }
     },
     timestamp: '2026-11-22T12:00:00.000Z',
     duration: 16,
@@ -190,11 +197,13 @@ export const guideExampleOperations = [
         {
           name: 'get_weather',
           title: 'Get current weather',
-          description: 'Get the current weather for a city.',
+          description: 'Get current weather for a location.',
           inputSchema: {
             type: 'object',
-            properties: { city: { type: 'string', description: 'City name, for example Berlin' } },
-            required: ['city']
+            properties: {
+              location: { type: 'string', description: 'Location name, for example Berlin' }
+            },
+            required: ['location']
           }
         }
       ]
@@ -209,20 +218,39 @@ export const guideExampleOperations = [
     name: 'get_weather',
     params: {
       name: 'get_weather',
-      arguments: { city: 'Berlin' }
+      arguments: { location: 'Berlin' }
     },
     result: {
-      structuredContent: {
-        city: 'Berlin',
-        temperature_c: 18,
-        condition: 'Partly cloudy',
-        humidity_percent: 62,
-        observed_at: '2026-11-22T12:00:00Z'
-      },
-      content: [{ type: 'text', text: 'Berlin: 18°C and partly cloudy.' }]
+      content: [{ type: 'text', text: 'Sunny, 72°F in Berlin' }]
     },
     timestamp: '2026-11-22T12:00:00.220Z',
     duration: 91,
+    traceId: fastMcpTraceId
+  }),
+  makeMcpOperation({
+    id: 'op-guide-fastmcp-weather-amsterdam',
+    method: 'tools/call',
+    name: 'get_weather',
+    params: {
+      name: 'get_weather',
+      arguments: { location: 'Amsterdam' }
+    },
+    result: { content: [{ type: 'text', text: 'Sunny, 72°F in Amsterdam' }] },
+    timestamp: '2026-11-22T12:04:18.420Z',
+    duration: 84,
+    traceId: fastMcpTraceId
+  }),
+  makeMcpOperation({
+    id: 'op-guide-fastmcp-weather-new-york',
+    method: 'tools/call',
+    name: 'get_weather',
+    params: {
+      name: 'get_weather',
+      arguments: { location: 'New York' }
+    },
+    result: { content: [{ type: 'text', text: 'Sunny, 72°F in New York' }] },
+    timestamp: '2026-11-22T12:12:06.180Z',
+    duration: 103,
     traceId: fastMcpTraceId
   }),
   makeMcpOperation({
@@ -426,6 +454,150 @@ guideExampleOperations.push(
     tags: ['ENV: staging', 'SOURCE: WEBHOOK']
   }),
   makeHttpOperation({
+    id: 'op-guide-ollama-chat',
+    method: 'POST',
+    path: '/api/chat',
+    server: 'ollama-demo.in-spectr.dev',
+    requestBody: {
+      model: 'llama3.2',
+      messages: [
+        { role: 'system', content: 'Answer support questions in one concise paragraph.' },
+        { role: 'user', content: 'How do I replay a captured request in Inspectr?' }
+      ],
+      stream: false
+    },
+    responseBody: {
+      model: 'llama3.2',
+      created_at: '2026-11-22T12:08:00Z',
+      message: {
+        role: 'assistant',
+        content: 'Open the captured request in Request History and select Replay to send it again.'
+      },
+      done: true,
+      prompt_eval_count: 32,
+      eval_count: 22
+    },
+    timestamp: '2026-11-22T12:08:00.000Z',
+    duration: 938
+  }),
+  makeHttpOperation({
+    id: 'op-guide-ollama-embed',
+    method: 'POST',
+    path: '/api/embed',
+    server: 'ollama-demo.in-spectr.dev',
+    requestBody: {
+      model: 'nomic-embed-text',
+      input: 'Inspectr captures and replays API traffic.'
+    },
+    responseBody: {
+      model: 'nomic-embed-text',
+      embeddings: [[0.012, -0.038, 0.091, 0.004, -0.022, 0.064]]
+    },
+    timestamp: '2026-11-22T12:05:00.000Z',
+    duration: 143
+  }),
+  makeHttpOperation({
+    id: 'op-guide-ollama-models',
+    method: 'GET',
+    path: '/api/tags',
+    server: 'ollama-demo.in-spectr.dev',
+    responseBody: {
+      models: [
+        {
+          name: 'llama3.2:latest',
+          model: 'llama3.2:latest',
+          size: 2019393189,
+          digest: 'sha256:4f84a2-demo',
+          details: {
+            format: 'gguf',
+            family: 'llama',
+            parameter_size: '3.2B',
+            quantization_level: 'Q4_K_M'
+          }
+        },
+        {
+          name: 'nomic-embed-text:latest',
+          model: 'nomic-embed-text:latest',
+          size: 274302450,
+          digest: 'sha256:9bc1de-demo',
+          details: {
+            format: 'gguf',
+            family: 'nomic-bert',
+            parameter_size: '137M',
+            quantization_level: 'F16'
+          }
+        }
+      ]
+    },
+    timestamp: '2026-11-22T12:10:00.000Z',
+    duration: 16
+  }),
+  makeHttpOperation({
+    id: 'op-guide-n8n-order-created',
+    method: 'POST',
+    path: '/webhook-test/orders',
+    server: 'n8n-demo.in-spectr.dev',
+    status: 202,
+    statusText: 'Accepted',
+    requestHeaders: [
+      { name: 'Content-Type', value: 'application/json' },
+      { name: 'X-Webhook-Source', value: 'shopify' }
+    ],
+    requestBody: {
+      event: 'order.created',
+      order_id: 'ord_8437',
+      customer: { id: 'cus_5102', email: 'alex@example.test' },
+      total: 84.5,
+      currency: 'EUR',
+      items: [{ sku: 'canvas-tote', quantity: 2 }]
+    },
+    responseBody: { accepted: true, execution_id: 'n8n-exec-7851' },
+    timestamp: '2026-11-22T12:06:00.000Z',
+    duration: 182,
+    tags: ['ENV: staging', 'SOURCE: WEBHOOK']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-n8n-shipment-update',
+    method: 'POST',
+    path: '/webhook-test/shipments',
+    server: 'n8n-demo.in-spectr.dev',
+    requestHeaders: [
+      { name: 'Content-Type', value: 'application/json' },
+      { name: 'X-Webhook-Source', value: 'shipstation' }
+    ],
+    requestBody: {
+      event: 'shipment.dispatched',
+      order_id: 'ord_8421',
+      tracking_number: '1Z84X2E90311284',
+      carrier: 'UPS',
+      tracking_url: 'https://tracking.example.test/1Z84X2E90311284'
+    },
+    responseBody: { accepted: true, execution_id: 'n8n-exec-7848' },
+    timestamp: '2026-11-22T12:04:00.000Z',
+    duration: 96,
+    tags: ['ENV: staging', 'SOURCE: WEBHOOK']
+  }),
+  makeHttpOperation({
+    id: 'op-guide-n8n-deployment-event',
+    method: 'POST',
+    path: '/webhook-test/deployments',
+    server: 'n8n-demo.in-spectr.dev',
+    requestHeaders: [
+      { name: 'Content-Type', value: 'application/json' },
+      { name: 'X-GitHub-Event', value: 'deployment_status' }
+    ],
+    requestBody: {
+      action: 'success',
+      deployment: { id: 51842, environment: 'production', ref: 'main' },
+      repository: { full_name: 'acme/storefront' },
+      sender: { login: 'release-bot' }
+    },
+    responseBody: { accepted: true, execution_id: 'n8n-exec-7844' },
+    timestamp: '2026-11-22T12:02:00.000Z',
+    duration: 73,
+    tags: ['ENV: staging', 'SOURCE: WEBHOOK']
+  }),
+  makeHttpOperation({
     id: 'op-guide-cors-preflight',
     method: 'OPTIONS',
     path: '/data',
@@ -561,16 +733,30 @@ export const guideExampleStoryMap = [
     title: 'n8n webhook',
     source: 'examples/expose-n8n-workflow',
     operationId: 'op-guide-n8n-webhook',
+    operationIds: [
+      'op-guide-n8n-webhook',
+      'op-guide-n8n-order-created',
+      'op-guide-n8n-shipment-update',
+      'op-guide-n8n-deployment-event'
+    ],
     tab: 'request',
-    description: 'Review a captured order.paid webhook and its delivery response.'
+    description:
+      'Review order, shipment, and deployment webhook events received by an exposed n8n instance.'
   },
   {
     story: 'GuideOllamaGenerate',
     title: 'Ollama generate request',
     source: 'examples/expose-ollama',
     operationId: 'op-guide-ollama-generate',
+    operationIds: [
+      'op-guide-ollama-generate',
+      'op-guide-ollama-chat',
+      'op-guide-ollama-embed',
+      'op-guide-ollama-models'
+    ],
     tab: 'request',
-    description: 'Inspect the model prompt, generation settings, and output.'
+    description:
+      'Inspect model discovery, text generation, chat completions, and embedding requests through Ollama.'
   },
   {
     story: 'GuideOnPremHealth',
@@ -601,6 +787,13 @@ export const guideExampleStoryMap = [
     title: 'FastMCP tool discovery',
     source: 'examples/expose-your-fastmcp',
     operationId: 'op-guide-fastmcp-tools-list',
+    operationIds: [
+      'op-guide-fastmcp-initialize',
+      'op-guide-fastmcp-tools-list',
+      'op-guide-fastmcp-tools-call',
+      'op-guide-fastmcp-weather-amsterdam',
+      'op-guide-fastmcp-weather-new-york'
+    ],
     tab: 'mcp',
     description: 'Inspect the tools/list response and its JSON schema.'
   },
@@ -609,6 +802,13 @@ export const guideExampleStoryMap = [
     title: 'FastMCP tool call',
     source: 'examples/expose-your-fastmcp',
     operationId: 'op-guide-fastmcp-tools-call',
+    operationIds: [
+      'op-guide-fastmcp-initialize',
+      'op-guide-fastmcp-tools-list',
+      'op-guide-fastmcp-tools-call',
+      'op-guide-fastmcp-weather-amsterdam',
+      'op-guide-fastmcp-weather-new-york'
+    ],
     tab: 'mcp',
     description: 'Inspect a get_weather tool call with structured content.'
   },
@@ -617,8 +817,15 @@ export const guideExampleStoryMap = [
     title: 'FastMCP trace',
     source: 'examples/expose-your-fastmcp',
     operationId: 'op-guide-fastmcp-tools-call',
+    operationIds: [
+      'op-guide-fastmcp-initialize',
+      'op-guide-fastmcp-tools-list',
+      'op-guide-fastmcp-tools-call',
+      'op-guide-fastmcp-weather-amsterdam',
+      'op-guide-fastmcp-weather-new-york'
+    ],
     tab: 'trace',
-    description: 'Follow initialization, discovery, and the weather tool call.'
+    description: 'Follow initialization, tool discovery, and captured weather tool calls.'
   }
 ];
 
@@ -646,18 +853,30 @@ export const websiteExampleStoryMap = [
     title: 'Exposing n8n Workflows',
     docsPath: 'examples/expose-n8n-workflow',
     operationId: 'op-guide-n8n-webhook',
-    operationIds: ['op-guide-n8n-webhook'],
+    operationIds: [
+      'op-guide-n8n-webhook',
+      'op-guide-n8n-order-created',
+      'op-guide-n8n-shipment-update',
+      'op-guide-n8n-deployment-event'
+    ],
     tab: 'request',
-    description: 'Review a captured order.paid webhook event and its response.'
+    description:
+      'Review order, shipment, and deployment webhook events received by an exposed n8n instance.'
   },
   {
     story: 'OllamaLLM',
     title: 'Exposing Ollama LLM',
     docsPath: 'examples/expose-ollama',
     operationId: 'op-guide-ollama-generate',
-    operationIds: ['op-guide-ollama-generate'],
+    operationIds: [
+      'op-guide-ollama-generate',
+      'op-guide-ollama-chat',
+      'op-guide-ollama-embed',
+      'op-guide-ollama-models'
+    ],
     tab: 'request',
-    description: 'Inspect the model prompt, generation settings, and output.'
+    description:
+      'Inspect model discovery, text generation, chat completions, and embedding requests through Ollama.'
   },
   {
     story: 'OnPremRESTAPI',
@@ -685,11 +904,13 @@ export const websiteExampleStoryMap = [
     operationIds: [
       'op-guide-fastmcp-initialize',
       'op-guide-fastmcp-tools-list',
-      'op-guide-fastmcp-tools-call'
+      'op-guide-fastmcp-tools-call',
+      'op-guide-fastmcp-weather-amsterdam',
+      'op-guide-fastmcp-weather-new-york'
     ],
     tab: 'mcp',
     description:
-      'Review initialize, tools/list, and a get_weather tool call from the FastMCP server.'
+      'Review initialization, get_weather discovery, and realistic calls for several locations.'
   },
   {
     story: 'GenericWebhooks',
