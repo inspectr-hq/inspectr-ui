@@ -2,7 +2,6 @@
   display: flex;
   min-width: 0;
   min-height: calc(100dvh - 100px);
-  background: var(--ui-background);
   color: var(--ui-foreground);
 }
 .settings-navigation {

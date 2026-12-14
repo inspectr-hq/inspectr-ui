@@ -76,6 +76,8 @@ export default function SettingsGuard() {
   const expiration = authInfo?.auth_token_expiration
     ? new Date(authInfo.auth_token_expiration)
     : null;
+  const expirationLabel =
+    expiration && !Number.isNaN(expiration.getTime()) ? expiration.toLocaleString() : '-';
   return (
     <>
       <SettingsSection
@@ -132,10 +134,8 @@ export default function SettingsGuard() {
             <SettingRow label="inspectr-auth-token">
               <SettingsUrl value={authInfo.auth_token} label="authentication token" />
             </SettingRow>
-            <SettingRow label="inspectr-auth-token Expiration">
-              {expiration && !Number.isNaN(expiration.getTime())
-                ? expiration.toLocaleString()
-                : 'Not set'}
+            <SettingRow label="Expiration">
+              {expirationLabel}
               <Button
                 type="button"
                 variant="outline"
