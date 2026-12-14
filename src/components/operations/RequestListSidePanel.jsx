@@ -5,7 +5,7 @@ import { Input } from '../ui/input.jsx';
 import { HTTP_METHOD_OPTIONS, STATUS_CODE_OPTIONS } from '../../utils/operationFilterOptions.js';
 import OperationFilterValues from './OperationFilterValues.jsx';
 
-function Reset({ onClick, label }) {
+function Reset({ onClick, label, disabled = false }) {
   return (
     <Button
       type="button"
@@ -13,6 +13,7 @@ function Reset({ onClick, label }) {
       size="sm"
       className="filter-section-reset"
       aria-label={`Reset ${label}`}
+      disabled={disabled}
       onClick={onClick}
     >
       <svg
@@ -29,32 +30,63 @@ function Reset({ onClick, label }) {
   );
 }
 
-function Heading({ title, reset, primary = false, children }) {
+function Heading({
+  title,
+  reset,
+  primary = false,
+  children,
+  status,
+  isActive = false,
+  resetDisabled = false
+}) {
   return (
     <div className={`operation-filter-section-heading ${primary ? 'filter-primary-band' : ''}`}>
       <h3>{title}</h3>
       {children}
-      <Reset
-        onClick={reset}
-        label={title === 'Filters' ? 'all filters' : title === 'Sorting' ? 'sorting' : title}
-      />
+      <div className="flex shrink-0 items-center gap-2">
+        {status && (
+          <span
+            className={`inline-flex h-5 items-center rounded-full px-2 text-[11px] font-medium ${isActive ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}
+            aria-live="polite"
+          >
+            {status}
+          </span>
+        )}
+        <Reset
+          onClick={reset}
+          disabled={resetDisabled}
+          label={title === 'Filters' ? 'all filters' : title === 'Sorting' ? 'sorting' : title}
+        />
+      </div>
     </div>
   );
 }
 
-function Section({ title, reset, children }) {
+function Section({ title, reset, active = false, children }) {
   return (
     <section className="operation-filter-section" aria-label={title}>
-      <Heading title={title} reset={reset} />
+      <Heading
+        title={title}
+        reset={reset}
+        isActive={active}
+        status={active ? 'Active' : undefined}
+        resetDisabled={!active}
+      />
       <div className="operation-filter-fields">{children}</div>
     </section>
   );
 }
 
+const hasValue = (value) => {
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'string') return value.trim().length > 0;
+  return value != null && value !== false;
+};
+
 function KeepOnReload({ label, checked, onChange }) {
   return (
-    <label className="filter-keep-setting">
-      Keep on reload
+    <label className="filter-keep-setting" title={label}>
+      Persist
       <button
         type="button"
         role="switch"
@@ -196,6 +228,19 @@ const RequestListSidePanel = ({
     ['mcpCategory', 'MCP category', mcpCategoryOptions]
   ].filter(([key, , options]) => options.length || filters[key]?.length);
   const range = typeof filters.timestampRange === 'object' ? filters.timestampRange : {};
+  const hasCustomTimeRange = Boolean(
+    range?.start || range?.end || filters.customStart || filters.customEnd
+  );
+  const timeFilterActive = Boolean(
+    hasCustomTimeRange || (typeof filters.timestampRange === 'string' && filters.timestampRange)
+  );
+  const httpFilterActive = ['status', 'method', 'path'].some((key) => hasValue(filters[key]));
+  const tagsFilterActive = hasValue(filters.tags);
+  const mcpFilterActive = mcpFields.some(([key]) => hasValue(filters[key]));
+  const timingFilterActive = ['durationMin', 'durationMax', 'host'].some((key) =>
+    hasValue(filters[key])
+  );
+  const sortingIsDefault = sortField === 'time' && sortDirection === 'desc';
   return (
     <Sheet
       open={isOpen}
@@ -231,7 +276,14 @@ const RequestListSidePanel = ({
         </header>
         <div className="operation-filter-scroll">
           <section className="operation-filter-sorting" aria-label="Sorting">
-            <Heading title="Sorting" reset={handleResetSort} primary>
+            <Heading
+              title="Sorting"
+              reset={handleResetSort}
+              primary
+              status={sortingIsDefault ? 'Default' : 'Custom'}
+              isActive={!sortingIsDefault}
+              resetDisabled={sortingIsDefault}
+            >
               <KeepOnReload
                 label="Keep sorting on reload"
                 checked={persistSort}
@@ -283,7 +335,14 @@ const RequestListSidePanel = ({
             </div>
           </section>
           <div className="filter-main-heading">
-            <Heading title="Filters" reset={handleResetFilters} primary>
+            <Heading
+              title="Filters"
+              reset={handleResetFilters}
+              primary
+              status={`${activeFiltersCount} active`}
+              isActive={activeFiltersCount > 0}
+              resetDisabled={activeFiltersCount === 0}
+            >
               <KeepOnReload
                 label="Keep filters on reload"
                 checked={persistFilters}
@@ -291,7 +350,7 @@ const RequestListSidePanel = ({
               />
             </Heading>
           </div>
-          <Section title="Time" reset={handleResetTimeFilters}>
+          <Section title="Time" reset={handleResetTimeFilters} active={timeFilterActive}>
             <div className="operation-filter-field">
               <label htmlFor="operation-time-range">Quick time range</label>
               <select
@@ -339,20 +398,24 @@ const RequestListSidePanel = ({
               </div>
             </fieldset>
           </Section>
-          <Section title="HTTP" reset={handleResetHttpFilters}>
+          <Section title="HTTP" reset={handleResetHttpFilters} active={httpFilterActive}>
             {multi('status', 'HTTP status', STATUS_CODE_OPTIONS)}
             {multi('method', 'HTTP method', HTTP_METHOD_OPTIONS)}
             {text('path', 'Path', 'e.g. /api/users')}
           </Section>
-          <Section title="Tags" reset={handleResetTagFilters}>
+          <Section title="Tags" reset={handleResetTagFilters} active={tagsFilterActive}>
             {multi('tags', 'Tags', tagOptions)}
           </Section>
           {mcpFields.length > 0 && (
-            <Section title="MCP" reset={handleResetMcpFilters}>
+            <Section title="MCP" reset={handleResetMcpFilters} active={mcpFilterActive}>
               {mcpFields.map(([key, label, options]) => multi(key, label, options))}
             </Section>
           )}
-          <Section title="Timing & Host" reset={handleResetTimingFilters}>
+          <Section
+            title="Timing & Host"
+            reset={handleResetTimingFilters}
+            active={timingFilterActive}
+          >
             <fieldset className="operation-filter-field">
               <legend>Duration (ms)</legend>
               <div className="operation-filter-columns">
