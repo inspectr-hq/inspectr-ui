@@ -656,23 +656,19 @@ const RequestDetail = ({
       {/* Toast Notifications */}
       {showCurlErrorToast && (
         <ToastNotification
-          message="Failed to copy cURL command!"
+          message="Could not copy cURL command"
           subMessage="Please try again."
           onClose={() => setShowCurlErrorToast(false)}
           type={'error'}
         />
       )}
       {showUrlToast && (
-        <ToastNotification
-          message="URL copied!"
-          subMessage="The request URL has been copied to your clipboard."
-          onClose={() => setShowUrlToast(false)}
-        />
+        <ToastNotification message="Request URL copied" onClose={() => setShowUrlToast(false)} />
       )}
       {showReplayToast && (
         <ToastNotification
-          message="Replay failed!"
-          subMessage="Failed to replay the request. Please try again."
+          message="Replay failed"
+          subMessage="Please try again."
           onClose={() => setShowReplayToast(false)}
           type={'error'}
         />
