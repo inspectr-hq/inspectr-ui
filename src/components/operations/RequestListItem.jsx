@@ -6,6 +6,7 @@ import { RiDeleteBinLine } from '@remixicon/react';
 import { MethodLabel, ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
 import McpBadge from '../mcp/McpBadge.jsx';
 import { Tooltip } from '../ToolTip.jsx';
+import { isRestApiOperation } from '../../utils/requestProtocol.js';
 
 const selectedClass = 'border-l-primary bg-selection';
 
@@ -58,7 +59,9 @@ const RequestListItem = ({
       ? 'webhook'
       : operation?.protocol === 'sse' || analyzeSseResponse(operation).hasEvents
         ? 'sse'
-        : 'api';
+        : isRestApiOperation(operation)
+          ? 'api'
+          : null;
   const mcpMeta = isMcp ? getMcpMetadata(operation) : null;
   const mcpRequest = isMcp
     ? parseJson(operation?.request?.body || operation?.request_body || operation?.body)
@@ -87,9 +90,9 @@ const RequestListItem = ({
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex min-w-0 items-center gap-2">
               <StatusBadge status={status || 'N/A'} className="shrink-0" />
-              <MethodLabel method={method} className="shrink-0" />
+              <MethodLabel method={method} className="shrink-0 text-[13px]" />
               <div
-                className="min-w-0 truncate font-mono text-caption text-request-path"
+                className="min-w-0 truncate font-mono text-[13px] text-foreground"
                 title={fullPath}
               >
                 {basePath ? (
@@ -114,9 +117,9 @@ const RequestListItem = ({
                 <McpBadge method={mcpMethod || ''} size="compact" className="pointer-events-none">
                   {mcpLabel}
                 </McpBadge>
-              ) : (
+              ) : protocol ? (
                 <ProtocolBadge kind={protocol} />
-              )}
+              ) : null}
             </div>
           </div>
         ) : (
@@ -124,9 +127,9 @@ const RequestListItem = ({
             <span className="w-12 shrink-0">
               <StatusBadge status={status || 'N/A'} />
             </span>
-            <MethodLabel method={method} className="w-12 shrink-0 text-center" />
+            <MethodLabel method={method} className="w-12 shrink-0 text-center text-[13px]" />
             <div
-              className="min-w-0 grow truncate font-sans text-caption text-request-path"
+              className="min-w-0 grow truncate font-sans text-[13px] text-foreground"
               title={fullPath}
             >
               {basePath ? (

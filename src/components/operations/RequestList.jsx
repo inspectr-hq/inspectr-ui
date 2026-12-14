@@ -120,14 +120,14 @@ const RequestList = ({
     <div className="relative flex h-full min-h-0 flex-col">
       <div className="shrink-0 px-4 pb-2 pt-4">
         <div className="flex min-w-0 items-center gap-2">
-          <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-muted/40 px-2.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+          <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-muted/40 px-2.5 text-muted-foreground transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
             <RiSearchLine aria-hidden="true" className="size-4 shrink-0" />
             <input
               type="text"
               value={filters?.search || ''}
               aria-label="Search requests"
               placeholder="Search requests"
-              className="h-full w-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 font-sans text-caption text-foreground outline-none placeholder:text-muted-foreground"
+              className="h-full w-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 font-sans text-caption text-foreground outline-none placeholder:text-muted-foreground focus:border-0 focus:ring-0 focus:ring-offset-0 focus:shadow-none"
               onChange={(event) => {
                 const search = event.target.value;
                 setFilters((current) => ({ ...current, search }));
@@ -173,7 +173,7 @@ const RequestList = ({
             <button
               type="button"
               aria-label={isSyncing ? 'Syncing operations' : 'Sync operations'}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-primary/80 transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50"
               onClick={syncOperations}
               disabled={isSyncing}
             >
@@ -199,7 +199,7 @@ const RequestList = ({
               <button
                 type="button"
                 aria-label="Delete all operations"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-destructive/80 transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setIsDialogOpen(true)}
               >
                 <svg

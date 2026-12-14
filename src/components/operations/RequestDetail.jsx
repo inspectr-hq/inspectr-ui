@@ -17,6 +17,7 @@ import RequestDetailActions from './RequestDetailActions.jsx';
 import { requestDetailLabelVisibility } from './requestDetailLayout.js';
 import { shouldIncludeHeaderInCurl } from '../../utils/curlHeaders.js';
 import { isMcpOperation, getMcpMetadata, parseJson, analyzeSseResponse } from '../../utils/mcp.js';
+import { isRestApiOperation } from '../../utils/requestProtocol.js';
 import { ProtocolBadge, StatusBadge } from '../ui/operation-labels.jsx';
 import { RiArrowDownSLine } from '@remixicon/react';
 
@@ -335,6 +336,7 @@ const RequestDetail = ({
     operation?.meta?.sse ||
     analyzeSseResponse(operation).hasEvents
   );
+  const isRestApiProtocol = isRestApiOperation(operation);
 
   // Info icon SVG.
   const InfoIcon = () => (
@@ -474,7 +476,10 @@ const RequestDetail = ({
       <span className={`shrink-0 font-semibold ${getMethodTextClass(requestMethod)}`}>
         {requestMethod}
       </span>
-      <h1 className="m-0 min-w-0 truncate text-base font-semibold text-primary" title={requestPath}>
+      <h1
+        className="m-0 min-w-0 truncate text-base font-semibold text-[rgb(18,75,197)]"
+        title={requestPath}
+      >
         {requestPath}
       </h1>
       <StatusBadge status={requestStatus} className="shrink-0" />
@@ -515,9 +520,11 @@ const RequestDetail = ({
             ) : null}
           </button>
         </Tooltip>
-      ) : (
-        <ProtocolBadge kind={isWebhookProtocol ? 'webhook' : 'api'} />
-      )}
+      ) : isWebhookProtocol ? (
+        <ProtocolBadge kind="webhook" />
+      ) : isRestApiProtocol ? (
+        <ProtocolBadge kind="api" />
+      ) : null}
       {isSseProtocol ? (
         <Tooltip content="Inspect SSE events" side="top" sideOffset={4} asChild>
           <button
@@ -555,7 +562,7 @@ const RequestDetail = ({
         <div className="flex min-w-0 items-center gap-1 text-caption text-muted-foreground">
           <span
             onClick={handleCopyUrl}
-            className="min-w-0 truncate text-ui text-primary"
+            className="min-w-0 truncate text-sm text-foreground"
             title={operation?.request?.url}
           >
             {operation?.request?.url}

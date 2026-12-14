@@ -32,7 +32,7 @@ describe('RequestDetailActions migration contract', () => {
     expect(callbacks.onCopyCurl).toHaveBeenCalledOnce();
     expect(callbacks.onCopyInspectrCurl).not.toHaveBeenCalled();
     expect(callbacks.onCopyOperation).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Copy proxy cURL', exact: true }));
+    await user.click(screen.getByRole('button', { name: 'Copy cURL via Inspectr', exact: true }));
     expect(callbacks.onCopyInspectrCurl).toHaveBeenCalledOnce();
     expect(callbacks.onCopyOperation).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Copy operation JSON', exact: true }));
@@ -78,7 +78,9 @@ describe('RequestDetailActions migration contract', () => {
 
   it('respects export and replay feature gates', () => {
     render(<Actions allowExport={false} allowReplay={false} />);
-    expect(screen.queryByRole('button', { name: 'Copy proxy cURL' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Copy cURL via Inspectr' })
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Export as JSON' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Select replay target' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'View trace' })).not.toBeInTheDocument();

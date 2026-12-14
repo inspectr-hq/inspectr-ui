@@ -1,4 +1,5 @@
 import React from 'react';
+import { RiRouteLine } from '@remixicon/react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -222,16 +223,16 @@ export default function RequestDetailActions({
           </Button>
         </Tooltip>
         {hasInspectrCurl ? (
-          <Tooltip content="Copy proxy cURL" side="top" sideOffset={4} asChild>
+          <Tooltip content="Copy cURL via Inspectr" side="top" sideOffset={4} asChild>
             <Button
               type="button"
               variant="outline"
               size="icon"
               className="h-8 w-8 border-[var(--ui-action-border)]"
               onClick={onCopyInspectrCurl}
-              aria-label="Copy proxy cURL"
+              aria-label="Copy cURL via Inspectr"
             >
-              <CurlIcon />
+              <RiRouteLine aria-hidden="true" className="size-4" />
             </Button>
           </Tooltip>
         ) : null}
