@@ -188,7 +188,7 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
                 {rightNavigation.map(renderNavigationItem)}
               </div>
             </nav>
-            <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4 max-[900px]:ml-auto max-[900px]:border-0 max-[900px]:pl-0 dark:border-dark-inspectr-border">
+            <div className="flex shrink-0 items-center gap-1 border-l border-border pl-4 max-[900px]:ml-auto max-[900px]:border-0 max-[900px]:pl-0 dark:border-dark-inspectr-border">
               <DialogVersionUpdate />
               <SettingsPanel placement="header" />
               <Button

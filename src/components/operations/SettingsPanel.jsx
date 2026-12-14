@@ -114,7 +114,7 @@ const SettingsPanel = ({ placement = 'footer' }) => {
           aria-expanded={isOpen}
           aria-controls="inspectr-connection-settings"
           aria-label={`${connectionStatus}, connection settings`}
-          className="inline-flex h-8 items-center gap-2 rounded-md px-2 text-caption text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-caption text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => setIsOpen((prev) => !prev)}
         >
           <span

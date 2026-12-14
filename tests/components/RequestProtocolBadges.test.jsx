@@ -77,7 +77,7 @@ describe('Request protocol badges', () => {
       expect(setCurrentTab).toHaveBeenLastCalledWith('mcp');
     }
   );
-  it('recognizes MCP in list mode while retaining API classification for ordinary JSON-RPC', () => {
+  it('shows API only when REST/API protocol metadata is explicit', () => {
     const { rerender } = render(
       <ul>
         <RequestListItem operation={stream} onSelect={vi.fn()} viewMode="list" />
@@ -94,8 +94,33 @@ describe('Request protocol badges', () => {
         />
       </ul>
     );
-    expect(screen.getByText('API', { exact: true })).toBeVisible();
+    expect(screen.queryByText('API', { exact: true })).toBeNull();
     expect(screen.queryByText('MCP', { exact: true })).toBeNull();
+    rerender(
+      <ul>
+        <RequestListItem
+          operation={{ ...stream, protocol: 'rest', meta: {}, response: { status: 200 } }}
+          onSelect={vi.fn()}
+          viewMode="list"
+        />
+      </ul>
+    );
+    expect(screen.getByText('API', { exact: true })).toBeVisible();
+  });
+  it('omits API for unknown HTTP and image operations in the detail panel', () => {
+    const imageOperation = {
+      id: 'image-request',
+      request: {
+        method: 'GET',
+        path: '/assets/logo.png',
+        url: 'https://acme.test/assets/logo.png'
+      },
+      response: { status: 200, headers: [{ name: 'Content-Type', value: 'image/png' }] }
+    };
+    const { rerender } = render(detail(imageOperation));
+    expect(screen.queryByText('API', { exact: true })).toBeNull();
+    rerender(detail({ ...imageOperation, protocol: 'api' }));
+    expect(screen.getByText('API', { exact: true })).toBeVisible();
   });
   it('keeps the closed connection panel inert and restores it when opened', async () => {
     const user = userEvent.setup();
