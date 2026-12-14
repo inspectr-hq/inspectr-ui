@@ -83,7 +83,8 @@ describe('Request protocol badges', () => {
         <RequestListItem operation={stream} onSelect={vi.fn()} viewMode="list" />
       </ul>
     );
-    expect(screen.getByText('MCP', { exact: true })).toBeVisible();
+    expect(screen.getAllByText('lookup_inventory', { exact: true })[0]).toBeVisible();
+    expect(screen.queryByText('API', { exact: true })).toBeNull();
     rerender(
       <ul>
         <RequestListItem
