@@ -1018,6 +1018,7 @@ const WorkspaceScenario = ({
         apiEndpoint: 'https://api.inspectr.test',
         setApiEndpoint: () => {},
         connectionStatus: [
+          'reference',
           'prototype',
           'prototype-stream',
           'payload-comparison',
