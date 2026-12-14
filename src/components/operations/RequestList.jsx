@@ -7,6 +7,7 @@ import RequestListSidePanel from './RequestListSidePanel';
 import ListPagination from '../ListPagination.jsx';
 import DialogConfirmClear from '../DialogConfirmClear.jsx';
 import DividerText from '../DividerText.jsx';
+import NotificationBadge from '../NotificationBadge.jsx';
 import { Tooltip } from '../ToolTip.jsx';
 
 const toId = (value) => (value == null ? null : String(value));
@@ -158,9 +159,11 @@ const RequestList = ({
                 />
               </svg>
               {activeFiltersCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 z-10 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold leading-none text-primary-foreground ring-2 ring-background">
-                  {activeFiltersCount}
-                </span>
+                <NotificationBadge
+                  count={activeFiltersCount}
+                  color="primary"
+                  className="absolute -right-1.5 -top-1.5 z-10"
+                />
               )}
             </button>
           </Tooltip>

@@ -56,6 +56,28 @@ export const WidePanel = () => (
   </div>
 );
 
+export const ActiveFilterCount = () => (
+  <div style={{ height: 640, width: 422 }}>
+    <RequestList
+      operations={httpOperations}
+      onSelect={() => {}}
+      onRemove={() => {}}
+      clearOperations={() => {}}
+      selectedOperation={null}
+      currentPage={1}
+      totalPages={1}
+      totalCount={httpOperations.length}
+      onPageChange={() => {}}
+      sortField="time"
+      sortDirection="desc"
+      filters={{ methods: ['GET'], statuses: [200] }}
+      setSortField={() => {}}
+      setSortDirection={() => {}}
+      setFilters={() => {}}
+    />
+  </div>
+);
+
 export const EmptyList = () => {
   const [sortField, setSortField] = useState('time');
   const [sortDirection, setSortDirection] = useState('asc');
