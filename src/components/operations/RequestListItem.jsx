@@ -92,7 +92,7 @@ const RequestListItem = ({
               <StatusBadge status={status || 'N/A'} className="shrink-0" />
               <MethodLabel method={method} className="shrink-0 text-[13px]" />
               <div
-                className="min-w-0 truncate font-mono text-[13px] text-foreground"
+                className="min-w-0 truncate font-mono text-[13px] font-medium text-foreground"
                 title={fullPath}
               >
                 {basePath ? (
@@ -129,7 +129,7 @@ const RequestListItem = ({
             </span>
             <MethodLabel method={method} className="w-12 shrink-0 text-center text-[13px]" />
             <div
-              className="min-w-0 grow truncate font-sans text-[13px] text-foreground"
+              className="min-w-0 grow truncate font-sans text-[13px] font-medium text-foreground"
               title={fullPath}
             >
               {basePath ? (
