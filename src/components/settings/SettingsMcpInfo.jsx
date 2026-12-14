@@ -71,7 +71,7 @@ export default function SettingsMcpInfo() {
 
   return (
     <SettingsSection
-      title="MCP Server (Preview)"
+      title="MCP Server"
       description="Connection details for Inspectr's built-in MCP server."
     >
       {loading && (
