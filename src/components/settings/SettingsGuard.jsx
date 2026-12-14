@@ -77,7 +77,9 @@ export default function SettingsGuard() {
     ? new Date(authInfo.auth_token_expiration)
     : null;
   const expirationLabel =
-    expiration && !Number.isNaN(expiration.getTime()) ? expiration.toLocaleString() : '-';
+    expiration && !Number.isNaN(expiration.getTime()) && expiration.getUTCFullYear() > 1
+      ? expiration.toLocaleString()
+      : '-';
   return (
     <>
       <SettingsSection

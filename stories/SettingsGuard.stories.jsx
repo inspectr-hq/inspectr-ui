@@ -15,8 +15,14 @@ const SettingsGuardStory = ({ mode = 'enabled' }) => {
   const client = React.useMemo(() => {
     let settings = {
       ...authenticationSettings,
-      enabled: mode !== 'disabled' && mode !== 'disabled-no-expiration',
-      ...(mode === 'disabled-no-expiration' ? { auth_token_expiration: null } : {})
+      enabled:
+        mode !== 'disabled' &&
+        mode !== 'disabled-no-expiration' &&
+        mode !== 'disabled-zero-expiration',
+      ...(mode === 'disabled-no-expiration' ? { auth_token_expiration: null } : {}),
+      ...(mode === 'disabled-zero-expiration'
+        ? { auth_token_expiration: '0001-01-01T00:17:30.000Z' }
+        : {})
     };
 
     const wait = async () => {
@@ -56,5 +62,8 @@ export default {
 export const Enabled = () => <SettingsGuardStory mode="enabled" />;
 export const Disabled = () => <SettingsGuardStory mode="disabled" />;
 export const DisabledWithoutExpiration = () => <SettingsGuardStory mode="disabled-no-expiration" />;
+export const DisabledWithZeroExpiration = () => (
+  <SettingsGuardStory mode="disabled-zero-expiration" />
+);
 export const Loading = () => <SettingsGuardStory mode="loading" />;
 export const FetchError = () => <SettingsGuardStory mode="error" />;
