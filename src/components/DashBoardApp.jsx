@@ -933,7 +933,7 @@ export default function DashBoardApp({ route }) {
               )}
             </>
           )}
-          {available && mcpAvailable && (
+          {available && mcpAvailable && (mcpLoading || mcpError || hasMcpUsage) && (
             <section className="statistics-section" aria-label="MCP statistics">
               <header>
                 <h2>MCP usage</h2>
@@ -998,13 +998,7 @@ export default function DashBoardApp({ route }) {
                     <DashBoardMcpBarList title="By session" items={mcpGroups.bySession} />
                   </StatisticsSection>
                 </div>
-              ) : (
-                <p className="statistics-state">
-                  {mcpData?.total?.count != null || Array.isArray(mcpBuckets?.data)
-                    ? 'No MCP usage in this range.'
-                    : 'MCP usage metrics unavailable for this range.'}
-                </p>
-              )}
+              ) : null}
             </section>
           )}
         </TabsContent>
