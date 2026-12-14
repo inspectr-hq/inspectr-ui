@@ -32,7 +32,7 @@ const InspectrApp = ({
     useInspectr();
 
   const pageSize = pageSizeProp;
-  const LEFT_PANEL_WIDTH = 33;
+  const LEFT_PANEL_WIDTH = 40;
 
   const [page, setPage] = useState(1);
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
