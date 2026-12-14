@@ -290,14 +290,22 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
         </div>
 
         {/* ——— Content Area ——— */}
-        <div key={currentNav.slug} className="flex min-h-0 flex-1 flex-col overflow-auto">
+        <div
+          key={currentNav.slug}
+          className={cn(
+            'flex min-h-0 flex-1 flex-col',
+            currentNav.slug === 'settings' ? 'overflow-hidden' : 'overflow-auto'
+          )}
+        >
           {['insights', 'statistics', 'settings', 'usage', 'rules', 'traces'].includes(
             currentNav.slug
           ) ? (
             <div
               className={cn(
                 'bg-background',
-                !['statistics', 'usage'].includes(currentNav.slug) && 'p-4 bg-page-background'
+                !['statistics', 'usage'].includes(currentNav.slug) && 'bg-page-background',
+                !['statistics', 'usage', 'settings'].includes(currentNav.slug) && 'p-4',
+                currentNav.slug === 'settings' && 'flex min-h-0 flex-1 flex-col overflow-hidden'
               )}
             >
               <ActiveComponent key={currentNav.slug} route={route} />

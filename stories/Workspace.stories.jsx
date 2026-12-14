@@ -1097,6 +1097,7 @@ export const WebsiteMcpTrace = () => (
 );
 
 export const Usage = () => <WorkspaceScenario mode="populated" initialModule="usage" />;
+export const Settings = () => <WorkspaceScenario mode="populated" initialModule="settings" />;
 
 export const McpStream = () => <WorkspaceScenario mode="prototype-stream" />;
 
