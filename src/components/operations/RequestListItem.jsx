@@ -108,25 +108,32 @@ const RequestListItem = ({
                 <McpBadge
                   method={mcpMethod || ''}
                   size="compact"
-                  className="pointer-events-none hidden [@container(min-width:520px)]:inline-flex"
+                  className="pointer-events-none hidden [@container(min-width:480px)]:inline-flex"
                 >
                   {mcpLabel}
                 </McpBadge>
               )}
             </div>
             <div className="flex items-center gap-2 pl-1 font-sans text-micro text-muted-foreground">
-              <span>{formatTime(operation?.time || operation?.request?.timestamp)}</span>
-              <span>{formatDuration(operation?.duration ?? operation?.timing?.duration)}</span>
+              <span className="hidden [@container(min-width:400px)]:inline">
+                {formatTime(operation?.time || operation?.request?.timestamp)}
+              </span>
+              <span className="hidden [@container(min-width:560px)]:inline">
+                {formatDuration(operation?.duration ?? operation?.timing?.duration)}
+              </span>
               {mcpLabel ? (
                 <McpBadge
                   method={mcpMethod || ''}
                   size="compact"
-                  className="pointer-events-none hidden [@container(min-width:520px)]:inline-flex"
+                  className="pointer-events-none hidden [@container(min-width:480px)]:inline-flex"
                 >
                   {mcpLabel}
                 </McpBadge>
               ) : protocol ? (
-                <ProtocolBadge kind={protocol} />
+                <ProtocolBadge
+                  kind={protocol}
+                  className="hidden [@container(min-width:480px)]:inline-flex"
+                />
               ) : null}
             </div>
           </div>
@@ -153,12 +160,12 @@ const RequestListItem = ({
               <McpBadge
                 method={mcpMethod || ''}
                 size="compact"
-                className="pointer-events-none hidden [@container(min-width:520px)]:inline-flex"
+                className="pointer-events-none hidden [@container(min-width:480px)]:inline-flex"
               >
                 {mcpLabel}
               </McpBadge>
             )}
-            <div className="hidden w-[72px] shrink-0 text-center font-sans text-caption text-muted-foreground [@container(min-width:520px)]:block">
+            <div className="hidden w-[72px] shrink-0 text-center font-sans text-caption text-muted-foreground [@container(min-width:400px)]:block">
               {operation?.time
                 ? formatTime(operation.time)
                 : operation?.request?.timestamp
@@ -173,7 +180,7 @@ const RequestListItem = ({
             {/*    {operation?.request?.timestamp ? formatTime(operation.request.timestamp) : 'N/A'}*/}
             {/*  </div>*/}
             {/*</div>*/}
-            <div className="hidden w-[72px] shrink-0 text-center text-caption text-muted-foreground [@container(min-width:360px)]:block">
+            <div className="hidden w-[72px] shrink-0 text-center text-caption text-muted-foreground [@container(min-width:560px)]:block">
               {operation?.duration ?? operation?.timing?.duration ?? 'N/A'} ms
             </div>
           </>
