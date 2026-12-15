@@ -1,8 +1,8 @@
 // src/components/operations/RequestContent.jsx
-import { normalizeHeaders } from '../../utils/normalizeHeaders.js';
+import { normalizeHeaders } from '@/utils/normalizeHeaders.js';
 import React, { useEffect, useRef, useState } from 'react';
 import PayloadViewer from '../payload/PayloadViewer.jsx';
-import { formatXML } from '../../utils/formatXml.js';
+import { formatXML } from '@/utils/formatXml.js';
 import DialogJwt from './DialogJwt.jsx';
 import CopyButton from '../CopyButton.jsx';
 import DisclosureSection from './DisclosureSection.jsx';
@@ -126,9 +126,9 @@ const RequestContent = ({ operation }) => {
           return (
             <div
               key={row.name}
-              className="grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
+              className="group grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
             >
-              <dt className="min-w-0 break-words text-muted-foreground">
+              <dt className="min-w-0 break-words text-muted-foreground group-hover:font-semibold">
                 <span className="flex items-center">
                   <span>{row.name}</span>
                   {authLabel && <AuthBadge label={authLabel} />}
@@ -136,7 +136,11 @@ const RequestContent = ({ operation }) => {
               </dt>
               <dd className="m-0 min-w-0 text-right font-mono text-foreground">
                 <span className="flex items-center gap-2">
-                  <CopyableValue value={row.value} label={valueLabel} className="flex-1" />
+                  <CopyableValue
+                    value={row.value}
+                    label={valueLabel}
+                    className="flex-1 group-hover:font-semibold group-hover:text-primary"
+                  />
                   {isHeaders && isJWT(row.value) && (
                     <button
                       type="button"

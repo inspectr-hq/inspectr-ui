@@ -1,13 +1,13 @@
 // src/components/operations/ResponseContent.jsx
-import { normalizeHeaders } from '../../utils/normalizeHeaders.js';
+import { normalizeHeaders } from '@/utils/normalizeHeaders.js';
 import React, { useEffect, useState } from 'react';
 import PayloadViewer from '../payload/PayloadViewer.jsx';
 import CopyButton from '../CopyButton.jsx';
 import { Button } from '../ui/button';
-import { formatXML } from '../../utils/formatXml.js';
+import { formatXML } from '@/utils/formatXml.js';
 import SseFramesViewer from './SseFramesViewer.jsx';
-import { analyzeSseResponse } from '../../utils/mcp.js';
-import { serializeSseFrames } from '../../utils/sse.js';
+import { analyzeSseResponse } from '@/utils/mcp.js';
+import { serializeSseFrames } from '@/utils/sse.js';
 import DisclosureSection from './DisclosureSection.jsx';
 import CopyableValue from './CopyableValue.jsx';
 
@@ -57,11 +57,17 @@ const ResponseContent = ({ operation }) => {
         {data.map((row) => (
           <div
             key={row.name}
-            className="grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
+            className="group grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
           >
-            <dt className="min-w-0 break-words text-muted-foreground">{row.name}</dt>
+            <dt className="min-w-0 break-words text-muted-foreground group-hover:font-semibold">
+              {row.name}
+            </dt>
             <dd className="m-0 min-w-0 text-right font-mono text-foreground">
-              <CopyableValue value={row.value} label={`header ${row.name}`} />
+              <CopyableValue
+                value={row.value}
+                label={`header ${row.name}`}
+                className="w-full group-hover:font-semibold group-hover:text-primary"
+              />
             </dd>
           </div>
         ))}
