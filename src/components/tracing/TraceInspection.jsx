@@ -38,9 +38,7 @@ export function TraceKeyValues({ items, empty = 'No fields captured.', structure
           >
             <dt>
               {name}
-              {json !== null && (
-                <InspectionCopyButton value={json} label={`Copy ${name} metadata`} />
-              )}
+              {json !== null && <InspectionCopyButton value={json} label={`Copy ${name}`} />}
             </dt>
             <dd>
               {json !== null ? (
@@ -53,7 +51,7 @@ export function TraceKeyValues({ items, empty = 'No fields captured.', structure
                     folding: true,
                     wordWrap: 'on',
                     lineNumbersMinChars: 3,
-                    ariaLabel: `${name} metadata JSON`
+                    ariaLabel: `JSON value for ${name}`
                   }}
                 />
               ) : (

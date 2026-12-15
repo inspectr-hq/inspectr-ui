@@ -130,7 +130,7 @@ function TypedMcp({ operation, request, response, method, view, knownTools }) {
               {validation.extra.length > 0 && <p>Extra: {validation.extra.join(', ')}</p>}
             </div>
           )}
-          <TraceKeyValues items={rows(args)} empty="No arguments were supplied." />
+          <TraceKeyValues items={rows(args)} empty="No arguments were supplied." structured />
         </DetailSection>
         <DetailSection
           title="Output"
