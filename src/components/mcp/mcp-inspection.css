@@ -365,3 +365,109 @@
 .mcp-details .mcp-schema-tabs > [role='tabpanel'] {
   margin: 0;
 }
+.mcp-argument-name-cell {
+  width: 42%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mcp-argument-value-cell {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mcp-argument-row code {
+  font-family: var(--inspectr-font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.mcp-argument-scalar,
+.mcp-argument-json-toolbar,
+.mcp-argument-json-meta,
+.mcp-argument-json-actions,
+.mcp-argument-view-toggle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.mcp-argument-scalar,
+.mcp-argument-json-toolbar {
+  justify-content: space-between;
+  gap: 8px;
+}
+.mcp-argument-scalar code {
+  white-space: pre-wrap;
+}
+.mcp-argument-json {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.mcp-argument-json-toolbar {
+  flex-wrap: wrap;
+}
+.mcp-argument-json-meta,
+.mcp-argument-json-actions {
+  gap: 6px;
+}
+.mcp-argument-json-meta > span {
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+.mcp-argument-json-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.mcp-argument-view-toggle {
+  gap: 2px;
+}
+.mcp-argument-json > [role='region'] {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+}
+.mcp-argument-json .payload-comparison,
+.mcp-argument-json .code-surface {
+  min-width: 0;
+  margin: 0;
+}
+.mcp-argument-json-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 34px;
+  padding: 6px 8px;
+  background: var(--ui-section-surface);
+}
+.mcp-argument-json-preview > span {
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+.mcp-argument-raw {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  background: var(--ui-section-surface);
+  color: var(--ui-foreground);
+  font-family: var(--inspectr-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mcp-argument-value-cell .inspection-copy-button {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.mcp-argument-row:hover .inspection-copy-button,
+.mcp-argument-row:focus-within .inspection-copy-button {
+  opacity: 1;
+}
+@media (hover: none) {
+  .mcp-argument-value-cell .inspection-copy-button {
+    opacity: 1;
+  }
+}

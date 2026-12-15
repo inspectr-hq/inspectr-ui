@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import McpContent from '../../src/components/operations/McpContent.jsx';
+import { McpArguments } from '../../src/components/mcp/McpResult.jsx';
 
 const result = {
   structuredContent: { quantity: 14 },
@@ -23,6 +24,67 @@ const operation = {
 };
 
 describe('MCP output migration contract', () => {
+  it('formats structured argument values, keeps large JSON compact, and copies original values', async () => {
+    const user = userEvent.setup();
+    const filters = JSON.stringify({ status: 'active', owners: ['team-api', 'team-webhooks'] });
+    const definition = JSON.stringify({
+      tiles: Array.from({ length: 10 }, (_, index) => ({
+        visualizationType: index % 2 ? 'TABLE' : 'RICH_TEXT',
+        title: `Panel ${index + 1}`,
+        columns: 12,
+        configuration: {
+          showTitle: true,
+          content: `Panel content ${index + 1} `.repeat(8)
+        }
+      }))
+    });
+    const table = render(
+      <McpArguments
+        args={{
+          sku: 'linen-shirt',
+          quantity: 3,
+          layers: ['inlet', 'outlet'],
+          filters,
+          definition
+        }}
+      />
+    );
+
+    expect(screen.getByText('linen-shirt')).toBeVisible();
+    expect(screen.getByText('3', { exact: true })).toBeVisible();
+    expect(screen.getAllByTestId('payload-editor')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Expand definition JSON' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    expect(screen.queryByText(definition, { exact: true })).not.toBeInTheDocument();
+
+    const filterFormat = screen.getByRole('group', { name: 'filters value format' });
+    await user.click(within(filterFormat).getByRole('button', { name: 'Raw' }));
+    expect(screen.getByText(filters, { exact: true })).toBeVisible();
+    await user.click(within(filterFormat).getByRole('button', { name: 'JSON' }));
+    expect(
+      screen
+        .getAllByTestId('payload-editor')
+        .some((editor) => editor.textContent === JSON.stringify(JSON.parse(filters), null, 2))
+    ).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Copy filters value' }));
+    expect(await navigator.clipboard.readText()).toBe(filters);
+
+    await user.click(screen.getByRole('button', { name: 'Expand definition JSON' }));
+    const definitionEditor = screen
+      .getAllByTestId('payload-editor')
+      .find((editor) => editor.textContent === JSON.stringify(JSON.parse(definition), null, 2));
+    expect(definitionEditor).toBeVisible();
+    expect(JSON.parse(definitionEditor.getAttribute('data-monaco-options')).folding).toBe(true);
+    expect(screen.getByRole('button', { name: 'Collapse definition JSON' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    table.unmount();
+  });
+
   it('retains independent Input and Output sections', async () => {
     const user = userEvent.setup();
     render(<McpContent operation={operation} />);

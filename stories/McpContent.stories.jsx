@@ -197,6 +197,89 @@ const toolsCallOperation = makeOperation({
   }
 });
 
+const dashboardDefinition = {
+  tiles: [
+    {
+      visualizationType: 'RICH_TEXT',
+      title: 'Reactor overview · period & guide',
+      x: 0,
+      y: 0,
+      columns: 24,
+      rows: 2,
+      configuration: {
+        showTitle: true,
+        content:
+          '<h2>Demo batch reactor 1 overview</h2><p>Concentration vs target. Compare the highlighted trace before reviewing events.</p>'
+      }
+    },
+    {
+      visualizationType: 'TREND_HUB_VIEW',
+      title: 'Process stability & concentration vs target',
+      x: 0,
+      y: 2,
+      columns: 24,
+      rows: 7,
+      refreshRate: 300,
+      configuration: {
+        trendViewId: 'trend-reactor-01',
+        displayMode: 'PLOT',
+        showTitle: true,
+        showTimeFrame: true
+      }
+    },
+    {
+      visualizationType: 'CONTEXT_HUB_VIEW',
+      title: 'Reactor events · Jan 8–15 UTC',
+      x: 0,
+      y: 9,
+      columns: 12,
+      rows: 5,
+      refreshRate: 300,
+      configuration: { contextViewId: 'context-reactor-01', showTitle: true }
+    },
+    {
+      visualizationType: 'TABLE',
+      title: '3 data findings · quick read',
+      x: 12,
+      y: 9,
+      columns: 12,
+      rows: 5,
+      configuration: {
+        showTitle: true,
+        columns: ['Finding', 'Observed', 'Target', 'Status']
+      }
+    }
+  ],
+  scrollable: true,
+  autoRefreshEnabled: false,
+  globalTimeframe: { type: 'DEFAULT' },
+  configuration: { dynamicFontSizing: true, overrideTitleSettings: false }
+};
+
+const structuredInputOperation = makeOperation({
+  method: 'tools/call',
+  name: 'create_dashboard',
+  requestBody: {
+    jsonrpc: '2.0',
+    id: 24,
+    method: 'tools/call',
+    params: {
+      name: 'create_dashboard',
+      arguments: {
+        title: 'Reactor overview',
+        tag_identifiers: ['reactor-1', 'production', 'eu-west'],
+        definition: JSON.stringify(dashboardDefinition)
+      }
+    }
+  },
+  responseBody: {
+    jsonrpc: '2.0',
+    id: 24,
+    result: { structuredContent: { dashboard_id: 'dashboard-reactor-01', created: true } }
+  },
+  tokens: { request: 1151, response: 333, total: 1484 }
+});
+
 const importedToolsCallOperation = {
   ...toolsCallOperation,
   request: {
@@ -434,6 +517,12 @@ export const ResourcesListOperation = () => (
 export const ToolsCallStructuredOutput = () => (
   <div className="max-w-4xl p-4">
     <McpContent operation={toolsCallOperation} />
+  </div>
+);
+
+export const StructuredInputValues = () => (
+  <div className="max-w-4xl p-4">
+    <McpContent operation={structuredInputOperation} />
   </div>
 );
 

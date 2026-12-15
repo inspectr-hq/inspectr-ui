@@ -1,22 +1,151 @@
-import React, { useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
+import { RiArrowDownSLine } from '@remixicon/react';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 import { Tabs, TabsTrigger, TabsContent } from '../ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../ui/table';
 import {
   DetailSection,
   pretty,
+  McpCopyButton,
   CodeSurface,
   McpCategoryBadge,
   McpOutputToolbar
 } from './McpInspection.jsx';
 import { McpToolDefinition } from './McpToolDefinition.jsx';
 import McpContentItems from './McpContentItems.jsx';
+import PayloadViewer from '../payload/PayloadViewer.jsx';
 import { deriveMcpView } from '../../utils/mcp.js';
 import './mcp-inspection.css';
 
-function valueText(value) {
-  return typeof value === 'object' ? pretty(value) : String(value);
+const JSON_PREVIEW_CHAR_LIMIT = 520;
+const JSON_PREVIEW_LINE_LIMIT = 8;
+
+function parseStructuredValue(value) {
+  if (value !== null && typeof value === 'object') return { parsed: value, raw: null };
+  if (typeof value !== 'string' || !['{', '['].includes(value.trimStart()[0])) return null;
+
+  try {
+    const parsed = JSON.parse(value);
+    return parsed !== null && typeof parsed === 'object' ? { parsed, raw: value } : null;
+  } catch {
+    return null;
+  }
 }
+
+function argumentSummary(parsed) {
+  const isArray = Array.isArray(parsed);
+  const count = isArray ? parsed.length : Object.keys(parsed).length;
+  const unit = isArray ? (count === 1 ? 'item' : 'items') : count === 1 ? 'property' : 'properties';
+  return `${isArray ? 'Array' : 'Object'} · ${count} ${unit}`;
+}
+
+function McpArgumentValue({ name, value }) {
+  const structured = parseStructuredValue(value);
+  if (structured) return <StructuredArgumentValue name={name} value={value} data={structured} />;
+
+  return (
+    <div className="mcp-argument-scalar">
+      <code>{value === null ? 'null' : String(value)}</code>
+      <McpCopyButton value={value} label={`Copy ${name} value`} />
+    </div>
+  );
+}
+
+function StructuredArgumentValue({ name, value, data }) {
+  const { parsed, raw } = data;
+  const json = pretty(parsed);
+  const lines = json.split('\n').length;
+  const isLarge = json.length > JSON_PREVIEW_CHAR_LIMIT || lines > JSON_PREVIEW_LINE_LIMIT;
+  const [expanded, setExpanded] = useState(!isLarge);
+  const [rawView, setRawView] = useState(false);
+  const regionId = useId();
+  const editorHeight = `${Math.min(220, Math.max(64, lines * 20 + 24))}px`;
+
+  useEffect(() => {
+    setExpanded(!isLarge);
+    setRawView(false);
+  }, [name, value, isLarge]);
+
+  return (
+    <div className="mcp-argument-json">
+      <div className="mcp-argument-json-toolbar">
+        <div className="mcp-argument-json-meta">
+          <Badge variant="secondary">JSON</Badge>
+          <span>{argumentSummary(parsed)}</span>
+        </div>
+        <div className="mcp-argument-json-actions">
+          {raw !== null && (
+            <div
+              className="mcp-argument-view-toggle"
+              role="group"
+              aria-label={`${name} value format`}
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant={rawView ? 'ghost' : 'secondary'}
+                aria-pressed={!rawView}
+                onClick={() => setRawView(false)}
+              >
+                JSON
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={rawView ? 'secondary' : 'ghost'}
+                aria-pressed={rawView}
+                onClick={() => setRawView(true)}
+              >
+                Raw
+              </Button>
+            </div>
+          )}
+          {isLarge && !rawView && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-expanded={expanded}
+              aria-controls={regionId}
+              aria-label={`${expanded ? 'Collapse' : 'Expand'} ${name} JSON`}
+              onClick={() => setExpanded((open) => !open)}
+            >
+              {expanded ? 'Collapse' : 'Expand'}
+              <RiArrowDownSLine aria-hidden="true" />
+            </Button>
+          )}
+          <McpCopyButton value={value} label={`Copy ${name} value`} />
+        </div>
+      </div>
+      <div id={regionId} role="region" aria-label={`${name} JSON value`}>
+        {rawView ? (
+          <pre className="mcp-argument-raw">{raw}</pre>
+        ) : isLarge && !expanded ? (
+          <div className="mcp-argument-json-preview">
+            <code>{argumentSummary(parsed)}</code>
+            <span>Expand to inspect the full value</span>
+          </div>
+        ) : (
+          <PayloadViewer
+            value={json}
+            language="json"
+            height={editorHeight}
+            scopeKey={`mcp-argument-${name}`}
+            options={{
+              domReadOnly: true,
+              folding: true,
+              wordWrap: 'on',
+              lineNumbersMinChars: 2,
+              scrollBeyondLastLine: false
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function McpArguments({ args = {}, label = 'MCP arguments' }) {
   const entries = Object.entries(args);
   if (!entries.length) return <p className="mcp-detail-empty">No arguments were supplied.</p>;
@@ -30,12 +159,12 @@ export function McpArguments({ args = {}, label = 'MCP arguments' }) {
       </TableHeader>
       <TableBody>
         {entries.map(([name, value]) => (
-          <TableRow key={name}>
-            <TableCell>
+          <TableRow key={name} className="mcp-argument-row">
+            <TableCell className="mcp-argument-name-cell">
               <code>{name}</code>
             </TableCell>
-            <TableCell>
-              <code>{valueText(value)}</code>
+            <TableCell className="mcp-argument-value-cell">
+              <McpArgumentValue name={name} value={value} />
             </TableCell>
           </TableRow>
         ))}
