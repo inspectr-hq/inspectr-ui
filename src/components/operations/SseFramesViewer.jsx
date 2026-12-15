@@ -212,6 +212,7 @@ const SseFramesViewer = ({ frames, raw, mode: controlledMode, onModeChange, sing
                 {entries.map(({ frame, index }) => {
                   const data = payload(frame);
                   const isOpen = Boolean(expanded[index]);
+                  const eventReference = frame.id || displayTime(frame) || `event ${index + 1}`;
                   return (
                     <React.Fragment key={index}>
                       <TableRow>
@@ -226,6 +227,10 @@ const SseFramesViewer = ({ frames, raw, mode: controlledMode, onModeChange, sing
                                 ? `${data.raw.slice(0, 120)}…`
                                 : data.raw}
                             </code>
+                            <InspectionCopyButton
+                              value={data.raw}
+                              label={`Copy ${frame.event || 'message'} payload ${eventReference}`}
+                            />
                             {data.isJson && (
                               <Button
                                 type="button"
