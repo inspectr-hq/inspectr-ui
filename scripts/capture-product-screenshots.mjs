@@ -23,7 +23,7 @@ const usage = `Usage:
   npm run screenshots:product -- --set <name> --out <directory> [options]
 
 Options:
-  --set       Curated set: workspace, http, mcp, fastmcp-details, dotnet-details, tracing, product, guide-examples, website-examples, website-guides
+  --set       Curated set: workspace, http, mcp, fastmcp-details, dotnet-details, exposing-publicly, tracing, product, guide-examples, website-examples, website-guides
   --out       Required output directory for generated PNG files
   --theme     light, dark, or both. Defaults to light.
   --viewport  desktop, mobile, both, WIDTHxHEIGHT, or comma-separated sizes. Defaults to desktop.

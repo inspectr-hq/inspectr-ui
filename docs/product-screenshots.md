@@ -22,6 +22,7 @@ The command builds Storybook and saves PNGs plus an `errors-light.json` report u
 | `mcp`              | Workspace MCP history, MCP request details, imported MCP tool call, and rich MCP trace                                            |
 | `fastmcp-details`  | Focused FastMCP weather request details with the MCP tab selected                                                                  |
 | `dotnet-details`  | Focused .NET WeatherForecast request details with the Response tab selected                                                       |
+| `exposing-publicly` | Full Workspace request history and response for a request received through public Inspectr ingress                     |
 | `tracing`          | Rich MCP workflow, high-volume trace, and Workspace operation linked to a trace                                                   |
 | `guide-examples`   | API, webhook, Ollama, on-prem, public API, and FastMCP guide screens                                                              |
 | `website-examples` | One focused Inspectr request, webhook, or MCP state for each of the 19 website example pages                                      |
@@ -36,6 +37,7 @@ The story set definitions live in `tests/visual/product-screenshot-sets.json`. T
 npm run screenshots:product -- --set mcp --theme dark --viewport mobile --out website/public/images/inspectr
 npm run screenshots:product -- --set fastmcp-details --theme light --viewport 1600x740,1280x720 --out docs/review/website-ui-captures
 npm run screenshots:product -- --set dotnet-details --theme light --viewport 1280x720 --out docs/review/website-ui-captures
+npm run screenshots:product -- --set exposing-publicly --theme light --viewport 1280x720 --out docs/review/website-ui-captures
 npm run screenshots:product -- --set tracing --theme both --viewport both --out docs/assets/tracing
 npm run screenshots:product -- --set http --theme light --viewport 1600x1000 --out website/public/images/inspectr-wide
 npm run screenshots:product -- --set guide-examples --theme light --viewport 1600x900,1280x720 --out docs/review/guide-example-captures/dimension-variants
@@ -44,7 +46,7 @@ npm run screenshots:product -- --set website-guides --theme light --viewport 160
 npm run screenshots:product -- --set website-ui --theme both --viewport 1280x720 --out docs/review/website-ui-captures
 ```
 
-- `--set`: `product`, `workspace`, `http`, `mcp`, `fastmcp-details`, `dotnet-details`, `tracing`, `guide-examples`, `website-examples`, `website-guides`, or `website-ui`.
+- `--set`: `product`, `workspace`, `http`, `mcp`, `fastmcp-details`, `dotnet-details`, `exposing-publicly`, `tracing`, `guide-examples`, `website-examples`, `website-guides`, or `website-ui`.
 - `--out`: required destination directory. Existing files with matching names are replaced.
 - `--theme`: `light`, `dark`, or `both`. Defaults to `light`.
 - `--viewport`: `desktop` (1440 by 900), `mobile` (390 by 844), `both`, a custom `WIDTHxHEIGHT`, or a comma-separated list such as `1600x900,1280x720`. Defaults to `desktop`. Use 1280 by 720 as the standard guide image size, and 1600 by 900 when a larger full-screen review image is useful.

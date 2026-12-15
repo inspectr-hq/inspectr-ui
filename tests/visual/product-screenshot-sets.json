@@ -22,6 +22,9 @@
   "dotnet-details": [
     "components-operations-requestdetailspanel--dot-net-weather-forecast-details"
   ],
+  "exposing-publicly": [
+    "docs-website-guides--exposing-publicly"
+  ],
   "tracing": [
     "apps-tracing-tracingapp--rich-mcp-workflow",
     "apps-tracing-tracingapp--observed-trend-miner-trace",
