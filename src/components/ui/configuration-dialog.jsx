@@ -8,6 +8,7 @@ export default function ConfigurationDialog({
   open,
   title,
   description,
+  headerIcon,
   onClose,
   closeLabel = 'Close',
   size = 'editor',
@@ -34,9 +35,12 @@ export default function ConfigurationDialog({
         {...(!description ? { 'aria-describedby': undefined } : {})}
       >
         <header className="configuration-dialog-header">
-          <div>
-            <DialogTitle>{title}</DialogTitle>
-            {description && <DialogDescription>{description}</DialogDescription>}
+          <div className="flex min-w-0 items-start gap-3">
+            {headerIcon && <span className="mt-0.5 shrink-0">{headerIcon}</span>}
+            <div className="min-w-0">
+              <DialogTitle>{title}</DialogTitle>
+              {description && <DialogDescription>{description}</DialogDescription>}
+            </div>
           </div>
           <Button
             type="button"
