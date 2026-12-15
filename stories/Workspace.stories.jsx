@@ -1085,6 +1085,9 @@ export const PrototypeParity = () => <WorkspaceScenario mode="prototype" />;
 export const MixedProtocolHistory = () => <WorkspaceScenario mode="populated" />;
 export const Empty = () => <WorkspaceScenario mode="empty" />;
 export const ReferenceRequestHistory = () => <WorkspaceScenario mode="reference" />;
+export const WebsiteApiVersions = () => (
+  <WorkspaceScenario mode="reference" initialOperationId="op-workspace-reference-7" />
+);
 export const AllMethodsAndStatuses = () => <WorkspaceScenario mode="methods" />;
 export const McpExamples = () => <WorkspaceScenario mode="mcp" />;
 export const LargeOperationsWithTrace = () => <WorkspaceScenario mode="large" />;

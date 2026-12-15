@@ -3,13 +3,13 @@ import { GuideExampleScreen } from './Workspace.stories.jsx';
 import { websiteExampleStoryMap } from './fixtures/guideExampleFixtures.js';
 
 const storyFor = (id) => websiteExampleStoryMap.find((item) => item.story === id);
-const createStory = (id) => {
+const createStory = (id, tabOverride) => {
   const example = storyFor(id);
   const Story = () => (
     <GuideExampleScreen
       operationId={example.operationId}
       operationIds={example.operationIds}
-      tab={example.tab}
+      tab={tabOverride || example.tab}
     />
   );
 
@@ -27,6 +27,7 @@ export const McpServer = createStory('McpServer');
 export const McpServerOpenAI = createStory('McpServerOpenAI');
 export const N8nWorkflow = createStory('N8nWorkflow');
 export const OllamaLLM = createStory('OllamaLLM');
+export const OllamaResponse = createStory('OllamaLLM', 'response');
 export const OnPremRESTAPI = createStory('OnPremRESTAPI');
 export const EventCatalog = createStory('EventCatalog');
 export const FastMCPServer = createStory('FastMCPServer');

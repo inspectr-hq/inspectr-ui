@@ -16,6 +16,12 @@
     "apps-tracing-tracingapp--rich-mcp-workflow",
     "apps-tracing-tracingapp--observed-trend-miner-trace"
   ],
+  "fastmcp-details": [
+    "components-operations-requestdetailspanel--fast-mcp-weather-details"
+  ],
+  "dotnet-details": [
+    "components-operations-requestdetailspanel--dot-net-weather-forecast-details"
+  ],
   "tracing": [
     "apps-tracing-tracingapp--rich-mcp-workflow",
     "apps-tracing-tracingapp--observed-trend-miner-trace",
@@ -46,6 +52,7 @@
     "docs-website-examples--mcp-server-open-ai",
     "docs-website-examples--n-8-n-workflow",
     "docs-website-examples--ollama-llm",
+    "docs-website-examples--ollama-response",
     "docs-website-examples--on-prem-restapi",
     "docs-website-examples--event-catalog",
     "docs-website-examples--fast-mcp-server",
@@ -69,5 +76,35 @@
     "docs-website-guides--proxy-public-api",
     "docs-website-guides--exposing-publicly",
     "docs-website-guides--api-traffic-debugging"
+  ],
+  "website-ui": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--website-api-versions",
+    "apps-workspace-workspace--statistics",
+    "apps-workspace-workspace--mcp-examples",
+    "apps-dashboard-dashboardapp--populated",
+    "apps-dashboard-dashboardapp--compare",
+    "apps-rules-rulesapp--populated-workspace",
+    "components-rules-rulesbuilderpanel--create-rule",
+    "components-rules-rulesbuilderpanel--editing-rule",
+    "components-rules-dialogs--templates-large-catalog",
+    "components-rules-dialogs--import-yaml",
+    "apps-settings-settingsapp--authentication-guard",
+    "apps-settings-settingsapp--mcp-server",
+    "apps-settings-settingsapp--expose",
+    "apps-inspectr-inspectrembeddedapp--fully-themed",
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--large-trace",
+    "apps-tracing-tracingapp--observed-trend-miner-trace",
+    "components-operations-operationdatadialogs--export-recording",
+    "components-operations-operationdatadialogs--import-ready",
+    "components-operations-operationdatadialogs--export-operations-ready",
+    "components-operations-requestlistsidepanel--active-filters",
+    "components-operations-requestdetailspanel--default-panel",
+    "components-operations-requestdetailspanel--rich-mcp-tool-call",
+    "components-mcp-mcpcontent--tools-list-operation",
+    "components-mcp-mcpcontent--tools-call-structured-output",
+    "components-settings-settingsconnector--lifecycle-states",
+    "apps-settings-authenticationguard--enabled"
   ]
 }
