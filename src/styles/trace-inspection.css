@@ -43,6 +43,17 @@
   gap: 6px;
   flex-shrink: 0;
 }
+.trace-operation-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.trace-operation-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 .trace-operation-status > [data-variant='outline'] {
   background: var(--ui-accent);
   color: var(--ui-primary);

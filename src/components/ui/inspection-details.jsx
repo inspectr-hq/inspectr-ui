@@ -21,7 +21,13 @@ const CopyIcon = () => (
 export const pretty = (value) =>
   typeof value === 'string' ? value : (JSON.stringify(value, null, 2) ?? '');
 
-export function InspectionCopyButton({ value, label }) {
+export function InspectionCopyButton({
+  value,
+  label,
+  variant = 'ghost',
+  size = 'icon-sm',
+  className = 'inspection-copy-button'
+}) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const timer = useRef();
@@ -34,9 +40,9 @@ export function InspectionCopyButton({ value, label }) {
     <>
       <Button
         type="button"
-        variant="ghost"
-        size="icon-sm"
-        className="inspection-copy-button"
+        variant={variant}
+        size={size}
+        className={className}
         aria-label={label}
         title={label}
         onClick={async () => {

@@ -1,7 +1,10 @@
 import { normalizeHeaders } from '../../utils/normalizeHeaders.js';
 export { normalizeHeaders } from '../../utils/normalizeHeaders.js';
 import React, { useState } from 'react';
+import { RiDownloadLine } from '@remixicon/react';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button.jsx';
+import { Tooltip } from '../ToolTip.jsx';
 import { MethodLabel, StatusBadge } from '../ui/operation-labels.jsx';
 import { DetailSection, InspectionCopyButton } from '../ui/inspection-details.jsx';
 import PayloadViewer from '../payload/PayloadViewer.jsx';
@@ -79,6 +82,24 @@ export function TraceSummary({ operation }) {
     operation.request?.server ||
     safeParseUrl(operation.url || operation.request?.url)?.host ||
     'Unspecified host';
+  const rawOperation = operation.raw || operation;
+  const handleDownload = () => {
+    try {
+      const json = JSON.stringify(rawOperation, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const safeOperationId = String(operation.id || Date.now()).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `inspectr_operation_${safeOperationId}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error('[Inspectr] Failed to download trace operation JSON:', error);
+    }
+  };
   return (
     <header className="trace-inspector-heading">
       <div>
@@ -88,11 +109,34 @@ export function TraceSummary({ operation }) {
         </div>
         <p>{host}</p>
       </div>
-      <div className="trace-operation-status">
-        <StatusBadge status={operation.status ?? operation.response?.status ?? 'N/A'} />
-        <Badge variant="outline">
-          {formatTraceDuration(operation.duration ?? operation.timing?.duration)}
-        </Badge>
+      <div className="trace-operation-meta">
+        <div className="trace-operation-actions" aria-label="Operation actions">
+          <InspectionCopyButton
+            value={rawOperation}
+            label="Copy operation JSON"
+            variant="outline"
+            size="icon-sm"
+            className="border-[var(--ui-action-border)]"
+          />
+          <Tooltip content="Download operation JSON" side="top" sideOffset={4} asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="border-[var(--ui-action-border)]"
+              aria-label="Download operation JSON"
+              onClick={handleDownload}
+            >
+              <RiDownloadLine aria-hidden="true" />
+            </Button>
+          </Tooltip>
+        </div>
+        <div className="trace-operation-status">
+          <StatusBadge status={operation.status ?? operation.response?.status ?? 'N/A'} />
+          <Badge variant="outline">
+            {formatTraceDuration(operation.duration ?? operation.timing?.duration)}
+          </Badge>
+        </div>
       </div>
     </header>
   );
