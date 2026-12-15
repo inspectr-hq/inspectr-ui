@@ -19,6 +19,7 @@ import ListPagination from '../ListPagination.jsx';
 import TraceTimelineFilterPanel from './TraceTimelineFilterPanel.jsx';
 import { normalizeTagFilters } from '../../utils/normalizeTags.js';
 import { isMcpOperation } from '../../utils/mcp.js';
+import { useInspectr } from '../../context/InspectrContext.jsx';
 
 const toId = (value) => (value == null ? null : String(value));
 const DEFAULT_TIMELINE_WIDTH = 56;
@@ -62,6 +63,7 @@ export default function TraceTimelineMode({
   onOperationChange,
   isActive = true
 }) {
+  const { client, setToast } = useInspectr();
   const {
     supportsTraces,
     traceList,
@@ -110,6 +112,7 @@ export default function TraceTimelineMode({
   const selectedOperationRef = useRef(null);
   const lastScrolledOperationIdRef = useRef(null);
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [isExportingTrace, setIsExportingTrace] = useState(false);
   const { filters, setFilters, persistFilters, setPersistFilters } = useTraceFilters();
 
   const baseStart = timeline.start;
@@ -272,6 +275,64 @@ export default function TraceTimelineMode({
   const handleRefresh = () => {
     refreshTraceList();
     refreshTraceDetail();
+  };
+
+  const handleExportTrace = async () => {
+    if (!selectedTraceId || !client?.traces?.get || isExportingTrace) return;
+
+    setIsExportingTrace(true);
+    try {
+      const pageSize = 200;
+      const firstPage = await client.traces.get(selectedTraceId, { page: 1, limit: pageSize });
+      const firstOperations = Array.isArray(firstPage?.operations) ? firstPage.operations : [];
+      const reportedLimit = Number(firstPage?.meta?.limit) || pageSize;
+      const totalValue =
+        firstPage?.meta?.total ??
+        firstPage?.trace?.operation_count ??
+        traceSummary?.operation_count ??
+        firstOperations.length;
+      const reportedTotal = Number.isFinite(Number(totalValue))
+        ? Number(totalValue)
+        : firstOperations.length;
+      const totalPages =
+        Number(firstPage?.meta?.total_pages) ||
+        Math.max(1, Math.ceil(reportedTotal / reportedLimit));
+      const operations = [...firstOperations];
+      for (let page = 2; page <= totalPages; page += 5) {
+        const pagesToFetch = Math.min(5, totalPages - page + 1);
+        const remainingPages = await Promise.all(
+          Array.from({ length: pagesToFetch }, (_, index) =>
+            client.traces.get(selectedTraceId, { page: page + index, limit: pageSize })
+          )
+        );
+        operations.push(
+          ...remainingPages.flatMap((result) =>
+            Array.isArray(result?.operations) ? result.operations : []
+          )
+        );
+      }
+      const json = JSON.stringify({ trace: firstPage?.trace || traceSummary, operations }, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const safeTraceId = String(selectedTraceId).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `inspectr_trace_${safeTraceId}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setToast?.({ message: 'Trace JSON exported', type: 'success' });
+    } catch (error) {
+      console.error('[Inspectr] Failed to export trace JSON:', error);
+      setToast?.({
+        message: 'Trace export failed',
+        subMessage: error?.message || 'Could not export this trace.',
+        type: 'error'
+      });
+    } finally {
+      setIsExportingTrace(false);
+    }
   };
 
   useEffect(() => {
@@ -535,6 +596,8 @@ export default function TraceTimelineMode({
       >
         <TraceTimelineHeader
           operationCount={totalOperationCount}
+          onExport={handleExportTrace}
+          isExporting={isExportingTrace}
           onRefresh={handleRefresh}
           isRefreshing={isRefreshingTrace}
           hasError={!!traceDetailError}

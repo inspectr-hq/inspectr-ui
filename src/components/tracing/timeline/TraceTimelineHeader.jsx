@@ -1,5 +1,5 @@
 import React from 'react';
-import { RiRefreshLine, RiRouteLine } from '@remixicon/react';
+import { RiDownloadLine, RiLoader4Line, RiRefreshLine, RiRouteLine } from '@remixicon/react';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { ProtocolBadge } from '../../ui/operation-labels.jsx';
@@ -35,6 +35,8 @@ const TraceIcon = () => (
 export default function TraceTimelineHeader({
   operationCount,
   onRefresh,
+  onExport,
+  isExporting = false,
   isRefreshing,
   hasError,
   traceSources,
@@ -77,6 +79,21 @@ export default function TraceTimelineHeader({
             aria-hidden="true"
             className={isRefreshing ? 'animate-spin motion-reduce:animate-none' : undefined}
           />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label={isExporting ? 'Exporting trace as JSON' : 'Export trace as JSON'}
+          title="Export trace as JSON"
+          disabled={isExporting}
+          onClick={onExport}
+        >
+          {isExporting ? (
+            <RiLoader4Line aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+          ) : (
+            <RiDownloadLine aria-hidden="true" />
+          )}
         </Button>
         {traceSources?.map((source) =>
           source === 'mcp' ? (
