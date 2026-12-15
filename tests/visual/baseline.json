@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "63a7cf90eef386c24f9b155c627051fc8e19d9ab",
-  "description": "Reviewed redesigned Inspectr UI release checkpoint, confirmed 14 December 2026. Preserve historical-baseline.json for the original Tremor UI.",
+  "sourceCommit": "6109cec68d91d16a356206b673f729ea5700e786",
+  "description": "Reviewed redesigned Inspectr UI checkpoint after the latest approved workflow updates, confirmed 15 December 2026. Preserve historical-baseline.json for the original Tremor UI.",
   "clock": "2026-01-15T12:00:00Z",
   "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
   "jsonEditorStories": [
