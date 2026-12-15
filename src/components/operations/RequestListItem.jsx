@@ -105,7 +105,11 @@ const RequestListItem = ({
                 )}
               </div>
               {mcpLabel && (
-                <McpBadge method={mcpMethod || ''} size="compact" className="pointer-events-none">
+                <McpBadge
+                  method={mcpMethod || ''}
+                  size="compact"
+                  className="pointer-events-none hidden [@container(min-width:520px)]:inline-flex"
+                >
                   {mcpLabel}
                 </McpBadge>
               )}
@@ -114,7 +118,11 @@ const RequestListItem = ({
               <span>{formatTime(operation?.time || operation?.request?.timestamp)}</span>
               <span>{formatDuration(operation?.duration ?? operation?.timing?.duration)}</span>
               {mcpLabel ? (
-                <McpBadge method={mcpMethod || ''} size="compact" className="pointer-events-none">
+                <McpBadge
+                  method={mcpMethod || ''}
+                  size="compact"
+                  className="pointer-events-none hidden [@container(min-width:520px)]:inline-flex"
+                >
                   {mcpLabel}
                 </McpBadge>
               ) : protocol ? (
@@ -142,7 +150,11 @@ const RequestListItem = ({
               )}
             </div>
             {mcpLabel && (
-              <McpBadge method={mcpMethod || ''} size="compact" className="pointer-events-none">
+              <McpBadge
+                method={mcpMethod || ''}
+                size="compact"
+                className="pointer-events-none hidden [@container(min-width:520px)]:inline-flex"
+              >
                 {mcpLabel}
               </McpBadge>
             )}
