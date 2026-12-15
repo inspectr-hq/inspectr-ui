@@ -1,9 +1,10 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import TraceOperationDetail from '../../src/components/tracing/TraceOperationDetail.jsx';
 import TraceOperationMcpDetail from '../../src/components/tracing/TraceOperationMcpDetail.jsx';
+import { TraceSummary } from '../../src/components/tracing/TraceInspection.jsx';
 
 const http = {
   id: 'trace-http',
@@ -72,7 +73,7 @@ describe('Trace inspection contracts', () => {
         }}
       />
     );
-    expect(screen.queryByRole('button', { name: 'Copy proxy metadata' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy proxy' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Advanced metadata', exact: true }));
     const region = screen.getByRole('region', { name: 'Advanced metadata', exact: true });
     const editors = within(region).getAllByTestId('payload-editor');
@@ -81,11 +82,55 @@ describe('Trace inspection contracts', () => {
     expect(editors[1].textContent).toBe(JSON.stringify(ingress, null, 2));
     expect(within(region).getByText('{incomplete capture')).toBeVisible();
     expect(within(region).getByText('acme')).toBeVisible();
-    await user.click(within(region).getByRole('button', { name: 'Copy proxy metadata' }));
+    await user.click(within(region).getByRole('button', { name: 'Copy proxy' }));
     expect(await navigator.clipboard.readText()).toBe(JSON.stringify(proxy, null, 2));
     await user.click(screen.getByRole('button', { name: 'Advanced metadata', exact: true }));
     await user.click(screen.getByRole('button', { name: 'Advanced metadata', exact: true }));
     expect(within(region).getAllByTestId('payload-editor')[0]).toBe(editors[0]);
+  });
+
+  it('copies and downloads the original operation JSON with compact trace actions', async () => {
+    const user = userEvent.setup();
+    const operation = { ...http, raw: { id: 'raw-operation', method: 'POST' } };
+    const createObjectURL = vi.fn(() => 'blob:trace-operation');
+    const originalCreateObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: createObjectURL
+    });
+    let downloadName;
+    const anchorClick = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function () {
+        downloadName = this.download;
+      });
+
+    try {
+      render(<TraceSummary operation={operation} />);
+      const copyButton = screen.getByRole('button', { name: 'Copy operation JSON' });
+      const downloadButton = screen.getByRole('button', { name: 'Download operation JSON' });
+      expect(copyButton).toHaveAttribute('data-size', 'icon-sm');
+      expect(downloadButton).toHaveAttribute('data-size', 'icon-sm');
+
+      await user.click(copyButton);
+      expect(await navigator.clipboard.readText()).toBe(JSON.stringify(operation.raw, null, 2));
+
+      await user.click(downloadButton);
+      expect(createObjectURL).toHaveBeenCalledOnce();
+      expect(createObjectURL.mock.calls[0][0]).toBeInstanceOf(Blob);
+      expect(createObjectURL.mock.calls[0][0].type).toBe('application/json');
+      expect(await createObjectURL.mock.calls[0][0].text()).toBe(
+        JSON.stringify(operation.raw, null, 2)
+      );
+      expect(anchorClick).toHaveBeenCalledOnce();
+      expect(downloadName).toBe('inspectr_operation_trace-http.json');
+    } finally {
+      if (originalCreateObjectURL) {
+        Object.defineProperty(URL, 'createObjectURL', originalCreateObjectURL);
+      } else {
+        delete URL.createObjectURL;
+      }
+    }
   });
   it('groups HTTP details into independently expandable Request and Response sections', async () => {
     const user = userEvent.setup();
