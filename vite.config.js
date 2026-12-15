@@ -11,8 +11,8 @@ export default defineConfig(({ mode }) => {
     .toLowerCase();
   const monacoConfigEntry =
     monacoSource === 'cdn'
-      ? path.resolve(__dirname, 'src/utils/configureMonaco.cdn.js')
-      : path.resolve(__dirname, 'src/utils/configureMonaco.local.js');
+      ? path.resolve(import.meta.dirname, 'src/utils/configureMonaco.cdn.js')
+      : path.resolve(import.meta.dirname, 'src/utils/configureMonaco.local.js');
 
   return {
     base: './',
@@ -23,14 +23,14 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@monaco-config': monacoConfigEntry,
-        '@': path.resolve(__dirname, 'src')
+        '@': path.resolve(import.meta.dirname, 'src')
       }
     },
     build: {
       cssMinify: 'esbuild',
       lib: {
         // Entry point of your library (should export all components/utilities)
-        entry: path.resolve(__dirname, 'src/index.jsx'),
+        entry: path.resolve(import.meta.dirname, 'src/index.jsx'),
         // The exposed global name (for UMD builds)
         name: 'InspectrUI',
         // File name pattern for different module formats
