@@ -6,6 +6,7 @@ import { formatXML } from '../../utils/formatXml.js';
 import DialogJwt from './DialogJwt.jsx';
 import CopyButton from '../CopyButton.jsx';
 import DisclosureSection from './DisclosureSection.jsx';
+import CopyableValue from './CopyableValue.jsx';
 
 // Utility to convert Base64 URL strings to standard Base64.
 const base64UrlDecode = (str) => {
@@ -16,16 +17,23 @@ const base64UrlDecode = (str) => {
   return base64;
 };
 
+const decodeJwtSegment = (segment) => {
+  const decoded = atob(base64UrlDecode(segment));
+  const bytes = Uint8Array.from(decoded, (character) => character.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
+
 // Decodes a JWT token and returns an object with header, payload, and signature.
 const decodeJWT = (token) => {
   try {
     const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const header = JSON.parse(atob(base64UrlDecode(parts[0])));
-    const payload = JSON.parse(atob(base64UrlDecode(parts[1])));
+    if (parts.length !== 3 || parts.some((part) => !/^[A-Za-z0-9_-]+$/.test(part))) return null;
+    const header = decodeJwtSegment(parts[0]);
+    const payload = decodeJwtSegment(parts[1]);
+    if (!header || typeof header !== 'object' || Array.isArray(header)) return null;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
     return { header, payload, signature: parts[2] };
-  } catch (e) {
-    console.error('Failed to decode JWT:', e);
+  } catch {
     return null;
   }
 };
@@ -37,9 +45,7 @@ const isJWT = (token) => {
   if (token.startsWith('Bearer ') || token.startsWith('bearer ')) {
     token = token.slice(7).trim();
   }
-  // Regex to match three base64url segments separated by dots.
-  const jwtRegex = /^[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+$/;
-  return jwtRegex.test(token);
+  return decodeJWT(token) !== null;
 };
 
 const RequestContent = ({ operation }) => {
@@ -110,12 +116,13 @@ const RequestContent = ({ operation }) => {
 
   // Render key/value rows without a redundant table header.
   // For JWT values, display a Decode button next to the value.
-  // When isHeaders=true, show an auth badge next to any auth-related header name.
+  // When isHeaders=true, show auth badges and JWT decoding for header values.
   const renderKeyValues = (data, { isHeaders = false, emptyMessage }) =>
     data.length ? (
       <dl className="mx-3 my-1 divide-y divide-border">
         {data.map((row) => {
           const authLabel = isHeaders ? getAuthLabelForHeader(row.name, row.value) : null;
+          const valueLabel = `${isHeaders ? 'header' : 'query parameter'} ${row.name}`;
           return (
             <div
               key={row.name}
@@ -128,11 +135,13 @@ const RequestContent = ({ operation }) => {
                 </span>
               </dt>
               <dd className="m-0 min-w-0 text-right font-mono text-foreground">
-                <span className="flex flex-wrap items-center">
-                  <span className="min-w-0 break-all flex-1">{row.value}</span>
-                  {isJWT(row.value) && (
+                <span className="flex items-center gap-2">
+                  <CopyableValue value={row.value} label={valueLabel} className="flex-1" />
+                  {isHeaders && isJWT(row.value) && (
                     <button
+                      type="button"
                       onClick={() => handleDecodeJWT(row.value)}
+                      aria-label={`Decode JWT in ${row.name} header`}
                       className="ml-2 p-1 text-blue-500 dark:text-blue-400 text-xs border border-slate-600 dark:border-slate-500 rounded-sm cursor-pointer"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 48 48">

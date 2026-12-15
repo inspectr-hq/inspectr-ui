@@ -3,6 +3,7 @@ import React from 'react';
 import RequestDetailsPanel from '../src/components/operations/RequestDetailsPanel.jsx';
 import InspectrContext from '../src/context/InspectrContext.jsx';
 import { httpOperations } from './fixtures/inspectrFixtures.js';
+import { guideExampleOperations } from './fixtures/guideExampleFixtures.js';
 
 export default {
   title: 'Components/Operations/RequestDetailsPanel',
@@ -85,6 +86,19 @@ export const ResponseTab = () => (
     setCurrentTab={() => {}}
   />
 );
+
+export const DotNetWeatherForecastDetails = () => (
+  <div className="min-h-screen bg-background p-5">
+    <InteractiveRequestDetails
+      operation={guideExampleOperations.find(
+        (operation) => operation.id === 'op-doc-dotnet-weatherforecast'
+      )}
+      currentTab="response"
+      setCurrentTab={() => {}}
+    />
+  </div>
+);
+DotNetWeatherForecastDetails.storyName = '.NET WeatherForecast detail panel';
 
 export const ImportedMcpOperation = () => (
   <InteractiveRequestDetails
@@ -263,6 +277,74 @@ export const RichMcpToolCall = () => (
     setCurrentTab={() => {}}
   />
 );
+
+export const FastMcpWeatherDetails = () => (
+  <div className="min-h-screen bg-background p-5">
+    <InteractiveRequestDetails
+      operation={{
+        id: 'op-fastmcp-weather-miami',
+        request: {
+          method: 'POST',
+          url: 'http://localhost:8000/mcp',
+          path: '/mcp',
+          server: 'localhost:8000',
+          headers: [
+            { name: 'Content-Type', value: 'application/json' },
+            { name: 'Mcp-Session-Id', value: 'session-weather-demo' }
+          ],
+          body: JSON.stringify(
+            {
+              jsonrpc: '2.0',
+              id: 3,
+              method: 'tools/call',
+              params: { name: 'get_weather', arguments: { location: 'Miami' } }
+            },
+            null,
+            2
+          ),
+          timestamp: '2026-11-22T14:29:57.000Z'
+        },
+        response: {
+          status: 200,
+          status_text: 'OK',
+          headers: [
+            { name: 'Content-Type', value: 'application/json' },
+            { name: 'Mcp-Session-Id', value: 'session-weather-demo' }
+          ],
+          body: JSON.stringify(
+            {
+              jsonrpc: '2.0',
+              id: 3,
+              result: {
+                structuredContent: { result: 'Sunny, 72°F in Miami' },
+                content: [{ type: 'text', text: 'Sunny, 72°F in Miami' }],
+                isError: false
+              }
+            },
+            null,
+            2
+          ),
+          timestamp: '2026-11-22T14:29:57.295Z'
+        },
+        timing: { duration: 295 },
+        meta: {
+          protocol: 'mcp',
+          tags: ['ENV: production', 'SOURCE: MCP'],
+          trace: { trace_id: 'trace-fastmcp-weather-demo', source: 'mcp-session' },
+          mcp: {
+            method: 'tools/call',
+            name: 'get_weather',
+            category: 'tool',
+            tokens: { request: 32, response: 58, total: 90 }
+          }
+        }
+      }}
+      currentTab="mcp"
+      setCurrentTab={() => {}}
+    />
+  </div>
+);
+FastMcpWeatherDetails.storyName = 'FastMCP weather detail panel';
 
 export const SseResponseBasic = () => (
   <InteractiveRequestDetails

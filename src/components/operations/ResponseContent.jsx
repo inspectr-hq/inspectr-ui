@@ -9,6 +9,7 @@ import SseFramesViewer from './SseFramesViewer.jsx';
 import { analyzeSseResponse } from '../../utils/mcp.js';
 import { serializeSseFrames } from '../../utils/sse.js';
 import DisclosureSection from './DisclosureSection.jsx';
+import CopyableValue from './CopyableValue.jsx';
 
 // Decode base64 payloads in a browser-safe way so Source view can show raw bytes
 const decodeBase64ToBinaryString = (value) => {
@@ -59,8 +60,8 @@ const ResponseContent = ({ operation }) => {
             className="grid grid-cols-[minmax(120px,1fr)_minmax(0,2fr)] items-start gap-4 py-2 text-[13px]"
           >
             <dt className="min-w-0 break-words text-muted-foreground">{row.name}</dt>
-            <dd className="m-0 min-w-0 break-all text-right font-mono text-foreground">
-              {row.value}
+            <dd className="m-0 min-w-0 text-right font-mono text-foreground">
+              <CopyableValue value={row.value} label={`header ${row.name}`} />
             </dd>
           </div>
         ))}
