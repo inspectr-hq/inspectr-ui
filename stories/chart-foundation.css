@@ -1,0 +1,55 @@
+.chart-review {
+  padding: 24px;
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  min-height: 100vh;
+}
+.chart-review > header {
+  margin-bottom: 24px;
+}
+.chart-review h1 {
+  font-family: var(--inspectr-font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+.chart-review > header p {
+  font: 13px/20px var(--inspectr-font-sans);
+  color: var(--ui-muted-foreground);
+  margin-top: 4px;
+}
+.chart-specimen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.chart-specimen-content {
+  margin-top: 16px;
+  min-width: 0;
+}
+.chart-review output {
+  display: block;
+  min-height: 20px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  color: var(--ui-muted-foreground);
+  font: 11px/16px var(--inspectr-font-mono);
+}
+.chart-embedded {
+  min-width: 0;
+}
+.chart-host {
+  background: var(--ui-muted);
+}
+@media (max-width: 760px) {
+  .chart-specimen-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart-review {
+    padding: 16px;
+  }
+}
+
+.chart-review .chart-size {
+  height: 256px;
+}

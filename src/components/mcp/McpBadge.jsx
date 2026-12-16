@@ -20,7 +20,7 @@ const getMethodKind = (method = '') => {
   if (value.includes('tool')) return 'tool';
   if (value.includes('prompt')) return 'prompt';
   if (value.includes('system')) return 'system';
-  return null;
+  return 'system';
 };
 
 const colorClassMap = {
@@ -94,7 +94,8 @@ const colorClassMap = {
 
 const sizeClassMap = {
   xs: 'h-[22px] px-2 py-0.5 text-xs',
-  sm: 'h-6 px-2.5 py-0.5 text-sm'
+  sm: 'h-6 px-2.5 py-0.5 text-sm',
+  compact: 'h-5 px-1.5 py-0.5 text-[11px]'
 };
 
 const normalizeColor = (value) => {
@@ -103,14 +104,32 @@ const normalizeColor = (value) => {
   return colorClassMap[normalized] ? normalized : 'blue';
 };
 
-const McpBadge = ({ method, children, color, size = 'xs', showIcon = true, copyText }) => {
+const McpBadge = ({
+  method,
+  children,
+  color,
+  size = 'xs',
+  showIcon = true,
+  copyText,
+  className = ''
+}) => {
   const derivedColor = color || getMcpMethodColor(method);
   const kind = getMethodKind(method);
   const rawIcon = showIcon ? iconMap[kind] : null;
   const icon = rawIcon ? rawIcon.replace('<svg', '<svg class="h-full w-full block"') : null;
 
   const normalizedColor = normalizeColor(derivedColor);
-  const colorClasses = colorClassMap[normalizedColor].root;
+  const isCompact = size === 'compact';
+  const semanticClasses = {
+    tool: 'bg-mcp-tool text-mcp-tool-foreground ring-primary/20',
+    resource: 'bg-mcp-resource text-mcp-resource-foreground ring-mcp-resource-foreground/20',
+    prompt: 'bg-mcp-prompt text-mcp-prompt-foreground ring-mcp-prompt-foreground/20',
+    system: 'bg-secondary text-secondary-foreground ring-border'
+  };
+  const colorClasses =
+    !color && (kind !== 'system' || normalizedColor === 'slate')
+      ? semanticClasses[kind]
+      : colorClassMap[normalizedColor].root;
   const sizeClasses = sizeClassMap[size] || sizeClassMap.xs;
   const textValue =
     copyText ??
@@ -130,18 +149,18 @@ const McpBadge = ({ method, children, color, size = 'xs', showIcon = true, copyT
 
   return (
     <span
-      className={`w-max shrink-0 inline-flex items-center justify-center cursor-pointer rounded-tremor-small ring-1 ring-inset ${sizeClasses} ${colorClasses}`}
+      className={`w-max shrink-0 inline-flex items-center justify-center cursor-pointer rounded-inspectr-small font-normal ring-1 ring-inset ${sizeClasses} ${colorClasses} ${className}`}
       onClick={handleClick}
     >
-      <span className="inline-flex items-center gap-1 leading-none">
+      <span className={`inline-flex items-center ${isCompact ? 'gap-0.5' : 'gap-1'} leading-none`}>
         {icon ? (
           <span
-            className="flex h-3.5 w-3.5 items-center justify-center leading-none"
+            className={`flex ${isCompact ? 'h-3 w-3' : 'h-3.5 w-3.5'} items-center justify-center leading-none`}
             aria-hidden="true"
             dangerouslySetInnerHTML={{ __html: icon }}
           />
         ) : null}
-        <span className="leading-none">{children}</span>
+        <span className={`leading-none ${isCompact ? 'truncate' : ''}`}>{children}</span>
       </span>
     </span>
   );

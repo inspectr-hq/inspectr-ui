@@ -103,7 +103,9 @@ const Template = (args) => {
   const handleAddAction = () => {
     setForm((prev) => {
       const definition = args.actionsCatalog[0];
-      const created = definition ? buildActionState(definition) : { id: `generated-${Date.now()}`, type: '', params: {} };
+      const created = definition
+        ? buildActionState(definition)
+        : { id: `generated-${Date.now()}`, type: '', params: {} };
       return { ...prev, actions: [...prev.actions, created] };
     });
     action('onAddAction')();
@@ -180,13 +182,17 @@ editingForm.active = false;
 editingForm.priority = 12;
 editingForm.conditions = editingForm.conditions.map((condition, index) =>
   index === 0
-    ? { ...condition, path: 'operation.metadata.ip_country', operator: 'contains', value: 'CN', valueType: 'string' }
+    ? {
+        ...condition,
+        path: 'operation.metadata.ip_country',
+        operator: 'contains',
+        value: 'CN',
+        valueType: 'string'
+      }
     : condition
 );
 editingForm.actions = editingForm.actions.map((action, index) =>
-  index === 0
-    ? { ...action, params: { ...action.params, tags: 'watch_list' } }
-    : action
+  index === 0 ? { ...action, params: { ...action.params, tags: 'watch_list' } } : action
 );
 
 export const EditingRule = Template.bind({});
@@ -201,4 +207,69 @@ export const SavingState = Template.bind({});
 SavingState.args = {
   ...CreateRule.args,
   saving: true
+};
+
+export const ConnectorUnavailable = Template.bind({});
+ConnectorUnavailable.args = {
+  ...CreateRule.args,
+  form: {
+    ...createMockBuilderForm(),
+    actions: [
+      {
+        id: 'disabled-connector',
+        type: 'connector.disabled',
+        params: { endpoint: 'https://hooks.acme.test/review' }
+      }
+    ]
+  }
+};
+
+export const ProviderOptions = Template.bind({});
+ProviderOptions.args = {
+  ...CreateRule.args,
+  form: {
+    ...createMockBuilderForm(),
+    actions: [
+      {
+        id: 'provider-action',
+        type: 'connector.notify',
+        params: {
+          provider: 'slack',
+          provider_options: { channel: '#request-review', retries: 0, threaded: false }
+        }
+      }
+    ]
+  },
+  actionsCatalog: [
+    ...mockActionsCatalog,
+    {
+      type: 'connector.notify',
+      label: 'Notify via connector',
+      description: 'Send an operation to your team’s review channel.',
+      params: [
+        {
+          name: 'provider',
+          label: 'Provider',
+          type: 'string',
+          input: 'single_select',
+          choices: [{ value: 'slack', label: 'Slack' }]
+        },
+        {
+          name: 'provider_options',
+          label: 'Provider options',
+          type: 'object',
+          variants: [
+            {
+              value: 'slack',
+              params: [
+                { name: 'channel', label: 'Channel', type: 'string', required: true },
+                { name: 'retries', label: 'Retries', type: 'integer' },
+                { name: 'threaded', label: 'Reply in thread', type: 'boolean' }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
 };

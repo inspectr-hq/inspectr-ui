@@ -20,7 +20,7 @@ export default function BooleanInput({ id, descriptor, value, onChange, readOnly
           disabled={isReadOnly}
           checked={Boolean(value)}
           onChange={(e) => onChange(e.target.checked)}
-          className="size-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900"
+          className="size-4 rounded-sm border-gray-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900"
         />
         {descriptor.description && (
           <span className="text-xs text-gray-600 dark:text-gray-400">{descriptor.description}</span>

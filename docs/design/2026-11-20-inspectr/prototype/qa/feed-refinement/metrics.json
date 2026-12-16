@@ -1,0 +1,224 @@
+[
+  {
+    "view": "Table",
+    "width": 1486,
+    "panel": {
+      "left": 0,
+      "right": 566.53125
+    },
+    "feed": {
+      "left": 0,
+      "right": 566.53125
+    },
+    "toolbarInset": 16,
+    "pageOverflow": false,
+    "paneOverflow": false,
+    "footerOverflow": false,
+    "unusedTableWidth": 0,
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "methods": [
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "GET",
+        "color": "rgb(18, 87, 189)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      }
+    ],
+    "pathColor": "rgb(18, 75, 197)"
+  },
+  {
+    "view": "List",
+    "width": 1486,
+    "panel": {
+      "left": 0,
+      "right": 566.53125
+    },
+    "feed": {
+      "left": 0,
+      "right": 566.53125
+    },
+    "toolbarInset": 16,
+    "pageOverflow": false,
+    "paneOverflow": false,
+    "footerOverflow": false,
+    "unusedTableWidth": 0,
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "methods": [
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "GET",
+        "color": "rgb(18, 87, 189)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      }
+    ],
+    "pathColor": "rgb(18, 75, 197)"
+  },
+  {
+    "view": "Table",
+    "width": 1024,
+    "panel": {
+      "left": 0,
+      "right": 390.28125
+    },
+    "feed": {
+      "left": 0,
+      "right": 390.28125
+    },
+    "toolbarInset": 16,
+    "pageOverflow": false,
+    "paneOverflow": false,
+    "footerOverflow": false,
+    "unusedTableWidth": 0,
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "methods": [
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "GET",
+        "color": "rgb(18, 87, 189)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      }
+    ],
+    "pathColor": "rgb(18, 75, 197)"
+  },
+  {
+    "view": "List",
+    "width": 1024,
+    "panel": {
+      "left": 0,
+      "right": 390.28125
+    },
+    "feed": {
+      "left": 0,
+      "right": 390.28125
+    },
+    "toolbarInset": 16,
+    "pageOverflow": false,
+    "paneOverflow": false,
+    "footerOverflow": false,
+    "unusedTableWidth": 0,
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "methods": [
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "GET",
+        "color": "rgb(18, 87, 189)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      }
+    ],
+    "pathColor": "rgb(18, 75, 197)"
+  },
+  {
+    "view": "Table",
+    "width": 430,
+    "panel": {
+      "left": 0,
+      "right": 430
+    },
+    "feed": {
+      "left": 0,
+      "right": 430
+    },
+    "toolbarInset": 12,
+    "pageOverflow": false,
+    "paneOverflow": false,
+    "footerOverflow": false,
+    "unusedTableWidth": 0,
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "methods": [
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "GET",
+        "color": "rgb(18, 87, 189)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      }
+    ],
+    "pathColor": "rgb(18, 75, 197)"
+  },
+  {
+    "view": "List",
+    "width": 430,
+    "panel": {
+      "left": 0,
+      "right": 430
+    },
+    "feed": {
+      "left": 0,
+      "right": 430
+    },
+    "toolbarInset": 12,
+    "pageOverflow": false,
+    "paneOverflow": false,
+    "footerOverflow": false,
+    "unusedTableWidth": 0,
+    "font": "\"IBM Plex Sans\", Arial, sans-serif",
+    "methods": [
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      },
+      {
+        "method": "GET",
+        "color": "rgb(18, 87, 189)"
+      },
+      {
+        "method": "POST",
+        "color": "rgb(18, 110, 115)"
+      }
+    ],
+    "pathColor": "rgb(18, 75, 197)"
+  }
+]

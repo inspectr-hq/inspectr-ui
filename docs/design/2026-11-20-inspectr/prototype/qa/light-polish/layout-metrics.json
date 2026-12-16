@@ -1,0 +1,78 @@
+[
+  {
+    "width": 1486,
+    "state": "Table",
+    "fit": {
+      "pageOverflow": false,
+      "paneOverflow": false,
+      "footerOverflow": false
+    }
+  },
+  {
+    "width": 1486,
+    "state": "Expanded inspector",
+    "fit": {
+      "pageOverflow": false,
+      "inspectorOverflow": false,
+      "actionsContained": true,
+      "urlContained": true
+    }
+  },
+  {
+    "width": 1280,
+    "state": "Table",
+    "fit": {
+      "pageOverflow": false,
+      "paneOverflow": false,
+      "footerOverflow": false
+    }
+  },
+  {
+    "width": 1280,
+    "state": "Expanded inspector",
+    "fit": {
+      "pageOverflow": false,
+      "inspectorOverflow": false,
+      "actionsContained": true,
+      "urlContained": true
+    }
+  },
+  {
+    "width": 1024,
+    "state": "Table",
+    "fit": {
+      "pageOverflow": false,
+      "paneOverflow": false,
+      "footerOverflow": false
+    }
+  },
+  {
+    "width": 1024,
+    "state": "Expanded inspector",
+    "fit": {
+      "pageOverflow": false,
+      "inspectorOverflow": false,
+      "actionsContained": true,
+      "urlContained": true
+    }
+  },
+  {
+    "width": 430,
+    "state": "Table",
+    "fit": {
+      "pageOverflow": false,
+      "paneOverflow": false,
+      "footerOverflow": false
+    }
+  },
+  {
+    "width": 430,
+    "state": "Expanded inspector",
+    "fit": {
+      "pageOverflow": false,
+      "inspectorOverflow": false,
+      "actionsContained": true,
+      "urlContained": true
+    }
+  }
+]

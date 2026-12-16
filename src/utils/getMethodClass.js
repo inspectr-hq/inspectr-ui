@@ -1,5 +1,16 @@
 // src/utils/getMethodClass.js
 
+// Shared by request labels and chart series so method colors stay consistent.
+export const methodStyles = {
+  GET: { className: 'text-method-get', color: 'var(--ui-method-get)' },
+  HEAD: { className: 'text-method-get', color: 'var(--ui-method-get)' },
+  OPTIONS: { className: 'text-method-get', color: 'var(--ui-method-get)' },
+  POST: { className: 'text-method-post', color: 'var(--ui-method-post)' },
+  PUT: { className: 'text-method-post', color: 'var(--ui-method-post)' },
+  PATCH: { className: 'text-method-patch', color: 'var(--ui-method-patch)' },
+  DELETE: { className: 'text-method-delete', color: 'var(--ui-method-delete)' }
+};
+
 /**
  * Returns a Tailwind class string for text color based on the HTTP method.
  * @param {string} method - The HTTP method.

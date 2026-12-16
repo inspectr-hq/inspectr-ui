@@ -15,7 +15,14 @@ const SettingsGuardStory = ({ mode = 'enabled' }) => {
   const client = React.useMemo(() => {
     let settings = {
       ...authenticationSettings,
-      enabled: mode !== 'disabled'
+      enabled:
+        mode !== 'disabled' &&
+        mode !== 'disabled-no-expiration' &&
+        mode !== 'disabled-zero-expiration',
+      ...(mode === 'disabled-no-expiration' ? { auth_token_expiration: null } : {}),
+      ...(mode === 'disabled-zero-expiration'
+        ? { auth_token_expiration: '0001-01-01T00:17:30.000Z' }
+        : {})
     };
 
     const wait = async () => {
@@ -40,7 +47,7 @@ const SettingsGuardStory = ({ mode = 'enabled' }) => {
 
   return (
     <InspectrContext.Provider value={{ apiEndpoint: 'http://localhost:4005/api', client }}>
-      <div className="min-h-screen bg-white p-6 dark:bg-gray-950">
+      <div className="min-h-screen bg-background p-4">
         <SettingsGuard />
       </div>
     </InspectrContext.Provider>
@@ -54,5 +61,9 @@ export default {
 
 export const Enabled = () => <SettingsGuardStory mode="enabled" />;
 export const Disabled = () => <SettingsGuardStory mode="disabled" />;
+export const DisabledWithoutExpiration = () => <SettingsGuardStory mode="disabled-no-expiration" />;
+export const DisabledWithZeroExpiration = () => (
+  <SettingsGuardStory mode="disabled-zero-expiration" />
+);
 export const Loading = () => <SettingsGuardStory mode="loading" />;
 export const FetchError = () => <SettingsGuardStory mode="error" />;

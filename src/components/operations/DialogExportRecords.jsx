@@ -1,9 +1,20 @@
 // src/components/operations/DialogExportRecords.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useInspectr } from '../../context/InspectrContext';
 import { useLiveQuery } from 'dexie-react-hooks';
 import useFeaturePreview from '../../hooks/useFeaturePreview.jsx';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
+import ConfigurationDialog from '../ui/configuration-dialog.jsx';
+import { Button } from '../ui/button.jsx';
+import { Field, FieldGroup, FieldLabel, FieldDescription } from '../ui/field.jsx';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup,
+  SelectItem
+} from '../ui/select.jsx';
 
 export default function DialogExportRecords({
   open,
@@ -13,6 +24,7 @@ export default function DialogExportRecords({
   startTime
 }) {
   const { client, setToast, eventDB } = useInspectr();
+  const id = useId();
   const [format, setFormat] = useState('json');
   const [exporting, setExporting] = useState(false);
   const [indentJson, setIndentJson] = useInspectrStorage('exportJsonIndent', 'false');
@@ -22,13 +34,14 @@ export default function DialogExportRecords({
   const recordCount = useLiveQuery(async () => {
     if (!startTime) return 0;
     return await eventDB.db.events.where('time').above(startTime).count();
-  }, [startTime]);
+  }, [eventDB, startTime]);
 
   useEffect(() => {
     if (!open) setErrorMessage('');
   }, [open]);
 
   const handleExport = async () => {
+    if (exporting) return;
     setExporting(true);
     setErrorMessage('');
     try {
@@ -62,96 +75,104 @@ export default function DialogExportRecords({
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black opacity-50" onClick={onClose}></div>
-      <div className="relative bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 p-6 z-10">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-medium text-gray-900">Export Recording</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
-            aria-label="Close"
+    <ConfigurationDialog
+      open={open}
+      title="Export recording"
+      description="Export operations captured during this recording."
+      closeLabel="Close recording export dialog"
+      onClose={onClose}
+      size="medium"
+      busy={exporting}
+      dismissible={!exporting}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onContinue}
+            disabled={exporting}
           >
-            &times;
-          </button>
-        </div>
-        <p className="text-sm mb-4">
-          {recordCount} operations recorded since {new Date(startTime).toLocaleString()}
+            Continue recording
+          </Button>
+          <Button
+            type="button"
+            variant="destructiveOutline"
+            size="sm"
+            onClick={onCancelRecording}
+            disabled={exporting}
+          >
+            Cancel recording
+          </Button>
+          <Button type="button" size="sm" onClick={handleExport} disabled={exporting}>
+            {exporting ? 'Exporting…' : 'Export'}
+          </Button>
+        </>
+      }
+    >
+      <FieldGroup>
+        <p role="status" className="text-ui text-muted-foreground">
+          {recordCount ?? '…'} {recordCount === 1 ? 'operation' : 'operations'} recorded since{' '}
+          {new Date(startTime).toLocaleString()}
         </p>
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700">Format</label>
-          <select
-            value={format}
-            onChange={(e) => setFormat(e.target.value)}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-          >
-            <option value="json">JSON</option>
-            {openapiEnabled && <option value="openapi">OpenAPI (preview)</option>}
-            {postmanEnabled && <option value="postman">Postman (preview)</option>}
-          </select>
-        </div>
+        <Field>
+          <FieldLabel htmlFor={`${id}-format`}>Format</FieldLabel>
+          <Select value={format} onValueChange={setFormat} disabled={exporting}>
+            <SelectTrigger id={`${id}-format`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="json">JSON</SelectItem>
+                {openapiEnabled && <SelectItem value="openapi">OpenAPI (preview)</SelectItem>}
+                {postmanEnabled && <SelectItem value="postman">Postman (preview)</SelectItem>}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </Field>
         {format === 'json' && (
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700">JSON formatting</label>
-            <div className="mt-1 flex items-center space-x-4">
-              <label className="inline-flex items-center">
+          <fieldset
+            disabled={exporting}
+            className="min-w-0"
+            aria-describedby={`${id}-formatting-help`}
+          >
+            <legend className="mb-2 text-ui font-medium text-foreground">JSON formatting</legend>
+            <div className="flex flex-wrap gap-4 text-ui text-foreground">
+              <label className="inline-flex items-center gap-2">
                 <input
                   type="radio"
-                  name="jsonIndentRecords"
+                  name={`${id}-jsonIndent`}
                   value="false"
                   checked={indentJson === 'false'}
                   onChange={() => setIndentJson('false')}
-                  className="form-radio"
+                  className="accent-primary"
                 />
-                <span className="ml-2">Minified</span>
+                Minified
               </label>
-              <label className="inline-flex items-center">
+              <label className="inline-flex items-center gap-2">
                 <input
                   type="radio"
-                  name="jsonIndentRecords"
+                  name={`${id}-jsonIndent`}
                   value="true"
                   checked={indentJson === 'true'}
                   onChange={() => setIndentJson('true')}
-                  className="form-radio"
+                  className="accent-primary"
                 />
-                <span className="ml-2">Pretty-printed</span>
+                Pretty-printed
               </label>
             </div>
-            <p className="mt-1 text-xs text-gray-500">
-              Minified is the default but you can export as a pretty-printed JSON.
-            </p>
-          </div>
+            <FieldDescription id={`${id}-formatting-help`} className="mt-2">
+              Minified produces a smaller file. Pretty-printed adds indentation for readability.
+            </FieldDescription>
+          </fieldset>
         )}
         {errorMessage && (
-          <p className="-mt-2 mb-4 text-sm text-red-600" role="alert">
+          <p className="text-ui text-destructive" role="alert">
             {errorMessage}
           </p>
         )}
-        <div className="flex justify-end space-x-3">
-          <button
-            onClick={onContinue}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-          >
-            Continue Recording
-          </button>
-          <button
-            onClick={onCancelRecording}
-            className="px-4 py-2 bg-orange-200 text-gray-700 rounded hover:bg-orange-300"
-          >
-            Cancel Recording
-          </button>
-          <button
-            onClick={handleExport}
-            disabled={exporting}
-            className={`px-4 py-2 text-white rounded ${exporting ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'}`}
-          >
-            {exporting ? 'Exporting…' : 'Export'}
-          </button>
-        </div>
-      </div>
-    </div>
+      </FieldGroup>
+    </ConfigurationDialog>
   );
 }

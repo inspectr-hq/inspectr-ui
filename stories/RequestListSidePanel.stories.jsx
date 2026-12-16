@@ -59,7 +59,7 @@ export const OpenPanel = Template.bind({});
 OpenPanel.args = {
   isOpen: true,
   sortField: 'time',
-  sortDirection: 'asc',
+  sortDirection: 'desc',
   filters: {}
 };
 
@@ -67,6 +67,38 @@ export const ClosedPanel = Template.bind({});
 ClosedPanel.args = {
   isOpen: false,
   sortField: 'time',
-  sortDirection: 'asc',
+  sortDirection: 'desc',
   filters: {}
+};
+
+export const ActiveFilters = Template.bind({});
+ActiveFilters.args = {
+  isOpen: true,
+  sortField: 'status_code',
+  sortDirection: 'asc',
+  filters: {
+    timestampRange: '24H',
+    status: [500],
+    method: ['POST'],
+    path: '/api',
+    tags: ['production'],
+    durationMin: '200',
+    host: 'api.example.test'
+  },
+  activeFiltersCount: 7,
+  totalCount: 42,
+  tagOptions: ['production']
+};
+
+export const TraceFilter = Template.bind({});
+TraceFilter.args = {
+  isOpen: true,
+  sortField: 'time',
+  sortDirection: 'desc',
+  filters: {},
+  traceOptions: [
+    { trace_id: 'trace-checkout-1042', operation_count: 7, first_seen: '2026-12-16T10:24:00Z' },
+    { trace_id: 'trace-mcp-inventory', operation_count: 3, first_seen: '2026-12-16T09:18:00Z' },
+    { trace_id: 'trace-webhook-24cd', operation_count: 2, first_seen: '2026-12-15T16:42:00Z' }
+  ]
 };

@@ -1,4 +1,5 @@
 import { OPERATION_REPLAY_EVENT } from '../../utils/operationSync.js';
+import { fetchCompleteTrace } from './traceQuery.js';
 // src/components/tracing/useTraceExplorer.js
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +26,7 @@ export const useTraceExplorer = ({
   onTraceChange,
   onOperationChange,
   isActive = true,
+  loadAllOperations = false,
   listLimit = DEFAULT_LIMIT,
   detailLimit = DEFAULT_LIMIT
 } = {}) => {
@@ -45,6 +47,7 @@ export const useTraceExplorer = ({
   const [traceDetailError, setTraceDetailError] = useState(null);
   const [traceDetailRefreshKey, setTraceDetailRefreshKey] = useState(0);
   const [traceDetailPage, setTraceDetailPage] = useState(1);
+  const fetchPage = loadAllOperations ? 1 : traceDetailPage;
 
   const [traceListRefreshKey, setTraceListRefreshKey] = useState(0);
 
@@ -145,8 +148,10 @@ export const useTraceExplorer = ({
     setIsTraceDetailLoading(true);
     setTraceDetailError(null);
 
-    client.traces
-      .get(selectedTraceId, { page: traceDetailPage, limit: detailLimit })
+    const request = loadAllOperations
+      ? fetchCompleteTrace(client, selectedTraceId, detailLimit)
+      : client.traces.get(selectedTraceId, { page: fetchPage, limit: detailLimit });
+    request
       .then((result) => {
         if (!alive) return;
         setTraceDetail(result?.trace || null);
@@ -175,7 +180,8 @@ export const useTraceExplorer = ({
     detailLimit,
     isActive,
     traceDetailRefreshKey,
-    traceDetailPage
+    fetchPage,
+    loadAllOperations
   ]);
 
   const normalizedOperations = useMemo(() => {

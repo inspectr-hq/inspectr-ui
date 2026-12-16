@@ -28,7 +28,7 @@ Commands: `/plan`, `/test`, `/lint`, `/release`
 - `stories/`: Storybook stories (`*.stories.jsx`).
 - `.storybook/`: Storybook config (`main.ts`, `preview.ts`).
 - `dist/`: Build output (ESM/UMD bundles and `style.css`). Do not edit manually.
-- Root config: `vite.config.js`, `.prettierrc`, `tsconfig.json`, `index.html` (local playground).
+- Root config: `vite.config.js`, `.oxfmtrc.json`, `tsconfig.json`, `index.html` (local playground).
 
 ## Build, Test, and Development Commands
 - `npm run dev`: Start Vite dev server for local playground.
@@ -36,12 +36,18 @@ Commands: `/plan`, `/test`, `/lint`, `/release`
 - `npm run watch`: Rebuild on changes (library mode).
 - `npm run storybook`: Run Storybook at `http://localhost:6006`.
 - `npm run build-storybook`: Generate static Storybook site.
-- `npm run format`: Format `src/**` with Prettier.
+- `npm run format`: Format `src/**` with Oxfmt.
+- `npm run format:check`: Check `src/**` with Oxfmt.
 - `npm test`: Placeholder (no unit test runner configured).
 - `npm run release`: Build and publish via `np` (maintainers, `main` branch).
 
+## Browser Inspection and Verification
+- When a task requires inspecting or interacting with a web UI, use the Codex embedded browser first when it is available. This applies to local apps and Storybook as well as deployed pages.
+- Do not assume terminal requests or an external browser can reach local services. Open the relevant local URL in the embedded browser when UI inspection is needed.
+- Use the browser for visual and interaction checks. Use APIs, CLIs, and automated scripts for tasks they can verify more directly.
+
 ## Coding Style & Naming Conventions
-- Prettier enforced: 2 spaces, semicolons, single quotes, width 100, no trailing commas.
+- Oxfmt enforced: 2 spaces, semicolons, single quotes, width 100, no trailing commas.
 - Components: PascalCase file and export (e.g., `RequestList.jsx` exports `RequestList`).
 - Hooks: `useCamelCase` (e.g., `useLocalStorage.jsx`).
 - Utilities: lowerCamelCase filenames (e.g., `formatXml.js`).

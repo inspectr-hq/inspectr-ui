@@ -1,6 +1,7 @@
 // "use client";
 
-import { AreaChart, Card } from '@tremor/react';
+import { AreaChart } from '../ui/cartesian-chart';
+import { Card } from '../ui/card';
 
 const chartdata = [
   {
@@ -19,10 +20,10 @@ const chartdata = [
 export default function DashBoardChart() {
   return (
     <Card className="max-w-4xl">
-      <span className="text-tremor-default text-tremor-content dark:text-dark-tremor-content">
+      <span className="text-inspectr-default text-inspectr-content dark:text-dark-inspectr-content">
         Total Requests
       </span>
-      <p className="text-tremor-metric font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
+      <p className="text-inspectr-metric font-semibold text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
         6,568
       </p>
       <AreaChart

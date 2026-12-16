@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inspectr website guide Storybook captures</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; background: #f5f7fb; }
+      body { margin: 0; padding: 32px; }
+      header { max-width: 1440px; margin: 0 auto 24px; }
+      h1 { margin: 0 0 8px; font-size: 24px; }
+      p { color: #667085; margin: 0 0 8px; }
+      main { max-width: 1440px; margin: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+      article { overflow: hidden; border: 1px solid #d8deea; border-radius: 12px; background: white; box-shadow: 0 2px 6px #1018280d; }
+      article header { margin: 0; padding: 16px 18px 12px; }
+      h2 { margin: 0 0 6px; font-size: 16px; }
+      img { display: block; width: 100%; height: auto; border-top: 1px solid #e4e7ec; }
+      footer { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 18px; }
+      a { color: #245ff5; font-size: 13px; font-weight: 600; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      @media (max-width: 600px) { body { padding: 16px; } main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Website guides, Storybook review</h1>
+      <p>Six Inspectr guide states. The 1280 × 720 capture is the default documentation size.</p>
+      <p><a href="comparison.html">Compare 1280 × 720 with 1600 × 900</a></p>
+    </header>
+    <main id="captures"></main>
+    <script>
+      const guides = [
+        ['Webhook debugging', 'webhook-debugging', 'webhook-debugging', 'step-3-trigger-the-webhook'],
+        ['Handling CORS', 'handling-cors', 'handling-cors', 'step-3-inspect-traffic'],
+        ['Frontend inspection', 'frontend-inspection', 'frontend-inspection', 'step-3-inspect-in-the-ui'],
+        ['Proxying a public API', 'proxy-public-api', 'proxy-public-api', 'step-3-send-requests-through-inspectr'],
+        ['Exposing services publicly', 'exposing-publicly', 'exposing-publicly', 'step-2-send-remote-requests'],
+        ['API traffic debugging', 'api-traffic-debugging', 'api-traffic-debugging', 'step-4-explore-in-the-ui']
+      ];
+      const main = document.querySelector('#captures');
+      for (const [title, story, docs, anchor] of guides) {
+        const screenshot = `docs-website-guides--${story}-1280x720-light.png`;
+        const storyId = `docs-website-guides--${story}`;
+        const card = document.createElement('article');
+        card.innerHTML = `
+          <header><h2>${title}</h2><p>1280 × 720</p></header>
+          <a href="${screenshot}"><img loading="lazy" src="${screenshot}" alt="${title} Inspectr screen" /></a>
+          <footer>
+            <a href="http://localhost:4321/docs/guides/${docs}/#${anchor}">Open guide section</a>
+            <a href="http://127.0.0.1:6106/?path=/story/${storyId}">Open Storybook</a>
+          </footer>`;
+        main.append(card);
+      }
+    </script>
+  </body>
+</html>

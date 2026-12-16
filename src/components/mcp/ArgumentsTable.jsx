@@ -1,13 +1,13 @@
 // src/components/mcp/ArgumentsTable.jsx
 
 import React from 'react';
-import { Text } from '@tremor/react';
+import { Text } from '../ui/typography';
 
 const ArgumentsTable = ({ args }) => {
   const entries = Object.entries(args || {});
   if (!entries.length)
     return (
-      <Text className="text-sm text-tremor-content-subtle dark:text-dark-tremor-content">
+      <Text className="text-sm text-inspectr-content-subtle dark:text-dark-inspectr-content">
         No arguments provided.
       </Text>
     );
@@ -16,12 +16,12 @@ const ArgumentsTable = ({ args }) => {
       {entries.map(([key, value]) => (
         <div
           key={key}
-          className="flex items-start gap-2 rounded-tremor-small bg-tremor-background-subtle px-2 py-1 text-xs dark:bg-dark-tremor-background-subtle"
+          className="flex items-start gap-2 rounded-inspectr-small bg-inspectr-background-subtle px-2 py-1 text-xs dark:bg-dark-inspectr-background-subtle"
         >
-          <span className="font-mono text-tremor-content-strong dark:text-dark-tremor-content-strong">
+          <span className="font-mono text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
             {key}
           </span>
-          <span className="flex-1 text-tremor-content dark:text-dark-tremor-content">
+          <span className="flex-1 text-inspectr-content dark:text-dark-inspectr-content">
             {typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)}
           </span>
         </div>

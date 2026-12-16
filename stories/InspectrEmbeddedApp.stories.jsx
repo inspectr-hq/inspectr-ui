@@ -1,11 +1,11 @@
 import React from 'react';
 import InspectrEmbeddedApp from '../src/components/InspectrEmbeddedApp.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 import InspectrContext from '../src/context/InspectrContext.jsx';
 import { createEventDB } from '../src/utils/eventDB.js';
 import {
   analyticsSummary,
   analyticsSeries,
-  createDashboardClient,
   createTraceClient,
   httpOperations,
   rulesActions as ruleActions,
@@ -16,18 +16,29 @@ import {
   ruleTemplates,
   rules
 } from './fixtures/inspectrFixtures.js';
+import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
+import { resolveCaptureTheme } from './captureTheme.js';
 
 const EmbeddedStory = ({ children }) => {
   const eventDB = React.useMemo(() => createEventDB({ dbName: 'InspectrEmbeddedStory' }), []);
   const client = React.useMemo(() => {
-    const dashboard = createDashboardClient();
+    const dashboard = createStatisticsClient();
     const traces = createTraceClient();
     return {
       ...dashboard,
       ...traces,
       service: {
-        getHealth: async () => ({ message: 'Healthy', version: '1.9.3', start_time: '2026-01-15T08:00:00Z', mode: 'standalone' }),
-        getMetrics: async () => ({ operations: { storage_policy: { operations_retention_ttl: '168h0m0s', operations_max_stored: 25000 } } }),
+        getHealth: async () => ({
+          message: 'Healthy',
+          version: '1.9.3',
+          start_time: '2026-01-15T08:00:00Z',
+          mode: 'standalone'
+        }),
+        getMetrics: async () => ({
+          operations: {
+            storage_policy: { operations_retention_ttl: '168h0m0s', operations_max_stored: 25000 }
+          }
+        }),
         ping: async (component) => ({ component, status: 'healthy' })
       },
       operations: {
@@ -50,13 +61,50 @@ const EmbeddedStory = ({ children }) => {
         replace: async (_id, rule) => rule,
         update: async (_id, rule) => rule,
         delete: async () => ({ status: 'ok' }),
-        applyToHistory: async () => ({ matched_operations: 42, updated_operations: 19, duration_ms: 2800 })
+        applyToHistory: async () => ({
+          matched_operations: 42,
+          updated_operations: 19,
+          duration_ms: 2800
+        })
       },
-      auth: { getAuthenticationSettings: async () => ({ enabled: true, secret: 'story-secret', token_ttl: 3600 }), updateAuthenticationSettings: async (value) => value },
-      mock: { getConfig: async () => ({ status: true, openapi: 'https://api.acme.test/openapi.json', examples: 12 }), launch: async () => ({ status: 'ok' }) },
-      expose: { getExposeSettings: async () => ({ enabled: false, channel: 'acme-staging', channel_code: 'ACME42' }), putExposeSettings: async (value) => value },
-      mcp: { getMCPServerSettings: async () => ({ enabled: true, public: false, local_url: 'http://localhost:4005/mcp' }), updateMCPServerSettings: async (value) => value },
-      connectors: { list: async () => [], create: async (value) => value, update: async (_id, value) => value, delete: async () => ({ status: 'ok' }) },
+      auth: {
+        getAuthenticationSettings: async () => ({
+          enabled: true,
+          secret: 'story-secret',
+          token_ttl: 3600
+        }),
+        updateAuthenticationSettings: async (value) => value
+      },
+      mock: {
+        getConfig: async () => ({
+          status: true,
+          openapi: 'https://api.acme.test/openapi.json',
+          examples: 12
+        }),
+        launch: async () => ({ status: 'ok' })
+      },
+      expose: {
+        getExposeSettings: async () => ({
+          enabled: false,
+          channel: 'acme-staging',
+          channel_code: 'ACME42'
+        }),
+        putExposeSettings: async (value) => value
+      },
+      mcp: {
+        getMCPServerSettings: async () => ({
+          enabled: true,
+          public: false,
+          local_url: 'http://localhost:4005/mcp'
+        }),
+        updateMCPServerSettings: async (value) => value
+      },
+      connectors: {
+        list: async () => [],
+        create: async (value) => value,
+        update: async (_id, value) => value,
+        delete: async () => ({ status: 'ok' })
+      },
       configure: () => {}
     };
   }, []);
@@ -67,7 +115,13 @@ const EmbeddedStory = ({ children }) => {
     const seed = async () => {
       await eventDB.clearEvents();
       if (active) {
-        await eventDB.bulkUpsertEvents(httpOperations.map((operation) => ({ id: operation.id, operation_id: operation.id, data: operation })));
+        await eventDB.bulkUpsertEvents(
+          httpOperations.map((operation) => ({
+            id: operation.id,
+            operation_id: operation.id,
+            data: operation
+          }))
+        );
       }
     };
     const mockFetch = async (input) => {
@@ -85,7 +139,20 @@ const EmbeddedStory = ({ children }) => {
   }, [eventDB]);
 
   return (
-    <InspectrContext.Provider value={{ client, eventDB, apiEndpoint: 'http://localhost:4005/api', mode: 'embedded', namespace: 'storybook/embedded-app', syncOperations: () => {}, setLastEventId: () => {}, setToast: () => {} }}>
+    <InspectrContext.Provider
+      value={{
+        client,
+        eventDB,
+        apiEndpoint: 'http://localhost:4005/api',
+        connectionStatus: 'connected',
+        setConnectionStatus: () => {},
+        mode: 'embedded',
+        namespace: 'storybook/embedded-app',
+        syncOperations: () => {},
+        setLastEventId: () => {},
+        setToast: () => {}
+      }}
+    >
       {children}
     </InspectrContext.Provider>
   );
@@ -96,16 +163,27 @@ export default {
   component: InspectrEmbeddedApp
 };
 
-const Template = (args) => (
-  <EmbeddedStory>
-    <div className="p-4 bg-slate-100 min-h-[600px]">
-      <InspectrEmbeddedApp {...args} />
-    </div>
-  </EmbeddedStory>
-);
+const Template = ({ themeVariants, ...args }) => {
+  const theme = resolveCaptureTheme(args.theme || 'system');
+  const themeConfig = themeVariants?.[theme] || args.themeConfig;
+  return (
+    <EmbeddedStory>
+      <InspectrTheme
+        theme={theme}
+        themeConfig={themeConfig}
+        className="p-4 bg-surface-muted min-h-[600px]"
+      >
+        <InspectrEmbeddedApp {...args} theme={theme} themeConfig={themeConfig} />
+      </InspectrTheme>
+    </EmbeddedStory>
+  );
+};
 
 export const Default = Template.bind({});
-Default.args = {};
+Default.args = { theme: 'light' };
+
+export const Dark = Template.bind({});
+Dark.args = { theme: 'dark' };
 
 export const HistoryOnly = Template.bind({});
 HistoryOnly.args = {
@@ -153,16 +231,30 @@ ThemedAndGated.args = {
 
 export const FullyThemed = Template.bind({});
 FullyThemed.args = {
+  theme: 'dark',
   defaultModule: 'history',
-  themeConfig: {
-    tokens: {
-      surfaceBackground: '#111827',
-      surfaceMuted: '#1f2937',
-      borderSubtle: '#374151',
-      textPrimary: '#f9fafb',
-      textSecondary: '#cbd5e1',
-      accentPrimary: '#7c3aed',
-      accentPrimaryContrast: '#ffffff'
+  themeVariants: {
+    dark: {
+      tokens: {
+        surfaceBackground: '#111827',
+        surfaceMuted: '#1f2937',
+        borderSubtle: '#374151',
+        textPrimary: '#f9fafb',
+        textSecondary: '#cbd5e1',
+        accentPrimary: '#7c3aed',
+        accentPrimaryContrast: '#ffffff'
+      }
+    },
+    light: {
+      tokens: {
+        surfaceBackground: '#ffffff',
+        surfaceMuted: '#f5f3ff',
+        borderSubtle: '#ddd6fe',
+        textPrimary: '#1f2937',
+        textSecondary: '#4b5563',
+        accentPrimary: '#7c3aed',
+        accentPrimaryContrast: '#ffffff'
+      }
     }
   }
 };

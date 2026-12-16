@@ -253,11 +253,7 @@ export const InspectrProvider = ({
       }
 
       // Remove credentials from the URL while preserving unrelated navigation state.
-      window.history.replaceState(
-        {},
-        '',
-        sanitizeCredentialParams(window.location.href)
-      );
+      window.history.replaceState({}, '', sanitizeCredentialParams(window.location.href));
       return true;
     }
     return false;
@@ -792,10 +788,7 @@ export const InspectrProvider = ({
       // stream would send a CloudEvent ID, which is different from the store cursor.
       if (opened || syncing) {
         closeEventSource();
-        reconnectTimerRef.current = setTimeout(
-          () => connect(undefined, true),
-          RECONNECT_DELAY_MS
-        );
+        reconnectTimerRef.current = setTimeout(() => connect(undefined, true), RECONNECT_DELAY_MS);
         return;
       }
 

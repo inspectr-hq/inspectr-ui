@@ -1,167 +1,142 @@
-// src/components/settings/DialogMockLaunch.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useInspectr } from '../../context/InspectrContext';
-import CopyButton from '../CopyButton.jsx';
+import ConfigurationDialog from '../ui/configuration-dialog.jsx';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Field, FieldLabel } from '../ui/field';
+import { InspectionCopyButton } from '../ui/inspection-details';
+import '../../styles/settings.css';
 
+const quoteArgument = (value) => `'${String(value).replaceAll("'", "'\\''")}'`;
 export default function DialogMockLaunch() {
   const { client, setToast } = useInspectr();
+  const id = useId();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState('');
-  const [error, setError] = useState(null);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [serviceMode, setServiceMode] = useState(null);
-
-  // on mount, check for ?openapi=…
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const openapi = params.get('openapi');
-    if (openapi) {
-      setUrl(openapi);
-      setOpen(true);
-      fetchServiceHealth();
-    }
-  }, []);
-
-  // Fetch /health to check if we're in proxy mode
-  const fetchServiceHealth = async () => {
-    try {
-      const info = await client.service.getHealth();
-      setServiceMode(info.mode);
-    } catch {
-      // ignore
-    }
-  };
-
-  const handleClose = () => {
+    const openapi = new URLSearchParams(window.location.search).get('openapi');
+    if (!openapi) return;
+    let active = true;
+    setUrl(openapi);
+    setOpen(true);
+    setChecking(true);
+    Promise.resolve()
+      .then(() => client?.service?.getHealth?.())
+      .then((info) => {
+        if (active) setServiceMode(info?.mode || null);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Unable to read service mode.');
+      })
+      .finally(() => {
+        if (active) setChecking(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [client]);
+  const close = () => {
     if (!loading) setOpen(false);
   };
-
-  const handleSubmit = async () => {
+  const submit = async () => {
     setLoading(true);
-    setError(null);
+    setError('');
     try {
       await client.mock.launch(url);
-      setToast({
+      setToast?.({
         message: 'Mock launched',
-        subMessage: `Serving mock from OpenAPI spec`,
+        subMessage: 'Serving mock from OpenAPI spec',
         type: 'success'
       });
       setOpen(false);
     } catch (err) {
-      console.error('Mock launch error', err);
       setError(err.message || 'Failed to launch mock');
+    } finally {
       setLoading(false);
     }
   };
-
-  if (!open) return null;
-
+  const proxyMode = serviceMode === 'proxy';
+  const command = `npx @inspectr/inspectr --mock-backend=${quoteArgument(url)}`;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black opacity-50" onClick={handleClose} />
-
-      {/* Dialog */}
-      <div className="relative bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 p-6 z-10">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-medium text-gray-900">Configure Inspectr Mock</h3>
-          <button
-            onClick={handleClose}
-            className="text-gray-600 hover:text-gray-800"
-            aria-label="Close"
-            disabled={loading}
-          >
-            &times;
-          </button>
+    <ConfigurationDialog
+      open={open}
+      title="Configure Inspectr Mock"
+      description="Serve mock responses generated from an OpenAPI specification."
+      onClose={close}
+      size="medium"
+      busy={loading || checking}
+      dismissible={!loading}
+      footer={
+        <>
+          <Button type="button" variant="outline" size="sm" onClick={close} disabled={loading}>
+            Cancel
+          </Button>
+          {!proxyMode && !checking && (
+            <Button
+              type="submit"
+              form={`${id}-form`}
+              size="sm"
+              disabled={loading || !client?.mock?.launch}
+            >
+              {loading ? 'Loading…' : 'Confirm'}
+            </Button>
+          )}
+        </>
+      }
+    >
+      {checking ? (
+        <p className="settings-state" role="status">
+          Checking service mode…
+        </p>
+      ) : proxyMode ? (
+        <div>
+          <p className="settings-notice">
+            Inspectr is currently running in proxy mode. Restart it with the following command to
+            switch to mock mode.
+          </p>
+          <div className="settings-command">
+            <pre>{command}</pre>
+            <InspectionCopyButton value={command} label="Copy mock launch command" />
+          </div>
         </div>
-
-        {serviceMode === 'proxy' ? (
-          // Proxy-mode only
-          <>
-            <p className="mb-2 text-sm text-gray-700">
-              Inspectr lets you serve a mock API based on an OpenAPI spec.
+      ) : (
+        <form
+          id={`${id}-form`}
+          className="settings-dialog-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+        >
+          <p className="settings-notice">
+            This replaces the existing mock configuration or catch-mode settings.
+          </p>
+          <Field>
+            <FieldLabel htmlFor={`${id}-url`}>OpenAPI Spec URL</FieldLabel>
+            <Input
+              id={`${id}-url`}
+              type="url"
+              required
+              value={url}
+              onChange={(event) => {
+                setUrl(event.target.value);
+                setError('');
+              }}
+              disabled={loading || !client?.mock?.launch}
+              placeholder="https://example.com/openapi.yaml"
+            />
+          </Field>
+          {error && (
+            <p role="alert" className="settings-error">
+              {error}
             </p>
-            <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded">
-              <p className="text-sm font-medium text-yellow-800">
-                Inspectr is currently running in <strong>proxy</strong> mode.
-              </p>
-              <p className="mt-2 text-sm text-yellow-800">
-                To switch to mock mode, restart Inspectr with:
-              </p>
-              <pre className="mt-2 p-2 bg-gray-100 text-xs rounded overflow-auto">
-                npx @inspectr/inspectr --mock-backend="{url}"
-              </pre>
-              <CopyButton textToCopy={`npx @inspectr/inspectr --mock-backend=${url}`} />
-            </div>
-            <p className="mb-4 text-sm text-gray-700">
-              Follow the instructions above to start Inspectr as Mock server from the OpenAPI spec.
-            </p>
-
-            <div className="flex justify-end">
-              <button
-                onClick={handleClose}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-              >
-                Cancel
-              </button>
-            </div>
-          </>
-        ) : (
-          // Normal mock-configuration UI
-          <>
-            <p className="mb-2 text-sm text-gray-700">
-              Inspectr lets you serve a mock API based on an OpenAPI spec.
-            </p>
-            <p className="mb-4 text-sm text-gray-700">
-              You’re about to use <b>{url}</b> for mock responses. This will replace any existing
-              mock configuration or catch-mode settings.
-            </p>
-
-            <div className="mb-4">
-              <label htmlFor="openapi-url" className="block text-sm font-medium text-gray-700">
-                OpenAPI Spec URL
-              </label>
-              <input
-                id="openapi-url"
-                type="url"
-                value={url}
-                onChange={(e) => {
-                  setUrl(e.target.value);
-                  setError(null);
-                }}
-                placeholder="https://example.com/openapi.yaml"
-                disabled={loading}
-                className={
-                  `mt-1 block w-full rounded-md shadow-sm sm:text-sm ` +
-                  (error
-                    ? 'border-red-500 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500'
-                    : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500')
-                }
-              />
-              {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-            </div>
-
-            <div className="flex justify-end space-x-3">
-              <button
-                onClick={handleClose}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-                disabled={loading}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSubmit}
-                className={`px-4 py-2 text-white rounded ${
-                  loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700'
-                }`}
-                disabled={loading}
-              >
-                {loading ? 'Loading…' : 'Confirm'}
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+          )}
+        </form>
+      )}
+    </ConfigurationDialog>
   );
 }

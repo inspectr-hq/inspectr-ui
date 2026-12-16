@@ -1,0 +1,33 @@
+{
+  "rendered": {
+    "activeTab": "rgb(39, 45, 54)",
+    "selectedMarker": "rgb(39, 45, 54) 3px 0px 0px 0px inset",
+    "selectedSurface": "rgb(237, 240, 243)",
+    "toolBadgeBackground": "rgb(231, 239, 255)",
+    "toolBadgeText": "rgb(35, 79, 156)"
+  },
+  "tokens": {
+    "accent": "#edf0f3",
+    "accent-foreground": "#272d36",
+    "mcp-prompt": "#eceaff",
+    "mcp-prompt-foreground": "#4b3f9d",
+    "mcp-resource": "#dff3e9",
+    "mcp-resource-foreground": "#176044",
+    "mcp-tool": "#e7efff",
+    "mcp-tool-foreground": "#234f9c",
+    "primary": "#272d36",
+    "primary-foreground": "#fff",
+    "request-path": "#124bc5",
+    "ring": "#49515d",
+    "selection": "#edf0f3"
+  },
+  "contrast": {
+    "primary": 13.86,
+    "activeText": 13.86,
+    "selectedMarker": 12.12,
+    "focus": 8.02,
+    "tool": 6.81,
+    "resource": 6.49,
+    "prompt": 7.12
+  }
+}

@@ -29,3 +29,22 @@ test('createEventDB derives dbName from namespace when provided', () => {
   assert.equal(namespaced.db.name, getNamespacedEventDBName('workspaceA/binA'));
   namespaced.db.close();
 });
+
+test('history summaries retain MCP protocol separately from SSE transport', () => {
+  const database = createEventDB({ dbName: 'InspectrDB_ProtocolContract' });
+  const operation = {
+    request: { timestamp: '2026-12-01T10:00:00Z', method: 'POST', path: '/mcp/stream' },
+    timing: { duration: 198 },
+    meta: { protocol: 'mcp' },
+    response: { status: 200, headers: [{ name: 'Content-Type', value: 'text/event-stream' }] }
+  };
+  try {
+    assert.equal(database.transformEvent({ id: 'mcp', data: operation }).protocol, 'mcp');
+    assert.equal(
+      database.transformEvent({ id: 'sse', data: { ...operation, meta: {} } }).protocol,
+      'sse'
+    );
+  } finally {
+    database.db.close();
+  }
+});

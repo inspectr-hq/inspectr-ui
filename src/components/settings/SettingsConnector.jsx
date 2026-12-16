@@ -1,62 +1,41 @@
-// src/components/settings/SettingsConnector.jsx
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Divider } from '@tremor/react';
-import { Disclosure, Switch } from '@headlessui/react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { RiAddLine, RiRestartLine, RiDeleteBinLine, RiPencilLine } from '@remixicon/react';
 import { useInspectr } from '../../context/InspectrContext';
 import DialogConnectorForm from './DialogConnectorForm.jsx';
-import BadgeIndicator from '../BadgeIndicator.jsx';
 import DialogDeleteConfirm from '../DialogDeleteConfirm.jsx';
-import { Tooltip } from '../ToolTip.jsx';
-import { cx } from '../../utils/cx.js';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Switch } from '../ui/switch';
+import { DetailSection } from '../ui/inspection-details';
+import { SettingsSection, SettingsRows, SettingRow, SettingsUrl } from './SettingsSection.jsx';
 
 const CONNECTOR_STATUS_META = {
   pending: {
     label: 'Pending',
-    description: 'Inspectr is still discovering the connector metadata.',
-    dotClass: 'fill-amber-500 dark:fill-amber-400 animate-pulse',
-    badgeProps: {
-      variant: 'neutral',
-      filled: true,
-      backgroundClass:
-        'border-amber-300 bg-amber-100 text-amber-700 dark:border-amber-500 dark:bg-amber-900/40 dark:text-amber-200'
-    }
+    variant: 'warning',
+    description: 'Inspectr is discovering connector metadata.'
   },
   ready: {
     label: 'Ready',
-    description: 'The connector is healthy and routable.',
-    dotClass: 'fill-emerald-500 dark:fill-emerald-400',
-    badgeProps: { variant: 'success', filled: true }
+    variant: 'success',
+    description: 'The connector is healthy and routable.'
   },
   disabled: {
     label: 'Disabled',
-    description: 'The connector is disabled and will never receive traffic.',
-    dotClass: 'fill-gray-300 dark:fill-gray-500',
-    badgeProps: {
-      variant: 'neutral',
-      filled: true,
-      backgroundClass:
-        'border-gray-300 bg-gray-200 text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300'
-    }
+    variant: 'secondary',
+    description: 'This connector will not receive traffic.'
   },
   disconnected: {
     label: 'Disconnected',
-    description: 'The connector is temporarily unreachable and will be retried with backoff.',
-    dotClass: 'fill-rose-500 dark:fill-rose-400',
-    badgeProps: { variant: 'error', filled: true }
+    variant: 'destructive',
+    description: 'The connector is unreachable and will be retried with backoff.'
   },
   unknown: {
     label: 'Unknown',
-    description: 'The connector status is unknown.',
-    dotClass: 'fill-gray-300 dark:fill-gray-600 animate-pulse',
-    badgeProps: {
-      variant: 'neutral',
-      filled: true,
-      backgroundClass:
-        'border-gray-300 bg-gray-200 text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300'
-    }
+    variant: 'secondary',
+    description: 'The connector status is unknown.'
   }
 };
-
 const getConnectorStatus = (connector) => {
   const explicitStatus = connector?.status || connector?.record?.status;
   if (explicitStatus) return String(explicitStatus).toLowerCase();
@@ -77,270 +56,122 @@ const normalizeConnectors = (payload) => {
 };
 
 const formatDateTime = (value) => {
-  if (!value) return '-';
-  try {
-    return new Date(value).toLocaleString();
-  } catch (err) {
-    return value;
-  }
+  if (!value) return 'Not reported';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 };
-
-const HeadersList = ({ headers }) => {
-  const entries = useMemo(() => {
-    if (!headers || typeof headers !== 'object') return [];
-    return Object.entries(headers);
-  }, [headers]);
-
-  if (entries.length === 0)
-    return <p className="text-sm text-tremor-content">No headers configured.</p>;
-
+function ConnectorMeta({ connector }) {
+  const record = connector.record || {};
+  const info = connector.info || {};
+  const status = getStatusMeta(getConnectorStatus(connector));
   return (
-    <dl className="mt-1 space-y-1">
-      {entries.map(([key, value]) => (
-        <div key={key} className="grid grid-cols-[120px_1fr] gap-2 text-sm">
-          <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-            {key}
-          </dt>
-          <dd className="break-all text-tremor-content dark:text-dark-tremor-content">
-            {String(value ?? '')}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-};
-
-const ActionsList = ({ actions }) => {
-  if (!Array.isArray(actions) || actions.length === 0) {
-    return <p className="text-sm text-tremor-content">No actions exposed.</p>;
-  }
-  return (
-    <div className="space-y-2">
-      {actions.map((action) => (
-        <div
-          key={action?.type || action?.label}
-          className="rounded border border-tremor-border p-3"
-        >
-          <p className="text-sm font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-            {action?.label || action?.type || 'Action'}
-          </p>
-          <p className="mt-1 text-sm text-tremor-content dark:text-dark-tremor-content">
-            {action?.description || 'No description provided.'}
-          </p>
-          {Array.isArray(action?.params) && action.params.length > 0 && (
-            <div className="mt-2 text-xs text-tremor-content dark:text-dark-tremor-content">
-              <p className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Parameters
-              </p>
-              <ul className="mt-1 space-y-1 list-disc pl-5">
-                {action.params.map((param) => (
-                  <li key={param?.name || param?.type}>
-                    <span className="font-medium">{param?.name}</span>
-                    {param?.required ? ' (required)' : ''} - {param?.description || param?.type}
-                  </li>
-                ))}
-              </ul>
-            </div>
+    <div className="settings-connector-details">
+      <DetailSection title="Connector Details" headingLevel={4} defaultOpen>
+        <SettingsRows>
+          <SettingRow label="Status" description={status.description}>
+            <Badge variant={status.variant}>{status.label}</Badge>
+          </SettingRow>
+          <SettingRow label="Source">{record.source || 'Not reported'}</SettingRow>
+          <SettingRow label="Created">{formatDateTime(record.created_at)}</SettingRow>
+          <SettingRow label="Updated">{formatDateTime(record.updated_at)}</SettingRow>
+          <SettingRow label="Last sync">{formatDateTime(connector.last_sync)}</SettingRow>
+          {connector.last_error && (
+            <SettingRow label="Last error">
+              <span className="settings-error">{connector.last_error}</span>
+            </SettingRow>
           )}
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const ConnectorStatusIndicator = ({ status, lastSync, error }) => {
-  const normalizedStatus = status ? String(status).toLowerCase() : 'unknown';
-  const meta = getStatusMeta(normalizedStatus);
-
-  const tooltipLines = [meta.description];
-  if (lastSync) tooltipLines.push(`Last sync: ${formatDateTime(lastSync)}`);
-  if (error) tooltipLines.push(`Last error: ${error}`);
-
-  const tooltipContent = (
-    <span className="block whitespace-pre-line">{tooltipLines.filter(Boolean).join('\n')}</span>
-  );
-
-  return (
-    <Tooltip content={tooltipContent} sideOffset={4} side="left">
-      <svg viewBox="0 0 6 6" aria-hidden="true" className={cx('h-3 w-3', meta.dotClass)}>
-        <circle r="3" cx="3" cy="3" />
-      </svg>
-    </Tooltip>
-  );
-};
-
-const ChevronIcon = ({ open }) => (
-  <svg
-    viewBox="0 0 20 20"
-    aria-hidden="true"
-    className={cx(
-      'h-4 w-4 text-tremor-content-subtle transition-transform duration-200 dark:text-dark-tremor-content-subtle',
-      open ? '-rotate-180' : 'rotate-0'
-    )}
-  >
-    <path
-      fill="currentColor"
-      d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.94l3.71-3.71a.75.75 0 0 1 1.06 1.06l-4.24 4.25a.75.75 0 0 1-1.06 0L5.21 8.29a.75.75 0 0 1 .02-1.08Z"
-    />
-  </svg>
-);
-
-const ExpandableSection = ({ title, defaultOpen = false, children }) => (
-  <Disclosure defaultOpen={defaultOpen}>
-    {({ open }) => (
-      <div className="rounded-lg border border-tremor-border bg-white dark:border-dark-tremor-border dark:bg-dark-tremor-background">
-        <Disclosure.Button className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold bg-gray-100 text-tremor-content-strong transition hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand dark:text-dark-tremor-content-strong dark:hover:bg-dark-tremor-background-muted">
-          <span>{title}</span>
-          <ChevronIcon open={open} />
-        </Disclosure.Button>
-        <Disclosure.Panel className="mt-4 px-4 pb-4 text-sm text-tremor-content dark:text-dark-tremor-content">
-          {children}
-        </Disclosure.Panel>
-      </div>
-    )}
-  </Disclosure>
-);
-
-const ConnectorMeta = ({ connector }) => {
-  const record = connector?.record || {};
-  const info = connector?.info || {};
-  const actions = connector?.actions;
-  const status = getConnectorStatus(connector);
-  const statusMeta = getStatusMeta(status);
-
-  return (
-    <div className="mt-4 space-y-3">
-      <ExpandableSection title="Connector Details" defaultOpen>
-        <dl className="grid gap-y-2 sm:grid-cols-2">
-          <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-              Status
-            </dt>
-            <dd className="space-y-1">
-              <div className="flex items-center gap-2">
-                <ConnectorStatusIndicator
-                  status={status}
-                  lastSync={connector?.last_sync}
-                  error={connector?.last_error}
-                />
-                <BadgeIndicator {...(statusMeta.badgeProps || {})}>
-                  {statusMeta.label}
-                </BadgeIndicator>
-              </div>
-              <p className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
-                {statusMeta.description}
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-              Source
-            </dt>
-            <dd>{record.source || '-'}</dd>
-          </div>
-          <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-              Created
-            </dt>
-            <dd>{formatDateTime(record.created_at)}</dd>
-          </div>
-          <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-              Updated
-            </dt>
-            <dd>{formatDateTime(record.updated_at)}</dd>
-          </div>
-          <div>
-            <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-              Last sync
-            </dt>
-            <dd>{formatDateTime(connector?.last_sync)}</dd>
-          </div>
-          {connector?.last_error && (
-            <div className="sm:col-span-2">
-              <dt className="font-medium text-tremor-content-strong text-red-600 dark:text-red-400">
-                Last error
-              </dt>
-              <dd className="text-red-600 dark:text-red-400">{connector.last_error}</dd>
-            </div>
-          )}
-        </dl>
-        <div className="mt-4">
-          <p className="text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
-            Headers
-          </p>
-          <HeadersList headers={record.headers} />
-        </div>
-      </ExpandableSection>
-      <ExpandableSection title="Service Info">
-        {info && Object.keys(info).length > 0 ? (
-          <dl className="space-y-2">
-            <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Name
-              </dt>
-              <dd>{info.name || '-'}</dd>
-            </div>
-            <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Version
-              </dt>
-              <dd>{info.version || '-'}</dd>
-            </div>
-            <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Protocol version
-              </dt>
-              <dd>{info.protocol_version ?? '-'}</dd>
-            </div>
-            <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Maintainer
-              </dt>
-              <dd>{info.maintainer || '-'}</dd>
-            </div>
-            <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Description
-              </dt>
-              <dd>{info.description || '-'}</dd>
-            </div>
-            <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Supported events
-              </dt>
-              <dd>
-                {Array.isArray(info.supported_events) && info.supported_events.length > 0
-                  ? info.supported_events.join(', ')
-                  : '—'}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                Supported models
-              </dt>
-              <dd>
-                {Array.isArray(info.supported_models) && info.supported_models.length > 0
+        </SettingsRows>
+        <h5>Headers</h5>
+        {Object.keys(record.headers || {}).length ? (
+          <SettingsRows>
+            {Object.entries(record.headers).map(([key, value]) => (
+              <SettingRow key={key} label={key}>
+                <code>{String(value ?? '')}</code>
+              </SettingRow>
+            ))}
+          </SettingsRows>
+        ) : (
+          <p className="settings-state">No headers configured.</p>
+        )}
+      </DetailSection>
+      <DetailSection title="Service Info" headingLevel={4} defaultOpen={false}>
+        {Object.keys(info).length ? (
+          <SettingsRows>
+            {[
+              ['Name', info.name],
+              ['Version', info.version],
+              ['Protocol version', info.protocol_version],
+              ['Maintainer', info.maintainer],
+              ['Description', info.description],
+              [
+                'Supported events',
+                Array.isArray(info.supported_events) ? info.supported_events.join(', ') : ''
+              ],
+              [
+                'Supported models',
+                Array.isArray(info.supported_models)
                   ? info.supported_models
                       .map(
                         (model) =>
                           `${model?.kind || '-'} ${model?.version ? `(${model.version})` : ''}`
                       )
                       .join(', ')
-                  : '—'}
-              </dd>
-            </div>
-          </dl>
+                  : ''
+              ]
+            ].map(([label, value]) => (
+              <SettingRow key={label} label={label}>
+                {value ?? 'Not reported'}
+              </SettingRow>
+            ))}
+          </SettingsRows>
         ) : (
-          <p>No metadata available.</p>
+          <p className="settings-state">No metadata available.</p>
         )}
-      </ExpandableSection>
-      <ExpandableSection title="Actions">
-        <ActionsList actions={actions} />
-      </ExpandableSection>
+      </DetailSection>
+      <DetailSection title="Actions" headingLevel={4} defaultOpen={false}>
+        {Array.isArray(connector.actions) && connector.actions.length ? (
+          <div className="settings-connector-actions">
+            {connector.actions.map((action, index) => (
+              <article key={action.type || index}>
+                <header>
+                  <h5>{action.label || action.type || 'Action'}</h5>
+                  <Badge variant="secondary">{action.type}</Badge>
+                </header>
+                <p>{action.description || 'No description provided.'}</p>
+                {action.params?.length > 0 && (
+                  <table aria-label={`${action.label || action.type} parameters`}>
+                    <thead>
+                      <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {action.params.map((param, index) => (
+                        <tr key={param.name || index}>
+                          <td>
+                            <code>{param.name}</code>
+                          </td>
+                          <td>{param.type || '-'}</td>
+                          <td>{param.required ? 'Yes' : 'No'}</td>
+                          <td>{param.description || '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="settings-state">No actions exposed.</p>
+        )}
+      </DetailSection>
     </div>
   );
-};
+}
 
 export default function SettingsConnector() {
   const { client, setToast } = useInspectr();
@@ -411,7 +242,7 @@ export default function SettingsConnector() {
         setExpandedId(null);
       }
       setConnectorPendingDelete(null);
-      fetchConnectors();
+      await fetchConnectors();
     } catch (err) {
       console.error('Connector delete error', err);
       setToast?.({ type: 'error', message: err?.message || 'Failed to delete connector' });
@@ -432,12 +263,12 @@ export default function SettingsConnector() {
     if (modalMode === 'edit' && activeRecord?.id) {
       const result = await client.connectors.update(activeRecord.id, payload);
       setToast?.({ message: 'Connector updated', type: 'success' });
-      fetchConnectors();
+      await fetchConnectors();
       return result;
     }
     const created = await client.connectors.create(payload);
     setToast?.({ message: 'Connector created', type: 'success' });
-    fetchConnectors();
+    await fetchConnectors();
     return created;
   };
 
@@ -458,7 +289,7 @@ export default function SettingsConnector() {
         message: `Connector ${record.enabled ? 'disabled' : 'enabled'}`,
         type: 'success'
       });
-      fetchConnectors();
+      await fetchConnectors();
     } catch (err) {
       console.error('Connector toggle error', err);
       setToast?.({
@@ -470,185 +301,146 @@ export default function SettingsConnector() {
     }
   };
 
-  const hasConnectors = connectors.length > 0;
-
+  const busy = Boolean(updatingId);
   return (
     <>
-      <div className="grid grid-cols-1 gap-10 md:grid-cols-3 items-start">
-        <div>
-          <h2 className="font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
-            Connectors (Preview)
-          </h2>
-          <p className="mt-1 text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
-            Manage outbound connectors to forward Inspectr events to other services.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
+      <SettingsSection
+        title="Connectors (Preview)"
+        description="Forward Inspectr events to outbound services."
+        actions={
+          <>
+            <Button
               type="button"
-              onClick={handleCreate}
-              className="rounded-tremor-default bg-tremor-brand px-4 py-2.5 text-tremor-default font-medium text-tremor-brand-inverted shadow-tremor-input hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:shadow-dark-tremor-input dark:hover:bg-dark-tremor-brand-emphasis"
-            >
-              Create connector
-            </button>
-            <button
-              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Refresh connectors"
+              title="Refresh connectors"
               onClick={fetchConnectors}
-              className="rounded-tremor-default border border-tremor-border px-4 py-2.5 text-tremor-default font-medium text-tremor-content hover:bg-tremor-background-muted dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted"
+              disabled={loading || busy}
             >
-              Refresh
-            </button>
+              <RiRestartLine />
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleCreate}
+              disabled={!client?.connectors?.create || busy}
+            >
+              <RiAddLine />
+              Create connector
+            </Button>
+          </>
+        }
+      >
+        {loading && (
+          <p role="status" className="settings-state">
+            Loading connectors…
+          </p>
+        )}
+        {!loading && error && (
+          <div className="settings-state">
+            <p role="alert" className="settings-error">
+              {error}
+            </p>
+            <Button type="button" variant="outline" size="sm" onClick={fetchConnectors}>
+              Retry
+            </Button>
           </div>
-        </div>
-        <div className="sm:max-w-4xl md:col-span-2">
-          {loading && <p className="text-tremor-default">Loading connectors…</p>}
-          {!loading && error && <p className="text-sm text-red-600">{error}</p>}
-          {!loading && !error && !hasConnectors && (
-            <div className="rounded-lg border border-dashed border-tremor-border p-6 text-center text-sm text-tremor-content dark:border-dark-tremor-border dark:text-dark-tremor-content">
-              No connectors yet. Create one to start forwarding events.
-            </div>
-          )}
-          {!loading && !error && hasConnectors && (
-            <div className="space-y-4">
-              {connectors.map((connector, index) => {
-                const record = connector?.record || {};
-                const id = record.id || record.name || `connector-${index}`;
-                const isBusy = updatingId === record.id;
-                const status = getConnectorStatus(connector);
-                const statusMeta = getStatusMeta(status);
-                return (
-                  <div
-                    key={id}
-                    className="rounded-lg border border-tremor-border bg-white p-4 shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background"
-                  >
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {/* Left column (row 1): name + description */}
-                      <div className="flex flex-col gap-1">
-                        <p className="text-base font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                          {record.name || 'Unnamed connector'}
-                        </p>
-                        <p className="text-sm text-tremor-content dark:text-dark-tremor-content">
-                          {record.description || 'No description provided.'}
-                        </p>
-                      </div>
-
-                      {/* Right column (row 1): action buttons */}
-                      <div className="flex gap-2 sm:justify-end self-start">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedId((prev) => (prev === record.id ? null : record.id))
-                          }
-                          className="rounded-md border border-tremor-border px-3 py-2 text-sm font-medium text-tremor-content hover:bg-tremor-background-muted dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted disabled:cursor-not-allowed disabled:opacity-70"
-                          disabled={isBusy}
-                        >
-                          {expandedId === record.id ? 'Details' : 'Details'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(connector)}
-                          className="rounded-md border border-tremor-border px-3 py-2 text-sm font-medium text-tremor-content hover:bg-tremor-background-muted dark:border-dark-tremor-border dark:text-dark-tremor-content dark:hover:bg-dark-tremor-background-muted disabled:cursor-not-allowed disabled:opacity-70"
-                          disabled={isBusy}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRequestDelete(connector)}
-                          className="rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-70"
-                          disabled={isBusy}
-                        >
-                          Delete
-                        </button>
-                      </div>
-
-                      {/* Row 2: server URL (left) + last sync (right) */}
-                      <div className="sm:col-span-2">
-                        <div className="flex items-center justify-between text-xs">
-                          <p className="uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
-                            {record.server_url || '—'}
-                          </p>
-                          {connector?.last_sync && (
-                            <p className="text-tremor-content-subtle dark:text-dark-tremor-content-subtle">
-                              Last sync: {formatDateTime(connector.last_sync)}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Row 2b: connection warning (full width, only if not ready and has error) */}
-                      {status !== 'ready' && connector?.last_error && (
-                        <div className="sm:col-span-2">
-                          <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200">
-                            <span className="font-medium">Connection warning:</span>{' '}
-                            {connector.last_error}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Row 3: connection + status + toggle (full width) */}
-                      <div className="sm:col-span-2">
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-tremor-content dark:text-dark-tremor-content">
-                          {/* Connection (dot + badge) */}
-                          <div className="flex items-center gap-2">
-                            <span>Connection</span>
-                            <ConnectorStatusIndicator
-                              status={status}
-                              lastSync={connector?.last_sync}
-                              error={connector?.last_error}
-                            />
-                            <BadgeIndicator {...(statusMeta.badgeProps || {})}>
-                              {statusMeta.label}
-                            </BadgeIndicator>
-                          </div>
-
-                          {/* Status (enabled/disabled) */}
-                          <div className="flex items-center gap-2">
-                            <span>Status</span>
-                            <BadgeIndicator variant={record.enabled ? 'success' : 'neutral'} filled>
-                              {record.enabled ? 'Enabled' : 'Disabled'}
-                            </BadgeIndicator>
-                          </div>
-
-                          {/* Toggle */}
-                          <div className="flex items-center gap-2">
-                            <Switch
-                              checked={Boolean(record.enabled)}
-                              onChange={() => handleToggleEnabled(connector)}
-                              disabled={isBusy}
-                              className={cx(
-                                'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-tremor-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
-                                record.enabled
-                                  ? 'bg-tremor-brand dark:bg-dark-tremor-brand'
-                                  : 'bg-gray-200 dark:bg-gray-700'
-                              )}
-                            >
-                              <span className="sr-only">
-                                {record.enabled ? 'Disable connector' : 'Enable connector'}
-                              </span>
-                              <span
-                                aria-hidden="true"
-                                className={cx(
-                                  'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out',
-                                  record.enabled ? 'translate-x-4' : 'translate-x-0'
-                                )}
-                              />
-                            </Switch>
-                            <span className="font-medium">
-                              {record.enabled ? 'Disable' : 'Enable'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+        )}
+        {!loading && !error && !connectors.length && (
+          <p className="settings-state">
+            No connectors yet. Create one to start forwarding events.
+          </p>
+        )}
+        {!error && connectors.length > 0 && (
+          <div className="settings-connectors">
+            {connectors.map((connector, index) => {
+              const record = connector.record || {};
+              const id = record.id || record.name || `connector-${index}`;
+              const status = getStatusMeta(getConnectorStatus(connector));
+              const expanded = expandedId === id;
+              return (
+                <article
+                  key={id}
+                  aria-label={record.name || 'Unnamed connector'}
+                  className="settings-connector"
+                >
+                  <header>
+                    <div>
+                      <h3>{record.name || 'Unnamed connector'}</h3>
+                      <p>{record.description || 'No description provided.'}</p>
                     </div>
-                    {expandedId === record.id && <ConnectorMeta connector={connector} />}
+                    <div className="settings-actions">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-expanded={expanded}
+                        aria-controls={`connector-details-${id}`}
+                        onClick={() => setExpandedId(expanded ? null : id)}
+                        disabled={busy}
+                      >
+                        Details
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEdit(connector)}
+                        disabled={busy || !client?.connectors?.update}
+                      >
+                        <RiPencilLine />
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="destructiveOutline"
+                        size="icon-sm"
+                        aria-label="Delete connector"
+                        title="Delete connector"
+                        onClick={() => handleRequestDelete(connector)}
+                        disabled={busy || !record.id || !client?.connectors?.delete}
+                      >
+                        <RiDeleteBinLine />
+                      </Button>
+                    </div>
+                  </header>
+                  <div className="settings-connector-url">
+                    <SettingsUrl
+                      value={record.server_url}
+                      label={`${record.name || 'connector'} URL`}
+                    />
+                    {connector.last_sync && (
+                      <time>Last sync: {formatDateTime(connector.last_sync)}</time>
+                    )}
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
+                  <div className="settings-connector-state">
+                    <span>Connection</span>
+                    <Badge variant={status.variant}>{status.label}</Badge>
+                    <div className="settings-toggle">
+                      <Switch
+                        aria-label={`Toggle ${record.name || 'connector'}`}
+                        checked={Boolean(record.enabled)}
+                        onCheckedChange={() => handleToggleEnabled(connector)}
+                        disabled={busy || loading || !client?.connectors?.update || !record.id}
+                      />
+                      <span>{record.enabled ? 'Enabled' : 'Disabled'}</span>
+                    </div>
+                  </div>
+                  {getConnectorStatus(connector) !== 'ready' && connector.last_error && (
+                    <p className="settings-notice">Connection warning: {connector.last_error}</p>
+                  )}
+                  {expanded && (
+                    <div id={`connector-details-${id}`}>
+                      <ConnectorMeta connector={connector} />
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </SettingsSection>
       <DialogDeleteConfirm
         open={Boolean(connectorPendingDelete)}
         rule={connectorPendingDelete}
@@ -656,10 +448,8 @@ export default function SettingsConnector() {
         description={
           <>
             This will permanently remove{' '}
-            <span className="font-medium">
-              {connectorPendingDelete?.name || connectorPendingDelete?.id || 'this connector'}
-            </span>{' '}
-            and its configuration.
+            {connectorPendingDelete?.name || connectorPendingDelete?.id || 'this connector'} and its
+            configuration.
           </>
         }
         confirmLabel="Delete Connector"
@@ -675,7 +465,6 @@ export default function SettingsConnector() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleSubmit}
       />
-      <Divider className="my-10" />
     </>
   );
 }

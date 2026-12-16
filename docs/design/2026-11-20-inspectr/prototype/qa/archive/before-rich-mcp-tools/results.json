@@ -1,0 +1,39 @@
+{
+  "passed": [
+    "MCP overview, tokens and independent Input/Output",
+    "Output representations and copy retain captured values",
+    "Metadata restores independent Guard and directive tables",
+    "MCP over SSE retains tool output and transport frames",
+    "Tools discovery exposes schemas and raw fallback",
+    "Protocol errors are distinct from HTTP success",
+    "Metadata supports directives-only, Guard Key and absent metadata",
+    "Light details fit small desktop and mobile"
+  ],
+  "scans": [
+    {
+      "name": "MCP desktop",
+      "violations": []
+    },
+    {
+      "name": "Metadata desktop",
+      "violations": []
+    },
+    {
+      "name": "MCP 1024px",
+      "violations": []
+    },
+    {
+      "name": "Metadata 1024px",
+      "violations": []
+    },
+    {
+      "name": "MCP 430px",
+      "violations": []
+    },
+    {
+      "name": "Metadata 430px",
+      "violations": []
+    }
+  ],
+  "errors": []
+}

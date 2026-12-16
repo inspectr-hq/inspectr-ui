@@ -1,7 +1,6 @@
 // src/components/mcp/McpOutputCard.jsx
 
 import React, { useState } from 'react';
-import { Text } from '@tremor/react';
 import CollapsibleSection from './CollapsibleSection.jsx';
 
 const McpOutputCard = ({ title = 'Output', children }) => {
@@ -12,12 +11,13 @@ const McpOutputCard = ({ title = 'Output', children }) => {
       title={title}
       defaultOpen
       onToggle={setOpen}
-      className="rounded-tremor-small border border-tremor-border bg-white shadow-sm dark:border-dark-tremor-border dark:bg-dark-tremor-background-subtle"
+      className="overflow-hidden rounded-md border border-emerald-200 bg-emerald-50/20 dark:border-emerald-900 dark:bg-emerald-950/15"
+      headerClassName="bg-emerald-50 text-emerald-800 hover:bg-emerald-100/80 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/30"
       withBorderTop={false}
     >
       {open ? (
         <div className="space-y-2 px-3 pt-0 pb-3">
-          {/*<Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">*/}
+          {/*<Text className="text-xs font-semibold uppercase tracking-wide text-inspectr-content-subtle dark:text-dark-inspectr-content">*/}
           {/*  {title}*/}
           {/*</Text>*/}
           {children}

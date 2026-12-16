@@ -1,32 +1,8 @@
 import React from 'react';
 import SseFramesViewer from '../src/components/operations/SseFramesViewer.jsx';
 
-const frames = [
-  {
-    id: 'evt_01JH_CHECKOUT_001',
-    event: 'checkout.started',
-    timestamp: '2026-01-15T11:58:00.125Z',
-    data: JSON.stringify({ checkout_id: 'chk_8f31', status: 'started', region: 'eu-west' })
-  },
-  {
-    id: 'evt_01JH_CHECKOUT_002',
-    event: 'checkout.item_added',
-    timestamp: '2026-01-15T11:58:02.810Z',
-    data: JSON.stringify({ checkout_id: 'chk_8f31', sku: 'linen-shirt', quantity: 2 })
-  },
-  {
-    id: 'evt_01JH_CHECKOUT_003',
-    event: 'checkout.payment_pending',
-    timestamp: '2026-01-15T11:58:04.092Z',
-    data: JSON.stringify({ checkout_id: 'chk_8f31', payment_id: 'pay_24cd', amount: 8490 })
-  },
-  {
-    id: 'evt_01JH_CHECKOUT_004',
-    event: 'checkout.completed',
-    timestamp: '2026-01-15T11:58:05.744Z',
-    data: JSON.stringify({ checkout_id: 'chk_8f31', status: 'complete', response_code: 201 })
-  }
-];
+import { sseFrames as frames } from './fixtures/sseFrames.js';
+import { Button } from '../src/components/ui/button';
 
 const longPayload = JSON.stringify({
   checkout_id: 'chk_8f31',
@@ -42,7 +18,7 @@ const longPayload = JSON.stringify({
 const FrameStage = ({ children }) => (
   <div
     className={[
-      'h-[560px] rounded-lg border border-slate-200 bg-white p-4',
+      'h-[560px] rounded-lg border border-slate-200 bg-background',
       'dark:border-slate-800 dark:bg-gray-950'
     ].join(' ')}
   >
@@ -110,3 +86,68 @@ export const HighVolumeStream = () => (
     />
   </FrameStage>
 );
+
+export const ListMode = () => {
+  const [mode, setMode] = React.useState('list');
+  return (
+    <FrameStage>
+      <SseFramesViewer frames={frames} mode={mode} onModeChange={setMode} />
+    </FrameStage>
+  );
+};
+
+export const MixedFrames = () => (
+  <FrameStage>
+    <SseFramesViewer
+      frames={[
+        { event: 'comment', timestamp: '2026-01-15T11:58:00.000Z', data: 'keepalive' },
+        {
+          id: 'repeat',
+          event: 'message',
+          timestamp: '2026-01-15T11:58:00.100Z',
+          data: '{"step":1}'
+        },
+        {
+          id: 'repeat',
+          event: 'message',
+          timestamp: '2026-01-15T11:58:00.200Z',
+          data: '{"step":2}'
+        },
+        {
+          event: 'operation.warning',
+          timestamp: '2026-01-15T11:58:00.300Z',
+          data: '{"incomplete":'
+        },
+        {
+          event: 'message',
+          timestamp: '2026-01-15T11:58:00.400Z',
+          data: 'first line\nsecond line'
+        },
+        { event: 'message', timestamp: '2026-01-15T11:58:00.500Z', data: 'false' }
+      ]}
+    />
+  </FrameStage>
+);
+
+export const LiveStream = () => {
+  const [count, setCount] = React.useState(1);
+  return (
+    <>
+      <div className="mb-3 flex gap-2">
+        <Button
+          variant="outline"
+          disabled={count === frames.length}
+          onClick={() => setCount((current) => current + 1)}
+        >
+          Receive next event
+        </Button>
+        <Button variant="ghost" onClick={() => setCount(1)}>
+          Reset stream
+        </Button>
+      </div>
+      <FrameStage>
+        <SseFramesViewer frames={frames.slice(0, count)} />
+      </FrameStage>
+    </>
+  );
+};

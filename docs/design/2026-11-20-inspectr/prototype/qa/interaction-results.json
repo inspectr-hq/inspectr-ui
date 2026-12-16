@@ -1,0 +1,24 @@
+{
+  "passed": [
+    "V7 workbench and icon-only footer",
+    "Connection configuration stays local and remains keyboard accessible",
+    "Request action menus have icons, readable labels and working copy actions",
+    "Date groups leave no blank table columns when timing columns hide",
+    "Day markers follow operation dates in both views and across pages",
+    "Row deletion appears on hover and keyboard focus in both views",
+    "Request and response sections expand independently",
+    "View preference survives reload without losing selection",
+    "HTTP has no MCP tab; selection resets inapplicable detail view",
+    "Filter, clear, empty state and sync fixture",
+    "SSE events, source and malformed payload",
+    "MCP over SSE exposes tool details and transport frames together",
+    "Trace workspace preserves history selection on return",
+    "Summary collapse, size popover and keyboard resizing",
+    "Pointer drag and double-click reset resize the panel",
+    "Local replay, per-row deletion and scoped confirmation",
+    "Filtered deletion preserves other operations",
+    "Capture export and import round trip locally",
+    "Responsive list/detail and theme switch"
+  ],
+  "errors": []
+}

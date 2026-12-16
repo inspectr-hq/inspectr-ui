@@ -1,7 +1,17 @@
 // src/components/insights/TraceMode.jsx
 
 import React from 'react';
-import { Badge, Card, Flex, Select, SelectItem, Text, Title } from '@tremor/react';
+import {
+  Select,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup
+} from '../ui/select';
+import { Badge } from '../ui/badge';
+import { Card } from '../ui/card';
+import { Text, Heading as Title } from '../ui/typography';
 import MethodBadge from './MethodBadge.jsx';
 import StatusBadge from './StatusBadge.jsx';
 import EmptyState from './EmptyState.jsx';
@@ -59,7 +69,7 @@ export default function TraceMode({
 
   if (!supportsTraces) {
     return (
-      <Card className="rounded-tremor-small border border-dashed border-tremor-border p-6 text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content">
+      <Card className="rounded-inspectr-small border border-dashed border-inspectr-border p-6 text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
         Trace exploration requires an Inspectr API version that exposes the /api/traces endpoints.
       </Card>
     );
@@ -67,7 +77,7 @@ export default function TraceMode({
 
   if (isTraceListLoading && !traceList.length) {
     return (
-      <Card className="rounded-tremor-small border border-tremor-border p-6 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content">
+      <Card className="rounded-inspectr-small border border-inspectr-border p-6 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
         Loading traces…
       </Card>
     );
@@ -75,7 +85,7 @@ export default function TraceMode({
 
   if (traceListError && !traceList.length) {
     return (
-      <Card className="rounded-tremor-small border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
+      <Card className="rounded-inspectr-small border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
         Failed to load traces: {traceListError.message || 'Unexpected error'}
       </Card>
     );
@@ -107,13 +117,15 @@ export default function TraceMode({
         key={operation.id}
         type="button"
         onClick={() => setSelectedOperationId(operation.id)}
+        aria-pressed={isActiveOperation}
         className={classNames(
-          'w-full rounded-tremor-small border px-3 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-dark-tremor-border',
+          'insights-trace-step',
           isActiveOperation
-            ? 'border-tremor-brand bg-tremor-brand-faint ring-0 dark:border-tremor-brand'
-            : 'border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-dark-tremor-background-subtle'
+            ? 'border-inspectr-brand bg-inspectr-brand-faint ring-0 dark:border-inspectr-brand'
+            : 'border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-dark-inspectr-background-subtle'
         )}
       >
+        <span className="sr-only">Inspect trace step: </span>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
@@ -122,27 +134,27 @@ export default function TraceMode({
                 getDotColorClass(operation.status ?? null)
               )}
             />
-            <span className="truncate text-sm font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <span className="truncate text-sm font-medium text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               {title}
             </span>
           </div>
-          <div className="flex flex-col items-end gap-1 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+          <div className="flex flex-col items-end gap-1 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
             <span>{formatDuration(operation.duration)}</span>
             <span>{formatTimestamp(operation.timestamp)}</span>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <MethodBadge method={operation.method} />
           <StatusBadge status={operation.status} />
           {operation.traceInfo?.source ? (
-            <Badge color="blue">{operation.traceInfo.source}</Badge>
+            <Badge tone="blue">{operation.traceInfo.source}</Badge>
           ) : null}
           {operation.host ? <span className="truncate">{operation.host}</span> : null}
         </div>
-        <div className="relative mt-3 h-2 rounded-full bg-slate-100 dark:bg-dark-tremor-background-subtle">
+        <div className="relative mt-2 h-2 rounded-full bg-slate-100 dark:bg-dark-inspectr-background-subtle">
           <span
             className={classNames(
-              'absolute top-0 h-2 rounded-full transition-all',
+              'absolute top-0 h-2 rounded-full',
               getBarColorClass(operation.status ?? null)
             )}
             style={{
@@ -156,43 +168,43 @@ export default function TraceMode({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <Card className="rounded-tremor-small border border-tremor-border p-6 dark:border-dark-tremor-border">
-        <Flex justifyContent="between" alignItems="start">
+    <div className="insights-classic-trace">
+      <Card className="insights-trace-panel">
+        <div className="flex w-full flex-row justify-between items-start">
           <div>
-            <Title className="text-lg text-tremor-content-strong dark:text-dark-tremor-content-strong">
+            <Title className="text-sm text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
               Trace explorer
             </Title>
-            <Text className="mt-1 text-sm text-tremor-content dark:text-dark-tremor-content">
+            <Text className="mt-1 text-sm text-inspectr-content dark:text-dark-inspectr-content">
               Inspect spans collected for a trace and explore downstream requests.
             </Text>
           </div>
-          <Badge color={traceDetailError ? 'rose' : 'slate'}>
+          <Badge tone={traceDetailError ? 'rose' : 'slate'}>
             {`${operationCount} ${operationCount === 1 ? 'step' : 'steps'}`}
           </Badge>
-        </Flex>
+        </div>
 
-        <div className="mt-6 flex flex-col gap-4">
+        <div className="mt-3 flex flex-col gap-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
               <div>
-                <Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
+                <Text className="text-xs font-semibold  text-inspectr-content-subtle dark:text-dark-inspectr-content">
                   Trace
                 </Text>
-                <Text className="text-sm text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <Text className="text-sm text-inspectr-content-strong dark:text-dark-inspectr-content-strong">
                   {formatTraceLabel(traceSummary)}
                 </Text>
               </div>
               {traceSources?.length ? (
                 <div className="flex flex-wrap gap-2">
                   {traceSources.map((source) => (
-                    <Badge key={source} color="blue">
+                    <Badge key={source} tone="blue">
                       {source}
                     </Badge>
                   ))}
                 </div>
               ) : null}
-              <div className="text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+              <div className="text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
                 {traceSummary?.first_seen ? (
                   <div>First seen: {formatTimestamp(traceSummary.first_seen)}</div>
                 ) : null}
@@ -204,21 +216,28 @@ export default function TraceMode({
                 ) : null}
               </div>
             </div>
-            <Select
-              className="w-full sm:w-72 [&>button]:rounded-tremor-small"
-              enableClear={false}
-              value={selectedTraceId ?? traceSummary?.trace_id ?? ''}
-              onValueChange={setSelectedTraceId}
-            >
-              {traceList.map((trace) => (
-                <SelectItem key={trace.trace_id} value={trace.trace_id}>
-                  {formatTraceLabel(trace)}
-                </SelectItem>
-              ))}
-            </Select>
+            <div className="min-w-[10rem] text-sm w-full sm:w-72 [&>button]:rounded-inspectr-small">
+              <Select
+                value={selectedTraceId ?? traceSummary?.trace_id ?? ''}
+                onValueChange={setSelectedTraceId}
+              >
+                <SelectTrigger aria-label="Trace">
+                  <SelectValue placeholder="Select..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {traceList.map((trace) => (
+                      <SelectItem key={trace.trace_id} value={trace.trace_id}>
+                        {formatTraceLabel(trace)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tremor-content-subtle dark:text-dark-tremor-content">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-inspectr-content-subtle dark:text-dark-inspectr-content">
             <span>
               Page {traceDetailMeta?.page || traceListMeta?.page || 1} of{' '}
               {traceListMeta?.total_pages || traceDetailMeta?.total_pages || 1}
@@ -229,16 +248,16 @@ export default function TraceMode({
           </div>
 
           {traceDetailError ? (
-            <Card className="rounded-tremor-small border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
+            <Card className="rounded-inspectr-small border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300">
               Failed to load trace details: {traceDetailError.message || 'Unexpected error'}
             </Card>
           ) : null}
 
-          <div className="space-y-4">
+          <div className="space-y-2">
             {normalizedOperations.length ? (
               normalizedOperations.map((operation) => renderOperation(operation))
             ) : (
-              <Card className="rounded-tremor-small border border-dashed border-tremor-border p-6 text-center text-sm text-tremor-content-subtle dark:border-dark-tremor-border dark:text-dark-tremor-content">
+              <Card className="rounded-inspectr-small border border-dashed border-inspectr-border p-6 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
                 No operations recorded for this trace.
               </Card>
             )}
@@ -246,7 +265,7 @@ export default function TraceMode({
         </div>
       </Card>
 
-      <Card className="rounded-tremor-small border border-tremor-border p-6 dark:border-dark-tremor-border">
+      <Card className="insights-trace-panel">
         <TraceOperationDetail operation={selectedOperation} isLoading={isTraceDetailLoading} />
       </Card>
     </div>

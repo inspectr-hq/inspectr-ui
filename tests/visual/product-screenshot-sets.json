@@ -1,0 +1,134 @@
+{
+  "workspace": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--all-methods-and-statuses",
+    "apps-workspace-workspace--mcp-examples"
+  ],
+  "http": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--all-methods-and-statuses",
+    "components-operations-requestdetailspanel--default-panel"
+  ],
+  "mcp": [
+    "apps-workspace-workspace--mcp-examples",
+    "components-operations-requestdetailspanel--rich-mcp-tool-call",
+    "components-tracing-traceoperationmcpdetail--imported-tools-call",
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--observed-trend-miner-trace"
+  ],
+  "fastmcp-details": [
+    "components-operations-requestdetailspanel--fast-mcp-weather-details"
+  ],
+  "dotnet-details": [
+    "components-operations-requestdetailspanel--dot-net-weather-forecast-details"
+  ],
+  "exposing-publicly": [
+    "docs-website-guides--exposing-publicly"
+  ],
+  "tracing": [
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--observed-trend-miner-trace",
+    "apps-tracing-tracingapp--large-trace",
+    "apps-workspace-workspace--large-operations-with-trace"
+  ],
+  "product": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--mcp-examples",
+    "apps-rules-rulesapp--populated-workspace",
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--observed-trend-miner-trace",
+    "apps-inspectr-inspectrembeddedapp--fully-themed"
+  ],
+  "guide-examples": [
+    "docs-examples-and-guides--api-traffic-debugging",
+    "docs-examples-and-guides--n-8-n-webhook",
+    "docs-examples-and-guides--ollama-generate",
+    "docs-examples-and-guides--on-prem-health-check",
+    "docs-examples-and-guides--public-api-success",
+    "docs-examples-and-guides--public-api-error",
+    "docs-examples-and-guides--fast-mcp-tools-list",
+    "docs-examples-and-guides--fast-mcp-tool-call",
+    "docs-examples-and-guides--fast-mcp-trace"
+  ],
+  "website-examples": [
+    "docs-website-examples--mcp-server",
+    "docs-website-examples--mcp-server-open-ai",
+    "docs-website-examples--n-8-n-workflow",
+    "docs-website-examples--ollama-llm",
+    "docs-website-examples--ollama-response",
+    "docs-website-examples--on-prem-restapi",
+    "docs-website-examples--event-catalog",
+    "docs-website-examples--fast-mcp-server",
+    "docs-website-examples--generic-webhooks",
+    "docs-website-examples--stripe-webhooks",
+    "docs-website-examples--git-hub-actions",
+    "docs-website-examples--postman-newman-bruno",
+    "docs-website-examples--dot-net",
+    "docs-website-examples--express",
+    "docs-website-examples--java-spring",
+    "docs-website-examples--laravel-php",
+    "docs-website-examples--php",
+    "docs-website-examples--django",
+    "docs-website-examples--fast-api",
+    "docs-website-examples--flask"
+  ],
+  "website-guides": [
+    "docs-website-guides--webhook-debugging",
+    "docs-website-guides--handling-cors",
+    "docs-website-guides--frontend-inspection",
+    "docs-website-guides--proxy-public-api",
+    "docs-website-guides--exposing-publicly",
+    "docs-website-guides--api-traffic-debugging"
+  ],
+  "website-framed-apps": [
+    "apps-framed--dashboard",
+    "apps-framed--history",
+    "apps-framed--history-mcp",
+    "apps-framed--insights",
+    "apps-framed--rules",
+    "apps-framed--usage",
+    "apps-framed--settings",
+    "apps-framed--tracing",
+    "apps-framed--trace-timeline"
+  ],
+  "website-apps": [
+    "apps-dashboard-dashboardapp--populated",
+    "apps-history-inspectrapp--populated",
+    "apps-insights-insightsapp--populated",
+    "apps-rules-rulesapp--populated-workspace",
+    "apps-usage-usageapp--populated"
+  ],
+  "website-ui": [
+    "apps-history-inspectrapp--populated",
+    "apps-insights-insightsapp--populated",
+    "apps-usage-usageapp--populated",
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--website-api-versions",
+    "apps-workspace-workspace--statistics",
+    "apps-workspace-workspace--mcp-examples",
+    "apps-dashboard-dashboardapp--populated",
+    "apps-dashboard-dashboardapp--compare",
+    "apps-rules-rulesapp--populated-workspace",
+    "components-rules-rulesbuilderpanel--create-rule",
+    "components-rules-rulesbuilderpanel--editing-rule",
+    "components-rules-dialogs--templates-large-catalog",
+    "components-rules-dialogs--import-yaml",
+    "apps-settings-settingsapp--authentication-guard",
+    "apps-settings-settingsapp--mcp-server",
+    "apps-settings-settingsapp--expose",
+    "apps-inspectr-inspectrembeddedapp--fully-themed",
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--large-trace",
+    "apps-tracing-tracingapp--observed-trend-miner-trace",
+    "components-operations-operationdatadialogs--export-recording",
+    "components-operations-operationdatadialogs--import-ready",
+    "components-operations-operationdatadialogs--export-operations-ready",
+    "components-operations-requestlistsidepanel--active-filters",
+    "components-operations-requestdetailspanel--default-panel",
+    "components-operations-requestdetailspanel--rich-mcp-tool-call",
+    "components-mcp-mcpcontent--tools-list-operation",
+    "components-mcp-mcpcontent--tools-call-structured-output",
+    "components-settings-settingsconnector--lifecycle-states",
+    "apps-settings-authenticationguard--enabled"
+  ]
+}

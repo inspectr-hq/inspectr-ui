@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inspectr, old and new Storybooks</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Inspectr comparison</h1>
+        <p id="coverage" role="status">Loading story catalog…</p>
+      </div>
+      <div class="links">
+        <a id="old-home" target="_blank" rel="noopener">Old Storybook ↗</a
+        ><a id="new-home" target="_blank" rel="noopener">New Storybook ↗</a>
+      </div>
+    </header>
+    <main>
+      <form class="toolbar" onsubmit="return false;">
+        <label
+          >Search stories<input id="search" type="search" placeholder="Request, MCP, Rules…"
+        /></label>
+        <label
+          >Show<select id="scope">
+            <option value="matched">Matching stories</option>
+            <option value="all">All current stories</option>
+            <option value="new-only">New-only stories</option>
+          </select></label
+        >
+        <label class="story-picker">Current example<select id="story"></select></label>
+        <label
+          >Desktop viewport<select id="viewport">
+            <option value="1440">1440 × 900</option>
+            <option value="1280">1280 × 900</option>
+            <option value="1600">1600 × 900</option>
+          </select></label
+        >
+        <label
+          >Layout<select id="layout">
+            <option value="side">Side by side</option>
+            <option value="stack">Stacked</option>
+          </select></label
+        >
+        <label class="check"><input id="fit" type="checkbox" checked />Fit previews</label>
+      </form>
+      <p id="pairing" class="notice" role="status"></p>
+      <div class="panes" id="panes">
+        <section aria-labelledby="old-heading">
+          <div class="pane-heading">
+            <div>
+              <h2 id="old-heading">Old UI</h2>
+              <p id="old-revision"></p>
+            </div>
+            <a id="open-old" target="_blank" rel="noopener">Open story ↗</a>
+          </div>
+          <label class="old-picker">Old example<select id="old-story"></select></label>
+          <div id="old-empty" class="empty" hidden>
+            <h3>No matching old story</h3>
+            <p>
+              This example uses a new component or story. Choose an old example above to compare a
+              related screen. Different examples may use different data.
+            </p>
+          </div>
+          <div class="frame-viewport" id="old-viewport">
+            <div class="frame-space">
+              <iframe title="Old Inspectr story" id="old-frame"></iframe>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="new-heading">
+          <div class="pane-heading">
+            <div>
+              <h2 id="new-heading">New UI</h2>
+              <p id="new-revision"></p>
+            </div>
+            <a id="open-new" target="_blank" rel="noopener">Open story ↗</a>
+          </div>
+          <p class="frame-help">
+            Same desktop viewport. Each story can be interacted with independently.
+          </p>
+          <div class="frame-viewport" id="new-viewport">
+            <div class="frame-space">
+              <iframe title="New Inspectr story" id="new-frame"></iframe>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="footer">
+        Fit previews scales both frames; it does not change their desktop viewport. Turn it off for
+        actual size, or open each Storybook in separate windows. Clicks, filters, navigation and
+        scroll are independent. Shared fixtures improve comparability; native stories can have
+        different data.
+      </p>
+    </main>
+  </body>
+</html>

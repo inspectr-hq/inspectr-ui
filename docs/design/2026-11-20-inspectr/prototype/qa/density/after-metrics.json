@@ -1,0 +1,294 @@
+[
+  {
+    "stage": "after",
+    "theme": "light",
+    "width": 1486,
+    "height": 1058,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1486,
+        "height": 48,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "listRow": {
+        "x": 16,
+        "y": 172,
+        "width": 534.53125,
+        "height": 36,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "search": {
+        "x": 16,
+        "y": 64,
+        "width": 414.53125,
+        "height": 32,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "summary": {
+        "x": 583.53125,
+        "y": 64,
+        "width": 886.46875,
+        "height": 141,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "tabs": {
+        "x": 583.53125,
+        "y": 205,
+        "width": 886.46875,
+        "height": 40,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "section": {
+        "x": 583.53125,
+        "y": 253,
+        "width": 886.46875,
+        "height": 32,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "code": {
+        "x": 583.53125,
+        "y": 351,
+        "width": 886.46875,
+        "height": 260,
+        "fontSize": "13px",
+        "lineHeight": "20px"
+      },
+      "inspector": {
+        "x": 567.53125,
+        "y": 48,
+        "width": 918.46875,
+        "height": 1010,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "pageOverflow": false
+    }
+  },
+  {
+    "stage": "after",
+    "theme": "dark",
+    "width": 1487,
+    "height": 1058,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1487,
+        "height": 48,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "listRow": {
+        "x": 16,
+        "y": 172,
+        "width": 534.90625,
+        "height": 36,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "search": {
+        "x": 16,
+        "y": 64,
+        "width": 414.90625,
+        "height": 32,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "summary": {
+        "x": 583.90625,
+        "y": 64,
+        "width": 887.09375,
+        "height": 141,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "tabs": {
+        "x": 583.90625,
+        "y": 205,
+        "width": 887.09375,
+        "height": 40,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "section": {
+        "x": 583.90625,
+        "y": 253,
+        "width": 887.09375,
+        "height": 32,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "code": {
+        "x": 583.90625,
+        "y": 351,
+        "width": 887.09375,
+        "height": 260,
+        "fontSize": "13px",
+        "lineHeight": "20px"
+      },
+      "inspector": {
+        "x": 567.90625,
+        "y": 48,
+        "width": 919.09375,
+        "height": 1010,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "pageOverflow": false
+    }
+  },
+  {
+    "stage": "after",
+    "theme": "light",
+    "width": 1280,
+    "height": 800,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 48,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "listRow": {
+        "x": 16,
+        "y": 172,
+        "width": 455.9375,
+        "height": 36,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "search": {
+        "x": 16,
+        "y": 64,
+        "width": 335.9375,
+        "height": 32,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "summary": {
+        "x": 504.9375,
+        "y": 64,
+        "width": 759.0625,
+        "height": 145,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "tabs": {
+        "x": 504.9375,
+        "y": 209,
+        "width": 759.0625,
+        "height": 40,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "section": {
+        "x": 504.9375,
+        "y": 257,
+        "width": 759.0625,
+        "height": 32,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "code": {
+        "x": 504.9375,
+        "y": 355,
+        "width": 759.0625,
+        "height": 260,
+        "fontSize": "13px",
+        "lineHeight": "20px"
+      },
+      "inspector": {
+        "x": 488.9375,
+        "y": 48,
+        "width": 791.0625,
+        "height": 752,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "pageOverflow": false
+    }
+  },
+  {
+    "stage": "after",
+    "theme": "light",
+    "width": 1024,
+    "height": 768,
+    "values": {
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 48,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "listRow": {
+        "x": 16,
+        "y": 172,
+        "width": 358.28125,
+        "height": 36,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "search": {
+        "x": 16,
+        "y": 64,
+        "width": 238.28125,
+        "height": 32,
+        "fontSize": "13px",
+        "lineHeight": "18.5714px"
+      },
+      "summary": {
+        "x": 407.28125,
+        "y": 64,
+        "width": 600.71875,
+        "height": 179,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "tabs": {
+        "x": 407.28125,
+        "y": 243,
+        "width": 600.71875,
+        "height": 40,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "section": {
+        "x": 407.28125,
+        "y": 291,
+        "width": 600.71875,
+        "height": 32,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "code": {
+        "x": 407.28125,
+        "y": 389,
+        "width": 600.71875,
+        "height": 260,
+        "fontSize": "13px",
+        "lineHeight": "20px"
+      },
+      "inspector": {
+        "x": 391.28125,
+        "y": 48,
+        "width": 632.71875,
+        "height": 720,
+        "fontSize": "14px",
+        "lineHeight": "20px"
+      },
+      "pageOverflow": false
+    }
+  }
+]

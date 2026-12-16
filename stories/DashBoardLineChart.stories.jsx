@@ -1,5 +1,7 @@
 import React from 'react';
 import DashBoardLineChart from '../src/components/dashboards/DashBoardLineChart.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
+import { StatisticsSection } from '../src/components/dashboards/StatisticsPanel.jsx';
 
 export default {
   title: 'Components/Dashboard/DashBoardLineChart',
@@ -23,3 +25,49 @@ Default.args = {
   highlightValue: 150,
   highlightLabel: 'Average Response Time'
 };
+
+const McpSummaries = ({ theme }) => (
+  <InspectrTheme theme={theme} className="bg-background p-4">
+    <StatisticsSection title="MCP activity" columns={3}>
+      {[
+        ['Tools over time', 'Top tool', 'lookup_inventory', 392],
+        ['Resources over time', 'Top resource', 'catalog://products', 114],
+        ['Prompts over time', 'Top prompt', 'summarize_order', 72]
+      ].map(([title, label, name, count]) => (
+        <DashBoardLineChart
+          key={title}
+          title={title}
+          data={[
+            { date: '12:00', [name]: 4 },
+            { date: '13:00', [name]: 8 },
+            { date: '14:00', [name]: 6 }
+          ]}
+          metricKey={[name]}
+          highlightVariant="summary"
+          highlightLabel={label}
+          highlightValue={name}
+          highlightCount={count}
+        />
+      ))}
+    </StatisticsSection>
+  </InspectrTheme>
+);
+
+export const McpSummariesLight = () => <McpSummaries theme="light" />;
+export const McpSummariesDark = () => <McpSummaries theme="dark" />;
+export const LongTopName = () => (
+  <InspectrTheme theme="light" style={{ width: 340, padding: 16 }}>
+    <DashBoardLineChart
+      title="Resources over time"
+      data={[
+        { date: '12:00', requests: 4 },
+        { date: '13:00', requests: 8 }
+      ]}
+      metricKey={['requests']}
+      highlightVariant="summary"
+      highlightLabel="Top resource"
+      highlightValue="catalog://organizations/acme/projects/checkout/environments/staging/products"
+      highlightCount={1234}
+    />
+  </InspectrTheme>
+);

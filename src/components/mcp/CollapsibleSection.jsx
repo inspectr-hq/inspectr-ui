@@ -1,7 +1,7 @@
 // src/components/mcp/CollapsibleSection.jsx
 
-import React, { useEffect, useState } from 'react';
-import { Text } from '@tremor/react';
+import React, { useEffect, useId, useState } from 'react';
+import { Text } from '../ui/typography';
 import CopyButton from '../CopyButton.jsx';
 
 const ChevronIcon = ({ open, className = '' }) => (
@@ -9,7 +9,7 @@ const ChevronIcon = ({ open, className = '' }) => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
     fill="currentColor"
-    className={`h-4 w-4 text-tremor-content transition-transform dark:text-dark-tremor-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
+    className={`h-4 w-4 text-inspectr-content transition-transform dark:text-dark-inspectr-content ${open ? 'rotate-180' : 'rotate-0'} ${className}`}
     aria-hidden="true"
   >
     <path
@@ -26,6 +26,7 @@ const CollapsibleSection = ({
   defaultOpen = false,
   resetKey,
   contentClassName = '',
+  headerClassName = '',
   headerRight,
   className = '',
   withBorderTop = true,
@@ -34,6 +35,7 @@ const CollapsibleSection = ({
   copyShowLabel = true
 }) => {
   const [open, setOpen] = useState(defaultOpen);
+  const contentId = useId();
 
   useEffect(() => {
     setOpen(defaultOpen);
@@ -49,34 +51,31 @@ const CollapsibleSection = ({
 
   return (
     <div
-      className={`rounded-tremor-small border border-slate-200 dark:border-dark-tremor-border ${className}`}
+      className={`rounded-inspectr-small border border-slate-200 dark:border-dark-inspectr-border ${className}`}
     >
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={toggle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggle();
-          }
-        }}
-        className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left text-sm font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong"
-      >
-        <Text className="text-xs font-semibold uppercase tracking-wide text-tremor-content-subtle dark:text-dark-tremor-content">
-          {title}
-        </Text>
-        <span className="flex items-center gap-2">
-          {headerRight}
-          {copyText ? <CopyButton textToCopy={copyText} showLabel={copyShowLabel} /> : null}
+      <div className={`flex min-h-9 items-center gap-2 rounded-t-md px-3 ${headerClassName}`}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={contentId}
+          onClick={toggle}
+          className="flex min-w-0 flex-1 items-center gap-2 py-2 text-left font-sans text-caption font-semibold text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <Text className="truncate text-caption font-semibold tracking-normal text-inherit">
+            {title}
+          </Text>
           <ChevronIcon open={open} />
-        </span>
+        </button>
+        {headerRight}
+        {copyText ? <CopyButton textToCopy={copyText} showLabel={copyShowLabel} /> : null}
       </div>
       {open ? (
         withBorderTop ? (
-          <div className={`border-t border-tremor-border ${contentClassName}`}>{children}</div>
+          <div id={contentId} className={`border-t border-border ${contentClassName}`}>
+            {children}
+          </div>
         ) : (
-          children
+          <div id={contentId}>{children}</div>
         )
       ) : null}
     </div>

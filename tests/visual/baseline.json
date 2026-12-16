@@ -1,0 +1,74 @@
+{
+  "sourceCommit": "ef5c747a44c5741b56174fdd5bd34457b7b608d2",
+  "description": "Reviewed redesigned Inspectr UI checkpoint after structured MCP input values, dialog alignment, trace search and JSON actions, and request history trace filtering, accepted 16 December 2026. Preserve historical-baseline.json for the original Tremor UI.",
+  "clock": "2026-01-15T12:00:00Z",
+  "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
+  "jsonEditorStories": [
+    "apps-workspace-workspace--reference-request-history",
+    "components-operations-requestdetailspanel--default-panel",
+    "components-operations-requestdetailspanel--response-tab"
+  ],
+  "themes": ["light", "dark"],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "stories": [
+    "apps-workspace-workspace--reference-request-history",
+    "apps-workspace-workspace--mcp-examples",
+    "apps-workspace-workspace--large-operations-with-trace",
+    "apps-history-inspectrapp--empty",
+    "apps-history-inspectrapp--loading",
+    "apps-history-inspectrapp--error",
+    "components-operations-requestdetailspanel--default-panel",
+    "components-operations-requestdetailspanel--response-tab",
+    "components-operations-requestdetailspanel--rich-mcp-tool-call",
+    "components-operations-requestdetailspanel--info-tab",
+    "components-operations-requestdetailspanel--sse-response-basic",
+    "components-operations-requestdetailspanel--loading-details",
+    "components-operations-requestdetailspanel--details-error",
+    "components-mcp-mcpcontent--tools-list-operation",
+    "components-mcp-mcpcontent--resources-list-operation",
+    "components-mcp-mcpcontent--prompts-list-operation",
+    "apps-tracing-tracingapp--rich-mcp-workflow",
+    "apps-tracing-tracingapp--large-trace",
+    "apps-rules-rulesapp--populated-workspace",
+    "apps-rules-rulesapp--error",
+    "apps-insights-insightsapp--populated",
+    "apps-dashboard-dashboardapp--populated",
+    "apps-usage-usageapp--usage-licensed",
+    "apps-settings-settingsapp--default",
+    "apps-settings-authenticationguard--fetch-error",
+    "components-settings-settingsconnector--lifecycle-states",
+    "apps-inspectr-inspectrembeddedapp--fully-themed",
+    "apps-workspace-workspace--default",
+    "apps-workspace-workspace--dark-history",
+    "apps-workspace-workspace--dark-trace",
+    "apps-workspace-workspace--dark-stream"
+  ],
+  "additionalCases": [
+    {
+      "story": "apps-dashboard-dashboardapp--populated",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 1600
+    },
+    {
+      "story": "apps-workspace-workspace--reference-request-history",
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "story": "components-operations-requestdetailspanel--rich-mcp-tool-call",
+      "width": 1440,
+      "height": 1024
+    }
+  ],
+  "historicalManifest": "historical-baseline.json"
+}

@@ -1,6 +1,9 @@
 // stories/ResponseContent.stories.jsx
 import React from 'react';
 import ResponseContent from '../src/components/operations/ResponseContent.jsx';
+import { sseFrames } from './fixtures/sseFrames.js';
+import { serializeSseFrames } from '../src/utils/sse.js';
+import { Button } from '../src/components/ui/button';
 
 export default {
   title: 'Components/Operations/ResponseContent',
@@ -60,8 +63,50 @@ export const ImageResponse = () => (
       response: {
         // 1x1 red PNG
         body: 'R0lGODdhAQABAPAAAP8AAAAAACwAAAAAAQABAAACAkQBADs=',
-        headers: [{ name: 'Content-Type', value: 'image/png' }],
-      },
+        headers: [{ name: 'Content-Type', value: 'image/png' }]
+      }
     }}
   />
 );
+
+export const SseStream = () => (
+  <ResponseContent
+    operation={{
+      id: 'sse-checkout',
+      response: {
+        status: 200,
+        headers: [{ name: 'Content-Type', value: 'text/event-stream' }],
+        event_frames: sseFrames,
+        body: serializeSseFrames(sseFrames)
+      }
+    }}
+  />
+);
+
+export const SseLiveStream = () => {
+  const [count, setCount] = React.useState(1);
+  const frames = sseFrames.slice(0, count);
+  return (
+    <>
+      <Button
+        className="mb-3"
+        variant="outline"
+        disabled={count === sseFrames.length}
+        onClick={() => setCount((current) => current + 1)}
+      >
+        Receive next event
+      </Button>
+      <ResponseContent
+        operation={{
+          id: 'sse-live',
+          response: {
+            status: 200,
+            headers: [{ name: 'Content-Type', value: 'text/event-stream' }],
+            event_frames: frames,
+            body: serializeSseFrames(frames)
+          }
+        }}
+      />
+    </>
+  );
+};

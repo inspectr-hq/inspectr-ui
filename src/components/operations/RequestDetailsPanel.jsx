@@ -1,5 +1,6 @@
 // src/components/operations/RequestDetailsPanel.jsx
 import React, { useEffect, useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs.jsx';
 import RequestDetail from './RequestDetail';
 import RequestContent from './RequestContent';
 import ResponseContent from './ResponseContent';
@@ -10,6 +11,7 @@ import { RiExternalLinkLine } from '@remixicon/react';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import useOperationDetails from '../../hooks/useOperationDetails.jsx';
 import { isMcpOperation } from '../../utils/mcp.js';
+import { inspectrMetadata } from '../../utils/inspectrMetadata.js';
 
 // CSS for fade-in effect
 const fadeInStyle = {
@@ -28,9 +30,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   const [ingressEndpoint, setIngressEndpoint] = useInspectrStorage('ingressEndpoint', '');
   const [proxyEndpoint, setProxyEndpoint] = useInspectrStorage('proxyEndpoint', '');
   const [exposeValue] = useInspectrStorage('expose', 'false');
-  const [requestDetailCollapsedValue] = useInspectrStorage('requestDetailCollapsed', 'false');
   const expose = exposeValue === 'true';
-  const isRequestDetailCollapsed = requestDetailCollapsedValue === 'true';
   const [isLoaded, setIsLoaded] = useState(false);
   const { detailOperation, detailError, fetchDetail, isFetching } = useOperationDetails(
     operation?.id,
@@ -38,41 +38,22 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   );
   const [isManualRefresh, setIsManualRefresh] = useState(false);
 
-  const extractHeaders = (input) => {
-    if (!input) return [];
-    if (Array.isArray(input)) return input;
-    return Object.entries(input).map(([name, value]) => ({ name, value }));
-  };
-
-  const guardHeaders = extractHeaders(detailOperation?.meta?.inspectr?.guard);
-  const directiveHeaders = extractHeaders(detailOperation?.meta?.inspectr?.directives);
+  const { guard: guardHeaders, directives: directiveHeaders } = inspectrMetadata(detailOperation);
   const hasInfo = guardHeaders.length > 0 || directiveHeaders.length > 0;
   const hasMcp = isMcpOperation(detailOperation);
-  const hasTags =
-    Array.isArray(detailOperation?.meta?.tags) && detailOperation.meta.tags.length > 0;
-  // Offset breakdown:
-  // expanded -> request-detail block (270px) + navbar (64px) = 334px base
-  // expanded with tags adds ~48px => 382px
-  // collapsed -> compact request-detail row + navbar, leaving more editor height
-  const expandedOffset = hasTags ? 382 : 334;
-  // compact request-detail row (~188px) + navbar (64px) = 252px
-  const collapsedOffset = 252;
-  const contentHeightOffset = isRequestDetailCollapsed ? collapsedOffset : expandedOffset;
-  const contentMaxHeight = `max(calc(100vh - ${contentHeightOffset}px), 22rem)`;
-
   useEffect(() => {
     if (!detailOperation) return;
     if (!hasInfo && currentTab === 'meta') {
       setCurrentTab('request');
     }
-  }, [hasInfo, currentTab, setCurrentTab]);
+  }, [detailOperation, hasInfo, currentTab, setCurrentTab]);
 
   useEffect(() => {
     if (!detailOperation) return;
     if (!hasMcp && currentTab === 'mcp') {
       setCurrentTab('request');
     }
-  }, [hasMcp, currentTab, setCurrentTab]);
+  }, [detailOperation, hasMcp, currentTab, setCurrentTab]);
 
   useEffect(() => {
     // Set isLoaded to true after a short delay to ensure CSS transitions work properly
@@ -96,7 +77,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   if (operation && !detailOperation && isFetching) {
     return (
       <div
-        className="flex h-96 min-h-full items-center justify-center rounded-tremor-default border border-dashed border-tremor-border bg-tremor-background-muted px-6 py-10 text-sm text-tremor-content dark:border-dark-tremor-border dark:bg-dark-tremor-background-muted dark:text-dark-tremor-content"
+        className="flex h-96 min-h-full items-center justify-center rounded-inspectr-default border border-dashed border-border bg-surface-muted px-6 py-10 text-sm text-muted-foreground"
         role="status"
       >
         Loading request details…
@@ -107,7 +88,7 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   if (operation && !detailOperation && detailError) {
     return (
       <div
-        className="flex h-96 min-h-full items-center justify-center rounded-tremor-default border border-rose-200 bg-rose-50 px-6 py-10 text-center text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-900/20 dark:text-rose-300"
+        className="flex h-96 min-h-full items-center justify-center rounded-inspectr-default border border-error bg-error px-6 py-10 text-center text-sm text-error-foreground"
         role="alert"
       >
         Could not load request details: {detailError.message || 'Unexpected error'}
@@ -119,17 +100,17 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
   if (!operation) {
     return (
       <div
-        className="h-96 min-h-full mb-20 flex flex-1 flex-col justify-center rounded-tremor-default border border-tremor-border bg-tremor-background-muted px-6 py-10 dark:border-dark-tremor-border dark:bg-dark-tremor-background-muted"
+        className="h-96 min-h-full mb-20 flex flex-1 flex-col justify-center rounded-inspectr-default border border-border bg-surface-muted px-6 py-10"
         style={isLoaded ? fadeInStyle : hiddenStyle}
       >
         <div className="mx-auto text-center">
-          <h4 className="text-tremor-metric font-semibold text-tremor-content-strong dark:text-dark-tremor-content-strong font-[Inter] font-sans">
+          <h4 className="text-inspectr-metric font-semibold text-foreground font-sans">
             Request Inspectr
           </h4>
-          <p className="mt-3 max-w-xl text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content sm:text-base">
+          <p className="mt-3 max-w-xl text-inspectr-default leading-6 text-muted-foreground sm:text-base">
             Select a request from the list to view its details
           </p>
-          <p className="max-w-xl text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content sm:text-base">
+          <p className="max-w-xl text-inspectr-default leading-6 text-muted-foreground sm:text-base">
             or get started by making a request to{' '}
             {expose
               ? ingressEndpoint
@@ -147,14 +128,14 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
             <a
               href="https://inspectr.dev/docs"
               target="_blank"
-              className="w-full whitespace-nowrap rounded-tremor-small bg-tremor-brand px-4 py-2 text-tremor-default font-medium text-tremor-brand-inverted shadow-tremor-input hover:bg-tremor-brand-emphasis dark:bg-dark-tremor-brand dark:text-dark-tremor-brand-inverted dark:shadow-dark-tremor-input dark:hover:bg-dark-tremor-brand-emphasis sm:w-fit"
+              className="w-full whitespace-nowrap rounded-inspectr-small bg-primary px-4 py-2 text-inspectr-default font-medium text-primary-foreground shadow-inspectr-input hover:bg-primary-emphasis sm:w-fit"
             >
               View Documentation
             </a>
             <a
               href="https://inspectr.dev"
               target="_blank"
-              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-tremor-small border border-tremor-border bg-tremor-background px-3 py-2 text-tremor-default font-medium text-tremor-brand shadow-tremor-input hover:text-tremor-brand-emphasis dark:border-dark-tremor-border dark:bg-dark-tremor-background dark:text-dark-tremor-brand dark:shadow-dark-tremor-input hover:dark:text-dark-tremor-brand-emphasis sm:mt-0 sm:w-fit"
+              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-inspectr-small border border-border bg-background px-3 py-2 text-inspectr-default font-medium text-primary shadow-inspectr-input hover:text-primary-emphasis sm:mt-0 sm:w-fit"
             >
               Visit Website
               <RiExternalLinkLine className="size-5 shrink-0" aria-hidden={true} />
@@ -185,72 +166,63 @@ const RequestDetailsPanel = ({ operation, currentTab, setCurrentTab }) => {
         isRefreshing={isFetching && isManualRefresh}
       />
 
-      {/* Tabs for Request, Response */}
-      <div className="flex space-x-2">
-        <button
-          className={`px-4 py-1 text-base rounded-t ${
-            currentTab === 'request'
-              ? 'bg-blue-600 dark:bg-blue-700 text-white'
-              : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
-          }`}
-          onClick={() => setCurrentTab('request')}
-        >
-          Request
-        </button>
-        <button
-          className={`px-4 py-1 text-base rounded-t ${
-            currentTab === 'response'
-              ? 'bg-blue-600 dark:bg-blue-700 text-white'
-              : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
-          }`}
-          onClick={() => setCurrentTab('response')}
-        >
-          Response
-        </button>
-        {hasInfo && (
-          <button
-            className={`px-4 py-1 text-base rounded-t ${
-              currentTab === 'meta'
-                ? 'bg-teal-600 dark:bg-teal-700 text-white'
-                : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
-            }`}
-            onClick={() => setCurrentTab('meta')}
-          >
-            Info
-          </button>
-        )}
-        {hasMcp && (
-          <button
-            className={`px-4 py-1 text-base rounded-t ${
-              currentTab === 'mcp'
-                ? 'bg-sky-500 dark:bg-sky-800 text-white'
-                : 'bg-gray-200 dark:bg-dark-tremor-background-subtle text-gray-700 dark:text-dark-tremor-content'
-            }`}
-            onClick={() => setCurrentTab('mcp')}
-          >
-            MCP
-          </button>
-        )}
-      </div>
-
-      {/* Tab Content */}
-      <div
-        className="p-4 bg-white dark:bg-dark-tremor-background border border-gray-300 dark:border-dark-tremor-border rounded-b shadow dark:shadow-dark-tremor-shadow flex-1 min-h-0 overflow-y-auto"
-        style={{
-          ...(isLoaded ? fadeInStyle : hiddenStyle),
-          maxHeight: contentMaxHeight
-        }}
+      {/* Protocol-specific tabs follow the shared request and response views. */}
+      <Tabs
+        value={currentTab}
+        onValueChange={setCurrentTab}
+        className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        {currentTab === 'request' ? (
+        <TabsList className="h-10 min-h-10 shrink-0 justify-start gap-5 overflow-x-auto">
+          <TabsTrigger value="request" className="h-full px-1 text-sm">
+            Request
+          </TabsTrigger>
+          <TabsTrigger value="response" className="h-full px-1 text-sm">
+            Response
+          </TabsTrigger>
+          {hasMcp && (
+            <TabsTrigger value="mcp" className="h-full px-1 text-sm">
+              MCP
+            </TabsTrigger>
+          )}
+          {hasInfo && (
+            <TabsTrigger value="meta" className="h-full px-1 text-sm">
+              Metadata
+            </TabsTrigger>
+          )}
+        </TabsList>
+        <TabsContent
+          value="request"
+          className="min-h-0 flex-1 overflow-y-auto"
+          style={isLoaded ? fadeInStyle : hiddenStyle}
+        >
           <RequestContent operation={detailOperation} />
-        ) : currentTab === 'response' ? (
+        </TabsContent>
+        <TabsContent
+          value="response"
+          className="min-h-0 flex-1 overflow-y-auto"
+          style={isLoaded ? fadeInStyle : hiddenStyle}
+        >
           <ResponseContent operation={detailOperation} />
-        ) : currentTab === 'meta' && hasInfo ? (
-          <MetaContent operation={detailOperation} />
-        ) : currentTab === 'mcp' ? (
-          <McpContent operation={detailOperation} />
-        ) : null}
-      </div>
+        </TabsContent>
+        {hasMcp && (
+          <TabsContent
+            value="mcp"
+            className="min-h-0 flex-1 overflow-y-auto"
+            style={isLoaded ? fadeInStyle : hiddenStyle}
+          >
+            <McpContent operation={detailOperation} />
+          </TabsContent>
+        )}
+        {hasInfo && (
+          <TabsContent
+            value="meta"
+            className="min-h-0 flex-1 overflow-y-auto"
+            style={isLoaded ? fadeInStyle : hiddenStyle}
+          >
+            <MetaContent operation={detailOperation} />
+          </TabsContent>
+        )}
+      </Tabs>
     </div>
   );
 };

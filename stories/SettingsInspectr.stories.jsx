@@ -7,7 +7,7 @@ export default {
   component: SettingsInspectr
 };
 
-const createMockClient = ({ health, metrics, failMetrics = false }) => {
+const createMockClient = ({ health, metrics, failMetrics = false, serviceStatuses = {} }) => {
   const getMetrics = failMetrics
     ? async () => {
         throw new Error('metrics unavailable');
@@ -17,17 +17,24 @@ const createMockClient = ({ health, metrics, failMetrics = false }) => {
     service: {
       getHealth: async () => health,
       getMetrics,
-      ping: async () => ({ status: 'up' })
+      ping: async (component) => ({ status: serviceStatuses[component] || 'up' })
     }
   };
 };
 
-const Template = ({ health, metrics, proxyEndpoint, ingressEndpoint, failMetrics = false }) => {
+const Template = ({
+  health,
+  metrics,
+  proxyEndpoint,
+  ingressEndpoint,
+  failMetrics = false,
+  serviceStatuses
+}) => {
   const value = {
     apiEndpoint: 'api',
     proxyEndpoint,
     ingressEndpoint,
-    client: createMockClient({ health, metrics, failMetrics })
+    client: createMockClient({ health, metrics, failMetrics, serviceStatuses })
   };
 
   return (
@@ -67,6 +74,12 @@ WithStoragePolicy.args = {
       }
     }
   }
+};
+
+export const ServiceStatuses = Template.bind({});
+ServiceStatuses.args = {
+  ...WithStoragePolicy.args,
+  serviceStatuses: { backend: 'up', catch: 'down' }
 };
 
 export const WithoutMetrics = Template.bind({});

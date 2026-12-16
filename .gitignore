@@ -25,6 +25,7 @@ pnpm-debug.log*
 
 # Storybook
 storybook-static
+artifacts/
 
 # Other
 inspiration
@@ -37,3 +38,4 @@ docs/plans
 /.agents/
 /skills-lock.json
 /.mcp.json
+debug-storybook.log

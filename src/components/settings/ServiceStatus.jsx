@@ -2,7 +2,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useInspectr } from '../../context/InspectrContext';
 import { Tooltip } from '../ToolTip.jsx';
-import { cx } from '../../utils/cx.js';
+import { Button } from '../ui/button';
+import '../../styles/settings.css';
 
 export default function ServiceStatus({ component }) {
   const { client } = useInspectr();
@@ -69,25 +70,21 @@ export default function ServiceStatus({ component }) {
     };
   }, [client.service, component]);
 
-  // Set color on/off status
-  const colorClasses =
-    status === 'up'
-      ? 'fill-green-500'
-      : status === 'down'
-        ? 'fill-red-500'
-        : 'fill-gray-400 animate-pulse';
-
-  const tooltip = error ? `${error}` : `${component}: ${status}`;
-
+  const healthy = ['up', 'healthy', 'ok'].includes(String(status).toLowerCase());
+  const tone = healthy ? 'up' : status === 'down' ? 'down' : 'loading';
+  const tooltip = error || `${component}: ${status}`;
   return (
-    <Tooltip content={tooltip} sideOffset={4} side="left" onClick={() => pingRef.current()}>
-      <svg
-        viewBox="0 0 6 6"
-        aria-hidden="true"
-        className={cx('w-3 h-3 cursor-pointer', colorClasses)}
+    <Tooltip asChild content={tooltip} sideOffset={4} side="left">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Check ${component} status: ${status}`}
+        onClick={() => pingRef.current()}
+        disabled={status === 'loading'}
       >
-        <circle r="3" cx="3" cy="3" />
-      </svg>
+        <span aria-hidden="true" className="settings-health-dot" data-status={tone} />
+      </Button>
     </Tooltip>
   );
 }

@@ -133,16 +133,18 @@ export const buildTimelineBounds = (operations) => {
 export const getBarColorClass = (status) => {
   if (status >= 500) return 'bg-rose-500/80';
   if (status >= 400) return 'bg-amber-500/80';
-  if (status >= 300) return 'bg-blue-500/70';
+  if (status >= 300) return 'bg-status-redirect-foreground/70';
   if (status >= 200) return 'bg-emerald-500/80';
+  if (status >= 100) return 'bg-status-info-foreground/70';
   return 'bg-slate-400/70';
 };
 
 export const getDotColorClass = (status) => {
   if (status >= 500) return 'bg-rose-500';
   if (status >= 400) return 'bg-amber-500';
-  if (status >= 300) return 'bg-blue-500';
+  if (status >= 300) return 'bg-status-redirect-foreground';
   if (status >= 200) return 'bg-emerald-500';
+  if (status >= 100) return 'bg-status-info-foreground';
   return 'bg-slate-400';
 };
 

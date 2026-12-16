@@ -1,35 +1,42 @@
 // vite.config.js
 import { defineConfig, loadEnv, esmExternalRequirePlugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const monacoSource = String(env.VITE_MONACO_SOURCE || 'local').trim().toLowerCase();
+  const monacoSource = String(env.VITE_MONACO_SOURCE || 'local')
+    .trim()
+    .toLowerCase();
   const monacoConfigEntry =
     monacoSource === 'cdn'
-      ? path.resolve(__dirname, 'src/utils/configureMonaco.cdn.js')
-      : path.resolve(__dirname, 'src/utils/configureMonaco.local.js');
+      ? path.resolve(import.meta.dirname, 'src/utils/configureMonaco.cdn.js')
+      : path.resolve(import.meta.dirname, 'src/utils/configureMonaco.local.js');
 
   return {
     base: './',
-    plugins: [react()],
+    define: {
+      'process.env.NODE_ENV': JSON.stringify(mode === 'development' ? 'development' : 'production')
+    },
+    plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@monaco-config': monacoConfigEntry
+        '@monaco-config': monacoConfigEntry,
+        '@': path.resolve(import.meta.dirname, 'src')
       }
     },
     build: {
       cssMinify: 'esbuild',
       lib: {
         // Entry point of your library (should export all components/utilities)
-        entry: path.resolve(__dirname, 'src/index.jsx'),
+        entry: path.resolve(import.meta.dirname, 'src/index.jsx'),
         // The exposed global name (for UMD builds)
         name: 'InspectrUI',
         // File name pattern for different module formats
         fileName: (format) => `inspectr-ui.${format}.js`,
         // Formats to output (ES module and UMD are common)
-        formats: ['es', 'umd'],
+        formats: ['es', 'umd']
         // minify: false,
         // sourcemap: true,
       },
@@ -53,6 +60,6 @@ export default defineConfig(({ mode }) => {
           }
         }
       }
-    },
+    }
   };
 });

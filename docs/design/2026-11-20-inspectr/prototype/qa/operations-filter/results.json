@@ -1,0 +1,26 @@
+{
+  "passed": [
+    "Original sections, time presets, sort fields and separate persistence controls are present",
+    "Keyboard multi-select applies immediately, retains colored removable values and supports OR matching",
+    "Section resets preserve other criteria, and filter resets preserve sorting",
+    "Custom dates and presets replace one another, tags and MCP use captured identities",
+    "Filter and sorting persistence are independently opt-in and can be disabled",
+    "Resource and prompt filters appear for captured operations and survive an empty result",
+    "Narrow drawer remains usable without horizontal overflow and Escape restores trigger focus"
+  ],
+  "scans": [
+    {
+      "name": "Filter drawer desktop",
+      "violations": []
+    },
+    {
+      "name": "Active multi-value filters",
+      "violations": []
+    },
+    {
+      "name": "Filter drawer 430px",
+      "violations": []
+    }
+  ],
+  "errors": []
+}

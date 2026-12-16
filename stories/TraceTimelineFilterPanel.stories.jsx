@@ -3,23 +3,27 @@ import TraceTimelineFilterPanel from '../src/components/tracing/TraceTimelineFil
 
 const FilterPanelStory = ({ initialFilters = {}, hasMcpOperations = true }) => {
   const [filters, setFilters] = useState(initialFilters);
+  const [open, setOpen] = useState(true);
   const [persistFilters, setPersistFilters] = useState(false);
 
   return (
     <div className="min-h-screen bg-slate-100 p-6 dark:bg-gray-950">
+      <button type="button" onClick={() => setOpen(true)}>
+        Open trace filters
+      </button>
       <TraceTimelineFilterPanel
-        isOpen
-        onClose={() => {}}
+        isOpen={open}
+        onClose={() => setOpen(false)}
         filters={filters}
         setFilters={setFilters}
         statusOptions={['200', '201', '202', '400', '500', '504']}
         methodOptions={['DELETE', 'GET', 'PATCH', 'POST', 'PUT']}
         tagOptions={['env:production', 'env:staging', 'team:checkout', 'source:webhook']}
-        mcpToolOptions={['lookup_inventory', 'create_checkout']}
-        mcpResourceOptions={['inventory://stock/eu-west']}
-        mcpPromptOptions={['refund-review']}
-        mcpCategoryOptions={['prompt', 'resource', 'tool']}
-        mcpMethodOptions={['initialize', 'tools/call', 'tools/list']}
+        mcpToolOptions={hasMcpOperations ? ['lookup_inventory', 'create_checkout'] : []}
+        mcpResourceOptions={hasMcpOperations ? ['inventory://stock/eu-west'] : []}
+        mcpPromptOptions={hasMcpOperations ? ['refund-review'] : []}
+        mcpCategoryOptions={hasMcpOperations ? ['prompt', 'resource', 'tool'] : []}
+        mcpMethodOptions={hasMcpOperations ? ['initialize', 'tools/call', 'tools/list'] : []}
         hostOptions={['api.acme.test', 'hooks.acme.test', 'mcp.acme.test']}
         hasMcpOperations={hasMcpOperations}
         persistFilters={persistFilters}
