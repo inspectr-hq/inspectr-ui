@@ -993,7 +993,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: min(380px, calc(100vw - 32px));
+  width: min(var(--radix-popover-trigger-width, 380px), calc(100vw - 32px));
   padding: 8px;
   border: 1px solid var(--ui-border);
   border-radius: 6px;

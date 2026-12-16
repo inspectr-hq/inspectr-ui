@@ -79,6 +79,10 @@ class EventDB {
       events:
         'id, time, operation_id, method, status_code, path, duration, server, mcp_tool, mcp_resource, mcp_prompt, mcp_category, mcp_method'
     });
+    this.db.version(5).stores({
+      events:
+        'id, time, operation_id, method, status_code, path, duration, server, mcp_tool, mcp_resource, mcp_prompt, mcp_category, mcp_method, trace_id'
+    });
   }
 
   // Helper method to transform a raw SSE event into a flattened record.
@@ -115,6 +119,7 @@ class EventDB {
       query_params: data.request.query_params || [],
       client_ip: data.request.client_ip,
       duration: data.timing.duration,
+      trace_id: data?.meta?.trace?.trace_id || data?.trace_id || null,
       status_code: data.response?.status,
       // Keep classification in compact rows without retaining captured payloads.
       protocol: isMcpOperation(data)
@@ -191,6 +196,7 @@ class EventDB {
     // Detect whether any filters are active
     const hasFilters = Boolean(
       filters.timestampRange ||
+      filters.traceId ||
       (filters.status && filters.status.length) ||
       (filters.method && filters.method.length) ||
       filters.path ||
@@ -231,6 +237,9 @@ class EventDB {
 
     // Start with the complete collection.
     let collection = this.db.events.toCollection();
+    if (filters.traceId) {
+      collection = collection.filter((item) => item.trace_id === filters.traceId);
+    }
     // const allItemsPreFilter = await collection.toArray();
     // console.log('[EventDB] All items before filtering:', allItemsPreFilter);
 
@@ -464,6 +473,32 @@ class EventDB {
   async removeEventsNotSynced(syncRunId) {
     if (!syncRunId) return 0;
     return await this.db.events.filter((item) => item.last_synced_at !== syncRunId).delete();
+  }
+
+  async getTraceOptions() {
+    const traces = new Map();
+    await this.db.events
+      .where('trace_id')
+      .above('')
+      .each((record) => {
+        const current = traces.get(record.trace_id) || {
+          trace_id: record.trace_id,
+          operation_count: 0,
+          first_seen: null
+        };
+        current.operation_count += 1;
+        const time = Date.parse(record.time);
+        if (
+          Number.isFinite(time) &&
+          (!current.first_seen || time < Date.parse(current.first_seen))
+        ) {
+          current.first_seen = record.time;
+        }
+        traces.set(record.trace_id, current);
+      });
+    return [...traces.values()].sort(
+      (a, b) => (Date.parse(b.first_seen) || 0) - (Date.parse(a.first_seen) || 0)
+    );
   }
 
   async getAllTagOptions() {

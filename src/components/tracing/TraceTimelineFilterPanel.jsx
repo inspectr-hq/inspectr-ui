@@ -21,18 +21,28 @@ function Section({ title, reset, active, children }) {
     <section className="trace-filter-section" aria-label={title}>
       <div className="operation-filter-section-heading">
         <h3>{title}</h3>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="filter-section-reset"
-          aria-label={`Reset ${title} filters`}
-          disabled={!active}
-          onClick={reset}
-        >
-          <RiRestartLine />
-          Reset
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          {active && (
+            <span
+              className="inline-flex h-5 items-center rounded-full bg-primary/10 px-2 text-[11px] font-medium text-primary"
+              aria-live="polite"
+            >
+              Active
+            </span>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="filter-section-reset"
+            aria-label={`Reset ${title} filters`}
+            disabled={!active}
+            onClick={reset}
+          >
+            <RiRestartLine />
+            Reset
+          </Button>
+        </div>
       </div>
       <div className="operation-filter-fields">{children}</div>
     </section>

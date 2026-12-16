@@ -89,3 +89,16 @@ ActiveFilters.args = {
   totalCount: 42,
   tagOptions: ['production']
 };
+
+export const TraceFilter = Template.bind({});
+TraceFilter.args = {
+  isOpen: true,
+  sortField: 'time',
+  sortDirection: 'desc',
+  filters: {},
+  traceOptions: [
+    { trace_id: 'trace-checkout-1042', operation_count: 7, first_seen: '2026-12-16T10:24:00Z' },
+    { trace_id: 'trace-mcp-inventory', operation_count: 3, first_seen: '2026-12-16T09:18:00Z' },
+    { trace_id: 'trace-webhook-24cd', operation_count: 2, first_seen: '2026-12-15T16:42:00Z' }
+  ]
+};

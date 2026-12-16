@@ -319,7 +319,7 @@ const InspectrApp = ({
     if (!allowDelete) return;
     try {
       // Query all filtered operations using a very high pageSize.
-      const filteredOperations = await eventDB.queryEvents({
+      const { results: filteredOperations } = await eventDB.queryEvents({
         filters,
         sort: { field: 'time', order: 'desc' },
         page: 1,

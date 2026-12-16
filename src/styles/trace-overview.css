@@ -126,7 +126,7 @@
   font-size: 12px;
 }
 .trace-filter-sheet {
-  width: 380px;
+  width: min(440px, 100vw);
 }
 .trace-filter-content {
   min-height: 0;

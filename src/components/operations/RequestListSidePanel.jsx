@@ -1,9 +1,12 @@
 import React from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useInspectr } from '../../context/InspectrContext.jsx';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '../ui/sheet.jsx';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
-import { HTTP_METHOD_OPTIONS, STATUS_CODE_OPTIONS } from '../../utils/operationFilterOptions.js';
+import { HTTP_METHOD_OPTIONS, STATUS_CODE_OPTIONS } from '@/utils/operationFilterOptions.js';
 import OperationFilterValues from './OperationFilterValues.jsx';
+import TraceFilterPicker from './TraceFilterPicker.jsx';
 
 function Reset({ onClick, label, disabled = false }) {
   return (
@@ -116,6 +119,7 @@ const RequestListSidePanel = ({
   mcpPromptOptions = [],
   mcpCategoryOptions = [],
   mcpMethodOptions = [],
+  traceOptions,
   persistFilters = false,
   onPersistFiltersChange,
   persistSort = false,
@@ -123,6 +127,12 @@ const RequestListSidePanel = ({
   totalCount,
   activeFiltersCount = 0
 }) => {
+  const { eventDB } = useInspectr();
+  const capturedTraces = useLiveQuery(
+    () => (isOpen && !traceOptions ? (eventDB?.getTraceOptions?.() ?? []) : []),
+    [eventDB, isOpen, traceOptions],
+    []
+  );
   // Reset sort options
   const handleResetSort = () => {
     setSortField('time');
@@ -154,6 +164,9 @@ const RequestListSidePanel = ({
       ...prev,
       tags: []
     }));
+  };
+  const handleResetTraceFilter = () => {
+    setFilters((prev) => ({ ...prev, traceId: '' }));
   };
   const handleResetMcpFilters = () => {
     setFilters((prev) => ({
@@ -405,6 +418,13 @@ const RequestListSidePanel = ({
           </Section>
           <Section title="Tags" reset={handleResetTagFilters} active={tagsFilterActive}>
             {multi('tags', 'Tags', tagOptions)}
+          </Section>
+          <Section title="Trace" reset={handleResetTraceFilter} active={hasValue(filters.traceId)}>
+            <TraceFilterPicker
+              options={traceOptions ?? capturedTraces ?? []}
+              value={filters.traceId || ''}
+              onChange={(value) => update('traceId', value)}
+            />
           </Section>
           {mcpFields.length > 0 && (
             <Section title="MCP" reset={handleResetMcpFilters} active={mcpFilterActive}>
