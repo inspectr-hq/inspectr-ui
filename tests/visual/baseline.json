@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "a517cde5ef74b517f53805e53f81aee3c7481845",
-  "description": "Reviewed redesigned Inspectr UI checkpoint after trace JSON export and operation copy/download controls, confirmed 15 December 2026. Preserve historical-baseline.json for the original Tremor UI.",
+  "sourceCommit": "ef5c747a44c5741b56174fdd5bd34457b7b608d2",
+  "description": "Reviewed redesigned Inspectr UI checkpoint after structured MCP input values, dialog alignment, trace search and JSON actions, and request history trace filtering, accepted 16 December 2026. Preserve historical-baseline.json for the original Tremor UI.",
   "clock": "2026-01-15T12:00:00Z",
   "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],
   "jsonEditorStories": [
