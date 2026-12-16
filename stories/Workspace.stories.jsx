@@ -21,6 +21,7 @@ import { initialOperations as createPrototypeOperations } from '../docs/design/2
 import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.js';
 import { websiteMcpToolsTrace } from './fixtures/websiteMcpTrace.js';
 import { guideExampleOperations } from './fixtures/guideExampleFixtures.js';
+import { resolveCaptureTheme } from './captureTheme.js';
 
 const STORY_NAMESPACE = 'storybook/workspace';
 const STORY_DB_NAME = 'InspectrWorkspaceStory';
@@ -659,12 +660,13 @@ const workspaceTraceSummary = {
 const WorkspaceScenario = ({
   mode,
   initialModule = 'inspectr',
-  theme = 'light',
+  theme: storyTheme = 'light',
   initialView,
   initialOperationId,
   initialTab,
   operationsOverride
 }) => {
+  const theme = resolveCaptureTheme(storyTheme);
   const prototypeHistoryOperations = useMemo(() => adaptPrototypeHistoryOperations(), []);
   const defaultSelectedOperationId =
     mode === 'payload-comparison'

@@ -1,6 +1,8 @@
 import { createElement } from 'react';
 import type { Preview } from '@storybook/react';
 import { PayloadExperimentProvider } from '../src/components/payload/PayloadExperiment.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
+import { resolveCaptureTheme } from '../stories/captureTheme.js';
 import '../src/styles/global.css';
 
 const preview: Preview = {
@@ -19,12 +21,15 @@ const preview: Preview = {
   },
   initialGlobals: { payloadViewer: 'off' },
   decorators: [
-    (Story, context) =>
-      createElement(
+    (Story, context) => {
+      const story = createElement(
         PayloadExperimentProvider,
         { enabled: context.globals.payloadViewer === 'compare' },
         createElement(Story)
-      )
+      );
+      const captureTheme = resolveCaptureTheme(null);
+      return captureTheme ? createElement(InspectrTheme, { theme: captureTheme }, story) : story;
+    }
   ],
   parameters: {
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } }

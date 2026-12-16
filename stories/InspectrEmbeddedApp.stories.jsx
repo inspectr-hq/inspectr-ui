@@ -17,6 +17,7 @@ import {
   rules
 } from './fixtures/inspectrFixtures.js';
 import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
+import { resolveCaptureTheme } from './captureTheme.js';
 
 const EmbeddedStory = ({ children }) => {
   const eventDB = React.useMemo(() => createEventDB({ dbName: 'InspectrEmbeddedStory' }), []);
@@ -162,8 +163,11 @@ export default {
 
 const Template = (args) => (
   <EmbeddedStory>
-    <InspectrTheme theme={args.theme || 'system'} className="p-4 bg-surface-muted min-h-[600px]">
-      <InspectrEmbeddedApp {...args} />
+    <InspectrTheme
+      theme={resolveCaptureTheme(args.theme || 'system')}
+      className="p-4 bg-surface-muted min-h-[600px]"
+    >
+      <InspectrEmbeddedApp {...args} theme={resolveCaptureTheme(args.theme || 'system')} />
     </InspectrTheme>
   </EmbeddedStory>
 );

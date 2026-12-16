@@ -186,6 +186,7 @@ const main = async () => {
   const environment = {
     ...process.env,
     STORYBOOK_URL: url,
+    DOCUMENTATION_THEME: '1',
     VIEWPORT_LABELS: 'always',
     STORY_FILTER: `^(?:${storyIds.map(escapeRegex).join('|')})$`
   };

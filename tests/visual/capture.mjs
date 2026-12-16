@@ -51,7 +51,7 @@ for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark'])
     await page.clock.setFixedTime(new Date('2026-01-15T12:00:00Z'));
     for (const id of ids) {
       await page
-        .goto(`${baseUrl}/iframe.html?id=${id}&viewMode=story`, {
+        .goto(`${baseUrl}/iframe.html?id=${id}&viewMode=story${process.env.DOCUMENTATION_THEME ? `&captureTheme=${theme}` : ''}`, {
           waitUntil: 'networkidle',
           timeout: 20000
         })
