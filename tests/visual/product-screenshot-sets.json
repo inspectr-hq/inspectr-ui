@@ -80,7 +80,26 @@
     "docs-website-guides--exposing-publicly",
     "docs-website-guides--api-traffic-debugging"
   ],
+  "website-framed-apps": [
+    "apps-framed--dashboard",
+    "apps-framed--history",
+    "apps-framed--insights",
+    "apps-framed--rules",
+    "apps-framed--usage",
+    "apps-framed--settings",
+    "apps-framed--tracing"
+  ],
+  "website-apps": [
+    "apps-dashboard-dashboardapp--populated",
+    "apps-history-inspectrapp--populated",
+    "apps-insights-insightsapp--populated",
+    "apps-rules-rulesapp--populated-workspace",
+    "apps-usage-usageapp--populated"
+  ],
   "website-ui": [
+    "apps-history-inspectrapp--populated",
+    "apps-insights-insightsapp--populated",
+    "apps-usage-usageapp--populated",
     "apps-workspace-workspace--reference-request-history",
     "apps-workspace-workspace--website-api-versions",
     "apps-workspace-workspace--statistics",

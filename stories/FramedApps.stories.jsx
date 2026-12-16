@@ -1,0 +1,24 @@
+import React from 'react';
+import { WorkspaceScenario } from './Workspace.stories.jsx';
+
+export default {
+  title: 'Apps/Framed',
+  parameters: { layout: 'fullscreen' }
+};
+
+// Use the real workspace shell so navigation and connection controls match the app.
+const ConnectedWorkspace = (props) => <WorkspaceScenario {...props} connectionStatus="connected" />;
+
+export const Dashboard = () => <ConnectedWorkspace mode="populated" initialModule="statistics" />;
+export const History = () => <ConnectedWorkspace mode="reference" />;
+export const Insights = () => <ConnectedWorkspace mode="populated" initialModule="insights" />;
+export const Rules = () => <ConnectedWorkspace mode="populated" initialModule="rules" />;
+export const Usage = () => <ConnectedWorkspace mode="populated" initialModule="usage" />;
+export const Settings = () => <ConnectedWorkspace mode="populated" initialModule="settings" />;
+export const Tracing = () => (
+  <ConnectedWorkspace
+    mode="populated"
+    initialModule="traces"
+    initialView="traces/trace-checkout-batch-01"
+  />
+);

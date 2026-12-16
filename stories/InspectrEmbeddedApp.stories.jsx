@@ -163,16 +163,21 @@ export default {
   component: InspectrEmbeddedApp
 };
 
-const Template = (args) => (
-  <EmbeddedStory>
-    <InspectrTheme
-      theme={resolveCaptureTheme(args.theme || 'system')}
-      className="p-4 bg-surface-muted min-h-[600px]"
-    >
-      <InspectrEmbeddedApp {...args} theme={resolveCaptureTheme(args.theme || 'system')} />
-    </InspectrTheme>
-  </EmbeddedStory>
-);
+const Template = ({ themeVariants, ...args }) => {
+  const theme = resolveCaptureTheme(args.theme || 'system');
+  const themeConfig = themeVariants?.[theme] || args.themeConfig;
+  return (
+    <EmbeddedStory>
+      <InspectrTheme
+        theme={theme}
+        themeConfig={themeConfig}
+        className="p-4 bg-surface-muted min-h-[600px]"
+      >
+        <InspectrEmbeddedApp {...args} theme={theme} themeConfig={themeConfig} />
+      </InspectrTheme>
+    </EmbeddedStory>
+  );
+};
 
 export const Default = Template.bind({});
 Default.args = { theme: 'light' };
@@ -228,15 +233,28 @@ export const FullyThemed = Template.bind({});
 FullyThemed.args = {
   theme: 'dark',
   defaultModule: 'history',
-  themeConfig: {
-    tokens: {
-      surfaceBackground: '#111827',
-      surfaceMuted: '#1f2937',
-      borderSubtle: '#374151',
-      textPrimary: '#f9fafb',
-      textSecondary: '#cbd5e1',
-      accentPrimary: '#7c3aed',
-      accentPrimaryContrast: '#ffffff'
+  themeVariants: {
+    dark: {
+      tokens: {
+        surfaceBackground: '#111827',
+        surfaceMuted: '#1f2937',
+        borderSubtle: '#374151',
+        textPrimary: '#f9fafb',
+        textSecondary: '#cbd5e1',
+        accentPrimary: '#7c3aed',
+        accentPrimaryContrast: '#ffffff'
+      }
+    },
+    light: {
+      tokens: {
+        surfaceBackground: '#ffffff',
+        surfaceMuted: '#f5f3ff',
+        borderSubtle: '#ddd6fe',
+        textPrimary: '#1f2937',
+        textSecondary: '#4b5563',
+        accentPrimary: '#7c3aed',
+        accentPrimaryContrast: '#ffffff'
+      }
     }
   }
 };

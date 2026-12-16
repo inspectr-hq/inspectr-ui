@@ -56,8 +56,22 @@ for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark'])
           timeout: 20000
         })
         .catch((error) => errors.push(`${id}: ${error.message}`));
+      if (process.env.DOCUMENTATION_THEME) {
+        await page.addStyleTag({
+          content: 'html, body { margin: 0 !important; padding: 0 !important; } #storybook-root { padding: 0 !important; }'
+        });
+      }
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(300);
+      if (process.env.DOCUMENTATION_THEME) {
+        await page.evaluate(() => {
+          const themeRoot = document.querySelector('.inspectr-theme');
+          if (!themeRoot) throw new Error('Documentation theme wrapper was not rendered');
+          const background = getComputedStyle(themeRoot).backgroundColor;
+          document.documentElement.style.backgroundColor = background;
+          document.body.style.backgroundColor = background;
+        });
+      }
       const bodyText = await page.locator('body').innerText();
       const error = bodyText.includes('The component failed to render properly')
         ? bodyText.slice(bodyText.indexOf('The component failed to render properly'))

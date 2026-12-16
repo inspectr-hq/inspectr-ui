@@ -657,13 +657,14 @@ const workspaceTraceSummary = {
   sources: ['inspectr-directive']
 };
 
-const WorkspaceScenario = ({
+export const WorkspaceScenario = ({
   mode,
   initialModule = 'inspectr',
   theme: storyTheme = 'light',
   initialView,
   initialOperationId,
   initialTab,
+  connectionStatus,
   operationsOverride
 }) => {
   const theme = resolveCaptureTheme(storyTheme);
@@ -1019,7 +1020,7 @@ const WorkspaceScenario = ({
         eventDB,
         apiEndpoint: 'https://api.inspectr.test',
         setApiEndpoint: () => {},
-        connectionStatus: resolveCaptureTheme(null) !== null || [
+        connectionStatus: connectionStatus || (resolveCaptureTheme(null) !== null || [
           'reference',
           'prototype',
           'prototype-stream',
@@ -1027,7 +1028,7 @@ const WorkspaceScenario = ({
           'guide-examples'
         ].includes(mode)
           ? 'connected'
-          : 'disconnected',
+          : 'disconnected'),
         setConnectionStatus: () => {},
         sseEndpoint: '',
         ingressEndpoint: '',
@@ -1078,7 +1079,7 @@ export default {
   title: 'Apps/Workspace/Workspace',
   component: WorkspaceContent,
   parameters: { layout: 'fullscreen' },
-  excludeStories: ['GuideExampleScreen']
+  excludeStories: ['GuideExampleScreen', 'WorkspaceScenario']
 };
 
 export const Default = () => <WorkspaceScenario mode="prototype" />;

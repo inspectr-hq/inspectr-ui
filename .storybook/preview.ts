@@ -28,7 +28,13 @@ const preview: Preview = {
         createElement(Story)
       );
       const captureTheme = resolveCaptureTheme(null);
-      return captureTheme ? createElement(InspectrTheme, { theme: captureTheme }, story) : story;
+      return captureTheme
+        ? createElement(
+            InspectrTheme,
+            { theme: captureTheme, className: 'min-h-screen bg-background text-foreground' },
+            story
+          )
+        : story;
     }
   ],
   parameters: {
