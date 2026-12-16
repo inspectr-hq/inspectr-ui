@@ -1019,7 +1019,7 @@ const WorkspaceScenario = ({
         eventDB,
         apiEndpoint: 'https://api.inspectr.test',
         setApiEndpoint: () => {},
-        connectionStatus: [
+        connectionStatus: resolveCaptureTheme(null) !== null || [
           'reference',
           'prototype',
           'prototype-stream',

@@ -144,6 +144,8 @@ const EmbeddedStory = ({ children }) => {
         client,
         eventDB,
         apiEndpoint: 'http://localhost:4005/api',
+        connectionStatus: 'connected',
+        setConnectionStatus: () => {},
         mode: 'embedded',
         namespace: 'storybook/embedded-app',
         syncOperations: () => {},
