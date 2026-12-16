@@ -157,7 +157,10 @@ describe('Trace timeline row interactions', () => {
         await user.click(screen.getByRole('button', { name: 'Filters for trace operations' }));
         await user.type(screen.getByPlaceholderText('e.g. /mcp'), '/missing-path');
         expect(screen.getByText(`${expected} operations`)).toBeVisible();
-        expect(screen.getByText('0 visible operations on this page')).toBeVisible();
+        expect(screen.getByText('0 visible operations')).toBeVisible();
+        expect(
+          screen.queryByRole('navigation', { name: 'Trace operations pagination' })
+        ).not.toBeInTheDocument();
       } else {
         expect(
           screen.queryByRole('navigation', { name: 'Trace operations pagination' })
