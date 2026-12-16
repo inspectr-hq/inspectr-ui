@@ -309,10 +309,18 @@ try {
   await expect(page.getByText('75 operations', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Filters for trace operations', exact: true }).click();
   await page.getByPlaceholder('e.g. /mcp', { exact: true }).fill('/missing-endpoint');
-  await expect(page.getByText('0 visible operations', { exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Trace filters' })).toContainText(
+    '0 matching operations'
+  );
+  await page
+    .getByRole('dialog', { name: 'Trace filters' })
+    .getByRole('button', { name: 'Close' })
+    .click();
+  await expect(page.getByText(/0 of 75 operations/)).toBeVisible();
   await expect(
-    page.getByText('No operations recorded for this trace.', { exact: true })
+    page.getByText('No operations match your search and filters.', { exact: true })
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Filters 1 for trace operations', exact: true }).click();
   await page.getByRole('switch', { name: 'Keep trace filters on reload' }).click();
   await page.getByRole('button', { name: 'Reset all filters', exact: true }).click();
   await expect(page.getByText('75 operations', { exact: true })).toBeVisible();
