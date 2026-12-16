@@ -1,5 +1,6 @@
 import React from 'react';
 import { WorkspaceScenario } from './Workspace.stories.jsx';
+import { websiteMcpToolsTrace } from './fixtures/websiteMcpTrace.js';
 
 export default {
   title: 'Apps/Framed',
@@ -11,6 +12,7 @@ const ConnectedWorkspace = (props) => <WorkspaceScenario {...props} connectionSt
 
 export const Dashboard = () => <ConnectedWorkspace mode="populated" initialModule="statistics" />;
 export const History = () => <ConnectedWorkspace mode="reference" />;
+export const HistoryMcp = () => <ConnectedWorkspace mode="mcp" initialTab="mcp" />;
 export const Insights = () => <ConnectedWorkspace mode="populated" initialModule="insights" />;
 export const Rules = () => <ConnectedWorkspace mode="populated" initialModule="rules" />;
 export const Usage = () => <ConnectedWorkspace mode="populated" initialModule="usage" />;
@@ -20,5 +22,13 @@ export const Tracing = () => (
     mode="populated"
     initialModule="traces"
     initialView="traces/trace-checkout-batch-01"
+  />
+);
+
+export const TraceTimeline = () => (
+  <ConnectedWorkspace
+    mode="website-mcp-trace"
+    initialModule="traces"
+    initialView={`traces/${websiteMcpToolsTrace.trace.trace_id}/${websiteMcpToolsTrace.selectedOperationId}`}
   />
 );

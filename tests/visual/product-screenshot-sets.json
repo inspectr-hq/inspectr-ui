@@ -83,11 +83,13 @@
   "website-framed-apps": [
     "apps-framed--dashboard",
     "apps-framed--history",
+    "apps-framed--history-mcp",
     "apps-framed--insights",
     "apps-framed--rules",
     "apps-framed--usage",
     "apps-framed--settings",
-    "apps-framed--tracing"
+    "apps-framed--tracing",
+    "apps-framed--trace-timeline"
   ],
   "website-apps": [
     "apps-dashboard-dashboardapp--populated",
