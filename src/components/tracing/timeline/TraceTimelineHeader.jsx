@@ -1,8 +1,23 @@
 import React from 'react';
-import { RiDownloadLine, RiLoader4Line, RiRefreshLine, RiRouteLine } from '@remixicon/react';
+import {
+  RiArrowDownSLine,
+  RiFileCopyLine,
+  RiDownloadLine,
+  RiLoader4Line,
+  RiRefreshLine,
+  RiRouteLine,
+  RiSearchLine
+} from '@remixicon/react';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
+import NotificationBadge from '../../NotificationBadge.jsx';
 import { ProtocolBadge } from '../../ui/operation-labels.jsx';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem
+} from '../../ui/dropdown-menu.jsx';
 import '../../../styles/trace-overview.css';
 
 const FilterIcon = () => (
@@ -35,8 +50,11 @@ const TraceIcon = () => (
 export default function TraceTimelineHeader({
   operationCount,
   onRefresh,
-  onExport,
-  isExporting = false,
+  onTraceAction,
+  pendingAction,
+  hasQuery,
+  search,
+  onSearchChange,
   isRefreshing,
   hasError,
   traceSources,
@@ -51,11 +69,23 @@ export default function TraceTimelineHeader({
         Trace timeline
       </h2>
       <div className="trace-overview-actions">
+        <label className="flex h-8 w-40 min-w-25 items-center gap-2 rounded-md border border-input bg-muted/40 px-2.5 text-muted-foreground transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
+          <RiSearchLine aria-hidden="true" className="size-4 shrink-0" />
+          <input
+            type="text"
+            aria-label="Search trace"
+            placeholder="Search trace"
+            className="h-full w-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 font-sans text-caption text-foreground outline-none placeholder:text-muted-foreground focus:border-0 focus:ring-0 focus:ring-offset-0 focus:shadow-none"
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+          />
+        </label>
         {onOpenFilters && (
           <Button
             type="button"
-            variant={activeFiltersCount ? 'secondary' : 'outline'}
+            variant="outline"
             size="sm"
+            className={activeFiltersCount ? 'relative bg-primary/10 text-primary' : 'relative'}
             aria-label={`Filters${activeFiltersCount ? ` ${activeFiltersCount}` : ''} for trace operations`}
             aria-haspopup="dialog"
             aria-expanded={isFiltersOpen}
@@ -63,7 +93,13 @@ export default function TraceTimelineHeader({
           >
             <FilterIcon />
             Filters
-            {activeFiltersCount > 0 && <Badge variant="secondary">{activeFiltersCount}</Badge>}
+            {activeFiltersCount > 0 && (
+              <NotificationBadge
+                count={activeFiltersCount}
+                color="primary"
+                className="absolute -right-1.5 -top-1.5 z-10"
+              />
+            )}
           </Button>
         )}
         <Button
@@ -80,21 +116,46 @@ export default function TraceTimelineHeader({
             className={isRefreshing ? 'animate-spin motion-reduce:animate-none' : undefined}
           />
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          aria-label={isExporting ? 'Exporting trace as JSON' : 'Export trace as JSON'}
-          title="Export trace as JSON"
-          disabled={isExporting}
-          onClick={onExport}
-        >
-          {isExporting ? (
-            <RiLoader4Line aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-          ) : (
-            <RiDownloadLine aria-hidden="true" />
-          )}
-        </Button>
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label="Trace JSON actions"
+              disabled={!!pendingAction}
+            >
+              {pendingAction ? (
+                <RiLoader4Line
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <RiDownloadLine aria-hidden="true" />
+              )}
+              <RiArrowDownSLine aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {hasQuery && (
+              <>
+                <DropdownMenuItem onSelect={() => onTraceAction('export', 'filtered')}>
+                  <RiDownloadLine aria-hidden="true" className="size-4" /> Export filtered
+                  operations
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onTraceAction('copy', 'filtered')}>
+                  <RiFileCopyLine aria-hidden="true" className="size-4" /> Copy filtered operations
+                </DropdownMenuItem>
+              </>
+            )}
+            <DropdownMenuItem onSelect={() => onTraceAction('export', 'full')}>
+              <RiDownloadLine aria-hidden="true" className="size-4" /> Export full trace
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onTraceAction('copy', 'full')}>
+              <RiFileCopyLine aria-hidden="true" className="size-4" /> Copy full trace
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {traceSources?.map((source) =>
           source === 'mcp' ? (
             <ProtocolBadge key={source} kind="mcp">

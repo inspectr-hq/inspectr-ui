@@ -28,6 +28,29 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+.trace-active-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -8px 0 16px;
+  padding: 5px 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 5px;
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+.trace-active-filters button {
+  flex-shrink: 0;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--ui-primary);
+  cursor: pointer;
+}
+.trace-active-filters button:hover,
+.trace-active-filters button:focus-visible {
+  background: var(--ui-muted);
+}
 .trace-overview-context {
   display: flex;
   flex-direction: column;

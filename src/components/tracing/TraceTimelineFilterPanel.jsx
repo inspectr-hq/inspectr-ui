@@ -4,7 +4,7 @@ import { RiCloseLine, RiRestartLine } from '@remixicon/react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import OperationFilterValues from '../operations/OperationFilterValues.jsx';
-import { countTraceFilters } from '../../utils/traceFilters.js';
+import { countTraceFilters, hasTraceFilterValue } from '../../utils/traceFilters.js';
 import '../../styles/trace-overview.css';
 
 const mcpKeys = [
@@ -16,7 +16,7 @@ const mcpKeys = [
   'tokenMin',
   'tokenMax'
 ];
-function Section({ title, reset, children }) {
+function Section({ title, reset, active, children }) {
   return (
     <section className="trace-filter-section" aria-label={title}>
       <div className="operation-filter-section-heading">
@@ -27,6 +27,7 @@ function Section({ title, reset, children }) {
           size="sm"
           className="filter-section-reset"
           aria-label={`Reset ${title} filters`}
+          disabled={!active}
           onClick={reset}
         >
           <RiRestartLine />
@@ -106,6 +107,7 @@ export default function TraceTimelineFilterPanel({
     </fieldset>
   );
   const active = countTraceFilters(filters);
+  const sectionActive = (keys) => keys.some((key) => hasTraceFilterValue(filters[key]));
   return (
     <Sheet
       open={isOpen}
@@ -146,17 +148,27 @@ export default function TraceTimelineFilterPanel({
                 <span />
               </button>
             </label>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setFilters({})}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!active}
+              onClick={() => setFilters({})}
+            >
               Reset all filters
             </Button>
           </div>
           {showMcp && (
-            <Section title="MCP" reset={() => reset(mcpKeys)}>
+            <Section title="MCP" active={sectionActive(mcpKeys)} reset={() => reset(mcpKeys)}>
               {mcpFields.map(([key, label, options]) => multi(key, label, options))}
               {range('Total tokens', 'tokenMin', 'tokenMax')}
             </Section>
           )}
-          <Section title="HTTP" reset={() => reset(['status', 'method', 'path'])}>
+          <Section
+            title="HTTP"
+            active={sectionActive(['status', 'method', 'path'])}
+            reset={() => reset(['status', 'method', 'path'])}
+          >
             {multi('status', 'HTTP status', statusOptions)}
             {multi('method', 'HTTP method', methodOptions)}
             <div className="operation-filter-field">
@@ -169,11 +181,12 @@ export default function TraceTimelineFilterPanel({
               />
             </div>
           </Section>
-          <Section title="Tags" reset={() => reset(['tags'])}>
+          <Section title="Tags" active={sectionActive(['tags'])} reset={() => reset(['tags'])}>
             {multi('tags', 'Trace tag', tagOptions)}
           </Section>
           <Section
             title="Timing & Host"
+            active={sectionActive(['durationMin', 'durationMax', 'host'])}
             reset={() => reset(['durationMin', 'durationMax', 'host'])}
           >
             {range('Duration (ms)', 'durationMin', 'durationMax')}

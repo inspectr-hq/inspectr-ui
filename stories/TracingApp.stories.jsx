@@ -1209,3 +1209,48 @@ export const PaginatedTrace = () => (
     <TracingApp route={{ params: { trace: largeTraceId } }} />
   </MockProvider>
 );
+
+// The MCP call is on the last page. Search for get_tag_last_value or filter by MCP.
+export const SearchAndExport = () => (
+  <MockProvider
+    client={createMockClient({
+      listResponse: largeTraceListResponse,
+      detailResponses: {
+        [largeTraceId]: ({ page = 1 }) => {
+          const operations = largeTraceOperations.map((operation, index) =>
+            index === largeTraceOperations.length - 1
+              ? {
+                  ...observedMcpTraceOperations.at(-1),
+                  id: operation.id,
+                  operation_id: operation.operation_id,
+                  correlation_id: largeTraceId,
+                  request: {
+                    ...observedMcpTraceOperations.at(-1).request,
+                    timestamp: operation.request.timestamp
+                  },
+                  meta: {
+                    ...observedMcpTraceOperations.at(-1).meta,
+                    trace: { trace_id: largeTraceId, source: 'mcp' }
+                  }
+                }
+              : operation
+          );
+          return {
+            trace: { ...largeTraceSummary, sources: ['inspectr-directive', 'mcp'] },
+            operations: operations.slice((page - 1) * 10, page * 10),
+            meta: {
+              total: operations.length,
+              page,
+              limit: 10,
+              total_pages: Math.ceil(operations.length / 10)
+            }
+          };
+        }
+      },
+      listDelay: 0,
+      detailDelay: 0
+    })}
+  >
+    <TracingApp route={{ params: { trace: largeTraceId } }} />
+  </MockProvider>
+);

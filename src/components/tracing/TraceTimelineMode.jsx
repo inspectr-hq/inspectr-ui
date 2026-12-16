@@ -8,7 +8,9 @@ import { pickAgentLabel } from './traceUtils.js';
 import { useTraceExplorer } from './useTraceExplorer.js';
 import useInspectrStorage from '../../hooks/useInspectrStorage.jsx';
 import useTraceFilters from '../../hooks/useTraceFilters.jsx';
-import { countTraceFilters, hasTraceFilterValue } from '../../utils/traceFilters.js';
+import { countTraceFilters } from '../../utils/traceFilters.js';
+import { fetchCompleteTrace, matchesTraceOperation } from './traceQuery.js';
+import { normalizeTraceOperation } from './traceUtils.js';
 import TraceGroupRow from './timeline/TraceGroupRow.jsx';
 import PanelResizer from './timeline/PanelResizer.jsx';
 import TraceTimelineHeader from './timeline/TraceTimelineHeader.jsx';
@@ -17,7 +19,6 @@ import TraceEmptyStates from './timeline/TraceEmptyStates.jsx';
 import { getOperationTiming } from './traceUtils.js';
 import ListPagination from '../ListPagination.jsx';
 import TraceTimelineFilterPanel from './TraceTimelineFilterPanel.jsx';
-import { normalizeTagFilters } from '../../utils/normalizeTags.js';
 import { isMcpOperation } from '../../utils/mcp.js';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 
@@ -64,6 +65,13 @@ export default function TraceTimelineMode({
   isActive = true
 }) {
   const { client, setToast } = useInspectr();
+  const { filters, setFilters, persistFilters, setPersistFilters } = useTraceFilters();
+  const [search, setSearch] = useState('');
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+  const activeFiltersCount = countTraceFilters(filters);
+  const hasQuery = activeFiltersCount > 0 || Boolean(search.trim());
+  const loadAllOperations = hasQuery || isFilterPanelOpen;
   const {
     supportsTraces,
     traceList,
@@ -92,7 +100,8 @@ export default function TraceTimelineMode({
     initialOperationId,
     onTraceChange,
     onOperationChange,
-    isActive
+    isActive,
+    loadAllOperations
   });
 
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
@@ -111,132 +120,45 @@ export default function TraceTimelineMode({
   const panelContainerRef = useRef(null);
   const selectedOperationRef = useRef(null);
   const lastScrolledOperationIdRef = useRef(null);
-  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
-  const [isExportingTrace, setIsExportingTrace] = useState(false);
-  const { filters, setFilters, persistFilters, setPersistFilters } = useTraceFilters();
 
   const baseStart = timeline.start;
   const baseDuration = timeline.duration;
 
-  const filteredOperations = useMemo(() => {
-    if (!normalizedOperations.length) return [];
-
-    const matchesMcpFilter = (value, selected) => {
-      if (!Array.isArray(selected) || selected.length === 0) return true;
-      if (!value) return false;
-      const recordValues = Array.isArray(value) ? value : [value];
-      const recordSet = new Set(recordValues.map((item) => String(item).toLowerCase()));
-      return selected.some((item) => recordSet.has(String(item).toLowerCase()));
-    };
-
-    const matchesTags = (operationTags, selectedTags) => {
-      if (!Array.isArray(selectedTags) || selectedTags.length === 0) return true;
-      const normalizedFilterTokens = normalizeTagFilters(selectedTags);
-      if (!normalizedFilterTokens.length) return true;
-      const recordTokens = Array.isArray(operationTags)
-        ? operationTags.map((tag) => tag.token)
-        : [];
-      return normalizedFilterTokens.every((token) => recordTokens.includes(token));
-    };
-
-    const getTokenTotal = (operation) => {
-      const meta =
-        operation?.meta?.mcp ||
-        operation?.raw?.meta?.mcp ||
-        operation?.meta?.trace?.mcp ||
-        operation?.raw?.meta?.trace?.mcp;
-      const tokens = meta?.tokens;
-      if (!tokens) return null;
-      const total = toFiniteNumber(tokens.total);
-      if (total !== null) return total;
-      const req = toFiniteNumber(tokens.request);
-      const res = toFiniteNumber(tokens.response);
-      if (req !== null || res !== null) return (req ?? 0) + (res ?? 0);
-      return null;
-    };
-
-    return normalizedOperations.filter((operation) => {
-      if (!operation) return false;
-
-      if (filters.status && Array.isArray(filters.status) && filters.status.length > 0) {
-        const statusValue = operation.status != null ? String(operation.status) : '';
-        if (!filters.status.includes(statusValue)) return false;
+  const filteredOperations = useMemo(
+    () =>
+      normalizedOperations.filter((operation) => matchesTraceOperation(operation, filters, search)),
+    [normalizedOperations, filters, search]
+  );
+  const pageSize = Number(traceDetailMeta?.limit) || 200;
+  const visibleOperations = useMemo(
+    () =>
+      loadAllOperations
+        ? filteredOperations.slice((traceDetailPage - 1) * pageSize, traceDetailPage * pageSize)
+        : filteredOperations,
+    [filteredOperations, loadAllOperations, traceDetailPage, pageSize]
+  );
+  const paginationMeta = loadAllOperations
+    ? {
+        page: traceDetailPage,
+        total_pages: Math.max(1, Math.ceil(filteredOperations.length / pageSize))
       }
+    : traceDetailMeta;
 
-      if (filters.method && Array.isArray(filters.method) && filters.method.length > 0) {
-        const methodValue = (operation.method || '').toLowerCase();
-        const selectedMethods = filters.method.map((method) => String(method).toLowerCase());
-        if (!selectedMethods.includes(methodValue)) return false;
-      }
-
-      if (filters.path) {
-        const pathValue = operation.path || operation.url || '';
-        if (!pathValue.toLowerCase().includes(String(filters.path).toLowerCase())) return false;
-      }
-
-      if (hasTraceFilterValue(filters.durationMin)) {
-        if (!Number.isFinite(operation.duration)) return false;
-        if (Number(operation.duration) < Number(filters.durationMin)) return false;
-      }
-
-      if (hasTraceFilterValue(filters.durationMax)) {
-        if (!Number.isFinite(operation.duration)) return false;
-        if (Number(operation.duration) > Number(filters.durationMax)) return false;
-      }
-
-      if (hasTraceFilterValue(filters.tokenMin)) {
-        const total = getTokenTotal(operation);
-        if (total === null) return false;
-        if (total < Number(filters.tokenMin)) return false;
-      }
-
-      if (hasTraceFilterValue(filters.tokenMax)) {
-        const total = getTokenTotal(operation);
-        if (total === null) return false;
-        if (total > Number(filters.tokenMax)) return false;
-      }
-
-      if (filters.host && Array.isArray(filters.host) && filters.host.length > 0) {
-        const hostValue = (operation.host || '').toLowerCase();
-        const selectedHosts = filters.host.map((host) => String(host).toLowerCase());
-        if (!selectedHosts.some((host) => hostValue.includes(host))) return false;
-      }
-
-      if (filters.tags && !matchesTags(operation.tags, filters.tags)) return false;
-
-      const rawMeta = operation.raw?.meta || {};
-      const traceMeta = rawMeta.trace || {};
-      const mcpMeta = rawMeta.mcp || traceMeta.mcp || operation.meta?.mcp || null;
-      const mcpCategory = mcpMeta?.category || '';
-      const mcpMethod = mcpMeta?.method || '';
-      const mcpName = mcpMeta?.name || '';
-
-      if (filters.mcpCategory && !matchesMcpFilter(mcpCategory, filters.mcpCategory)) return false;
-      if (filters.mcpMethod && !matchesMcpFilter(mcpMethod, filters.mcpMethod)) return false;
-
-      if (filters.mcpTool && filters.mcpTool.length > 0) {
-        if (!matchesMcpFilter(mcpCategory === 'tool' ? mcpName : '', filters.mcpTool)) return false;
-      }
-      if (filters.mcpResource && filters.mcpResource.length > 0) {
-        if (!matchesMcpFilter(mcpCategory === 'resource' ? mcpName : '', filters.mcpResource)) {
-          return false;
-        }
-      }
-      if (filters.mcpPrompt && filters.mcpPrompt.length > 0) {
-        if (!matchesMcpFilter(mcpCategory === 'prompt' ? mcpName : '', filters.mcpPrompt)) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [normalizedOperations, filters]);
+  const updateFilters = (updater) => {
+    setFilters(updater);
+    setTraceDetailPage(1);
+  };
+  const clearQuery = () => {
+    setFilters({});
+    setSearch('');
+    setTraceDetailPage(1);
+  };
 
   const allGroups = useMemo(() => {
-    if (!filteredOperations.length) return [];
+    if (!visibleOperations.length) return [];
     const bucket = new Map();
 
-    filteredOperations.forEach((operation, index) => {
+    visibleOperations.forEach((operation, index) => {
       const key = operation.correlationId || `__group-${index}`;
       if (!bucket.has(key)) {
         bucket.set(key, {
@@ -266,7 +188,7 @@ export default function TraceTimelineMode({
         maxStatus: deriveGroupStatus(group.operations)
       }))
       .sort((a, b) => (a.startMs ?? 0) - (b.startMs ?? 0));
-  }, [filteredOperations]);
+  }, [visibleOperations]);
 
   const groups = allGroups;
 
@@ -277,61 +199,53 @@ export default function TraceTimelineMode({
     refreshTraceDetail();
   };
 
-  const handleExportTrace = async () => {
-    if (!selectedTraceId || !client?.traces?.get || isExportingTrace) return;
-
-    setIsExportingTrace(true);
+  const handleTraceAction = async (action, scope) => {
+    if (!selectedTraceId || !client?.traces?.get || pendingAction) return;
+    setPendingAction(action);
     try {
-      const pageSize = 200;
-      const firstPage = await client.traces.get(selectedTraceId, { page: 1, limit: pageSize });
-      const firstOperations = Array.isArray(firstPage?.operations) ? firstPage.operations : [];
-      const reportedLimit = Number(firstPage?.meta?.limit) || pageSize;
-      const totalValue =
-        firstPage?.meta?.total ??
-        firstPage?.trace?.operation_count ??
-        traceSummary?.operation_count ??
-        firstOperations.length;
-      const reportedTotal = Number.isFinite(Number(totalValue))
-        ? Number(totalValue)
-        : firstOperations.length;
-      const totalPages =
-        Number(firstPage?.meta?.total_pages) ||
-        Math.max(1, Math.ceil(reportedTotal / reportedLimit));
-      const operations = [...firstOperations];
-      for (let page = 2; page <= totalPages; page += 5) {
-        const pagesToFetch = Math.min(5, totalPages - page + 1);
-        const remainingPages = await Promise.all(
-          Array.from({ length: pagesToFetch }, (_, index) =>
-            client.traces.get(selectedTraceId, { page: page + index, limit: pageSize })
-          )
-        );
-        operations.push(
-          ...remainingPages.flatMap((result) =>
-            Array.isArray(result?.operations) ? result.operations : []
-          )
-        );
+      const result = await fetchCompleteTrace(client, selectedTraceId);
+      const operations =
+        scope === 'filtered'
+          ? result.operations.filter((operation, index) =>
+              matchesTraceOperation(normalizeTraceOperation(operation, index), filters, search)
+            )
+          : result.operations;
+      const payload = {
+        trace: result.trace || traceSummary,
+        operations,
+        ...(scope === 'filtered'
+          ? {
+              scope: 'filtered',
+              filters: { ...filters, ...(search.trim() ? { search: search.trim() } : {}) }
+            }
+          : {})
+      };
+      const json = JSON.stringify(payload, null, 2);
+      if (action === 'copy') {
+        await navigator.clipboard.writeText(json);
+      } else {
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const safeTraceId = String(selectedTraceId).replace(/[^a-zA-Z0-9._-]/g, '_');
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `inspectr_trace_${safeTraceId}${scope === 'filtered' ? '_filtered' : ''}.json`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-      const json = JSON.stringify({ trace: firstPage?.trace || traceSummary, operations }, null, 2);
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const safeTraceId = String(selectedTraceId).replace(/[^a-zA-Z0-9._-]/g, '_');
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `inspectr_trace_${safeTraceId}.json`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setToast?.({ message: 'Trace JSON exported', type: 'success' });
-    } catch (error) {
-      console.error('[Inspectr] Failed to export trace JSON:', error);
       setToast?.({
-        message: 'Trace export failed',
-        subMessage: error?.message || 'Could not export this trace.',
+        message: `${scope === 'filtered' ? 'Filtered operations' : 'Full trace'} ${action === 'copy' ? 'copied' : 'exported'} as JSON`,
+        type: 'success'
+      });
+    } catch (error) {
+      setToast?.({
+        message: action === 'copy' ? 'Trace copy failed' : 'Trace export failed',
+        subMessage: error?.message || 'Could not load this trace.',
         type: 'error'
       });
     } finally {
-      setIsExportingTrace(false);
+      setPendingAction(null);
     }
   };
 
@@ -344,27 +258,27 @@ export default function TraceTimelineMode({
   }, [selectedTraceId, groups]);
 
   useEffect(() => {
-    if (!filteredOperations.length) return;
+    if (!visibleOperations.length) return;
 
     if (
       selectedOperationId &&
-      filteredOperations.some((operation) => toId(operation.id) === selectedOperationId)
+      visibleOperations.some((operation) => toId(operation.id) === selectedOperationId)
     ) {
       return;
     }
 
-    const fallbackOperationId = toId(filteredOperations[0]?.id);
+    const fallbackOperationId = toId(visibleOperations[0]?.id);
     if (fallbackOperationId && fallbackOperationId !== selectedOperationId) {
       setSelectedOperationId(fallbackOperationId);
     }
-  }, [filteredOperations, selectedOperationId, setSelectedOperationId]);
+  }, [visibleOperations, selectedOperationId, setSelectedOperationId]);
 
   const selectedFilteredOperation = useMemo(() => {
     if (!selectedOperationId) return null;
     return (
-      filteredOperations.find((operation) => toId(operation.id) === selectedOperationId) || null
+      visibleOperations.find((operation) => toId(operation.id) === selectedOperationId) || null
     );
-  }, [filteredOperations, selectedOperationId]);
+  }, [visibleOperations, selectedOperationId]);
 
   // Ensure the group containing the selected operation is expanded
   useEffect(() => {
@@ -480,12 +394,10 @@ export default function TraceTimelineMode({
     };
   }, [filteredOperations]);
 
-  const operationCount = filteredOperations.length;
   const totalOperationCount =
     toFiniteNumber(
       traceDetailMeta?.total ?? traceSummary?.operation_count ?? normalizedOperations.length
     ) ?? normalizedOperations.length;
-  const activeFiltersCount = countTraceFilters(filters);
   const statusOptions = useMemo(() => {
     const values = new Set();
     normalizedOperations.forEach((op) => {
@@ -596,8 +508,14 @@ export default function TraceTimelineMode({
       >
         <TraceTimelineHeader
           operationCount={totalOperationCount}
-          onExport={handleExportTrace}
-          isExporting={isExportingTrace}
+          onTraceAction={handleTraceAction}
+          pendingAction={pendingAction}
+          hasQuery={hasQuery}
+          search={search}
+          onSearchChange={(value) => {
+            setSearch(value);
+            setTraceDetailPage(1);
+          }}
           onRefresh={handleRefresh}
           isRefreshing={isRefreshingTrace}
           hasError={!!traceDetailError}
@@ -607,6 +525,24 @@ export default function TraceTimelineMode({
           isFiltersOpen={isFilterPanelOpen}
         />
 
+        {hasQuery && (
+          <div className="trace-active-filters" aria-live="polite">
+            <span>
+              {isTraceDetailLoading
+                ? 'Finding matching operations…'
+                : `${filteredOperations.length} of ${totalOperationCount} operations`}
+              {activeFiltersCount > 0 &&
+                ` · ${activeFiltersCount} active ${activeFiltersCount === 1 ? 'filter' : 'filters'}`}
+            </span>
+            <button type="button" onClick={clearQuery}>
+              {search.trim() && activeFiltersCount
+                ? 'Clear search and filters'
+                : search.trim()
+                  ? 'Clear search'
+                  : 'Clear filters'}
+            </button>
+          </div>
+        )}
         <div className="trace-overview-body">
           <TraceMetadata
             traceSummary={traceSummary}
@@ -615,10 +551,10 @@ export default function TraceTimelineMode({
                 ? Math.max(traceDurationMs ?? 0, timeline.duration)
                 : traceDurationMs
             }
-            traceDetailMeta={traceDetailMeta}
+            traceDetailMeta={paginationMeta}
             traceListMeta={traceListMeta}
             isTraceDetailLoading={isTraceDetailLoading}
-            operationCount={operationCount}
+            operationCount={visibleOperations.length}
             hasActiveFilters={activeFiltersCount > 0}
             tokenTotals={tokenTotals}
           />
@@ -660,13 +596,15 @@ export default function TraceTimelineMode({
               ))
             ) : (
               <Card className="rounded-inspectr-small border border-dashed border-inspectr-border p-6 text-center text-sm text-inspectr-content-subtle dark:border-dark-inspectr-border dark:text-dark-inspectr-content">
-                No operations recorded for this trace.
+                {hasQuery
+                  ? 'No operations match your search and filters.'
+                  : 'No operations recorded for this trace.'}
               </Card>
             )}
           </div>
         </div>
         <ListPagination
-          meta={traceDetailMeta}
+          meta={paginationMeta}
           currentPage={traceDetailPage}
           onPageChange={setTraceDetailPage}
           alwaysShow={false}
@@ -707,7 +645,7 @@ export default function TraceTimelineMode({
         isOpen={isFilterPanelOpen}
         onClose={() => setIsFilterPanelOpen(false)}
         filters={filters}
-        setFilters={setFilters}
+        setFilters={updateFilters}
         statusOptions={statusOptions}
         methodOptions={methodOptions}
         tagOptions={tagOptions}
@@ -720,7 +658,7 @@ export default function TraceTimelineMode({
         hasMcpOperations={hasMcpOperations}
         persistFilters={persistFilters}
         onPersistFiltersChange={setPersistFilters}
-        totalCount={operationCount}
+        totalCount={filteredOperations.length}
       />
     </div>
   );
