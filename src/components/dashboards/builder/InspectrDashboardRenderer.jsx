@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BarChart, LineChart } from '../../ui/cartesian-chart.jsx';
 import { DonutChart } from '../../ui/donut-chart.jsx';
+import { chartColors, createChartConfig } from '../../ui/chart-adapters.jsx';
 import { BarList } from '../../ui/bar-list.jsx';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../ui/table.jsx';
 import StatisticsPanel from '../StatisticsPanel.jsx';
@@ -8,7 +9,7 @@ import { formatField, comparisonDelta, resolvedWindows, tileSpan } from './model
 import { getTileResult } from './useDashboardData.js';
 import './dashboard-builder.css';
 
-function Metric({ field, result }) {
+function Metric({ field, result, display = {} }) {
   const value = result.rows?.[0]?.[field];
   const metadata = result.columns?.[field];
   const delta = comparisonDelta(
@@ -21,8 +22,8 @@ function Metric({ field, result }) {
   return (
     <div className="dashboard-metric">
       <span>{field.replaceAll('_', ' ')}</span>
-      <strong>{formatField(value, metadata)}</strong>
-      {delta && (
+      <strong>{formatField(value, metadata, display.compact_numbers)}</strong>
+      {display.show_trend !== false && delta && (
         <small>
           {delta.label}
           {delta.available ? ' · Available data' : ''}
@@ -33,6 +34,7 @@ function Metric({ field, result }) {
 }
 
 export function TileContent({ tile, result, filters, compact = false }) {
+  const display = tile.display || {};
   if (tile.type === 'text') {
     const context = tile.provenance?.context;
     const mismatch = context && (context.tag || '') !== (filters?.tag || '');
@@ -70,19 +72,20 @@ export function TileContent({ tile, result, filters, compact = false }) {
       </p>
     );
   const bindings = tile.bindings || {};
-  if (tile.type === 'metric') return <Metric field={bindings.value} result={result} />;
+  if (tile.type === 'metric')
+    return <Metric field={bindings.value} result={result} display={display} />;
   if (tile.type === 'metric_group')
     return (
       <div className="dashboard-metrics">
         {bindings.values.map((field) => (
-          <Metric key={field} field={field} result={result} />
+          <Metric key={field} field={field} result={result} display={display} />
         ))}
       </div>
     );
   if (tile.type === 'table')
     return (
       <Table>
-        <TableHeader>
+        <TableHeader className={display.show_headers === false ? 'sr-only' : undefined}>
           <TableRow>
             {bindings.columns.map((field) => (
               <TableHead key={field}>{field}</TableHead>
@@ -91,13 +94,16 @@ export function TileContent({ tile, result, filters, compact = false }) {
         </TableHeader>
         <TableBody>
           {rows.map((row, index) => (
-            <TableRow key={index}>
+            <TableRow
+              key={index}
+              className={display.row_density === 'compact' ? 'dashboard-table-compact' : undefined}
+            >
               {bindings.columns.map((field) => (
                 <TableCell key={field}>
                   {result.columns?.[field]?.type === 'category' ||
                   result.columns?.[field]?.type === 'time'
                     ? String(row[field] ?? 'N/A')
-                    : formatField(row[field], result.columns?.[field])}
+                    : formatField(row[field], result.columns?.[field], display.compact_numbers)}
                 </TableCell>
               ))}
             </TableRow>
@@ -106,22 +112,53 @@ export function TileContent({ tile, result, filters, compact = false }) {
       </Table>
     );
   if (tile.type === 'bar_list' || tile.type === 'donut') {
+    const colors =
+      display.series_color && display.series_color !== 'blue'
+        ? [display.series_color, ...chartColors]
+        : chartColors;
     const data = rows
       .filter((row) => row[bindings.value] != null)
-      .map((row) => ({ name: String(row[bindings.category]), value: Number(row[bindings.value]) }));
+      .map((row) => ({
+        name: String(row[bindings.category]),
+        value: Number(row[bindings.value]),
+        ...(display.series_color && { color: display.series_color })
+      }));
+    const format = (value) =>
+      formatField(value, result.columns?.[bindings.value], display.compact_numbers);
+    const legendConfig =
+      tile.type === 'donut'
+        ? createChartConfig(
+            data.map((entry) => entry.name),
+            colors
+          )
+        : {};
     return tile.type === 'bar_list' ? (
-      <BarList
-        data={data}
-        valueFormatter={(value) => formatField(value, result.columns?.[bindings.value])}
-      />
+      <BarList data={data} valueFormatter={format} />
     ) : (
-      <DonutChart
-        className={compact ? 'dashboard-chart dashboard-preview-donut' : 'dashboard-chart'}
-        data={data}
-        index="name"
-        category="value"
-        valueFormatter={(value) => formatField(value, result.columns?.[bindings.value])}
-      />
+      <div className="dashboard-donut">
+        <DonutChart
+          className={compact ? 'dashboard-chart dashboard-preview-donut' : 'dashboard-chart'}
+          data={data}
+          index="name"
+          category="value"
+          colors={colors}
+          showTooltip={!compact}
+          valueFormatter={format}
+        />
+        {display.show_legend !== false && (
+          <ul className="dashboard-donut-legend">
+            {data.map((item, index) => (
+              <li key={index}>
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: legendConfig[item.name].color }}
+                />
+                {item.name} <strong>{format(item.value)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     );
   }
   if (['line', 'bar', 'percentile'].includes(tile.type)) {
@@ -146,7 +183,15 @@ export function TileContent({ tile, result, filters, compact = false }) {
         data={rows}
         index={bindings.x}
         categories={bindings.series}
-        valueFormatter={(value) => formatField(value, result.columns?.[bindings.series[0]])}
+        colors={
+          display.series_color && display.series_color !== 'blue'
+            ? [display.series_color, ...chartColors]
+            : chartColors
+        }
+        valueFormatter={(value) =>
+          formatField(value, result.columns?.[bindings.series[0]], display.compact_numbers)
+        }
+        showLegend={display.show_legend !== false}
         showGradient={false}
         showTooltip={!compact}
       />

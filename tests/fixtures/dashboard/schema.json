@@ -191,6 +191,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -267,6 +270,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -347,6 +353,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -427,6 +436,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -502,6 +514,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -577,6 +592,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -653,6 +671,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -733,6 +754,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -769,6 +793,9 @@
             },
             "filters": {
               "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
             }
           },
           "required": [
@@ -796,6 +823,38 @@
             "compact",
             "regular",
             "tall"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "tileDisplay": {
+      "type": "object",
+      "properties": {
+        "show_trend": {
+          "type": "boolean"
+        },
+        "show_legend": {
+          "type": "boolean"
+        },
+        "compact_numbers": {
+          "type": "boolean"
+        },
+        "series_color": {
+          "enum": [
+            "blue",
+            "teal",
+            "purple",
+            "orange"
+          ]
+        },
+        "show_headers": {
+          "type": "boolean"
+        },
+        "row_density": {
+          "enum": [
+            "compact",
+            "comfortable"
           ]
         }
       },

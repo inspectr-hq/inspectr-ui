@@ -8,6 +8,7 @@ import {
   RiEqualizerLine,
   RiFileCopyLine,
   RiLayoutGridLine,
+  RiMoreFill,
   RiPencilLine
 } from '@remixicon/react';
 import { Button } from '../../ui/button.jsx';
@@ -28,13 +29,7 @@ import {
   SelectGroup,
   SelectItem
 } from '../../ui/select.jsx';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem
-} from '../../ui/dropdown-menu.jsx';
+import { Popover, PopoverTrigger, PopoverContent } from '../../ui/popover.jsx';
 import { moveItem, newId, tileSpan } from './model.js';
 import FilterControls from './FilterControls.jsx';
 import './dashboard-builder.css';
@@ -171,6 +166,115 @@ function TextField({ label, value, onChange, ...props }) {
         {...props}
       />
     </Field>
+  );
+}
+
+function SegmentedOptions({
+  label,
+  groupLabel = label,
+  value,
+  options,
+  onChange,
+  description,
+  disabledOption
+}) {
+  return (
+    <Field>
+      <FieldLabel>{label}</FieldLabel>
+      <div className="dashboard-segmented-options" role="group" aria-label={groupLabel}>
+        {options.map(([option, text]) => (
+          <Button
+            key={option}
+            size="sm"
+            variant={value === option ? 'secondary' : 'ghost'}
+            aria-pressed={value === option}
+            disabled={disabledOption?.(option)}
+            onClick={() => onChange(option)}
+          >
+            {text}
+          </Button>
+        ))}
+      </div>
+      {description && <small>{description}</small>}
+    </Field>
+  );
+}
+
+function DisplayToggle({ label, description, checked, onChange }) {
+  const id = useId();
+  return (
+    <div className="dashboard-display-toggle">
+      <div>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        {description && <small>{description}</small>}
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
+
+function DisplayOptions({ tile, sourceType, onChange }) {
+  const display = tile.display || {};
+  const update = (patch) => onChange({ ...tile, display: { ...display, ...patch } });
+  const metric = ['metric', 'metric_group'].includes(tile.type);
+  const chart = ['line', 'bar', 'percentile', 'donut'].includes(tile.type);
+  if (tile.type === 'text') return null;
+  return (
+    <div className="dashboard-display-options">
+      {metric && sourceType === 'statistics.overview' && (
+        <DisplayToggle
+          label="Show trend"
+          description="Compare with the previous period when coverage is complete."
+          checked={display.show_trend !== false}
+          onChange={(show_trend) => update({ show_trend })}
+        />
+      )}
+      {chart && (
+        <DisplayToggle
+          label="Show legend"
+          description="Label chart series and groups."
+          checked={display.show_legend !== false}
+          onChange={(show_legend) => update({ show_legend })}
+        />
+      )}
+      <DisplayToggle
+        label="Compact numbers"
+        description="Display 12.4k instead of 12,400."
+        checked={Boolean(display.compact_numbers)}
+        onChange={(compact_numbers) => update({ compact_numbers })}
+      />
+      {(chart || tile.type === 'bar_list') && (
+        <Choice
+          label="Series color"
+          value={display.series_color || 'blue'}
+          options={[
+            ['blue', 'Inspectr blue'],
+            ['teal', 'Teal'],
+            ['purple', 'Purple'],
+            ['orange', 'Orange']
+          ]}
+          onChange={(series_color) => update({ series_color })}
+        />
+      )}
+      {tile.type === 'table' && (
+        <>
+          <DisplayToggle
+            label="Show column headers"
+            checked={display.show_headers !== false}
+            onChange={(show_headers) => update({ show_headers })}
+          />
+          <Choice
+            label="Row density"
+            value={display.row_density || 'comfortable'}
+            options={[
+              ['comfortable', 'Comfortable'],
+              ['compact', 'Compact']
+            ]}
+            onChange={(row_density) => update({ row_density })}
+          />
+        </>
+      )}
+    </div>
   );
 }
 
@@ -323,6 +427,11 @@ function TileSettings({
                 value={tile.title}
                 onChange={(title) => onChange({ ...tile, title })}
               />
+              <DisplayOptions
+                tile={tile}
+                sourceType={datasets[tile.dataset]?.source.type}
+                onChange={onChange}
+              />
               <Field>
                 <FieldLabel>Visualization</FieldLabel>
                 <div className="dashboard-visualization-options">
@@ -345,28 +454,19 @@ function TileSettings({
         <TabsContent value="layout">
           <CardContent>
             <FieldGroup>
-              <Field>
-                <FieldLabel>Width</FieldLabel>
-                <div className="dashboard-width-options" role="group" aria-label="Tile width">
-                  {[
-                    ['1', '1 col'],
-                    ['2', '2 col'],
-                    ['full', 'Full']
-                  ].map(([width, label]) => (
-                    <Button
-                      key={width}
-                      size="sm"
-                      variant={(tile.layout?.width || '1') === width ? 'secondary' : 'ghost'}
-                      aria-pressed={(tile.layout?.width || '1') === width}
-                      disabled={width === '2' && section.columns < 2}
-                      onClick={() => onChange({ ...tile, layout: { ...tile.layout, width } })}
-                    >
-                      {label}
-                    </Button>
-                  ))}
-                </div>
-                <small>Tiles snap to the section grid.</small>
-              </Field>
+              <SegmentedOptions
+                label="Width"
+                groupLabel="Tile width"
+                value={tile.layout?.width || '1'}
+                options={[
+                  ['1', '1 col'],
+                  ['2', '2 col'],
+                  ['full', 'Full']
+                ]}
+                disabledOption={(width) => width === '2' && section.columns < 2}
+                onChange={(width) => onChange({ ...tile, layout: { ...tile.layout, width } })}
+                description="Tiles snap to the section grid."
+              />
               <Choice
                 label="Height"
                 value={tile.layout?.height || 'regular'}
@@ -687,78 +787,90 @@ export default function DashboardEditor({
                       <Badge variant="secondary">{section.tiles.length}</Badge>
                     </div>
                     <div className="dashboard-actions">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() =>
-                          setSettingsSection(settingsSection === section.id ? null : section.id)
-                        }
-                      >
-                        Section settings
-                      </Button>
                       <DashboardTilePicker
                         disabled={tileCount >= 32}
                         catalog={catalog}
                         onInsert={(preset) => insert(section, preset)}
                       />
+                      <Popover
+                        open={settingsSection === section.id}
+                        onOpenChange={(open) =>
+                          setSettingsSection((current) =>
+                            open ? section.id : current === section.id ? null : current
+                          )
+                        }
+                      >
+                        <PopoverTrigger asChild>
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={`Section actions for ${section.title || 'Untitled section'}`}
+                          >
+                            <RiMoreFill aria-hidden="true" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          align="end"
+                          className="dashboard-section-popover"
+                          aria-label="Section settings"
+                        >
+                          <FieldGroup>
+                            <h4>Section settings</h4>
+                            <TextField
+                              label="Section title"
+                              value={section.title}
+                              onChange={(title) => updateSection(section.id, { title })}
+                            />
+                            <SegmentedOptions
+                              label="Columns"
+                              value={String(section.columns)}
+                              options={[1, 2, 3].map((n) => [String(n), `${n} col`])}
+                              onChange={(columns) =>
+                                updateSection(section.id, { columns: Number(columns) })
+                              }
+                              description="Tiles snap to the section grid."
+                            />
+                            <div className="dashboard-actions">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={!index}
+                                onClick={() =>
+                                  update({ sections: moveItem(definition.sections, index, -1) })
+                                }
+                              >
+                                <RiArrowUpLine /> Move section up
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={index === definition.sections.length - 1}
+                                onClick={() =>
+                                  update({ sections: moveItem(definition.sections, index, 1) })
+                                }
+                              >
+                                <RiArrowDownLine /> Move section down
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructiveOutline"
+                                onClick={() => {
+                                  update({
+                                    sections: definition.sections.filter(
+                                      (item) => item.id !== section.id
+                                    )
+                                  });
+                                  setSettingsSection(null);
+                                }}
+                              >
+                                <RiDeleteBinLine /> Remove section
+                              </Button>
+                            </div>
+                          </FieldGroup>
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   </div>
-                  {settingsSection === section.id && (
-                    <Card>
-                      <CardContent>
-                        <FieldGroup>
-                          <TextField
-                            label="Section title"
-                            value={section.title}
-                            onChange={(title) => updateSection(section.id, { title })}
-                          />
-                          <Choice
-                            label="Columns"
-                            value={String(section.columns)}
-                            options={[1, 2, 3].map((n) => [String(n), String(n)])}
-                            onChange={(columns) =>
-                              updateSection(section.id, { columns: Number(columns) })
-                            }
-                          />
-                          <div className="dashboard-actions">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={!index}
-                              onClick={() =>
-                                update({ sections: moveItem(definition.sections, index, -1) })
-                              }
-                            >
-                              <RiArrowUpLine /> Move section up
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={index === definition.sections.length - 1}
-                              onClick={() =>
-                                update({ sections: moveItem(definition.sections, index, 1) })
-                              }
-                            >
-                              <RiArrowDownLine /> Move section down
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructiveOutline"
-                              onClick={() =>
-                                update({
-                                  sections: definition.sections.filter(
-                                    (item) => item.id !== section.id
-                                  )
-                                })
-                              }
-                            >
-                              Remove section
-                            </Button>
-                          </div>
-                        </FieldGroup>
-                      </CardContent>
-                    </Card>
-                  )}
                   <div className="dashboard-canvas-grid" style={{ '--columns': section.columns }}>
                     {section.tiles.map((tile) => (
                       <div

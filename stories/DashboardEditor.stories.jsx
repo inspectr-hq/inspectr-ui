@@ -81,3 +81,25 @@ export const TileLayout = {
     );
   }
 };
+
+export const TileDisplay = {
+  render: () => {
+    const [draft, setDraft] = useState(() => {
+      const next = structuredClone(definition);
+      next.sections[0].tiles[0].display = { compact_numbers: true, show_trend: false };
+      next.sections[0].tiles[2].display = { series_color: 'teal', show_legend: false };
+      return next;
+    });
+    const client = React.useMemo(() => createDashboardClient(), []);
+    return (
+      <DashboardEditor
+        definition={draft}
+        client={client}
+        catalog={catalog}
+        onChange={setDraft}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+  }
+};

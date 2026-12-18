@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DashboardEditor from '../../src/components/dashboards/builder/DashboardEditor.jsx';
-import InspectrDashboardRenderer from '../../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
+import InspectrDashboardRenderer, {
+  TileContent
+} from '../../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
 import catalog from '../fixtures/dashboard/catalog.json';
 import definition from '../fixtures/dashboard/monthly.json';
 
@@ -16,6 +18,74 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('updates section columns using the visual selector', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DashboardEditor
+        definition={definition}
+        catalog={catalog}
+        onChange={onChange}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Section actions for Overview' }));
+    expect(screen.getByRole('dialog', { name: 'Section settings' })).toBeVisible();
+    const columns = screen.getByRole('group', { name: 'Columns' });
+    expect(within(columns).getByRole('button', { name: '2 col' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await user.click(within(columns).getByRole('button', { name: '3 col' }));
+    expect(onChange.mock.lastCall[0].sections[0].columns).toBe(3);
+  });
+
+  it('shows display options for the selected tile type', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DashboardEditor
+        definition={definition}
+        catalog={catalog}
+        onChange={onChange}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    expect(screen.getByRole('switch', { name: 'Show trend' })).toBeChecked();
+    expect(screen.queryByRole('switch', { name: 'Show legend' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('switch', { name: 'Compact numbers' }));
+    expect(onChange.mock.lastCall[0].sections[0].tiles[0].display.compact_numbers).toBe(true);
+    await user.click(screen.getByRole('button', { name: /^Traffic$/ }));
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    expect(screen.getByRole('switch', { name: 'Show legend' })).toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Series color' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Show trend' })).not.toBeInTheDocument();
+  });
+
+  it('applies compact numbers and hides metric trends when requested', () => {
+    render(
+      <TileContent
+        tile={{
+          type: 'metric',
+          bindings: { value: 'total_requests' },
+          display: { compact_numbers: true, show_trend: false }
+        }}
+        result={{
+          rows: [{ total_requests: 12400 }],
+          baseline_rows: [{ total_requests: 10000 }],
+          columns: catalog.fields,
+          coverage: 'complete',
+          baseline_coverage: 'complete'
+        }}
+      />
+    );
+    expect(screen.getByText('12.4k')).toBeInTheDocument();
+    expect(screen.queryByText('+24.0 %')).not.toBeInTheDocument();
+  });
+
   it('duplicates, configures and deletes a tile from its toolbar', async () => {
     const user = userEvent.setup();
     function Editor() {
