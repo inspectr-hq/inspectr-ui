@@ -70,7 +70,7 @@
     "jsonpathly": "^4.0.0",
     "monaco-editor": "^0.52.2",
     "react-is": "^19.2.0",
-    "recharts": "^3.11.2",
+    "recharts": "^3.11.3",
     "tailwind-merge": "^3.4.0",
     "xml-formatter": "^3.7.1"
   },
@@ -92,15 +92,15 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.0.1",
-    "oxfmt": "^0.82.0",
+    "oxfmt": "^0.83.0",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "^11.0.3",
+    "storybook": "^11.0.7",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.2",
-    "vite": "^8.4.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "publishConfig": {
