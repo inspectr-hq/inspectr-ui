@@ -16,6 +16,40 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('duplicates, configures and deletes a tile from its toolbar', async () => {
+    const user = userEvent.setup();
+    function Editor() {
+      const [draft, setDraft] = useState(structuredClone(definition));
+      return (
+        <DashboardEditor
+          definition={draft}
+          catalog={catalog}
+          onChange={setDraft}
+          onSave={() => {}}
+          onCancel={() => {}}
+        />
+      );
+    }
+    render(<Editor />);
+    const original = screen
+      .getByRole('button', { name: /^Requests$/ })
+      .closest('.dashboard-tile-wrap');
+    await user.click(within(original).getByRole('button', { name: 'Duplicate tile' }));
+    const copy = screen
+      .getByRole('button', { name: 'Requests copy' })
+      .closest('.dashboard-tile-wrap');
+    await user.click(within(copy).getByRole('button', { name: 'Configure tile' }));
+    const settings = screen.getByRole('complementary', { name: 'Selected tile settings' });
+    expect(within(settings).getByRole('tab', { name: 'Data' })).toHaveFocus();
+    await user.click(within(settings).getByRole('tab', { name: 'Layout' }));
+    await user.click(within(settings).getByRole('button', { name: '2 col' }));
+    expect(copy).toHaveAttribute('style', expect.stringContaining('--tile-span: 2'));
+    await user.click(within(settings).getByRole('switch', { name: 'Override dashboard filters' }));
+    expect(within(settings).getByLabelText('Range')).toBeInTheDocument();
+    await user.click(within(copy).getByRole('button', { name: 'Delete tile' }));
+    expect(screen.queryByRole('button', { name: 'Requests copy' })).not.toBeInTheDocument();
+  });
+
   it('keeps dataset configuration available from the editor', async () => {
     const user = userEvent.setup();
     render(

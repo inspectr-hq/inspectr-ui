@@ -1,8 +1,33 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { useDashboardData } from '../../src/components/dashboards/builder/useDashboardData.js';
+import {
+  getTileResult,
+  useDashboardData
+} from '../../src/components/dashboards/builder/useDashboardData.js';
 
 describe('dashboard dataset resolution', () => {
+  it('resolves tile overrides separately and shares identical override queries', async () => {
+    const query = vi.fn(async (_source, filters) => ({ rows: [{ tag: filters.tag }] }));
+    const client = { apiEndpoint: '/api', dashboards: { query } };
+    const filters = { range: 'last_30_days', tag: 'all' };
+    const tiles = [
+      { id: 'a', dataset: 'overview', filters: { range: 'last_7_days', tag: 'api' } },
+      { id: 'b', dataset: 'overview', filters: { range: 'last_7_days', tag: 'api' } },
+      { id: 'c', dataset: 'overview' }
+    ];
+    const definition = {
+      datasets: { overview: { source: { type: 'statistics.overview', parameters: {} } } },
+      sections: [{ id: 's', tiles }]
+    };
+    const { result } = renderHook(() => useDashboardData(client, definition, filters));
+    await waitFor(() =>
+      expect(getTileResult(result.current, tiles[0])?.rows).toEqual([{ tag: 'api' }])
+    );
+    expect(getTileResult(result.current, tiles[0])).toBe(getTileResult(result.current, tiles[1]));
+    expect(getTileResult(result.current, tiles[2])?.rows).toEqual([{ tag: 'all' }]);
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
   it('deduplicates sources and shares one timestamp across inherited filters', async () => {
     const query = vi.fn(async () => ({ rows: [] }));
     const client = { apiEndpoint: '/api', dashboards: { query } };

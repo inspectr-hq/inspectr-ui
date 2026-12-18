@@ -1,10 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
 import { queryKey } from './model.js';
 
+const tileResults = Symbol('tileResults');
+
+export function getTileResult(results, tile, tileDatasets = {}) {
+  return tile.filters
+    ? tileDatasets[tile.id] || results[tileResults]?.[tile.id]
+    : results[tile.dataset];
+}
+
 export function useDashboardData(client, definition, filters, refresh = 0) {
-  const requestKey = JSON.stringify([definition?.datasets || {}, filters, client?.apiEndpoint]);
+  const overrides = (definition?.sections || []).flatMap((section) =>
+    section.tiles
+      .filter((tile) => tile.filters && tile.dataset)
+      .map((tile) => ({
+        id: tile.id,
+        dataset: tile.dataset,
+        filters: tile.filters
+      }))
+  );
+  const requestKey = JSON.stringify([
+    definition?.datasets || {},
+    filters,
+    client?.apiEndpoint,
+    overrides
+  ]);
   const requests = useMemo(() => {
-    const [datasets, resolvedFilters, endpoint] = JSON.parse(requestKey);
+    const [datasets, resolvedFilters, endpoint, tileOverrides] = JSON.parse(requestKey);
     const now = new Date();
     const grouped = new Map();
     for (const [id, dataset] of Object.entries(datasets)) {
@@ -12,8 +34,18 @@ export function useDashboardData(client, definition, filters, refresh = 0) {
       if (!source) continue;
       const comparison = source.type === 'statistics.overview';
       const key = queryKey(source, resolvedFilters || {}, comparison, endpoint, now);
-      if (!grouped.has(key)) grouped.set(key, { source, comparison, ids: [] });
+      if (!grouped.has(key))
+        grouped.set(key, { source, comparison, filters: resolvedFilters, ids: [], tiles: [] });
       grouped.get(key).ids.push(id);
+    }
+    for (const tile of tileOverrides) {
+      const source = datasets[tile.dataset]?.source;
+      if (!source) continue;
+      const comparison = source.type === 'statistics.overview';
+      const key = queryKey(source, tile.filters, comparison, endpoint, now);
+      if (!grouped.has(key))
+        grouped.set(key, { source, comparison, filters: tile.filters, ids: [], tiles: [] });
+      grouped.get(key).tiles.push(tile.id);
     }
     return { groups: [...grouped.values()], asOf: now.toISOString() };
   }, [requestKey, refresh]);
@@ -22,20 +54,23 @@ export function useDashboardData(client, definition, filters, refresh = 0) {
   useEffect(() => {
     if (!client || !filters) return undefined;
     const controller = new AbortController();
-    setResults(
-      Object.fromEntries(
+    setResults({
+      ...Object.fromEntries(
         requests.groups.flatMap(({ ids }) => ids.map((id) => [id, { loading: true }]))
+      ),
+      [tileResults]: Object.fromEntries(
+        requests.groups.flatMap(({ tiles }) => tiles.map((id) => [id, { loading: true }]))
       )
-    );
+    });
     const queue = [...requests.groups];
     const run = async () => {
       while (queue.length && !controller.signal.aborted) {
-        const { source, comparison, ids } = queue.shift();
+        const { source, comparison, ids, tiles, filters: queryFilters } = queue.shift();
         let result;
         try {
           result = await client.dashboards.query(
             source,
-            filters,
+            ids.length ? filters : queryFilters,
             comparison,
             controller.signal,
             requests.asOf
@@ -46,7 +81,11 @@ export function useDashboardData(client, definition, filters, refresh = 0) {
         if (controller.signal.aborted) return;
         setResults((current) => ({
           ...current,
-          ...Object.fromEntries(ids.map((id) => [id, result]))
+          ...Object.fromEntries(ids.map((id) => [id, result])),
+          [tileResults]: {
+            ...current[tileResults],
+            ...Object.fromEntries(tiles.map((id) => [id, result]))
+          }
         }));
       }
     };

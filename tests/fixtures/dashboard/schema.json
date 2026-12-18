@@ -185,6 +185,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -255,6 +261,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -329,6 +341,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -403,6 +421,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -472,6 +496,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -541,6 +571,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -611,6 +647,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -685,6 +727,12 @@
                 "drill_down"
               ],
               "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -715,6 +763,12 @@
             },
             "provenance": {
               "type": "object"
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
             }
           },
           "required": [
@@ -726,6 +780,26 @@
           "additionalProperties": false
         }
       ]
+    },
+    "tileLayout": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "enum": [
+            "1",
+            "2",
+            "full"
+          ]
+        },
+        "height": {
+          "enum": [
+            "compact",
+            "regular",
+            "tall"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

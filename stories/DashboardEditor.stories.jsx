@@ -59,3 +59,25 @@ export const EmptySection = {
     );
   }
 };
+
+export const TileLayout = {
+  render: () => {
+    const [draft, setDraft] = useState(() => {
+      const next = structuredClone(definition);
+      next.sections[0].tiles[0].layout = { width: '2', height: 'regular' };
+      next.sections[0].tiles[0].filters = { range: 'last_7_days' };
+      return next;
+    });
+    const client = React.useMemo(() => createDashboardClient(), []);
+    return (
+      <DashboardEditor
+        definition={draft}
+        client={client}
+        catalog={catalog}
+        onChange={setDraft}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+  }
+};

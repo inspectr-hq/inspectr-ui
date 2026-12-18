@@ -4,7 +4,8 @@ import { DonutChart } from '../../ui/donut-chart.jsx';
 import { BarList } from '../../ui/bar-list.jsx';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../ui/table.jsx';
 import StatisticsPanel from '../StatisticsPanel.jsx';
-import { formatField, comparisonDelta, resolvedWindows } from './model.js';
+import { formatField, comparisonDelta, resolvedWindows, tileSpan } from './model.js';
+import { getTileResult } from './useDashboardData.js';
 import './dashboard-builder.css';
 
 function Metric({ field, result }) {
@@ -115,7 +116,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
       />
     ) : (
       <DonutChart
-        className={compact ? 'dashboard-preview-donut' : undefined}
+        className={compact ? 'dashboard-chart dashboard-preview-donut' : 'dashboard-chart'}
         data={data}
         index="name"
         category="value"
@@ -127,7 +128,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
     const Chart = tile.type === 'bar' ? BarChart : LineChart;
     return (
       <Chart
-        className={compact ? 'dashboard-preview-chart' : undefined}
+        className={compact ? 'dashboard-chart dashboard-preview-chart' : 'dashboard-chart'}
         indexFormatter={
           compact && result.columns?.[bindings.x]?.type === 'time'
             ? (value) => {
@@ -188,6 +189,7 @@ function DrillDown({ tile, result, onDrillDown }) {
 export default function InspectrDashboardRenderer({
   definition,
   datasets = {},
+  tileDatasets = {},
   filters,
   onDrillDown
 }) {
@@ -198,27 +200,33 @@ export default function InspectrDashboardRenderer({
         <section key={section.id}>
           <h2>{section.title}</h2>
           <div className="dashboard-grid" data-columns={section.columns}>
-            {section.tiles.map((tile) => (
-              <StatisticsPanel key={tile.id} title={tile.title}>
-                <TileContent
-                  tile={tile}
-                  result={datasets[tile.dataset]}
-                  filters={filters || definition.filters}
-                />
-                <DrillDown tile={tile} result={datasets[tile.dataset]} onDrillDown={onDrillDown} />
-                {datasets[tile.dataset]?.coverage === 'partial' && (
-                  <p>Partial historical coverage</p>
-                )}
-                {datasets[tile.dataset]?.coverage === 'unavailable' && (
-                  <p>Historical data unavailable</p>
-                )}
-                {datasets[tile.dataset]?.coverage === 'unknown' && (
-                  <small title="Capture history cannot establish full coverage">
-                    Coverage unknown
-                  </small>
-                )}
-              </StatisticsPanel>
-            ))}
+            {section.tiles.map((tile) => {
+              const result = getTileResult(datasets, tile, tileDatasets);
+              return (
+                <div
+                  key={tile.id}
+                  className="dashboard-rendered-tile"
+                  data-height={tile.layout?.height || 'regular'}
+                  style={{ '--tile-span': tileSpan(tile, section.columns) }}
+                >
+                  <StatisticsPanel title={tile.title}>
+                    <TileContent
+                      tile={tile}
+                      result={result}
+                      filters={tile.filters || filters || definition.filters}
+                    />
+                    <DrillDown tile={tile} result={result} onDrillDown={onDrillDown} />
+                    {result?.coverage === 'partial' && <p>Partial historical coverage</p>}
+                    {result?.coverage === 'unavailable' && <p>Historical data unavailable</p>}
+                    {result?.coverage === 'unknown' && (
+                      <small title="Capture history cannot establish full coverage">
+                        Coverage unknown
+                      </small>
+                    )}
+                  </StatisticsPanel>
+                </div>
+              );
+            })}
           </div>
         </section>
       ))}

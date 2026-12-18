@@ -1,9 +1,12 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   RiAddLine,
   RiArrowDownLine,
   RiArrowUpLine,
+  RiDeleteBinLine,
   RiDraggable,
+  RiEqualizerLine,
+  RiFileCopyLine,
   RiLayoutGridLine,
   RiPencilLine
 } from '@remixicon/react';
@@ -11,10 +14,11 @@ import { Button } from '../../ui/button.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs.jsx';
 import DashboardTilePicker, { suggestedTiles, TileTypeIcon } from './DashboardTilePicker.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
-import { useDashboardData } from './useDashboardData.js';
+import { getTileResult, useDashboardData } from './useDashboardData.js';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/card.jsx';
 import { Badge } from '../../ui/badge.jsx';
 import { Input } from '../../ui/input.jsx';
+import { Switch } from '../../ui/switch.jsx';
 import { Field, FieldGroup, FieldLabel } from '../../ui/field.jsx';
 import {
   Select,
@@ -31,7 +35,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem
 } from '../../ui/dropdown-menu.jsx';
-import { moveItem, newId } from './model.js';
+import { moveItem, newId, tileSpan } from './model.js';
 import FilterControls from './FilterControls.jsx';
 import './dashboard-builder.css';
 
@@ -179,6 +183,11 @@ function TileSettings({
   onChange,
   onTypeChange,
   onMove,
+  onDuplicate,
+  canDuplicate,
+  dashboardFilters,
+  activeTab,
+  onTabChange,
   onRemove
 }) {
   const fields = availableFields(datasets[tile.dataset], catalog);
@@ -193,7 +202,7 @@ function TileSettings({
         <CardDescription>Tile settings</CardDescription>
         <CardTitle>{tile.title || tileName(tile.type)}</CardTitle>
       </CardHeader>
-      <Tabs defaultValue="data" key={tile.id}>
+      <Tabs value={activeTab} onValueChange={onTabChange}>
         <TabsList className="dashboard-inspector-tabs">
           <TabsTrigger value="data">Data</TabsTrigger>
           <TabsTrigger value="display">Display</TabsTrigger>
@@ -336,12 +345,65 @@ function TileSettings({
         <TabsContent value="layout">
           <CardContent>
             <FieldGroup>
-              {sections.length > 1 && (
-                <Choice
-                  label="Move to section"
-                  value={section.id}
-                  options={sections.map((item) => [item.id, item.title])}
-                  onChange={(id) => onMove(id)}
+              <Field>
+                <FieldLabel>Width</FieldLabel>
+                <div className="dashboard-width-options" role="group" aria-label="Tile width">
+                  {[
+                    ['1', '1 col'],
+                    ['2', '2 col'],
+                    ['full', 'Full']
+                  ].map(([width, label]) => (
+                    <Button
+                      key={width}
+                      size="sm"
+                      variant={(tile.layout?.width || '1') === width ? 'secondary' : 'ghost'}
+                      aria-pressed={(tile.layout?.width || '1') === width}
+                      disabled={width === '2' && section.columns < 2}
+                      onClick={() => onChange({ ...tile, layout: { ...tile.layout, width } })}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+                <small>Tiles snap to the section grid.</small>
+              </Field>
+              <Choice
+                label="Height"
+                value={tile.layout?.height || 'regular'}
+                options={[
+                  ['compact', 'Compact'],
+                  ['regular', 'Regular'],
+                  ['tall', 'Tall']
+                ]}
+                onChange={(height) => onChange({ ...tile, layout: { ...tile.layout, height } })}
+              />
+              <Choice
+                label="Section"
+                value={section.id}
+                options={sections.map((item) => [item.id, item.title || 'Untitled section'])}
+                onChange={(id) => onMove(id)}
+              />
+              <div className="dashboard-override">
+                <div>
+                  <FieldLabel htmlFor="tile-filter-override">Override dashboard filters</FieldLabel>
+                  <small>Use this tile’s filters instead of the top bar.</small>
+                </div>
+                <Switch
+                  id="tile-filter-override"
+                  checked={Boolean(tile.filters)}
+                  onCheckedChange={(checked) => {
+                    if (checked) onChange({ ...tile, filters: { ...dashboardFilters } });
+                    else {
+                      const { filters, ...rest } = tile;
+                      onChange(rest);
+                    }
+                  }}
+                />
+              </div>
+              {tile.filters && (
+                <FilterControls
+                  filters={tile.filters}
+                  onChange={(filters) => onChange({ ...tile, filters })}
                 />
               )}
               <div className="dashboard-actions">
@@ -361,8 +423,13 @@ function TileSettings({
                 >
                   Move down
                 </Button>
+              </div>
+              <div className="dashboard-actions">
+                <Button size="sm" variant="outline" disabled={!canDuplicate} onClick={onDuplicate}>
+                  <RiFileCopyLine /> Duplicate
+                </Button>
                 <Button size="sm" variant="destructiveOutline" onClick={onRemove}>
-                  Remove tile
+                  <RiDeleteBinLine /> Delete
                 </Button>
               </div>
             </FieldGroup>
@@ -394,12 +461,43 @@ export default function DashboardEditor({
   const [editingName, setEditingName] = useState(false);
   const [settingsSection, setSettingsSection] = useState(null);
   const [notice, setNotice] = useState('');
+  const [activeTab, setActiveTab] = useState('data');
+  const [focusRequest, setFocusRequest] = useState(0);
+  const settingsRef = useRef(null);
+  useEffect(() => {
+    if (focusRequest)
+      settingsRef.current?.querySelector('[role="tab"][data-state="active"]')?.focus();
+  }, [focusRequest]);
   const update = (patch) => onChange({ ...definition, ...patch });
   const selectedSection = definition.sections.find((section) =>
     section.tiles.some((tile) => tile.id === selectedId)
   );
   const selectedTile = selectedSection?.tiles.find((tile) => tile.id === selectedId);
   const tileCount = definition.sections.reduce((sum, section) => sum + section.tiles.length, 0);
+  const selectTile = (id) => {
+    setSelectedId(id);
+    setActiveTab('data');
+  };
+  const configureTile = (id) => {
+    selectTile(id);
+    setFocusRequest((count) => count + 1);
+  };
+  const duplicateTile = (section, tile) => {
+    if (tileCount >= 32) return;
+    const copy = {
+      ...structuredClone(tile),
+      id: newId(),
+      title: `${tile.title || tileName(tile.type)} copy`
+    };
+    const tiles = [...section.tiles];
+    tiles.splice(tiles.findIndex((entry) => entry.id === tile.id) + 1, 0, copy);
+    updateSection(section.id, { tiles });
+    selectTile(copy.id);
+  };
+  const removeTile = (section, tile) => {
+    updateSection(section.id, { tiles: section.tiles.filter((entry) => entry.id !== tile.id) });
+    if (selectedId === tile.id) setSelectedId(null);
+  };
   const updateSection = (id, patch) =>
     update({
       sections: definition.sections.map((section) =>
@@ -448,7 +546,7 @@ export default function DashboardEditor({
         item.id === section.id ? { ...item, tiles: [...item.tiles, tile] } : item
       )
     });
-    setSelectedId(tile.id);
+    selectTile(tile.id);
   };
   const changeTile = (next) =>
     updateSection(selectedSection.id, {
@@ -457,7 +555,13 @@ export default function DashboardEditor({
   const changeTileType = (type) => {
     const prepared = prepareTile({ type });
     if (!prepared) return;
-    const next = { ...prepared.tile, id: selectedTile.id, title: selectedTile.title };
+    const next = {
+      ...prepared.tile,
+      id: selectedTile.id,
+      title: selectedTile.title,
+      ...(selectedTile.layout && { layout: selectedTile.layout }),
+      ...(selectedTile.filters && { filters: selectedTile.filters })
+    };
     update({
       datasets: prepared.datasets,
       sections: definition.sections.map((section) =>
@@ -660,6 +764,8 @@ export default function DashboardEditor({
                       <div
                         key={tile.id}
                         className="dashboard-tile-wrap"
+                        data-height={tile.layout?.height || 'regular'}
+                        style={{ '--tile-span': tileSpan(tile, section.columns) }}
                         draggable
                         onDragStart={(event) => {
                           event.dataTransfer.effectAllowed = 'move';
@@ -714,19 +820,48 @@ export default function DashboardEditor({
                               type="button"
                               className="dashboard-tile-select"
                               aria-pressed={selectedId === tile.id}
-                              onClick={() => setSelectedId(tile.id)}
+                              onClick={() => selectTile(tile.id)}
                             >
                               <RiDraggable aria-hidden="true" />
                               <span>{tile.title || tileName(tile.type)}</span>
                             </button>
-                            <TileTypeIcon type={tile.type} className="dashboard-tile-type-icon" />
+                            <div className="dashboard-tile-toolbar" aria-label="Tile actions">
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                aria-label="Duplicate tile"
+                                title="Duplicate"
+                                disabled={tileCount >= 32}
+                                onClick={() => duplicateTile(section, tile)}
+                              >
+                                <RiFileCopyLine />
+                              </Button>
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                aria-label="Configure tile"
+                                title="Configure"
+                                onClick={() => configureTile(tile.id)}
+                              >
+                                <RiEqualizerLine />
+                              </Button>
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                aria-label="Delete tile"
+                                title="Delete"
+                                onClick={() => removeTile(section, tile)}
+                              >
+                                <RiDeleteBinLine />
+                              </Button>
+                            </div>
                           </div>
                           <div className="dashboard-tile-visual" inert>
                             {client || tile.type === 'text' ? (
                               <TileContent
                                 tile={tile}
-                                result={datasets[tile.dataset]}
-                                filters={definition.filters}
+                                result={getTileResult(datasets, tile)}
+                                filters={tile.filters || definition.filters}
                                 compact
                               />
                             ) : (
@@ -774,7 +909,7 @@ export default function DashboardEditor({
                 <RiAddLine /> Add section
               </Button>
             </main>
-            <aside aria-label="Selected tile settings">
+            <aside ref={settingsRef} aria-label="Selected tile settings">
               {selectedTile ? (
                 <TileSettings
                   tile={selectedTile}
@@ -785,12 +920,12 @@ export default function DashboardEditor({
                   onChange={changeTile}
                   onTypeChange={changeTileType}
                   onMove={moveSelected}
-                  onRemove={() => {
-                    updateSection(selectedSection.id, {
-                      tiles: selectedSection.tiles.filter((tile) => tile.id !== selectedId)
-                    });
-                    setSelectedId(null);
-                  }}
+                  onDuplicate={() => duplicateTile(selectedSection, selectedTile)}
+                  canDuplicate={tileCount < 32}
+                  dashboardFilters={definition.filters}
+                  activeTab={activeTab}
+                  onTabChange={setActiveTab}
+                  onRemove={() => removeTile(selectedSection, selectedTile)}
                 />
               ) : null}
             </aside>

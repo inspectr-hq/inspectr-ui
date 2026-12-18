@@ -64,6 +64,9 @@
   .dashboard-metrics {
     grid-template-columns: minmax(0, 1fr);
   }
+  .dashboard-rendered-tile {
+    grid-column: span 1;
+  }
 }
 
 .dashboard-editor {
@@ -146,7 +149,57 @@
 .dashboard-tile-wrap {
   position: relative;
   min-width: 0;
+  grid-column: span var(--tile-span, 1);
   cursor: grab;
+}
+.dashboard-rendered-tile {
+  min-width: 0;
+  grid-column: span var(--tile-span, 1);
+}
+.dashboard-rendered-tile > .statistics-panel {
+  height: 100%;
+}
+.dashboard-tile-toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--color-border, hsl(var(--border)));
+  border-radius: 0.375rem;
+  background: var(--color-background, hsl(var(--background)));
+  opacity: 0;
+  pointer-events: none;
+}
+.dashboard-tile-wrap:hover .dashboard-tile-toolbar,
+.dashboard-tile-wrap:focus-within .dashboard-tile-toolbar,
+.dashboard-tile-card.is-selected .dashboard-tile-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dashboard-width-options {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  background: var(--color-muted, hsl(var(--muted)));
+}
+.dashboard-width-options button {
+  flex: 1;
+}
+.dashboard-override {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--color-border, hsl(var(--border)));
+}
+.dashboard-override small,
+.dashboard-inspector small {
+  display: block;
+  color: var(--color-muted-foreground, hsl(var(--muted-foreground)));
+  font-size: 0.75rem;
 }
 .dashboard-tile-wrap[data-dragging='true'] {
   opacity: 0.5;
@@ -216,6 +269,29 @@
 }
 .dashboard-tile-visual .dashboard-preview-donut {
   height: 8rem;
+}
+.dashboard-tile-wrap[data-height='compact'] .dashboard-tile-visual {
+  min-height: 3rem;
+}
+.dashboard-tile-wrap[data-height='compact'] .dashboard-preview-chart,
+.dashboard-tile-wrap[data-height='compact'] .dashboard-preview-donut {
+  height: 6rem;
+}
+.dashboard-tile-wrap[data-height='tall'] .dashboard-preview-chart,
+.dashboard-tile-wrap[data-height='tall'] .dashboard-preview-donut {
+  height: 15rem;
+}
+.dashboard-tile-wrap[data-height='tall'] .dashboard-tile-visual {
+  min-height: 12rem;
+}
+.dashboard-rendered-tile[data-height='tall'] > .statistics-panel {
+  min-height: 16rem;
+}
+.dashboard-rendered-tile[data-height='compact'] .dashboard-chart {
+  height: 10rem;
+}
+.dashboard-rendered-tile[data-height='tall'] .dashboard-chart {
+  height: 26rem;
 }
 .dashboard-tile-visual .dashboard-metric strong {
   font-size: 1.75rem;
@@ -362,5 +438,8 @@
   .dashboard-canvas-grid,
   .dashboard-picker-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-tile-wrap {
+    grid-column: span 1;
   }
 }

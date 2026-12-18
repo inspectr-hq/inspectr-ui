@@ -6,6 +6,11 @@ export const newId = () =>
 
 export const defaultFilters = { range: 'last_30_days' };
 
+export function tileSpan(tile, columns) {
+  const width = tile.layout?.width;
+  return width === 'full' ? columns : Math.min(Number(width) || 1, columns);
+}
+
 export function newDashboard() {
   return {
     schema_version: 1,
