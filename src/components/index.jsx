@@ -7,6 +7,7 @@ export {
   InspectrDetailModule,
   InspectrTraceModule,
   InspectrStatisticsModule,
+  InspectrDashboardsModule,
   InspectrRulesModule,
   InspectrSettingsModule
 } from './InspectrEmbeddedApp.jsx';

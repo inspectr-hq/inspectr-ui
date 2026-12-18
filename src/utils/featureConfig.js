@@ -3,6 +3,7 @@ const DEFAULT_MODULE_VISIBILITY = Object.freeze({
   detail: true,
   trace: true,
   statistics: true,
+  dashboards: true,
   rules: true,
   settings: true
 });

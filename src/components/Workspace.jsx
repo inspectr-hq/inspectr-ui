@@ -48,6 +48,7 @@ const NAVIGATION_MODULE_MAP = Object.freeze({
   inspectr: 'history',
   traces: 'trace',
   statistics: 'statistics',
+  dashboards: 'dashboards',
   rules: 'rules',
   settings: 'settings'
 });
@@ -296,9 +297,15 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
             currentNav.slug === 'settings' ? 'overflow-hidden' : 'overflow-auto'
           )}
         >
-          {['insights', 'statistics', 'settings', 'usage', 'rules', 'traces'].includes(
-            currentNav.slug
-          ) ? (
+          {[
+            'insights',
+            'statistics',
+            'dashboards',
+            'settings',
+            'usage',
+            'rules',
+            'traces'
+          ].includes(currentNav.slug) ? (
             <div
               className={cn(
                 'bg-background',

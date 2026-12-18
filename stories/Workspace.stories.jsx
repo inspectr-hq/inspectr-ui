@@ -17,6 +17,7 @@ import {
 } from './fixtures/inspectrFixtures.js';
 import { createUsageClient } from './fixtures/usageFixtures.js';
 import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
+import { createDashboardClient } from './fixtures/dashboardFixtures.js';
 import { initialOperations as createPrototypeOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.js';
 import { websiteMcpToolsTrace } from './fixtures/websiteMcpTrace.js';
@@ -752,6 +753,10 @@ export const WorkspaceScenario = ({
     () => createStatisticsClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
     [mode]
   );
+  const savedDashboardClient = useMemo(
+    () => createDashboardClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
+    [mode]
+  );
   const insightsClient = useMemo(
     () => createInsightsClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
     [mode]
@@ -783,6 +788,7 @@ export const WorkspaceScenario = ({
         })
       },
       stats: dashboardClient.stats,
+      dashboards: savedDashboardClient.dashboards,
       rules: {
         list: async () => ({
           rules: mode === 'empty' ? [] : rules,
@@ -917,7 +923,15 @@ export const WorkspaceScenario = ({
         })
       }
     }),
-    [dashboardClient, insightsClient, mode, operations, traceFixtures, usageClient]
+    [
+      dashboardClient,
+      insightsClient,
+      mode,
+      operations,
+      savedDashboardClient,
+      traceFixtures,
+      usageClient
+    ]
   );
 
   useEffect(() => {
@@ -1020,15 +1034,18 @@ export const WorkspaceScenario = ({
         eventDB,
         apiEndpoint: 'https://api.inspectr.test',
         setApiEndpoint: () => {},
-        connectionStatus: connectionStatus || (resolveCaptureTheme(null) !== null || [
-          'reference',
-          'prototype',
-          'prototype-stream',
-          'payload-comparison',
-          'guide-examples'
-        ].includes(mode)
-          ? 'connected'
-          : 'disconnected'),
+        connectionStatus:
+          connectionStatus ||
+          (resolveCaptureTheme(null) !== null ||
+          [
+            'reference',
+            'prototype',
+            'prototype-stream',
+            'payload-comparison',
+            'guide-examples'
+          ].includes(mode)
+            ? 'connected'
+            : 'disconnected'),
         setConnectionStatus: () => {},
         sseEndpoint: '',
         ingressEndpoint: '',
@@ -1084,6 +1101,7 @@ export default {
 
 export const Default = () => <WorkspaceScenario mode="prototype" />;
 export const Statistics = () => <WorkspaceScenario mode="populated" initialModule="statistics" />;
+export const Dashboards = () => <WorkspaceScenario mode="populated" initialModule="dashboards" />;
 export const PrototypeParity = () => <WorkspaceScenario mode="prototype" />;
 export const MixedProtocolHistory = () => <WorkspaceScenario mode="populated" />;
 export const Empty = () => <WorkspaceScenario mode="empty" />;

@@ -6,6 +6,7 @@ import InspectrApp from './InspectrApp.jsx';
 import RequestDetailsPanel from './operations/RequestDetailsPanel.jsx';
 import TracingApp from './tracing/TracingApp.jsx';
 import StatisticsApp from './StatisticsApp.jsx';
+import InspectrDashboardsApp from './dashboards/builder/InspectrDashboardsApp.jsx';
 import RulesApp from './RulesApp.jsx';
 import SettingsApp from './SettingsApp.jsx';
 
@@ -14,6 +15,7 @@ const DEFAULT_MODULE_ORDER = Object.freeze([
   'detail',
   'trace',
   'statistics',
+  'dashboards',
   'rules',
   'settings'
 ]);
@@ -23,6 +25,7 @@ const MODULE_LABELS = Object.freeze({
   detail: 'Detail',
   trace: 'Trace',
   statistics: 'Statistics',
+  dashboards: 'Dashboards',
   rules: 'Rules',
   settings: 'Settings'
 });
@@ -54,6 +57,10 @@ export function InspectrStatisticsModule({ route }) {
   return <StatisticsApp route={route || { slug: 'statistics' }} />;
 }
 
+export function InspectrDashboardsModule({ route }) {
+  return <InspectrDashboardsApp route={route || { slug: 'dashboards' }} />;
+}
+
 export function InspectrRulesModule({ route }) {
   return <RulesApp route={route || { slug: 'rules' }} />;
 }
@@ -67,6 +74,7 @@ const MODULE_COMPONENTS = Object.freeze({
   detail: InspectrDetailModule,
   trace: InspectrTraceModule,
   statistics: InspectrStatisticsModule,
+  dashboards: InspectrDashboardsModule,
   rules: InspectrRulesModule,
   settings: InspectrSettingsModule
 });
