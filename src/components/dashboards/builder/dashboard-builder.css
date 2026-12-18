@@ -1,0 +1,67 @@
+.dashboard-renderer,
+.dashboard-builder {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  color: var(--color-foreground, hsl(var(--foreground, 220 40% 11%)));
+}
+.dashboard-renderer h2,
+.dashboard-builder h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+.dashboard-grid,
+.dashboard-metrics {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dashboard-grid[data-columns='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard-grid[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dashboard-metric {
+  display: grid;
+  gap: 0.25rem;
+}
+.dashboard-metric strong {
+  font-size: 1.5rem;
+}
+.dashboard-controls,
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dashboard-builder fieldset {
+  border: 1px solid var(--color-border, hsl(var(--border, 220 13% 91%)));
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.dashboard-builder label {
+  display: grid;
+  gap: 0.25rem;
+}
+.dashboard-builder input,
+.dashboard-builder select,
+.dashboard-builder textarea,
+.dashboard-controls select,
+.dashboard-controls input {
+  background: var(--color-background, hsl(var(--background, 0 0% 100%)));
+  color: var(--color-foreground, hsl(var(--foreground, 220 40% 11%)));
+  border: 1px solid var(--color-border, hsl(var(--border, 220 13% 91%)));
+  border-radius: 0.375rem;
+  padding: 0.4rem;
+}
+@media (max-width: 700px) {
+  .dashboard-grid[data-columns],
+  .dashboard-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -38,7 +38,7 @@ The comparison adds no production feature and does not change the frozen automat
 4. Interact with each side independently. Clicks, filters, selected tabs and scrolling are not synchronized. Separate origins keep old and new storage isolated.
 5. Use All current stories or New-only stories to find the newer component catalog. The Old example selector supports explicit manual pairing.
 
-Useful starting points include Workspace, RequestDetailsPanel, McpContent, SseFramesViewer, TracingApp, RulesApp, SettingsApp, DashBoardApp and UsageApp. The fixture provenance notice explains whether a comparison uses shared or native data.
+Useful starting points include Workspace, RequestDetailsPanel, McpContent, SseFramesViewer, TracingApp, RulesApp, SettingsApp, StatisticsApp and UsageApp. The fixture provenance notice explains whether a comparison uses shared or native data.
 
 ## Options
 

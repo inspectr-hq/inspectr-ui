@@ -1,0 +1,103 @@
+export const newId = () =>
+  globalThis.crypto?.randomUUID?.() ||
+  Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
+
+export const defaultFilters = { range: 'last_30_days' };
+
+export function newDashboard() {
+  return {
+    schema_version: 1,
+    name: 'Untitled dashboard',
+    filters: { ...defaultFilters },
+    datasets: { overview: { source: { type: 'statistics.overview', parameters: {} } } },
+    sections: [{ id: newId(), title: 'Overview', columns: 2, tiles: [] }]
+  };
+}
+
+export function formatField(value, field = {}) {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return 'N/A';
+  const number = Number(value);
+  if (field.unit === 'fraction') return `${(number * 100).toFixed(1)}%`;
+  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(number)}${field.unit === 'ms' ? ' ms' : ''}`;
+}
+
+export function comparisonDelta(current, previous, field, coverage, baselineCoverage) {
+  if (
+    current == null ||
+    previous == null ||
+    !Number.isFinite(Number(current)) ||
+    !Number.isFinite(Number(previous))
+  )
+    return null;
+  if ([coverage, baselineCoverage].some((status) => status !== 'complete')) return null;
+  const value =
+    field?.unit === 'fraction'
+      ? (current - previous) * 100
+      : previous === 0
+        ? null
+        : ((current - previous) / Math.abs(previous)) * 100;
+  if (value == null) return null;
+  const label = `${value > 0 ? '+' : ''}${value.toFixed(1)} ${field?.unit === 'fraction' ? 'pp' : '%'}`;
+  return { label, available: false };
+}
+
+export function resolvedWindows(filters = {}, now = new Date()) {
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const day = 86400000;
+  let from;
+  let to = today;
+  let previous;
+  if (filters.range === 'last_calendar_month') {
+    to = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+    from = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1);
+    previous = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1);
+  } else if (filters.range === 'custom') {
+    from = Date.parse(filters.from);
+    to = Date.parse(filters.to);
+  } else {
+    from = today - (filters.range === 'last_7_days' ? 7 : 30) * day;
+  }
+  previous ??= from - (to - from);
+  return { from, to, previous, tag: (filters.tag || '').trim().toLowerCase() };
+}
+
+export function queryKey(source, filters, comparison, endpoint, now = new Date()) {
+  const defaults =
+    source.type === 'statistics.buckets'
+      ? { interval: 'day' }
+      : source.type === 'statistics.aggregate'
+        ? { dimension: 'path', limit: 20 }
+        : {};
+  const parameters = Object.fromEntries(
+    Object.entries({ ...defaults, ...source.parameters }).sort(([a], [b]) => a.localeCompare(b))
+  );
+  return JSON.stringify([
+    endpoint,
+    source.type,
+    parameters,
+    resolvedWindows(filters, now),
+    comparison
+  ]);
+}
+
+export function moveItem(items, index, offset) {
+  const target = index + offset;
+  if (target < 0 || target >= items.length) return items;
+  const next = [...items];
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
+}
+
+export function supportedDocument(definition, catalog) {
+  return (
+    definition?.schema_version === 1 &&
+    Array.isArray(definition.sections) &&
+    definition.sections.every(
+      (section) =>
+        Array.isArray(section?.tiles) &&
+        section.tiles.every((tile) => Boolean(catalog?.tiles?.[tile?.type]))
+    )
+  );
+}

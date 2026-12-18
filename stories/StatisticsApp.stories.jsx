@@ -1,12 +1,13 @@
 import React from 'react';
-import DashBoardApp from '../src/components/DashBoardApp';
+import StatisticsApp from '../src/components/StatisticsApp';
 import InspectrContext from '../src/context/InspectrContext.jsx';
 import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
 import { createDashboardClient } from './fixtures/inspectrFixtures.js';
 
 export default {
-  title: 'Apps/Dashboard/DashBoardApp',
-  component: DashBoardApp
+  id: 'apps-dashboard-dashboardapp',
+  title: 'Apps/Statistics/StatisticsApp',
+  component: StatisticsApp
 };
 
 const DashboardStory = ({ mode, delay = 0, view = 'overview', frozenData = false }) => {
@@ -18,7 +19,7 @@ const DashboardStory = ({ mode, delay = 0, view = 'overview', frozenData = false
   return (
     <InspectrContext.Provider value={{ client }}>
       <div className="min-h-screen bg-background">
-        <DashBoardApp route={route} />
+        <StatisticsApp route={route} />
       </div>
     </InspectrContext.Provider>
   );

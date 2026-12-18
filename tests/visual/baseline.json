@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "ef5c747a44c5741b56174fdd5bd34457b7b608d2",
+  "sourceCommit": "42e5e808024339ff4c6acd1cb714b88fc3dbb9fd",
   "description": "Reviewed redesigned Inspectr UI checkpoint after structured MCP input values, dialog alignment, trace search and JSON actions, and request history trace filtering, accepted 16 December 2026. Preserve historical-baseline.json for the original Tremor UI.",
   "clock": "2026-01-15T12:00:00Z",
   "fixtureOverrides": ["stories/RulesApp.stories.jsx", "stories/fixtures/ruleTemplateCatalog.js"],

@@ -12,7 +12,7 @@ export {
 } from './InspectrEmbeddedApp.jsx';
 export { default as UsageApp } from './UsageApp.jsx';
 export { default as CopyButton } from './CopyButton.jsx';
-export { default as DashBoardApp } from './DashBoardApp.jsx';
+export { default as StatisticsApp, default as DashBoardApp } from './StatisticsApp.jsx';
 export { default as DashBoardKpi } from './dashboards/DashBoardKpi.jsx';
 export { default as DashBoardBarList } from './dashboards/DashBoardBarList.jsx';
 export { default as DashBoardDonutChart } from './dashboards/DashBoardDonutChart.jsx';
@@ -52,3 +52,6 @@ export { default as SettingsMock } from './settings/SettingsMock.jsx';
 export { default as SettingsGuard } from './settings/SettingsGuard.jsx';
 export { default as SettingsFeaturePreviews } from './settings/SettingsFeaturePreviews.jsx';
 export { default as SettingsConnector } from './settings/SettingsConnector.jsx';
+
+export { default as InspectrDashboardRenderer } from './dashboards/builder/InspectrDashboardRenderer.jsx';
+export { InspectrDashboard } from './dashboards/builder/InspectrDashboardsApp.jsx';

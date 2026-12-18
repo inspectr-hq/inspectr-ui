@@ -1,0 +1,731 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inspectr.dev/schemas/dashboard/v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "filters": {
+      "$ref": "#/$defs/filters"
+    },
+    "datasets": {
+      "type": "object",
+      "maxProperties": 16,
+      "additionalProperties": {
+        "$ref": "#/$defs/dataset"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      },
+      "minItems": 0,
+      "maxItems": 12
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "filters",
+    "datasets",
+    "sections"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "filters": {
+      "type": "object",
+      "properties": {
+        "range": {
+          "enum": [
+            "last_7_days",
+            "last_30_days",
+            "last_calendar_month",
+            "custom"
+          ]
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "dataset": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "statistics.overview",
+                "statistics.buckets",
+                "statistics.aggregate"
+              ]
+            },
+            "parameters": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "type",
+            "parameters"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "section": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string"
+        },
+        "columns": {
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tile"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "columns",
+        "tiles"
+      ],
+      "additionalProperties": false
+    },
+    "tile": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "metric"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "metric_group"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "values"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "line"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "x",
+                "series"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "bar"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "x",
+                "series"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "donut"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "category",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "bar_list"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "category",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "table"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 30
+                }
+              },
+              "required": [
+                "columns"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "percentile"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "x",
+                "series"
+              ],
+              "additionalProperties": false
+            },
+            "interactions": {
+              "type": "object",
+              "properties": {
+                "drill_down": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "enum": [
+                        "path",
+                        "method"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "drill_down"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "text"
+            },
+            "title": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "provenance": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

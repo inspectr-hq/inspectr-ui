@@ -62,6 +62,7 @@ class InspectrClient {
     this.operations = new OperationsClient(this);
     this.service = new ServiceClient(this);
     this.stats = new StatsClient(this);
+    this.dashboards = new DashboardsClient(this);
     this.mock = new MockClient(this);
     this.mcp = new McpSettingsClient(this);
     this.rules = new RulesClient(this);
@@ -1042,6 +1043,64 @@ class ServiceClient {
       throw err;
     }
     return await res.json();
+  }
+}
+
+/**
+ * DashboardsClient - Handles dashboard definitions and datasets
+ * @private
+ */
+class DashboardsClient {
+  constructor(client) {
+    this.client = client;
+  }
+
+  async request(path, { method = 'GET', body, signal } = {}) {
+    const response = await fetch(`${this.client.apiEndpoint}/dashboards${path}`, {
+      method,
+      headers: body === undefined ? this.client.defaultHeaders : this.client.jsonHeaders,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      const error = new Error(payload.error || `Dashboard request failed (${response.status})`);
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
+  }
+
+  list(options) {
+    return this.request('', options);
+  }
+  get(id, options) {
+    return this.request(`/${encodeURIComponent(id)}`, options);
+  }
+  schema(options) {
+    return this.request('/schema', options);
+  }
+  create(definition) {
+    return this.request('', { method: 'POST', body: definition });
+  }
+  update(id, revision, definition) {
+    return this.request(`/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: { revision, definition }
+    });
+  }
+  delete(id, revision) {
+    return this.request(`/${encodeURIComponent(id)}?revision=${revision}`, { method: 'DELETE' });
+  }
+  validate(definition) {
+    return this.request('/validate', { method: 'POST', body: definition });
+  }
+  query(source, filters, comparison, signal, asOf) {
+    return this.request('/query', {
+      method: 'POST',
+      body: { source, filters, comparison, as_of: asOf },
+      signal
+    });
   }
 }
 

@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import { BarChart, LineChart } from '../../ui/cartesian-chart.jsx';
+import { DonutChart } from '../../ui/donut-chart.jsx';
+import { BarList } from '../../ui/bar-list.jsx';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../ui/table.jsx';
+import StatisticsPanel from '../StatisticsPanel.jsx';
+import { formatField, comparisonDelta, resolvedWindows } from './model.js';
+import './dashboard-builder.css';
+
+function Metric({ field, result }) {
+  const value = result.rows?.[0]?.[field];
+  const metadata = result.columns?.[field];
+  const delta = comparisonDelta(
+    value,
+    result.baseline_rows?.[0]?.[field],
+    metadata,
+    result.coverage,
+    result.baseline_coverage
+  );
+  return (
+    <div className="dashboard-metric">
+      <span>{field.replaceAll('_', ' ')}</span>
+      <strong>{formatField(value, metadata)}</strong>
+      {delta && (
+        <small>
+          {delta.label}
+          {delta.available ? ' · Available data' : ''}
+        </small>
+      )}
+    </div>
+  );
+}
+
+function TileContent({ tile, result, filters }) {
+  if (tile.type === 'text') {
+    const context = tile.provenance?.context;
+    const mismatch = context && (context.tag || '') !== (filters?.tag || '');
+    const window = resolvedWindows(filters);
+    const dateMismatch =
+      context &&
+      (context.from || context.to) &&
+      (Date.parse(context.from) !== window.from || Date.parse(context.to) !== window.to);
+    return (
+      <>
+        <p className="whitespace-pre-wrap">{tile.text}</p>
+        {tile.provenance && (
+          <small>
+            {tile.provenance.generated_by || 'Insight'} {tile.provenance.generated_at || ''}
+            {(mismatch || dateMismatch) && ' · Generated for different filters'}
+          </small>
+        )}
+      </>
+    );
+  }
+  if (!result || result.loading) return <p role="status">Loading dataset…</p>;
+  if (result.error)
+    return (
+      <div role="alert">
+        {result.error} {result.retry && <button onClick={result.retry}>Retry</button>}
+      </div>
+    );
+  const rows = result.rows || [];
+  if (!rows.length)
+    return (
+      <p>
+        {result.coverage === 'complete'
+          ? 'No matching traffic'
+          : 'No matching rows · Coverage unknown'}
+      </p>
+    );
+  const bindings = tile.bindings || {};
+  if (tile.type === 'metric') return <Metric field={bindings.value} result={result} />;
+  if (tile.type === 'metric_group')
+    return (
+      <div className="dashboard-metrics">
+        {bindings.values.map((field) => (
+          <Metric key={field} field={field} result={result} />
+        ))}
+      </div>
+    );
+  if (tile.type === 'table')
+    return (
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {bindings.columns.map((field) => (
+              <TableHead key={field}>{field}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row, index) => (
+            <TableRow key={index}>
+              {bindings.columns.map((field) => (
+                <TableCell key={field}>
+                  {result.columns?.[field]?.type === 'category' ||
+                  result.columns?.[field]?.type === 'time'
+                    ? String(row[field] ?? 'N/A')
+                    : formatField(row[field], result.columns?.[field])}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
+  if (tile.type === 'bar_list' || tile.type === 'donut') {
+    const data = rows
+      .filter((row) => row[bindings.value] != null)
+      .map((row) => ({ name: String(row[bindings.category]), value: Number(row[bindings.value]) }));
+    return tile.type === 'bar_list' ? (
+      <BarList
+        data={data}
+        valueFormatter={(value) => formatField(value, result.columns?.[bindings.value])}
+      />
+    ) : (
+      <DonutChart
+        data={data}
+        index="name"
+        category="value"
+        valueFormatter={(value) => formatField(value, result.columns?.[bindings.value])}
+      />
+    );
+  }
+  if (['line', 'bar', 'percentile'].includes(tile.type)) {
+    const Chart = tile.type === 'bar' ? BarChart : LineChart;
+    return (
+      <Chart
+        data={rows}
+        index={bindings.x}
+        categories={bindings.series}
+        valueFormatter={(value) => formatField(value, result.columns?.[bindings.series[0]])}
+        showGradient={false}
+      />
+    );
+  }
+  return <p>Unsupported tile type</p>;
+}
+
+function DrillDown({ tile, result, onDrillDown }) {
+  const [selected, setSelected] = useState('');
+  const field = tile.interactions?.drill_down?.field;
+  if (!field || !onDrillDown || !result?.rows?.length || !result.window) return null;
+  const values = result.rows.map((row) => String(row[field] ?? '')).filter(Boolean);
+  return (
+    <div className="dashboard-actions">
+      <label>
+        Matching {field}{' '}
+        <select
+          value={values.includes(selected) ? selected : ''}
+          onChange={(event) => setSelected(event.target.value)}
+        >
+          <option value="">Select a value</option>
+          {values.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        disabled={!values.includes(selected)}
+        onClick={() => onDrillDown({ field, value: selected, window: result.window })}
+      >
+        View operations
+      </button>
+    </div>
+  );
+}
+
+export default function InspectrDashboardRenderer({
+  definition,
+  datasets = {},
+  filters,
+  onDrillDown
+}) {
+  if (definition?.schema_version !== 1) return <p role="alert">Unsupported dashboard version.</p>;
+  return (
+    <div className="dashboard-renderer">
+      {definition.sections.map((section) => (
+        <section key={section.id}>
+          <h2>{section.title}</h2>
+          <div className="dashboard-grid" data-columns={section.columns}>
+            {section.tiles.map((tile) => (
+              <StatisticsPanel key={tile.id} title={tile.title}>
+                <TileContent
+                  tile={tile}
+                  result={datasets[tile.dataset]}
+                  filters={filters || definition.filters}
+                />
+                <DrillDown tile={tile} result={datasets[tile.dataset]} onDrillDown={onDrillDown} />
+                {datasets[tile.dataset]?.coverage === 'partial' && (
+                  <p>Partial historical coverage</p>
+                )}
+                {datasets[tile.dataset]?.coverage === 'unavailable' && (
+                  <p>Historical data unavailable</p>
+                )}
+                {datasets[tile.dataset]?.coverage === 'unknown' && (
+                  <small title="Capture history cannot establish full coverage">
+                    Coverage unknown
+                  </small>
+                )}
+              </StatisticsPanel>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

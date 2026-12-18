@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { InspectrTheme } from './ui/theme.jsx';
-import DashBoardApp from './DashBoardApp.jsx';
+import StatisticsApp from './StatisticsApp.jsx';
+import InspectrDashboardsApp from './dashboards/builder/InspectrDashboardsApp.jsx';
 import InspectrApp from './InspectrApp.jsx';
 import SettingsApp from './SettingsApp.jsx';
 import InsightsApp from './insights/InsightsApp.jsx';
@@ -36,7 +37,8 @@ const BASE_NAVIGATION = [
   { name: 'Request History', slug: 'inspectr', component: InspectrApp },
   { name: 'Trace Explorer', slug: 'traces', component: TracingApp, hidden: true },
   { name: 'Insights', slug: 'insights', component: InsightsApp },
-  { name: 'Statistics', slug: 'statistics', component: DashBoardApp },
+  { name: 'Statistics', slug: 'statistics', component: StatisticsApp },
+  { name: 'Dashboards', slug: 'dashboards', component: InspectrDashboardsApp },
   { name: 'Usage', slug: 'usage', component: UsageApp },
   { name: 'Rules', slug: 'rules', component: RulesApp },
   { name: 'Settings', slug: 'settings', component: SettingsApp }

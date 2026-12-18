@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DashBoardApp from '../../src/components/DashBoardApp.jsx';
+import StatisticsApp from '../../src/components/StatisticsApp.jsx';
 import DashBoardKpi from '../../src/components/dashboards/DashBoardKpi.jsx';
 import DashBoardBarList from '../../src/components/dashboards/DashBoardBarList.jsx';
 import DashBoardMcpSummary from '../../src/components/dashboards/DashBoardMcpSummary.jsx';
@@ -43,7 +43,7 @@ const makeClient = () => ({
 });
 const wrap = (client, route) => (
   <InspectrContext.Provider value={{ client }}>
-    <DashBoardApp route={route} />
+    <StatisticsApp route={route} />
   </InspectrContext.Provider>
 );
 

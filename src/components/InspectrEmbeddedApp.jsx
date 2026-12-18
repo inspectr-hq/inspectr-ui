@@ -5,7 +5,7 @@ import { InspectrTheme } from './ui/theme.jsx';
 import InspectrApp from './InspectrApp.jsx';
 import RequestDetailsPanel from './operations/RequestDetailsPanel.jsx';
 import TracingApp from './tracing/TracingApp.jsx';
-import DashBoardApp from './DashBoardApp.jsx';
+import StatisticsApp from './StatisticsApp.jsx';
 import RulesApp from './RulesApp.jsx';
 import SettingsApp from './SettingsApp.jsx';
 
@@ -51,7 +51,7 @@ export function InspectrTraceModule({ route }) {
 }
 
 export function InspectrStatisticsModule({ route }) {
-  return <DashBoardApp route={route || { slug: 'statistics' }} />;
+  return <StatisticsApp route={route || { slug: 'statistics' }} />;
 }
 
 export function InspectrRulesModule({ route }) {

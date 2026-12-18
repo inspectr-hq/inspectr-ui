@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "providers": {
+    "statistics.overview": {
+      "fields": [
+        "total_requests",
+        "success_total",
+        "error_total",
+        "success_rate",
+        "error_rate",
+        "average_response_time"
+      ],
+      "parameters": {}
+    },
+    "statistics.buckets": {
+      "fields": [
+        "timestamp",
+        "requests",
+        "success",
+        "errors",
+        "avg_ms",
+        "p50_ms",
+        "p90_ms",
+        "p95_ms",
+        "p99_ms",
+        "2xx",
+        "3xx",
+        "4xx",
+        "5xx"
+      ],
+      "parameters": {
+        "interval": [
+          "hour",
+          "day",
+          "week",
+          "month"
+        ]
+      },
+      "limit": 1000
+    },
+    "statistics.aggregate": {
+      "fields": [
+        "path",
+        "method",
+        "count",
+        "avg_ms",
+        "p95_ms",
+        "error_count",
+        "error_rate"
+      ],
+      "parameters": {
+        "dimension": [
+          "path",
+          "method"
+        ],
+        "limit": {
+          "min": 1,
+          "max": 200
+        }
+      },
+      "limit": 200
+    }
+  },
+  "fields": {
+    "total_requests": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "success_total": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "error_total": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "success_rate": {
+      "type": "number",
+      "unit": "fraction"
+    },
+    "error_rate": {
+      "type": "number",
+      "unit": "fraction"
+    },
+    "average_response_time": {
+      "type": "number",
+      "unit": "ms"
+    },
+    "timestamp": {
+      "type": "time",
+      "unit": ""
+    },
+    "requests": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "success": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "errors": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "avg_ms": {
+      "type": "number",
+      "unit": "ms"
+    },
+    "p50_ms": {
+      "type": "number",
+      "unit": "ms"
+    },
+    "p90_ms": {
+      "type": "number",
+      "unit": "ms"
+    },
+    "p95_ms": {
+      "type": "number",
+      "unit": "ms"
+    },
+    "p99_ms": {
+      "type": "number",
+      "unit": "ms"
+    },
+    "2xx": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "3xx": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "4xx": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "5xx": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "path": {
+      "type": "category",
+      "unit": ""
+    },
+    "method": {
+      "type": "category",
+      "unit": ""
+    },
+    "count": {
+      "type": "number",
+      "unit": "requests"
+    },
+    "error_count": {
+      "type": "number",
+      "unit": "requests"
+    }
+  },
+  "tiles": {
+    "metric": {
+      "value": "number"
+    },
+    "metric_group": {
+      "values": "numbers"
+    },
+    "line": {
+      "x": "time",
+      "series": "numbers"
+    },
+    "bar": {
+      "x": "category_or_time",
+      "series": "numbers"
+    },
+    "donut": {
+      "category": "category",
+      "value": "number"
+    },
+    "bar_list": {
+      "category": "category",
+      "value": "number"
+    },
+    "table": {
+      "columns": "fields"
+    },
+    "percentile": {
+      "x": "time",
+      "series": "numbers"
+    },
+    "text": {}
+  },
+  "interactions": {
+    "drill_down": {
+      "target": "operations",
+      "fields": [
+        "path",
+        "method"
+      ],
+      "tiles": [
+        "bar_list",
+        "donut",
+        "table"
+      ],
+      "provider": "statistics.aggregate"
+    }
+  }
+}

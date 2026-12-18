@@ -1,4 +1,4 @@
-// src/components/DashBoardApp.jsx
+// src/components/StatisticsApp.jsx
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Select,
@@ -208,7 +208,7 @@ function ComparisonColumn({ label, tag, stats, intervalData, loading, error }) {
   );
 }
 
-export default function DashBoardApp({ route }) {
+export default function StatisticsApp({ route }) {
   const { client } = useInspectr();
 
   // Deprecate old features

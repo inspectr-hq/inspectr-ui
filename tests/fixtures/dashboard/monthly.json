@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "Monthly API Usage",
+  "filters": { "range": "last_calendar_month" },
+  "datasets": {
+    "overview": { "source": { "type": "statistics.overview", "parameters": {} } },
+    "traffic": { "source": { "type": "statistics.buckets", "parameters": { "interval": "day" } } },
+    "endpoints": { "source": { "type": "statistics.aggregate", "parameters": { "dimension": "path", "limit": 20 } } }
+  },
+  "sections": [
+    { "id": "overview", "title": "Overview", "columns": 2, "tiles": [
+      { "id": "requests", "type": "metric", "title": "Requests", "dataset": "overview", "bindings": { "value": "total_requests" } },
+      { "id": "metrics", "type": "metric_group", "title": "Service health", "dataset": "overview", "bindings": { "values": ["success_rate", "average_response_time"] } },
+      { "id": "line", "type": "line", "title": "Traffic", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["requests"] } },
+      { "id": "bar", "type": "bar", "title": "Outcomes", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["success", "errors"] } },
+      { "id": "donut", "type": "donut", "title": "Endpoint share", "dataset": "endpoints", "bindings": { "category": "path", "value": "count" } },
+      { "id": "rank", "type": "bar_list", "title": "Top endpoints", "dataset": "endpoints", "bindings": { "category": "path", "value": "count" } },
+      { "id": "table", "type": "table", "title": "Endpoint performance", "dataset": "endpoints", "bindings": { "columns": ["path", "count", "avg_ms"] } },
+      { "id": "percentile", "type": "percentile", "title": "Latency percentiles", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["p50_ms", "p90_ms", "p95_ms", "p99_ms"] } },
+      { "id": "insight", "type": "text", "title": "Insight", "text": "Orders account for the most traffic." }
+    ] }
+  ]
+}

@@ -18,6 +18,8 @@ Evidence is written to ignored `artifacts/regression/`: `results.json`, baseline
 
 `baseline.json` records the source commit, fixed clock, story IDs, themes and viewports. The gate extracts that revision into a temporary directory, installs its locked dependencies and builds its Storybook. Reference and candidate render with the same current lockfile-pinned Chromium, OS, fonts, timezone, locale and real Monaco assets. Mac images are not compared with Linux images in CI.
 
+Pin `sourceCommit` to a commit reachable from the remote default branch or a published tag. Squashing a pull request can make its original commits unavailable to CI even with full history enabled. The v2 reference uses the merged squash commit, whose production source and dependency manifests match the reviewed checkpoint.
+
 The matrix contains 27 stories at 1440 x 900 and 390 x 844 in light/dark, plus a 1024 x 768 history case, a 1440 x 1024 MCP detail case and a lower-page Statistics case in both themes: 114 captures per build. Fixed-viewport screenshots avoid full-page capture resizing the responsive charts during their legend measurement. Each case uses a fresh browser context and storage, reduced motion and a fixed UTC clock. Unexpected external requests and page runtime errors fail the capture.
 
 The React editor loader defaults to a CDN. The test adapter serves those requests from installed `monaco-editor/min` files without replacing the editor. JSON editor cases explicitly wait for syntax tokens, so loading or unhighlighted placeholders are not accepted. Browser checks need no live Inspectr backend or CDN.
