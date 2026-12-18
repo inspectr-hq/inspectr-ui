@@ -21,13 +21,13 @@ export function newDashboard() {
   };
 }
 
-export function formatField(value, field = {}, compact = false) {
+export function formatField(value, field = {}, compact = false, decimalPlaces) {
   if (value == null || value === '' || !Number.isFinite(Number(value))) return 'N/A';
   const number = Number(value);
-  if (field.unit === 'fraction') return `${(number * 100).toFixed(1)}%`;
+  if (field.unit === 'fraction') return `${(number * 100).toFixed(decimalPlaces ?? 1)}%`;
   const formatted = new Intl.NumberFormat('en-US', {
     ...(compact && { notation: 'compact' }),
-    maximumFractionDigits: compact ? 1 : 2
+    maximumFractionDigits: decimalPlaces ?? (compact ? 1 : 2)
   }).format(number);
   return `${compact ? formatted.replace(/K$/, 'k') : formatted}${field.unit === 'ms' ? ' ms' : ''}`;
 }

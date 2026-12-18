@@ -5,7 +5,7 @@ import { badgeTones } from '../../lib/badge-tones';
 
 const BarList = React.forwardRef(
   (
-    { data = [], valueFormatter = numberFormatter, sort = true, size = 'sm', className, ...props },
+    { data = [], valueFormatter = numberFormatter, sort = true, size = 'sm', showValues = true, className, ...props },
     ref
   ) => {
     const ranked = sort ? [...data].sort((a, b) => b.value - a.value) : data;
@@ -60,7 +60,7 @@ const BarList = React.forwardRef(
             </div>
           ))}
         </div>
-        <div className={cn('flex flex-col', rowGap)}>
+        {showValues && <div className={cn('flex flex-col', rowGap)}>
           {ranked.map((item, index) => (
             <div key={item.key ?? index} className={cn('flex items-center justify-end', rowHeight)}>
               <p
@@ -73,7 +73,7 @@ const BarList = React.forwardRef(
               </p>
             </div>
           ))}
-        </div>
+        </div>}
       </div>
     );
   }

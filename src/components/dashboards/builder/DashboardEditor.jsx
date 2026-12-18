@@ -215,7 +215,12 @@ function DisplayToggle({ label, description, checked, onChange }) {
 
 function DisplayOptions({ tile, sourceType, onChange }) {
   const display = tile.display || {};
-  const update = (patch) => onChange({ ...tile, display: { ...display, ...patch } });
+  const update = (patch) => {
+    const next = Object.fromEntries(
+      Object.entries({ ...display, ...patch }).filter(([, value]) => value !== undefined)
+    );
+    onChange({ ...tile, display: next });
+  };
   const metric = ['metric', 'metric_group'].includes(tile.type);
   const chart = ['line', 'bar', 'percentile', 'donut'].includes(tile.type);
   if (tile.type === 'text') return null;
@@ -237,11 +242,73 @@ function DisplayOptions({ tile, sourceType, onChange }) {
           onChange={(show_legend) => update({ show_legend })}
         />
       )}
+      {['line', 'bar', 'percentile'].includes(tile.type) && (
+        <DisplayToggle
+          label="Show gridlines"
+          checked={display.show_gridlines !== false}
+          onChange={(value) => update({ show_gridlines: value ? undefined : false })}
+        />
+      )}
+      {['line', 'percentile'].includes(tile.type) && (
+        <>
+          <Choice
+            label="Line style"
+            value={display.line_style || 'linear'}
+            options={[
+              ['linear', 'Linear'],
+              ['monotone', 'Smooth'],
+              ['step', 'Stepped']
+            ]}
+            onChange={(value) => update({ line_style: value === 'linear' ? undefined : value })}
+          />
+          <DisplayToggle
+            label="Show data points"
+            checked={Boolean(display.show_points)}
+            onChange={(value) => update({ show_points: value || undefined })}
+          />
+        </>
+      )}
+      {tile.type === 'bar' && (
+        <Choice
+          label="Bar orientation"
+          value={display.bar_orientation || 'vertical'}
+          options={[
+            ['vertical', 'Vertical'],
+            ['horizontal', 'Horizontal']
+          ]}
+          onChange={(value) => update({ bar_orientation: value === 'vertical' ? undefined : value })}
+        />
+      )}
+      {['bar', 'bar_list'].includes(tile.type) && (
+        <DisplayToggle
+          label="Show values"
+          checked={display.show_values ?? (tile.type === 'bar_list')}
+          onChange={(value) =>
+            update({ show_values: value === (tile.type === 'bar_list') ? undefined : value })
+          }
+        />
+      )}
+      {tile.type === 'donut' && (
+        <DisplayToggle
+          label="Show center total"
+          checked={display.show_total !== false}
+          onChange={(value) => update({ show_total: value ? undefined : false })}
+        />
+      )}
       <DisplayToggle
         label="Compact numbers"
         description="Display 12.4k instead of 12,400."
         checked={Boolean(display.compact_numbers)}
         onChange={(compact_numbers) => update({ compact_numbers })}
+      />
+      <Choice
+        label="Decimal places"
+        value={display.decimal_places == null ? 'auto' : String(display.decimal_places)}
+        options={[
+          ['auto', 'Automatic'],
+          ...Array.from({ length: 7 }, (_, index) => [String(index), String(index)])
+        ]}
+        onChange={(value) => update({ decimal_places: value === 'auto' ? undefined : Number(value) })}
       />
       {(chart || tile.type === 'bar_list') && (
         <Choice

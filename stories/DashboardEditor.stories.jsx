@@ -40,6 +40,46 @@ export const MonthlyUsage = {
   }
 };
 
+// Each example uses the same validated definitions and data as Monthly Usage.
+function tileExampleDefinition(type) {
+  const next = structuredClone(definition);
+  const tile = next.sections.flatMap((section) => section.tiles).find((item) => item.type === type);
+  next.name = `${tile.title} example`;
+  next.sections = [{ id: 'example', title: 'Tile example', columns: 1, tiles: [tile] }];
+  return next;
+}
+
+function TileExample({ type }) {
+  const [draft, setDraft] = useState(() => tileExampleDefinition(type));
+  const [message, setMessage] = useState('');
+  const client = React.useMemo(() => createDashboardClient(), []);
+  return (
+    <DashboardEditor
+      definition={draft}
+      client={client}
+      catalog={catalog}
+      onChange={setDraft}
+      preview={<StoryPreview definition={draft} />}
+      onSave={() => setMessage('Draft saved in this story.')}
+      onCancel={() => {
+        setDraft(tileExampleDefinition(type));
+        setMessage('');
+      }}
+      error={message}
+    />
+  );
+}
+
+export const MetricTile = () => <TileExample type="metric" />;
+export const MetricGroupTile = () => <TileExample type="metric_group" />;
+export const LineTile = () => <TileExample type="line" />;
+export const BarTile = () => <TileExample type="bar" />;
+export const DonutTile = () => <TileExample type="donut" />;
+export const RankedListTile = () => <TileExample type="bar_list" />;
+export const TableTile = () => <TileExample type="table" />;
+export const PercentileTile = () => <TileExample type="percentile" />;
+export const TextTile = () => <TileExample type="text" />;
+
 export const EmptySection = {
   render: () => {
     const [draft, setDraft] = useState({
@@ -87,7 +127,13 @@ export const TileDisplay = {
     const [draft, setDraft] = useState(() => {
       const next = structuredClone(definition);
       next.sections[0].tiles[0].display = { compact_numbers: true, show_trend: false };
-      next.sections[0].tiles[2].display = { series_color: 'teal', show_legend: false };
+      next.sections[0].tiles[2].display = {
+        series_color: 'teal',
+        show_legend: false,
+        line_style: 'monotone',
+        show_points: true,
+        show_gridlines: false
+      };
       return next;
     });
     const client = React.useMemo(() => createDashboardClient(), []);

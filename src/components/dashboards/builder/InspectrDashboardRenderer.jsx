@@ -22,7 +22,7 @@ function Metric({ field, result, display = {} }) {
   return (
     <div className="dashboard-metric">
       <span>{field.replaceAll('_', ' ')}</span>
-      <strong>{formatField(value, metadata, display.compact_numbers)}</strong>
+      <strong>{formatField(value, metadata, display.compact_numbers, display.decimal_places)}</strong>
       {display.show_trend !== false && delta && (
         <small>
           {delta.label}
@@ -103,7 +103,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
                   {result.columns?.[field]?.type === 'category' ||
                   result.columns?.[field]?.type === 'time'
                     ? String(row[field] ?? 'N/A')
-                    : formatField(row[field], result.columns?.[field], display.compact_numbers)}
+                    : formatField(row[field], result.columns?.[field], display.compact_numbers, display.decimal_places)}
                 </TableCell>
               ))}
             </TableRow>
@@ -124,7 +124,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
         ...(display.series_color && { color: display.series_color })
       }));
     const format = (value) =>
-      formatField(value, result.columns?.[bindings.value], display.compact_numbers);
+      formatField(value, result.columns?.[bindings.value], display.compact_numbers, display.decimal_places);
     const legendConfig =
       tile.type === 'donut'
         ? createChartConfig(
@@ -133,7 +133,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
           )
         : {};
     return tile.type === 'bar_list' ? (
-      <BarList data={data} valueFormatter={format} />
+      <BarList data={data} valueFormatter={format} showValues={display.show_values !== false} />
     ) : (
       <div className="dashboard-donut">
         <DonutChart
@@ -143,6 +143,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
           category="value"
           colors={colors}
           showTooltip={!compact}
+          showTotal={display.show_total !== false}
           valueFormatter={format}
         />
         {display.show_legend !== false && (
@@ -189,10 +190,15 @@ export function TileContent({ tile, result, filters, compact = false }) {
             : chartColors
         }
         valueFormatter={(value) =>
-          formatField(value, result.columns?.[bindings.series[0]], display.compact_numbers)
+          formatField(value, result.columns?.[bindings.series[0]], display.compact_numbers, display.decimal_places)
         }
         showLegend={display.show_legend !== false}
         showGradient={false}
+        showGridLines={display.show_gridlines !== false}
+        lineStyle={display.line_style || 'linear'}
+        showPoints={Boolean(display.show_points)}
+        barOrientation={display.bar_orientation || 'vertical'}
+        showValues={Boolean(display.show_values)}
         showTooltip={!compact}
       />
     );

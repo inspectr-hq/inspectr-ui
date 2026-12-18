@@ -8,6 +8,7 @@ import {
   Dot,
   Line,
   LineChart as RechartsLineChart,
+  LabelList,
   XAxis,
   YAxis
 } from 'recharts';
@@ -48,6 +49,11 @@ const CartesianChart = React.forwardRef(
       showGradient = true,
       yAxisWidth = 56,
       stack = false,
+      lineStyle = 'linear',
+      strokeWidth = 2,
+      showPoints = false,
+      barOrientation = 'vertical',
+      showValues = false,
       onValueChange,
       noDataText = 'No data',
       ...props
@@ -124,6 +130,7 @@ const CartesianChart = React.forwardRef(
       >
         <Chart
           data={data}
+          layout={kind === 'bar' && barOrientation === 'horizontal' ? 'vertical' : 'horizontal'}
           accessibilityLayer
           aria-label={props['aria-label'] || `${categories.join(', ')} ${kind} chart`}
           margin={{ top: 5 }}
@@ -137,8 +144,9 @@ const CartesianChart = React.forwardRef(
           <XAxis
             padding={showXAxis || showYAxis ? { left: 20, right: 20 } : { left: 0, right: 0 }}
             hide={!showXAxis}
-            dataKey={index}
-            tickFormatter={indexFormatter}
+            type={kind === 'bar' && barOrientation === 'horizontal' ? 'number' : 'category'}
+            dataKey={kind === 'bar' && barOrientation === 'horizontal' ? undefined : index}
+            tickFormatter={kind === 'bar' && barOrientation === 'horizontal' ? valueFormatter : indexFormatter}
             tick={{ transform: 'translate(0, 6)', fill: 'var(--ui-muted-foreground)' }}
             className="fill-muted-foreground text-xs"
             interval="equidistantPreserveStart"
@@ -149,13 +157,14 @@ const CartesianChart = React.forwardRef(
           <YAxis
             width={yAxisWidth}
             hide={!showYAxis}
-            type="number"
-            domain={[0, 'auto']}
+            type={kind === 'bar' && barOrientation === 'horizontal' ? 'category' : 'number'}
+            dataKey={kind === 'bar' && barOrientation === 'horizontal' ? index : undefined}
+            domain={kind === 'bar' && barOrientation === 'horizontal' ? undefined : [0, 'auto']}
             tick={{ transform: 'translate(-3, 0)', fill: 'var(--ui-muted-foreground)' }}
             className="fill-muted-foreground text-xs"
             tickLine={false}
             axisLine={false}
-            tickFormatter={valueFormatter}
+            tickFormatter={kind === 'bar' && barOrientation === 'horizontal' ? indexFormatter : valueFormatter}
             allowDecimals
           />
           <ChartTooltip
@@ -255,7 +264,9 @@ const CartesianChart = React.forwardRef(
                           selectPoint({ ...entry, index: pointIndex }, category, 'bar', event)
                       : undefined
                   }
-                />
+                >
+                  {showValues && <LabelList dataKey={category} position={barOrientation === 'horizontal' ? 'right' : 'top'} formatter={valueFormatter} />}
+                </Bar>
               );
             const Series = kind === 'area' ? Area : Line;
             const dot = (entry, active = false) => {
@@ -265,7 +276,7 @@ const CartesianChart = React.forwardRef(
                 data[entry.index - 1]?.[category] == null &&
                 data[entry.index + 1]?.[category] == null;
               const isSelected = selected?.index === entry.index && selected?.category === category;
-              if (!active && !onlyPoint && !isolatedPoint && !isSelected)
+              if (!showPoints && !active && !onlyPoint && !isolatedPoint && !isSelected)
                 return <React.Fragment key={entry.index} />;
               return (
                 <Dot
@@ -290,13 +301,13 @@ const CartesianChart = React.forwardRef(
               <Series
                 key={category}
                 name={category}
-                type="linear"
+                type={lineStyle}
                 dataKey={category}
                 stroke={color}
                 strokeOpacity={
                   selected || (activeCategory && activeCategory !== category) ? 0.3 : 1
                 }
-                strokeWidth={2}
+                strokeWidth={strokeWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 fill={kind === 'area' ? `url(#${gradientPrefix}-${position})` : undefined}

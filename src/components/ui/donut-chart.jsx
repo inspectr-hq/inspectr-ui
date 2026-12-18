@@ -14,6 +14,7 @@ const DonutChart = React.forwardRef(
       className,
       valueFormatter = numberFormatter,
       showTooltip = true,
+      showTotal = true,
       onValueChange,
       ...props
     },
@@ -140,7 +141,7 @@ const DonutChart = React.forwardRef(
               : undefined
           }
         >
-          <text
+          {showTotal && <text
             className="pointer-events-none fill-secondary-foreground"
             x="50%"
             y="50%"
@@ -148,7 +149,7 @@ const DonutChart = React.forwardRef(
             dominantBaseline="middle"
           >
             {valueFormatter(data.reduce((sum, item) => sum + item[category], 0))}
-          </text>
+          </text>}
           <Pie
             data={chartData}
             cx="50%"

@@ -831,6 +831,29 @@
     "tileDisplay": {
       "type": "object",
       "properties": {
+        "show_gridlines": {
+          "type": "boolean"
+        },
+        "line_style": {
+          "enum": ["linear", "monotone", "step"]
+        },
+        "show_points": {
+          "type": "boolean"
+        },
+        "bar_orientation": {
+          "enum": ["vertical", "horizontal"]
+        },
+        "show_values": {
+          "type": "boolean"
+        },
+        "show_total": {
+          "type": "boolean"
+        },
+        "decimal_places": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
         "show_trend": {
           "type": "boolean"
         },

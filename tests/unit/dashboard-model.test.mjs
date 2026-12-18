@@ -28,6 +28,8 @@ test('dashboard fixture uses supported tiles and protects future documents', () 
 test('formats units and compares only usable periods', () => {
   assert.equal(formatField(0.987, { unit: 'fraction' }), '98.7%');
   assert.equal(formatField(120, { unit: 'ms' }), '120 ms');
+  assert.equal(formatField(0.987, { unit: 'fraction' }, false, 2), '98.70%');
+  assert.equal(formatField(123.456, {}, false, 0), '123');
   assert.deepEqual(comparisonDelta(0.98, 0.95, { unit: 'fraction' }, 'complete', 'complete'), {
     label: '+3.0 pp',
     available: false

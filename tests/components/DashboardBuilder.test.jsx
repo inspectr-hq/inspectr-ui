@@ -114,6 +114,38 @@ describe('dashboard builder', () => {
     expect(screen.queryByText('+24.0 %')).not.toBeInTheDocument();
   });
 
+  it('stores chart settings only when they differ from defaults', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    function Editor() {
+      const [draft, setDraft] = useState(structuredClone(definition));
+      return (
+        <DashboardEditor
+          definition={draft}
+          catalog={catalog}
+          onChange={(next) => {
+            setDraft(next);
+            onChange(next);
+          }}
+          onSave={() => {}}
+          onCancel={() => {}}
+        />
+      );
+    }
+    render(<Editor />);
+    await user.click(screen.getByRole('button', { name: /^Traffic$/ }));
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    const gridlines = screen.getByRole('switch', { name: 'Show gridlines' });
+    expect(gridlines).toBeChecked();
+    await user.click(gridlines);
+    expect(onChange.mock.lastCall[0].sections[0].tiles[2].display.show_gridlines).toBe(false);
+    await user.click(gridlines);
+    expect(onChange.mock.lastCall[0].sections[0].tiles[2].display.show_gridlines).toBeUndefined();
+    await user.click(screen.getByRole('switch', { name: 'Show data points' }));
+    expect(onChange.mock.lastCall[0].sections[0].tiles[2].display.show_points).toBe(true);
+    expect(screen.queryByRole('switch', { name: 'Show center total' })).not.toBeInTheDocument();
+  });
+
   it('duplicates, configures and deletes a tile from its toolbar', async () => {
     const user = userEvent.setup();
     function Editor() {
