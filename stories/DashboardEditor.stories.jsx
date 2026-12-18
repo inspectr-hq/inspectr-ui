@@ -1,26 +1,60 @@
 import React, { useState } from 'react';
 import DashboardEditor from '../src/components/dashboards/builder/DashboardEditor.jsx';
+import InspectrDashboardRenderer from '../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
+import { useDashboardData } from '../src/components/dashboards/builder/useDashboardData.js';
+import { createDashboardClient } from './fixtures/dashboardFixtures.js';
 import definition from '../tests/fixtures/dashboard/monthly.json';
 import catalog from '../tests/fixtures/dashboard/catalog.json';
 import '../src/components/dashboards/builder/dashboard-builder.css';
 
 export default { title: 'Dashboards/Builder/Editor', component: DashboardEditor };
 
+function StoryPreview({ definition: draft }) {
+  const client = React.useMemo(() => createDashboardClient(), []);
+  const datasets = useDashboardData(client, draft, draft.filters);
+  return (
+    <InspectrDashboardRenderer definition={draft} datasets={datasets} filters={draft.filters} />
+  );
+}
+
 export const MonthlyUsage = {
   render: () => {
     const [draft, setDraft] = useState(structuredClone(definition));
     const [message, setMessage] = useState('');
+    const client = React.useMemo(() => createDashboardClient(), []);
     return (
       <DashboardEditor
         definition={draft}
+        client={client}
         catalog={catalog}
         onChange={setDraft}
+        preview={<StoryPreview definition={draft} />}
         onSave={() => setMessage('Draft saved in this story.')}
         onCancel={() => {
           setDraft(structuredClone(definition));
           setMessage('');
         }}
         error={message}
+      />
+    );
+  }
+};
+
+export const EmptySection = {
+  render: () => {
+    const [draft, setDraft] = useState({
+      ...structuredClone(definition),
+      sections: [{ id: 'overview', title: 'Overview', columns: 2, tiles: [] }]
+    });
+    const client = React.useMemo(() => createDashboardClient(), []);
+    return (
+      <DashboardEditor
+        definition={draft}
+        client={client}
+        catalog={catalog}
+        onChange={setDraft}
+        onSave={() => {}}
+        onCancel={() => {}}
       />
     );
   }

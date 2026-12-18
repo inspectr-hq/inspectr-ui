@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DashboardEditor from '../../src/components/dashboards/builder/DashboardEditor.jsx';
 import InspectrDashboardRenderer from '../../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
@@ -16,6 +16,25 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('keeps dataset configuration available from the editor', async () => {
+    const user = userEvent.setup();
+    render(
+      <DashboardEditor
+        definition={definition}
+        catalog={catalog}
+        onChange={() => {}}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    expect(screen.getByRole('heading', { name: 'Monthly API Usage' })).toBeVisible();
+    const datasets = screen.getByText('Datasets (3)');
+    expect(datasets.closest('details')).not.toHaveAttribute('open');
+    await user.click(datasets);
+    expect(datasets.closest('details')).toHaveAttribute('open');
+    expect(screen.getAllByRole('combobox', { name: 'Source' })).toHaveLength(3);
+  });
+
   it('renders shared datasets and all tile types', () => {
     const datasets = {
       overview: {
@@ -33,7 +52,7 @@ describe('dashboard builder', () => {
     expect(screen.getByRole('table')).toHaveTextContent('/orders');
   });
 
-  it('adds and moves tiles with keyboard-accessible controls', async () => {
+  it('inserts a tile and moves it with keyboard-accessible controls', async () => {
     const user = userEvent.setup();
     function Editor() {
       const [draft, setDraft] = useState(structuredClone(definition));
@@ -48,10 +67,14 @@ describe('dashboard builder', () => {
       );
     }
     render(<Editor />);
-    await user.click(screen.getByRole('button', { name: 'Add tile' }));
-    const tile = screen.getByRole('group', { name: 'Tile 10' });
-    await user.click(within(tile).getByRole('button', { name: 'Move tile up' }));
-    expect(screen.getByRole('group', { name: 'Tile 9' })).toHaveTextContent('Move tile down');
+    await user.click(screen.getAllByRole('button', { name: 'Insert tile' })[0]);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Requests/ }));
+    const settings = screen.getByRole('complementary', { name: 'Selected tile settings' });
+    await user.click(within(settings).getByRole('tab', { name: 'Display' }));
+    expect(within(settings).getByRole('textbox', { name: 'Tile title' })).toHaveValue('Requests');
+    await user.click(within(settings).getByRole('tab', { name: 'Layout' }));
+    await user.click(within(settings).getByRole('button', { name: 'Move up' }));
+    expect(within(settings).getByRole('button', { name: 'Move down' })).toBeEnabled();
   });
 
   it('replaces type-specific configuration when changing a tile type', async () => {
@@ -66,12 +89,95 @@ describe('dashboard builder', () => {
         onCancel={() => {}}
       />
     );
-    const tile = screen.getByRole('group', { name: 'Tile 1' });
-    await user.selectOptions(within(tile).getByLabelText('Type'), 'text');
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    await user.click(screen.getByRole('button', { name: 'Text insight' }));
     const changed = onChange.mock.lastCall[0].sections[0].tiles[0];
     expect(changed.type).toBe('text');
     expect(changed).not.toHaveProperty('dataset');
     expect(changed).not.toHaveProperty('bindings');
+  });
+
+  it('searches presets and creates the required dataset when none exists', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = {
+      ...definition,
+      datasets: {},
+      sections: [{ id: 'empty', title: 'Overview', columns: 2, tiles: [] }]
+    };
+    render(
+      <DashboardEditor
+        definition={draft}
+        catalog={catalog}
+        onChange={onChange}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    await user.click(screen.getAllByRole('button', { name: 'Insert tile' })[0]);
+    const dialog = screen.getByRole('dialog');
+    await user.type(
+      within(dialog).getByRole('textbox', { name: 'Search tiles' }),
+      'latency percentiles'
+    );
+    await user.click(within(dialog).getByRole('button', { name: /^Latency percentiles/ }));
+    const next = onChange.mock.lastCall[0];
+    const tile = next.sections[0].tiles[0];
+    expect(next.datasets[tile.dataset].source.type).toBe('statistics.buckets');
+    expect(tile.bindings.series).toEqual(['p50_ms', 'p95_ms', 'p99_ms']);
+  });
+
+  it('adds a suggested tile directly to an empty section', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = {
+      ...definition,
+      datasets: {},
+      sections: [{ id: 'empty', title: 'Overview', columns: 2, tiles: [] }]
+    };
+    render(
+      <DashboardEditor
+        definition={draft}
+        catalog={catalog}
+        onChange={onChange}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Error rate' }));
+    const next = onChange.mock.lastCall[0];
+    const tile = next.sections[0].tiles[0];
+    expect(tile.bindings).toEqual({ value: 'error_rate' });
+    expect(next.datasets[tile.dataset].source.type).toBe('statistics.overview');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('moves a tile between sections by dragging it onto a section', () => {
+    function Editor() {
+      const [draft, setDraft] = useState({
+        ...structuredClone(definition),
+        sections: [
+          structuredClone(definition.sections[0]),
+          { id: 'other', title: 'Other section', columns: 1, tiles: [] }
+        ]
+      });
+      return (
+        <DashboardEditor
+          definition={draft}
+          catalog={catalog}
+          onChange={setDraft}
+          onSave={() => {}}
+          onCancel={() => {}}
+        />
+      );
+    }
+    render(<Editor />);
+    const tile = screen.getByRole('button', { name: /^Requests/ }).closest('[draggable]');
+    const destination = screen.getByRole('heading', { name: 'Other section' }).closest('section');
+    fireEvent.dragStart(tile, { dataTransfer: { setData: () => {} } });
+    fireEvent.dragOver(destination);
+    fireEvent.drop(destination);
+    expect(within(destination).getByRole('button', { name: /^Requests/ })).toBeVisible();
   });
 
   it('passes the selected dimension and resolved window to drill-down', async () => {
@@ -88,8 +194,13 @@ describe('dashboard builder', () => {
     };
     render(
       <InspectrDashboardRenderer
-        definition={{ ...definition, sections: [{ id: 's', title: 'Section', columns: 1, tiles: [tile] }] }}
-        datasets={{ endpoints: { window, rows: [{ path: '/orders', count: 2 }], columns: catalog.fields } }}
+        definition={{
+          ...definition,
+          sections: [{ id: 's', title: 'Section', columns: 1, tiles: [tile] }]
+        }}
+        datasets={{
+          endpoints: { window, rows: [{ path: '/orders', count: 2 }], columns: catalog.fields }
+        }}
         onDrillDown={onDrillDown}
       />
     );

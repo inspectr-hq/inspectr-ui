@@ -37,6 +37,7 @@ const CartesianChart = React.forwardRef(
       categories = [],
       colors,
       index,
+      indexFormatter,
       className,
       valueFormatter = numberFormatter,
       showLegend = true,
@@ -137,6 +138,7 @@ const CartesianChart = React.forwardRef(
             padding={showXAxis || showYAxis ? { left: 20, right: 20 } : { left: 0, right: 0 }}
             hide={!showXAxis}
             dataKey={index}
+            tickFormatter={indexFormatter}
             tick={{ transform: 'translate(0, 6)', fill: 'var(--ui-muted-foreground)' }}
             className="fill-muted-foreground text-xs"
             interval="equidistantPreserveStart"

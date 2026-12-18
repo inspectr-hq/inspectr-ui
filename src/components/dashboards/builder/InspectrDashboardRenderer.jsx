@@ -31,7 +31,7 @@ function Metric({ field, result }) {
   );
 }
 
-function TileContent({ tile, result, filters }) {
+export function TileContent({ tile, result, filters, compact = false }) {
   if (tile.type === 'text') {
     const context = tile.provenance?.context;
     const mismatch = context && (context.tag || '') !== (filters?.tag || '');
@@ -115,6 +115,7 @@ function TileContent({ tile, result, filters }) {
       />
     ) : (
       <DonutChart
+        className={compact ? 'dashboard-preview-donut' : undefined}
         data={data}
         index="name"
         category="value"
@@ -126,11 +127,27 @@ function TileContent({ tile, result, filters }) {
     const Chart = tile.type === 'bar' ? BarChart : LineChart;
     return (
       <Chart
+        className={compact ? 'dashboard-preview-chart' : undefined}
+        indexFormatter={
+          compact && result.columns?.[bindings.x]?.type === 'time'
+            ? (value) => {
+                const date = new Date(value);
+                return Number.isNaN(date.getTime())
+                  ? String(value)
+                  : date.toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      timeZone: 'UTC'
+                    });
+              }
+            : undefined
+        }
         data={rows}
         index={bindings.x}
         categories={bindings.series}
         valueFormatter={(value) => formatField(value, result.columns?.[bindings.series[0]])}
         showGradient={false}
+        showTooltip={!compact}
       />
     );
   }

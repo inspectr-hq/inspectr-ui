@@ -150,6 +150,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
     return (
       <>
         <DashboardEditor
+          client={client}
           definition={draft}
           catalog={catalog}
           onChange={setDraft}
@@ -273,6 +274,7 @@ export default function InspectrDashboardsApp({ route }) {
   if (draft && catalog)
     return (
       <DashboardEditor
+        client={client}
         definition={draft}
         catalog={catalog}
         onChange={setDraft}

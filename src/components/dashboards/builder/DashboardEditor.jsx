@@ -1,14 +1,91 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
+import {
+  RiAddLine,
+  RiArrowDownLine,
+  RiArrowUpLine,
+  RiDraggable,
+  RiLayoutGridLine,
+  RiPencilLine
+} from '@remixicon/react';
 import { Button } from '../../ui/button.jsx';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs.jsx';
+import DashboardTilePicker, { suggestedTiles, TileTypeIcon } from './DashboardTilePicker.jsx';
+import { TileContent } from './InspectrDashboardRenderer.jsx';
+import { useDashboardData } from './useDashboardData.js';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/card.jsx';
+import { Badge } from '../../ui/badge.jsx';
+import { Input } from '../../ui/input.jsx';
+import { Field, FieldGroup, FieldLabel } from '../../ui/field.jsx';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup,
+  SelectItem
+} from '../../ui/select.jsx';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem
+} from '../../ui/dropdown-menu.jsx';
 import { moveItem, newId } from './model.js';
 import FilterControls from './FilterControls.jsx';
+import './dashboard-builder.css';
 
+const providerLabels = {
+  'statistics.overview': 'Request overview',
+  'statistics.buckets': 'Requests over time',
+  'statistics.aggregate': 'Ranked requests'
+};
+const tileLabels = {
+  metric: 'Metric',
+  metric_group: 'Metric group',
+  line: 'Line chart',
+  percentile: 'Percentile chart',
+  bar: 'Bar chart',
+  bar_list: 'Ranked list',
+  donut: 'Donut chart',
+  table: 'Table',
+  text: 'Text insight'
+};
+const tileName = (type) => tileLabels[type] || type.replaceAll('_', ' ');
 const sourceDefaults = (type) =>
   type === 'statistics.buckets'
     ? { interval: 'day' }
     : type === 'statistics.aggregate'
       ? { dimension: 'path', limit: 20 }
       : {};
+const datasetLabel = (dataset, index) =>
+  (providerLabels[dataset?.source?.type] || 'Dataset') + ' ' + (index + 1);
+const preferredSource = (type) =>
+  ['metric', 'metric_group'].includes(type)
+    ? 'statistics.overview'
+    : ['line', 'percentile', 'bar'].includes(type)
+      ? 'statistics.buckets'
+      : ['donut', 'bar_list', 'table'].includes(type)
+        ? 'statistics.aggregate'
+        : null;
+const bindingLabels = {
+  value: 'Measure',
+  values: 'Measures',
+  x: 'Horizontal axis',
+  series: 'Series',
+  category: 'Category',
+  columns: 'Columns'
+};
+const fieldLabel = (field) =>
+  ({
+    total_requests: 'Total requests',
+    average_response_time: 'Average response time',
+    avg_ms: 'Average latency',
+    p50_ms: 'p50 latency',
+    p90_ms: 'p90 latency',
+    p95_ms: 'p95 latency',
+    p99_ms: 'p99 latency'
+  })[field] || field.replaceAll('_', ' ').replace(/^./, (letter) => letter.toUpperCase());
 
 function availableFields(dataset, catalog) {
   const source = dataset?.source;
@@ -35,16 +112,9 @@ function matchesTile(field, kind, type, catalog) {
 
 function defaultTile(type, definition, catalog) {
   const entries = Object.entries(definition.datasets);
-  const preferred =
-    type === 'metric' || type === 'metric_group'
-      ? 'statistics.overview'
-      : ['line', 'percentile', 'bar'].includes(type)
-        ? 'statistics.buckets'
-        : ['donut', 'bar_list'].includes(type)
-          ? 'statistics.aggregate'
-          : null;
+  const preferred = preferredSource(type);
   const entry = entries.find(([, dataset]) => dataset.source.type === preferred) || entries[0];
-  const tile = { id: newId(), type, title: type.replaceAll('_', ' ') };
+  const tile = { id: newId(), type, title: tileName(type) };
   if (type === 'text') return { ...tile, text: '' };
   if (!entry) return { ...tile, dataset: '', bindings: {} };
   return { ...tile, dataset: entry[0], bindings: defaultBindings(type, entry[1], catalog) };
@@ -62,37 +132,245 @@ function defaultBindings(type, dataset, catalog) {
   return bindings;
 }
 
-function BindingControls({ tile, dataset, catalog, onChange }) {
-  const fields = availableFields(dataset, catalog);
-  return Object.entries(catalog.tiles[tile.type] || {}).map(([key, kind]) => {
-    const plural = kind.endsWith('s');
-    const choices = fields.filter((field) =>
-      matchesTile(field, plural ? kind.slice(0, -1) : kind, tile.type, catalog)
-    );
-    const value = tile.bindings?.[key];
-    return (
-      <label key={key}>
-        {key}
-        <select
-          multiple={plural}
-          value={plural ? value || [] : value || ''}
-          onChange={(event) => {
-            const next = plural
-              ? [...event.target.selectedOptions].map((option) => option.value)
-              : event.target.value;
-            onChange({ ...tile.bindings, [key]: next });
-          }}
-        >
-          {!plural && <option value="">Select field</option>}
-          {choices.map((field) => (
-            <option key={field} value={field}>
-              {field}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  });
+function Choice({ label, value, options, onChange }) {
+  const id = useId();
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Select value={value || undefined} onValueChange={onChange}>
+        <SelectTrigger id={id} aria-label={label}>
+          <SelectValue placeholder="Select an option" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {options.map(([key, name]) => (
+              <SelectItem key={key} value={key}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+}
+
+function TextField({ label, value, onChange, ...props }) {
+  const id = useId();
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        value={value || ''}
+        onChange={(event) => onChange(event.target.value)}
+        {...props}
+      />
+    </Field>
+  );
+}
+
+function TileSettings({
+  tile,
+  section,
+  sections,
+  datasets,
+  catalog,
+  onChange,
+  onTypeChange,
+  onMove,
+  onRemove
+}) {
+  const fields = availableFields(datasets[tile.dataset], catalog);
+  const datasetOptions = Object.entries(datasets).map(([id, dataset], index) => [
+    id,
+    datasetLabel(dataset, index)
+  ]);
+  const tileIndex = section.tiles.findIndex((entry) => entry.id === tile.id);
+  return (
+    <Card className="dashboard-inspector">
+      <CardHeader>
+        <CardDescription>Tile settings</CardDescription>
+        <CardTitle>{tile.title || tileName(tile.type)}</CardTitle>
+      </CardHeader>
+      <Tabs defaultValue="data" key={tile.id}>
+        <TabsList className="dashboard-inspector-tabs">
+          <TabsTrigger value="data">Data</TabsTrigger>
+          <TabsTrigger value="display">Display</TabsTrigger>
+          <TabsTrigger value="layout">Layout</TabsTrigger>
+        </TabsList>
+        <TabsContent value="data">
+          <CardContent>
+            <FieldGroup>
+              {tile.type === 'text' ? (
+                <Field>
+                  <FieldLabel htmlFor="dashboard-insight-text">Text</FieldLabel>
+                  <textarea
+                    id="dashboard-insight-text"
+                    className="rounded-md border border-input bg-background p-2 text-ui"
+                    value={tile.text || ''}
+                    onChange={(event) => onChange({ ...tile, text: event.target.value })}
+                  />
+                </Field>
+              ) : (
+                <>
+                  <Choice
+                    label="Dataset"
+                    value={tile.dataset}
+                    options={datasetOptions}
+                    onChange={(dataset) =>
+                      onChange({
+                        ...tile,
+                        dataset,
+                        interactions: undefined,
+                        bindings: defaultBindings(tile.type, datasets[dataset], catalog)
+                      })
+                    }
+                  />
+                  {Object.entries(catalog.tiles[tile.type] || {}).map(([key, kind]) => {
+                    const plural = kind.endsWith('s');
+                    const expected = plural ? kind.slice(0, -1) : kind;
+                    const choices = fields.filter((field) =>
+                      matchesTile(field, expected, tile.type, catalog)
+                    );
+                    const value = tile.bindings?.[key];
+                    return plural ? (
+                      <Field key={key}>
+                        <FieldLabel htmlFor={'binding-' + key}>
+                          {bindingLabels[key] || key}
+                        </FieldLabel>
+                        <select
+                          id={'binding-' + key}
+                          multiple
+                          value={value || []}
+                          className="rounded-md border border-input bg-background p-2 text-ui"
+                          onChange={(event) =>
+                            onChange({
+                              ...tile,
+                              bindings: {
+                                ...tile.bindings,
+                                [key]: [...event.target.selectedOptions].map(
+                                  (option) => option.value
+                                )
+                              }
+                            })
+                          }
+                        >
+                          {choices.map((field) => (
+                            <option key={field} value={field}>
+                              {fieldLabel(field)}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    ) : (
+                      <Choice
+                        key={key}
+                        label={bindingLabels[key] || key}
+                        value={value}
+                        options={choices.map((field) => [field, fieldLabel(field)])}
+                        onChange={(field) =>
+                          onChange({ ...tile, bindings: { ...tile.bindings, [key]: field } })
+                        }
+                      />
+                    );
+                  })}
+                  {catalog.interactions?.drill_down?.tiles.includes(tile.type) &&
+                    datasets[tile.dataset]?.source.type === 'statistics.aggregate' && (
+                      <Field>
+                        <FieldLabel className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(tile.interactions?.drill_down)}
+                            onChange={(event) =>
+                              onChange({
+                                ...tile,
+                                interactions: event.target.checked
+                                  ? {
+                                      drill_down: {
+                                        field:
+                                          datasets[tile.dataset].source.parameters?.dimension ||
+                                          'path'
+                                      }
+                                    }
+                                  : undefined
+                              })
+                            }
+                          />
+                          Enable operation drill-down
+                        </FieldLabel>
+                      </Field>
+                    )}
+                </>
+              )}
+            </FieldGroup>
+          </CardContent>
+        </TabsContent>
+        <TabsContent value="display">
+          <CardContent>
+            <FieldGroup>
+              <TextField
+                label="Tile title"
+                value={tile.title}
+                onChange={(title) => onChange({ ...tile, title })}
+              />
+              <Field>
+                <FieldLabel>Visualization</FieldLabel>
+                <div className="dashboard-visualization-options">
+                  {Object.keys(catalog.tiles).map((type) => (
+                    <Button
+                      key={type}
+                      variant={tile.type === type ? 'secondary' : 'outline'}
+                      aria-pressed={tile.type === type}
+                      onClick={() => type !== tile.type && onTypeChange(type)}
+                    >
+                      <TileTypeIcon type={type} />
+                      {tileName(type)}
+                    </Button>
+                  ))}
+                </div>
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </TabsContent>
+        <TabsContent value="layout">
+          <CardContent>
+            <FieldGroup>
+              {sections.length > 1 && (
+                <Choice
+                  label="Move to section"
+                  value={section.id}
+                  options={sections.map((item) => [item.id, item.title])}
+                  onChange={(id) => onMove(id)}
+                />
+              )}
+              <div className="dashboard-actions">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!tileIndex}
+                  onClick={() => onMove(section.id, -1)}
+                >
+                  Move up
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={tileIndex === section.tiles.length - 1}
+                  onClick={() => onMove(section.id, 1)}
+                >
+                  Move down
+                </Button>
+                <Button size="sm" variant="destructiveOutline" onClick={onRemove}>
+                  Remove tile
+                </Button>
+              </div>
+            </FieldGroup>
+          </CardContent>
+        </TabsContent>
+      </Tabs>
+    </Card>
+  );
 }
 
 export default function DashboardEditor({
@@ -103,408 +381,505 @@ export default function DashboardEditor({
   onCancel,
   error,
   saving,
-  preview
+  preview,
+  client
 }) {
+  const datasets = useDashboardData(client, definition, definition.filters);
+  const [selectedId, setSelectedId] = useState(
+    () => definition.sections.flatMap((section) => section.tiles)[0]?.id || null
+  );
+  const [dragId, setDragId] = useState(null);
+  const [dropTarget, setDropTarget] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [settingsSection, setSettingsSection] = useState(null);
+  const [notice, setNotice] = useState('');
   const update = (patch) => onChange({ ...definition, ...patch });
-  const updateSection = (index, patch) =>
+  const selectedSection = definition.sections.find((section) =>
+    section.tiles.some((tile) => tile.id === selectedId)
+  );
+  const selectedTile = selectedSection?.tiles.find((tile) => tile.id === selectedId);
+  const tileCount = definition.sections.reduce((sum, section) => sum + section.tiles.length, 0);
+  const updateSection = (id, patch) =>
     update({
-      sections: definition.sections.map((section, i) =>
-        i === index ? { ...section, ...patch } : section
+      sections: definition.sections.map((section) =>
+        section.id === id ? { ...section, ...patch } : section
       )
     });
-  const updateTile = (sectionIndex, tileIndex, patch, replace = false) => {
-    const section = definition.sections[sectionIndex];
-    updateSection(sectionIndex, {
-      tiles: section.tiles.map((tile, i) =>
-        i === tileIndex ? (replace ? patch : { ...tile, ...patch }) : tile
+  const prepareTile = (preset) => {
+    let nextDatasets = definition.datasets;
+    const source = preset.source || preferredSource(preset.type);
+    let datasetId = Object.keys(nextDatasets).find((id) => {
+      const current = nextDatasets[id].source;
+      return (
+        current.type === source &&
+        (source !== 'statistics.aggregate' || (current.parameters?.dimension || 'path') === 'path')
+      );
+    });
+    if (source && !datasetId) {
+      if (Object.keys(nextDatasets).length >= 16) {
+        setNotice('The dashboard has reached the dataset limit. Remove an unused dataset first.');
+        return null;
+      }
+      const id = newId();
+      datasetId = id;
+      nextDatasets = {
+        ...nextDatasets,
+        [id]: { source: { type: source, parameters: sourceDefaults(source) } }
+      };
+    }
+    const tile = defaultTile(preset.type, { datasets: nextDatasets }, catalog);
+    if (datasetId) {
+      tile.dataset = datasetId;
+      tile.bindings = defaultBindings(preset.type, nextDatasets[datasetId], catalog);
+    }
+    if (preset.bindings) tile.bindings = preset.bindings;
+    if (preset.title) tile.title = preset.title;
+    setNotice('');
+    return { tile, datasets: nextDatasets };
+  };
+  const insert = (section, preset) => {
+    const prepared = prepareTile(preset);
+    if (!prepared) return;
+    const { tile, datasets: nextDatasets } = prepared;
+    update({
+      datasets: nextDatasets,
+      sections: definition.sections.map((item) =>
+        item.id === section.id ? { ...item, tiles: [...item.tiles, tile] } : item
       )
     });
+    setSelectedId(tile.id);
+  };
+  const changeTile = (next) =>
+    updateSection(selectedSection.id, {
+      tiles: selectedSection.tiles.map((tile) => (tile.id === next.id ? next : tile))
+    });
+  const changeTileType = (type) => {
+    const prepared = prepareTile({ type });
+    if (!prepared) return;
+    const next = { ...prepared.tile, id: selectedTile.id, title: selectedTile.title };
+    update({
+      datasets: prepared.datasets,
+      sections: definition.sections.map((section) =>
+        section.id === selectedSection.id
+          ? { ...section, tiles: section.tiles.map((tile) => (tile.id === next.id ? next : tile)) }
+          : section
+      )
+    });
+  };
+  const move = (id, destination, target = null, after = false) => {
+    const source = definition.sections.find((section) =>
+      section.tiles.some((tile) => tile.id === id)
+    );
+    const tile = source?.tiles.find((entry) => entry.id === id);
+    if (
+      !tile ||
+      !definition.sections.some((section) => section.id === destination) ||
+      target === id
+    )
+      return;
+    const sections = definition.sections.map((section) => {
+      const tiles = section.tiles.filter((entry) => entry.id !== id);
+      if (section.id === destination) {
+        const index = target ? tiles.findIndex((entry) => entry.id === target) : -1;
+        tiles.splice(index < 0 ? tiles.length : index + (after ? 1 : 0), 0, tile);
+      }
+      return { ...section, tiles };
+    });
+    update({ sections });
+    setSelectedId(id);
+  };
+  const moveSelected = (destination, offset) => {
+    if (offset == null) return move(selectedId, destination);
+    const index = selectedSection.tiles.findIndex((tile) => tile.id === selectedId);
+    const target = selectedSection.tiles[index + offset];
+    if (target) move(selectedId, destination, target.id, offset > 0);
   };
   const updateDataset = (id, source) =>
     update({ datasets: { ...definition.datasets, [id]: { source } } });
-  const addDataset = () => {
-    const id = newId();
-    updateDataset(id, { type: 'statistics.overview', parameters: {} });
+  const removeDataset = (id) => {
+    const datasets = { ...definition.datasets };
+    delete datasets[id];
+    update({ datasets });
   };
-  const addSection = () =>
-    update({
-      sections: [
-        ...definition.sections,
-        { id: newId(), title: 'New section', columns: 2, tiles: [] }
-      ]
-    });
   return (
-    <div className="dashboard-builder">
-      <div className="dashboard-actions">
-        <Button onClick={onSave} disabled={saving}>
-          Save
-        </Button>
-        <Button variant="outline" onClick={onCancel} disabled={saving}>
-          Cancel
-        </Button>
-        <Button variant="outline" onClick={() => setShowPreview(!showPreview)}>
-          {showPreview ? 'Edit' : 'Preview'}
-        </Button>
-      </div>
+    <div className="dashboard-editor">
+      <header className="dashboard-editor-header">
+        <div>
+          <p>Dashboards / Editing</p>
+          {editingName ? (
+            <TextField
+              label="Dashboard name"
+              value={definition.name}
+              onChange={(name) => update({ name })}
+              autoFocus
+              onBlur={() => setEditingName(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur();
+              }}
+            />
+          ) : (
+            <div className="dashboard-actions">
+              <h1>{definition.name || 'Untitled dashboard'}</h1>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label="Edit dashboard name"
+                onClick={() => setEditingName(true)}
+              >
+                <RiPencilLine />
+              </Button>
+            </div>
+          )}
+        </div>
+        <div className="dashboard-actions">
+          <Button variant="outline" onClick={onCancel} disabled={saving}>
+            Cancel
+          </Button>
+          <Button variant="outline" onClick={() => setShowPreview(!showPreview)}>
+            {showPreview ? 'Edit' : 'Preview'}
+          </Button>
+          <Button onClick={onSave} disabled={saving}>
+            Save dashboard
+          </Button>
+        </div>
+      </header>
       {error && <p role="alert">{error}</p>}
       {showPreview ? (
         preview
       ) : (
         <>
-          <FilterControls
-            filters={definition.filters}
-            onChange={(filters) => update({ filters })}
-          />
-          <label>
-            Dashboard name
-            <input
-              value={definition.name}
-              onChange={(event) => update({ name: event.target.value })}
-            />
-          </label>
-          <fieldset>
-            <legend>Datasets</legend>
-            {Object.entries(definition.datasets).map(([id, dataset]) => (
-              <fieldset key={id}>
-                <legend>{id}</legend>
-                <label>
-                  Source
-                  <select
-                    value={dataset.source.type}
-                    onChange={(event) =>
-                      updateDataset(id, {
-                        type: event.target.value,
-                        parameters: sourceDefaults(event.target.value)
-                      })
-                    }
-                  >
-                    {Object.keys(catalog.providers).map((type) => (
-                      <option key={type}>{type}</option>
-                    ))}
-                  </select>
-                </label>
-                {dataset.source.type === 'statistics.buckets' && (
-                  <label>
-                    Interval
-                    <select
-                      value={dataset.source.parameters?.interval || 'day'}
-                      onChange={(event) =>
-                        updateDataset(id, {
-                          ...dataset.source,
-                          parameters: { interval: event.target.value }
-                        })
-                      }
-                    >
-                      {['hour', 'day', 'week', 'month'].map((value) => (
-                        <option key={value}>{value}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {dataset.source.type === 'statistics.aggregate' && (
-                  <>
-                    <label>
-                      Dimension
-                      <select
-                        value={dataset.source.parameters?.dimension || 'path'}
-                        onChange={(event) =>
-                          updateDataset(id, {
-                            ...dataset.source,
-                            parameters: {
-                              ...dataset.source.parameters,
-                              dimension: event.target.value
-                            }
-                          })
+          <div className="dashboard-editor-details">
+            <details className="dashboard-filter-settings">
+              <summary>Dashboard filters</summary>
+              <FilterControls
+                filters={definition.filters}
+                onChange={(filters) => update({ filters })}
+              />
+            </details>
+          </div>
+          <div className="dashboard-editor-workspace">
+            <main className="dashboard-canvas" aria-label="Dashboard canvas">
+              <div className="dashboard-actions">
+                <h2>Canvas</h2>
+                <Badge variant="outline">{tileCount} tiles</Badge>
+              </div>
+              {definition.sections.map((section, index) => (
+                <section
+                  key={section.id}
+                  className="dashboard-canvas-section"
+                  onDragOver={(event) => {
+                    if (dragId) event.preventDefault();
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    if (dragId) move(dragId, section.id);
+                    setDragId(null);
+                  }}
+                >
+                  <div className="dashboard-canvas-heading">
+                    <div className="dashboard-section-title">
+                      <h3>{section.title || 'Untitled section'}</h3>
+                      <Badge variant="secondary">{section.tiles.length}</Badge>
+                    </div>
+                    <div className="dashboard-actions">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          setSettingsSection(settingsSection === section.id ? null : section.id)
                         }
                       >
-                        <option>path</option>
-                        <option>method</option>
-                      </select>
-                    </label>
-                    <label>
-                      Limit
-                      <input
-                        type="number"
-                        min="1"
-                        max="200"
-                        value={dataset.source.parameters?.limit || 20}
-                        onChange={(event) =>
-                          updateDataset(id, {
-                            ...dataset.source,
-                            parameters: {
-                              ...dataset.source.parameters,
-                              limit: Number(event.target.value)
+                        Section settings
+                      </Button>
+                      <DashboardTilePicker
+                        disabled={tileCount >= 32}
+                        catalog={catalog}
+                        onInsert={(preset) => insert(section, preset)}
+                      />
+                    </div>
+                  </div>
+                  {settingsSection === section.id && (
+                    <Card>
+                      <CardContent>
+                        <FieldGroup>
+                          <TextField
+                            label="Section title"
+                            value={section.title}
+                            onChange={(title) => updateSection(section.id, { title })}
+                          />
+                          <Choice
+                            label="Columns"
+                            value={String(section.columns)}
+                            options={[1, 2, 3].map((n) => [String(n), String(n)])}
+                            onChange={(columns) =>
+                              updateSection(section.id, { columns: Number(columns) })
                             }
-                          })
-                        }
-                      />
-                    </label>
-                  </>
-                )}
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const datasets = { ...definition.datasets };
-                    delete datasets[id];
-                    update({ datasets });
-                  }}
-                  disabled={definition.sections.some((section) =>
-                    section.tiles.some((tile) => tile.dataset === id)
+                          />
+                          <div className="dashboard-actions">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={!index}
+                              onClick={() =>
+                                update({ sections: moveItem(definition.sections, index, -1) })
+                              }
+                            >
+                              <RiArrowUpLine /> Move section up
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={index === definition.sections.length - 1}
+                              onClick={() =>
+                                update({ sections: moveItem(definition.sections, index, 1) })
+                              }
+                            >
+                              <RiArrowDownLine /> Move section down
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructiveOutline"
+                              onClick={() =>
+                                update({
+                                  sections: definition.sections.filter(
+                                    (item) => item.id !== section.id
+                                  )
+                                })
+                              }
+                            >
+                              Remove section
+                            </Button>
+                          </div>
+                        </FieldGroup>
+                      </CardContent>
+                    </Card>
                   )}
-                >
-                  Remove dataset
-                </Button>
-              </fieldset>
-            ))}
-            <Button
-              variant="outline"
-              onClick={addDataset}
-              disabled={Object.keys(definition.datasets).length >= 16}
-            >
-              Add dataset
-            </Button>
-          </fieldset>
-          {definition.sections.map((section, sectionIndex) => (
-            <fieldset key={section.id}>
-              <legend>Section {sectionIndex + 1}</legend>
-              <label>
-                Section title
-                <input
-                  value={section.title}
-                  onChange={(event) => updateSection(sectionIndex, { title: event.target.value })}
-                />
-              </label>
-              <label>
-                Columns
-                <select
-                  value={section.columns}
-                  onChange={(event) =>
-                    updateSection(sectionIndex, { columns: Number(event.target.value) })
-                  }
-                >
-                  {[1, 2, 3].map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-                </select>
-              </label>
-              <div className="dashboard-actions">
-                <Button
-                  variant="outline"
-                  disabled={!sectionIndex}
-                  onClick={() =>
-                    update({ sections: moveItem(definition.sections, sectionIndex, -1) })
-                  }
-                >
-                  Move section up
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={sectionIndex === definition.sections.length - 1}
-                  onClick={() =>
-                    update({ sections: moveItem(definition.sections, sectionIndex, 1) })
-                  }
-                >
-                  Move section down
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    update({ sections: definition.sections.filter((_, i) => i !== sectionIndex) })
-                  }
-                >
-                  Remove section
-                </Button>
-              </div>
-              {section.tiles.map((tile, tileIndex) => (
-                <fieldset key={tile.id}>
-                  <legend>Tile {tileIndex + 1}</legend>
-                  <label>
-                    Title
-                    <input
-                      value={tile.title}
-                      onChange={(event) =>
-                        updateTile(sectionIndex, tileIndex, { title: event.target.value })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Type
-                    <select
-                      value={tile.type}
-                      onChange={(event) =>
-                        updateTile(
-                          sectionIndex,
-                          tileIndex,
-                          {
-                            ...defaultTile(event.target.value, definition, catalog),
-                            id: tile.id,
-                            title: tile.title
-                          },
-                          true
-                        )
-                      }
-                    >
-                      {Object.keys(catalog.tiles).map((type) => (
-                        <option key={type}>{type}</option>
-                      ))}
-                    </select>
-                  </label>
-                  {tile.type === 'text' ? (
-                    <label>
-                      Text
-                      <textarea
-                        value={tile.text || ''}
-                        onChange={(event) =>
-                          updateTile(sectionIndex, tileIndex, { text: event.target.value })
+                  <div className="dashboard-canvas-grid" style={{ '--columns': section.columns }}>
+                    {section.tiles.map((tile) => (
+                      <div
+                        key={tile.id}
+                        className="dashboard-tile-wrap"
+                        draggable
+                        onDragStart={(event) => {
+                          event.dataTransfer.effectAllowed = 'move';
+                          event.dataTransfer.setData('text/plain', tile.id);
+                          setDragId(tile.id);
+                        }}
+                        onDragEnd={() => {
+                          setDragId(null);
+                          setDropTarget(null);
+                        }}
+                        onDragOver={(event) => {
+                          if (dragId) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            const bounds = event.currentTarget.getBoundingClientRect();
+                            setDropTarget({
+                              id: tile.id,
+                              after: event.clientX > bounds.left + bounds.width / 2
+                            });
+                          }
+                        }}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          const bounds = event.currentTarget.getBoundingClientRect();
+                          if (dragId)
+                            move(
+                              dragId,
+                              section.id,
+                              tile.id,
+                              event.clientX > bounds.left + bounds.width / 2
+                            );
+                          setDragId(null);
+                          setDropTarget(null);
+                        }}
+                        data-drop={
+                          dragId && dropTarget?.id === tile.id && dragId !== tile.id
+                            ? dropTarget.after
+                              ? 'after'
+                              : 'before'
+                            : undefined
                         }
-                      />
-                    </label>
-                  ) : (
-                    <>
-                      <label>
-                        Dataset
-                        <select
-                          value={tile.dataset || ''}
-                          onChange={(event) =>
-                            updateTile(sectionIndex, tileIndex, {
-                              dataset: event.target.value,
-                              interactions: undefined,
-                              bindings: defaultBindings(
-                                tile.type,
-                                definition.datasets[event.target.value],
-                                catalog
-                              )
-                            })
+                        data-dragging={dragId === tile.id || undefined}
+                      >
+                        <Card
+                          className={
+                            'dashboard-tile-card' + (selectedId === tile.id ? ' is-selected' : '')
                           }
                         >
-                          <option value="">Select dataset</option>
-                          {Object.keys(definition.datasets).map((id) => (
-                            <option key={id}>{id}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <BindingControls
-                        tile={tile}
-                        dataset={definition.datasets[tile.dataset]}
-                        catalog={catalog}
-                        onChange={(bindings) => updateTile(sectionIndex, tileIndex, { bindings })}
-                      />
-                      {catalog.interactions?.drill_down?.tiles.includes(tile.type) &&
-                        definition.datasets[tile.dataset]?.source.type ===
-                          'statistics.aggregate' && (
-                          <label>
-                            <span>
-                              <input
-                                type="checkbox"
-                                checked={Boolean(tile.interactions?.drill_down)}
-                                onChange={(event) =>
-                                  updateTile(sectionIndex, tileIndex, {
-                                    interactions: event.target.checked
-                                      ? {
-                                          drill_down: {
-                                            field:
-                                              definition.datasets[tile.dataset].source.parameters
-                                                ?.dimension || 'path'
-                                          }
-                                        }
-                                      : undefined
-                                  })
-                                }
-                              />{' '}
-                              Enable operation drill-down
-                            </span>
-                          </label>
-                        )}
-                    </>
-                  )}
-                  {definition.sections.length > 1 && (
-                    <label>
-                      Move to section
-                      <select
-                        value={section.id}
-                        onChange={(event) => {
-                          const destination = event.target.value;
-                          update({
-                            sections: definition.sections.map((item) =>
-                              item.id === section.id
-                                ? {
-                                    ...item,
-                                    tiles: item.tiles.filter((entry) => entry.id !== tile.id)
-                                  }
-                                : item.id === destination
-                                  ? { ...item, tiles: [...item.tiles, tile] }
-                                  : item
-                            )
-                          });
-                        }}
-                      >
-                        {definition.sections.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.title}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <div className="dashboard-actions">
-                    <Button
-                      variant="outline"
-                      disabled={!tileIndex}
-                      onClick={() =>
-                        updateSection(sectionIndex, {
-                          tiles: moveItem(section.tiles, tileIndex, -1)
-                        })
-                      }
-                    >
-                      Move tile up
-                    </Button>
-                    <Button
-                      variant="outline"
-                      disabled={tileIndex === section.tiles.length - 1}
-                      onClick={() =>
-                        updateSection(sectionIndex, {
-                          tiles: moveItem(section.tiles, tileIndex, 1)
-                        })
-                      }
-                    >
-                      Move tile down
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        updateSection(sectionIndex, {
-                          tiles: section.tiles.filter((_, i) => i !== tileIndex)
-                        })
-                      }
-                    >
-                      Remove tile
-                    </Button>
+                          <div className="dashboard-tile-header">
+                            <button
+                              type="button"
+                              className="dashboard-tile-select"
+                              aria-pressed={selectedId === tile.id}
+                              onClick={() => setSelectedId(tile.id)}
+                            >
+                              <RiDraggable aria-hidden="true" />
+                              <span>{tile.title || tileName(tile.type)}</span>
+                            </button>
+                            <TileTypeIcon type={tile.type} className="dashboard-tile-type-icon" />
+                          </div>
+                          <div className="dashboard-tile-visual" inert>
+                            {client || tile.type === 'text' ? (
+                              <TileContent
+                                tile={tile}
+                                result={datasets[tile.dataset]}
+                                filters={definition.filters}
+                                compact
+                              />
+                            ) : (
+                              <p>Preview unavailable</p>
+                            )}
+                          </div>
+                        </Card>
+                      </div>
+                    ))}
                   </div>
-                </fieldset>
+                  {!section.tiles.length && (
+                    <div className="dashboard-canvas-empty">
+                      <RiLayoutGridLine aria-hidden="true" />
+                      <strong>Start this section with a useful signal</strong>
+                      <p>Choose a suggested tile or browse the full library.</p>
+                      <div className="dashboard-empty-suggestions">
+                        {suggestedTiles(catalog).map((preset) => (
+                          <Button
+                            key={preset.title}
+                            size="sm"
+                            variant="outline"
+                            disabled={tileCount >= 32}
+                            onClick={() => insert(section, preset)}
+                          >
+                            <RiAddLine data-icon="inline-start" /> {preset.title}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
               ))}
               <Button
                 variant="outline"
                 onClick={() =>
-                  updateSection(sectionIndex, {
-                    tiles: [...section.tiles, defaultTile('metric', definition, catalog)]
+                  update({
+                    sections: [
+                      ...definition.sections,
+                      { id: newId(), title: 'New section', columns: 2, tiles: [] }
+                    ]
                   })
                 }
-                disabled={
-                  definition.sections.reduce((sum, item) => sum + item.tiles.length, 0) >= 32
+                disabled={definition.sections.length >= 12}
+              >
+                <RiAddLine /> Add section
+              </Button>
+            </main>
+            <aside aria-label="Selected tile settings">
+              {selectedTile ? (
+                <TileSettings
+                  tile={selectedTile}
+                  section={selectedSection}
+                  sections={definition.sections}
+                  datasets={definition.datasets}
+                  catalog={catalog}
+                  onChange={changeTile}
+                  onTypeChange={changeTileType}
+                  onMove={moveSelected}
+                  onRemove={() => {
+                    updateSection(selectedSection.id, {
+                      tiles: selectedSection.tiles.filter((tile) => tile.id !== selectedId)
+                    });
+                    setSelectedId(null);
+                  }}
+                />
+              ) : null}
+            </aside>
+          </div>
+          {notice && <p role="alert">{notice}</p>}
+          <details className="dashboard-editor-datasets">
+            <summary>Datasets ({Object.keys(definition.datasets).length})</summary>
+            <FieldGroup className="dashboard-dataset-fields">
+              {Object.entries(definition.datasets).map(([id, dataset], index) => (
+                <Card key={id}>
+                  <CardHeader>
+                    <CardTitle>{datasetLabel(dataset, index)}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <FieldGroup>
+                      <Choice
+                        label="Source"
+                        value={dataset.source.type}
+                        options={Object.keys(catalog.providers).map((type) => [
+                          type,
+                          providerLabels[type] || type
+                        ])}
+                        onChange={(type) =>
+                          updateDataset(id, { type, parameters: sourceDefaults(type) })
+                        }
+                      />
+                      {dataset.source.type === 'statistics.buckets' && (
+                        <Choice
+                          label="Interval"
+                          value={dataset.source.parameters?.interval || 'day'}
+                          options={['hour', 'day', 'week', 'month'].map((v) => [v, v])}
+                          onChange={(interval) =>
+                            updateDataset(id, { ...dataset.source, parameters: { interval } })
+                          }
+                        />
+                      )}
+                      {dataset.source.type === 'statistics.aggregate' && (
+                        <>
+                          <Choice
+                            label="Dimension"
+                            value={dataset.source.parameters?.dimension || 'path'}
+                            options={['path', 'method'].map((v) => [v, v])}
+                            onChange={(dimension) =>
+                              updateDataset(id, {
+                                ...dataset.source,
+                                parameters: { ...dataset.source.parameters, dimension }
+                              })
+                            }
+                          />
+                          <TextField
+                            label="Limit"
+                            type="number"
+                            min="1"
+                            max="200"
+                            value={dataset.source.parameters?.limit ?? 20}
+                            onChange={(limit) =>
+                              updateDataset(id, {
+                                ...dataset.source,
+                                parameters: { ...dataset.source.parameters, limit: Number(limit) }
+                              })
+                            }
+                          />
+                        </>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={definition.sections.some((section) =>
+                          section.tiles.some((tile) => tile.dataset === id)
+                        )}
+                        onClick={() => removeDataset(id)}
+                      >
+                        Remove dataset
+                      </Button>
+                    </FieldGroup>
+                  </CardContent>
+                </Card>
+              ))}
+              <Button
+                variant="outline"
+                disabled={Object.keys(definition.datasets).length >= 16}
+                onClick={() =>
+                  updateDataset(newId(), { type: 'statistics.overview', parameters: {} })
                 }
               >
-                Add tile
+                Add dataset
               </Button>
-            </fieldset>
-          ))}
-          <Button
-            variant="outline"
-            onClick={addSection}
-            disabled={definition.sections.length >= 12}
-          >
-            Add section
-          </Button>
+            </FieldGroup>
+          </details>
         </>
       )}
     </div>

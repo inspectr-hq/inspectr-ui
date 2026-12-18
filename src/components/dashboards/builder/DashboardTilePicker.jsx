@@ -1,0 +1,209 @@
+import React, { useState } from 'react';
+import {
+  RiAddLine,
+  RiBarChartLine,
+  RiDonutChartLine,
+  RiLineChartLine,
+  RiListCheck,
+  RiNumbersLine,
+  RiSearchLine,
+  RiTableLine,
+  RiText
+} from '@remixicon/react';
+import { Button } from '../../ui/button.jsx';
+import { Input } from '../../ui/input.jsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger
+} from '../../ui/dialog.jsx';
+
+const icons = {
+  metric: RiNumbersLine,
+  metric_group: RiNumbersLine,
+  line: RiLineChartLine,
+  percentile: RiLineChartLine,
+  bar: RiBarChartLine,
+  bar_list: RiListCheck,
+  donut: RiDonutChartLine,
+  table: RiTableLine,
+  text: RiText
+};
+
+const presets = [
+  {
+    title: 'Requests',
+    description: 'Total request volume',
+    type: 'metric',
+    source: 'statistics.overview',
+    bindings: { value: 'total_requests' }
+  },
+  {
+    title: 'Error rate',
+    description: 'Share of requests that failed',
+    type: 'metric',
+    source: 'statistics.overview',
+    bindings: { value: 'error_rate' }
+  },
+  {
+    title: 'Average latency',
+    description: 'Mean response time',
+    type: 'metric',
+    source: 'statistics.overview',
+    bindings: { value: 'average_response_time' }
+  },
+  {
+    title: 'Traffic over time',
+    description: 'Request volume across the selected range',
+    type: 'line',
+    source: 'statistics.buckets',
+    bindings: { x: 'timestamp', series: ['requests'] }
+  },
+  {
+    title: 'Response outcomes',
+    description: 'Successful and failed requests over time',
+    type: 'bar',
+    source: 'statistics.buckets',
+    bindings: { x: 'timestamp', series: ['success', 'errors'] }
+  },
+  {
+    title: 'Latency percentiles',
+    description: 'Track p50, p95 and p99 latency',
+    type: 'percentile',
+    source: 'statistics.buckets',
+    bindings: { x: 'timestamp', series: ['p50_ms', 'p95_ms', 'p99_ms'] }
+  },
+  {
+    title: 'Top endpoints',
+    description: 'Rank endpoints by request volume',
+    type: 'bar_list',
+    source: 'statistics.aggregate',
+    bindings: { category: 'path', value: 'count' }
+  },
+  {
+    title: 'Endpoint performance',
+    description: 'Compare volume and response times',
+    type: 'table',
+    source: 'statistics.aggregate',
+    bindings: { columns: ['path', 'count', 'avg_ms'] }
+  },
+  { title: 'Text insight', description: 'Add a static note to the dashboard', type: 'text' }
+];
+
+export function suggestedTiles(catalog) {
+  return ['Error rate', 'Top endpoints', 'Traffic over time']
+    .map((title) => presets.find((preset) => preset.title === title))
+    .filter((preset) => catalog.tiles[preset.type] && catalog.providers[preset.source]);
+}
+
+export function TileTypeIcon({ type, ...props }) {
+  const Icon = icons[type] || RiTableLine;
+  return <Icon aria-hidden="true" {...props} />;
+}
+
+export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [mode, setMode] = useState('ready');
+  const choices =
+    mode === 'ready'
+      ? presets.filter(
+          (preset) =>
+            catalog.tiles[preset.type] && (!preset.source || catalog.providers[preset.source])
+        )
+      : Object.keys(catalog.tiles).map((type) => ({
+          type,
+          title:
+            {
+              metric: 'Metric',
+              metric_group: 'Metric group',
+              line: 'Line chart',
+              percentile: 'Percentile chart',
+              bar: 'Bar chart',
+              bar_list: 'Ranked list',
+              donut: 'Donut chart',
+              table: 'Table',
+              text: 'Text insight'
+            }[type] || type,
+          description: 'Configure this visualization'
+        }));
+  const filtered = choices.filter((item) =>
+    (item.title + ' ' + item.description).toLowerCase().includes(search.toLowerCase().trim())
+  );
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) {
+          setSearch('');
+          setMode('ready');
+        }
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" disabled={disabled}>
+          <RiAddLine data-icon="inline-start" /> Insert tile
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="dashboard-picker-dialog">
+        <DialogTitle>Add to your dashboard</DialogTitle>
+        <DialogDescription>
+          Choose a ready-made tile or start with a visualization.
+        </DialogDescription>
+        <div className="dashboard-picker-search">
+          <RiSearchLine aria-hidden="true" />
+          <Input
+            aria-label="Search tiles"
+            placeholder="Search tiles"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <div className="dashboard-actions">
+          <Button
+            size="sm"
+            variant={mode === 'ready' ? 'secondary' : 'ghost'}
+            onClick={() => setMode('ready')}
+          >
+            Ready-made tiles
+          </Button>
+          <Button
+            size="sm"
+            variant={mode === 'types' ? 'secondary' : 'ghost'}
+            onClick={() => setMode('types')}
+          >
+            Visualization types
+          </Button>
+        </div>
+        <div className="dashboard-picker-grid">
+          {filtered.map((item) => (
+            <Button
+              key={item.title}
+              variant="outline"
+              className="dashboard-picker-option"
+              onClick={() => {
+                onInsert(item);
+                setOpen(false);
+                setSearch('');
+                setMode('ready');
+              }}
+            >
+              <span className="dashboard-picker-icon">
+                <TileTypeIcon type={item.type} />
+              </span>
+              <span className="dashboard-picker-copy">
+                <strong>{item.title}</strong>
+                <small>{item.description}</small>
+              </span>
+              <RiAddLine aria-hidden="true" />
+            </Button>
+          ))}
+          {!filtered.length && <p>No tiles match your search.</p>}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
