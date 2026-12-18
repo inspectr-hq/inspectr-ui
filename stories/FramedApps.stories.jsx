@@ -10,7 +10,7 @@ export default {
 // Use the real workspace shell so navigation and connection controls match the app.
 const ConnectedWorkspace = (props) => <WorkspaceScenario {...props} connectionStatus="connected" />;
 
-export const Dashboard = () => <ConnectedWorkspace mode="populated" initialModule="statistics" />;
+export const Statistics = () => <ConnectedWorkspace mode="populated" initialModule="statistics" />;
 export const History = () => <ConnectedWorkspace mode="reference" />;
 export const HistoryMcp = () => <ConnectedWorkspace mode="mcp" initialTab="mcp" />;
 export const Insights = () => <ConnectedWorkspace mode="populated" initialModule="insights" />;

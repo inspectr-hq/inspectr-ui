@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DashboardEditor from '../../src/components/dashboards/builder/DashboardEditor.jsx';
+import FilterControls from '../../src/components/dashboards/builder/FilterControls.jsx';
 import InspectrDashboardRenderer, {
   TileContent
 } from '../../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
@@ -18,6 +19,33 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('uses the shared range presets and applies validated custom UTC ranges', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<FilterControls filters={{ range: 'last_30_days' }} onChange={onChange} />);
+    await user.click(screen.getByRole('button', { name: '7D' }));
+    expect(onChange).toHaveBeenLastCalledWith({ range: 'last_7_days' });
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    const dialog = screen.getByRole('dialog', { name: 'Custom date range' });
+    fireEvent.change(within(dialog).getByLabelText('From (UTC)'), {
+      target: { value: '2026-01-02T00:00' }
+    });
+    fireEvent.change(within(dialog).getByLabelText('Until (UTC)'), {
+      target: { value: '2026-01-01T00:00' }
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Apply range' }));
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Until (UTC)'), {
+      target: { value: '2026-01-03T00:00' }
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Apply range' }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      range: 'custom',
+      from: '2026-01-02T00:00:00.000Z',
+      to: '2026-01-03T00:00:00.000Z'
+    });
+  });
+
   it('updates section columns using the visual selector', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -115,7 +143,7 @@ describe('dashboard builder', () => {
     await user.click(within(settings).getByRole('button', { name: '2 col' }));
     expect(copy).toHaveAttribute('style', expect.stringContaining('--tile-span: 2'));
     await user.click(within(settings).getByRole('switch', { name: 'Override dashboard filters' }));
-    expect(within(settings).getByLabelText('Range')).toBeInTheDocument();
+    expect(within(settings).getByRole('group', { name: 'Date range' })).toBeInTheDocument();
     await user.click(within(copy).getByRole('button', { name: 'Delete tile' }));
     expect(screen.queryByRole('button', { name: 'Requests copy' })).not.toBeInTheDocument();
   });

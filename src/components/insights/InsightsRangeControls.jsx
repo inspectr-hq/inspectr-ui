@@ -5,6 +5,43 @@ import ConfigurationDialog from '../ui/configuration-dialog';
 import { getTimeRangePresets } from '../../utils/timeRange.js';
 import '../../styles/insights.css';
 
+export function RangePresetButtons({
+  presets,
+  selectedRange,
+  onSelect,
+  onCustomClick,
+  customButtonRef,
+  customValue = 'Custom'
+}) {
+  return (
+    <div className="insights-range-presets" role="group" aria-label="Date range">
+      {presets.map((preset) => (
+        <Button
+          type="button"
+          key={preset.value || preset.label}
+          variant="outline"
+          size="sm"
+          title={preset.tooltip}
+          aria-pressed={selectedRange === (preset.value || preset.label)}
+          onClick={() => onSelect(preset)}
+        >
+          {preset.label}
+        </Button>
+      ))}
+      <Button
+        ref={customButtonRef}
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-pressed={selectedRange === customValue}
+        onClick={onCustomClick}
+      >
+        Custom
+      </Button>
+    </div>
+  );
+}
+
 // Table and timeline retain their range/query state; this owns the shared accessible controls.
 export default function InsightsRangeControls({
   selectedRange,
@@ -26,30 +63,12 @@ export default function InsightsRangeControls({
   }, [error]);
   return (
     <>
-      <div className="insights-range-presets" role="group" aria-label="Date range">
-        {presets.map((preset) => (
-          <Button
-            type="button"
-            key={preset.label}
-            variant="outline"
-            size="sm"
-            title={preset.tooltip}
-            aria-pressed={selectedRange === preset.label}
-            onClick={() => onSelect(preset)}
-          >
-            {preset.label}
-          </Button>
-        ))}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-pressed={selectedRange === 'Custom'}
-          onClick={onCustomClick}
-        >
-          Custom
-        </Button>
-      </div>
+      <RangePresetButtons
+        presets={presets}
+        selectedRange={selectedRange}
+        onSelect={onSelect}
+        onCustomClick={onCustomClick}
+      />
       <ConfigurationDialog
         open={open}
         onClose={onClose}

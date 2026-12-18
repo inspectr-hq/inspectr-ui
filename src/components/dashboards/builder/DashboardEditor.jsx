@@ -290,6 +290,7 @@ function TileSettings({
   onDuplicate,
   canDuplicate,
   dashboardFilters,
+  tags,
   activeTab,
   onTabChange,
   onRemove
@@ -503,6 +504,7 @@ function TileSettings({
               {tile.filters && (
                 <FilterControls
                   filters={tile.filters}
+                  tags={tags}
                   onChange={(filters) => onChange({ ...tile, filters })}
                 />
               )}
@@ -563,7 +565,20 @@ export default function DashboardEditor({
   const [notice, setNotice] = useState('');
   const [activeTab, setActiveTab] = useState('data');
   const [focusRequest, setFocusRequest] = useState(0);
+  const [tags, setTags] = useState([]);
   const settingsRef = useRef(null);
+  useEffect(() => {
+    let active = true;
+    const request = client?.operations?.listTags?.();
+    if (request) {
+      request
+        .then((response) => active && setTags(response.tags || []))
+        .catch(() => active && setTags([]));
+    }
+    return () => {
+      active = false;
+    };
+  }, [client]);
   useEffect(() => {
     if (focusRequest)
       settingsRef.current?.querySelector('[role="tab"][data-state="active"]')?.focus();
@@ -749,19 +764,17 @@ export default function DashboardEditor({
         </div>
       </header>
       {error && <p role="alert">{error}</p>}
+      <section className="dashboard-filter-bar" aria-label="Dashboard filters">
+        <FilterControls
+          filters={definition.filters}
+          tags={tags}
+          onChange={(filters) => update({ filters })}
+        />
+      </section>
       {showPreview ? (
         preview
       ) : (
         <>
-          <div className="dashboard-editor-details">
-            <details className="dashboard-filter-settings">
-              <summary>Dashboard filters</summary>
-              <FilterControls
-                filters={definition.filters}
-                onChange={(filters) => update({ filters })}
-              />
-            </details>
-          </div>
           <div className="dashboard-editor-workspace">
             <main className="dashboard-canvas" aria-label="Dashboard canvas">
               <div className="dashboard-actions">
@@ -1035,6 +1048,7 @@ export default function DashboardEditor({
                   onDuplicate={() => duplicateTile(selectedSection, selectedTile)}
                   canDuplicate={tileCount < 32}
                   dashboardFilters={definition.filters}
+                  tags={tags}
                   activeTab={activeTab}
                   onTabChange={setActiveTab}
                   onRemove={() => removeTile(selectedSection, selectedTile)}

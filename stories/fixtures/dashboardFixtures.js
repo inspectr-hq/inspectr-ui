@@ -62,11 +62,22 @@ export const createDashboardClient = ({ mode = 'populated', delay = 0 } = {}) =>
     link: '#dashboards/monthly',
     definition
   };
+  const trafficRecord = {
+    ...record,
+    id: 'traffic',
+    link: '#dashboards/traffic',
+    definition: {
+      ...definition,
+      name: 'API Traffic',
+      filters: { range: 'last_7_days' },
+      sections: definition.sections.map((section) => ({ ...section, tiles: section.tiles.slice(0, 3) }))
+    }
+  };
   return {
     apiEndpoint: '/storybook',
     dashboards: {
-      list: () => wait(mode === 'empty' ? [] : [record]),
-      get: () => wait(record),
+      list: () => wait(mode === 'empty' ? [] : [record, trafficRecord]),
+      get: (id) => wait(id === 'traffic' ? trafficRecord : record),
       schema: () => wait(catalog),
       create: async (draft) => ({ ...record, id: 'new', definition: draft }),
       update: async (_id, revision, draft) => ({

@@ -1,11 +1,47 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { RiAddLine, RiArrowRightSLine, RiFileUploadLine, RiLayoutGridLine } from '@remixicon/react';
 import { useInspectr } from '../../../context/InspectrContext.jsx';
 import { Button } from '../../ui/button.jsx';
+import { Card, CardHeader, CardTitle, CardDescription } from '../../ui/card.jsx';
 import DashboardEditor from './DashboardEditor.jsx';
 import FilterControls from './FilterControls.jsx';
 import InspectrDashboardRenderer from './InspectrDashboardRenderer.jsx';
 import { useDashboardData } from './useDashboardData.js';
 import { newDashboard, supportedDocument } from './model.js';
+import './dashboard-builder.css';
+
+const rangeLabels = {
+  last_7_days: 'Last 7 days',
+  last_30_days: 'Last 30 days',
+  last_calendar_month: 'Last month',
+  custom: 'Custom range'
+};
+
+function DashboardListCard({ record }) {
+  const definition = record.definition;
+  const sections = Array.isArray(definition?.sections) ? definition.sections : [];
+  const count = sections.reduce((total, section) => total + (section.tiles?.length || 0), 0);
+  return (
+    <Card className="dashboard-list-card">
+      <a href={record.link} className="dashboard-list-card-link">
+        <span className="dashboard-list-icon" aria-hidden="true">
+          <RiLayoutGridLine />
+        </span>
+        <CardHeader>
+          <CardTitle>{definition?.name || 'Unsupported dashboard'}</CardTitle>
+          <CardDescription>
+            {count} {count === 1 ? 'tile' : 'tiles'} · {sections.length}{' '}
+            {sections.length === 1 ? 'section' : 'sections'}
+          </CardDescription>
+        </CardHeader>
+        <span className="dashboard-list-card-footer">
+          {rangeLabels[definition?.filters?.range] || 'Default range'}
+          <RiArrowRightSLine aria-hidden="true" />
+        </span>
+      </a>
+    </Card>
+  );
+}
 
 function exportDashboard(definition) {
   const blob = new Blob([JSON.stringify(definition, null, 2)], { type: 'application/json' });
@@ -182,48 +218,52 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
     );
   return (
     <div className="dashboard-builder">
-      <h1>{record.definition.name}</h1>
-      <div className="dashboard-actions">
-        <Button
-          variant="outline"
-          onClick={() => {
-            setDraft(structuredClone(record.definition));
-            setError('');
-          }}
-        >
-          Edit
-        </Button>
-        <Button variant="outline" onClick={() => setRefresh((value) => value + 1)}>
-          Refresh
-        </Button>
-        <Button variant="outline" onClick={() => exportDashboard(record.definition)}>
-          Export JSON
-        </Button>
-        <Button
-          variant="destructiveOutline"
-          onClick={async () => {
-            if (!window.confirm('Delete this dashboard?')) return;
-            try {
-              await client.dashboards.delete(record.id, record.revision);
-              window.location.hash = 'dashboards';
-            } catch (failure) {
-              setError(failure.message);
-            }
-          }}
-        >
-          Delete
-        </Button>
-      </div>
+      <header className="dashboard-view-header">
+        <h1>{record.definition.name}</h1>
+        <div className="dashboard-actions">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setDraft(structuredClone(record.definition));
+              setError('');
+            }}
+          >
+            Edit
+          </Button>
+          <Button variant="outline" onClick={() => setRefresh((value) => value + 1)}>
+            Refresh
+          </Button>
+          <Button variant="outline" onClick={() => exportDashboard(record.definition)}>
+            Export JSON
+          </Button>
+          <Button
+            variant="destructiveOutline"
+            onClick={async () => {
+              if (!window.confirm('Delete this dashboard?')) return;
+              try {
+                await client.dashboards.delete(record.id, record.revision);
+                window.location.hash = 'dashboards';
+              } catch (failure) {
+                setError(failure.message);
+              }
+            }}
+          >
+            Delete
+          </Button>
+        </div>
+      </header>
       {error && <p role="alert">{error}</p>}
       {filters && (
-        <FilterControls
-          filters={filters}
-          onChange={(next) => {
-            setSelection(null);
-            setFilters(next);
-          }}
-          tags={tags}
-        />
+        <section className="dashboard-filter-bar" aria-label="Dashboard filters">
+          <FilterControls
+            filters={filters}
+            onChange={(next) => {
+              setSelection(null);
+              setFilters(next);
+            }}
+            tags={tags}
+          />
+        </section>
       )}
       <InspectrDashboardRenderer
         definition={record.definition}
@@ -244,6 +284,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
 
 export default function InspectrDashboardsApp({ route }) {
   const { client } = useInspectr();
+  const importRef = useRef(null);
   const [records, setRecords] = useState([]);
   const [catalog, setCatalog] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -301,14 +342,30 @@ export default function InspectrDashboardsApp({ route }) {
       />
     );
   return (
-    <div className="dashboard-builder">
-      <h1>Dashboards</h1>
-      <Button disabled={!catalog} onClick={() => setDraft(newDashboard())}>
-        Create dashboard
-      </Button>
-      <label>
-        Import dashboard JSON
+    <div className="dashboard-builder dashboard-list">
+      <header className="dashboard-list-header">
+        <div>
+          <h1>Dashboards</h1>
+          <p>View and manage your saved dashboards.</p>
+        </div>
+        <div className="dashboard-actions">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!catalog}
+            onClick={() => importRef.current?.click()}
+          >
+            <RiFileUploadLine aria-hidden="true" /> Import JSON
+          </Button>
+          <Button disabled={!catalog} onClick={() => setDraft(newDashboard())}>
+            <RiAddLine aria-hidden="true" /> Create dashboard
+          </Button>
+        </div>
+      </header>
         <input
+          ref={importRef}
+          hidden
+          aria-label="Import dashboard JSON"
           type="file"
           accept=".json,application/json"
           disabled={!catalog}
@@ -329,16 +386,22 @@ export default function InspectrDashboardsApp({ route }) {
             }
           }}
         />
-      </label>
       {error && <p role="alert">{error}</p>}
-      {catalog && !records.length && <p>No saved dashboards.</p>}
-      <ul>
-        {records.map((record) => (
-          <li key={record.id}>
-            <a href={record.link}>{record.definition?.name || 'Unsupported dashboard'}</a>
-          </li>
-        ))}
-      </ul>
+      {!catalog && !error && <p role="status">Loading dashboards…</p>}
+      {catalog && !records.length && (
+        <div className="dashboard-list-empty">
+          <RiLayoutGridLine aria-hidden="true" />
+          <h2>No saved dashboards</h2>
+          <p>Create a dashboard or import a JSON file to get started.</p>
+        </div>
+      )}
+      {!!records.length && (
+        <section aria-label="Saved dashboards" className="dashboard-list-grid">
+          {records.map((record) => (
+            <DashboardListCard key={record.id} record={record} />
+          ))}
+        </section>
+      )}
     </div>
   );
 }

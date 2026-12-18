@@ -26,7 +26,7 @@ describe('Dashboard navigation', () => {
     await userEvent.setup().click(tab);
     expect(tab).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { name: 'Dashboards' })).toBeVisible();
-    expect(await screen.findByText('No saved dashboards.')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'No saved dashboards' })).toBeVisible();
   });
 
   it('respects the dashboard module visibility setting', () => {
