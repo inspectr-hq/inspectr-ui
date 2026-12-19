@@ -1,9 +1,60 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AnalyticsDatasets } from '../../src/components/analytics/AnalyticsApp.jsx';
 
+vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
+  default: ({ value, onChange, options }) => (
+    <textarea
+      aria-label={options.ariaLabel}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  )
+}));
+
 describe('Analytics datasets', () => {
+  it('edits advanced JSON with Monaco while retaining typed parameter controls', async () => {
+    const user = userEvent.setup();
+    render(<AnalyticsDatasets client={{ analytics: { list: async () => [] } }} />);
+    await user.click(screen.getByRole('button', { name: 'New dataset' }));
+    await user.click(screen.getByRole('button', { name: 'Edit parameter definitions as JSON' }));
+    const definitions = await screen.findByRole('textbox', {
+      name: 'Parameter definitions (JSON)'
+    });
+    fireEvent.change(definitions, {
+      target: { value: '{"month":{"type":"month","default":"last_calendar_month"}}' }
+    });
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    await user.click(screen.getByRole('button', { name: 'Copy Parameter definitions (JSON)' }));
+    expect(write).toHaveBeenCalledWith(
+      '{"month":{"type":"month","default":"last_calendar_month"}}'
+    );
+    await user.click(screen.getByRole('button', { name: 'Edit parameter definitions as form' }));
+    expect(screen.getByLabelText('Parameter name').value).toBe('month');
+    await user.click(screen.getByRole('button', { name: 'Edit preview parameters as JSON' }));
+    expect(await screen.findByRole('textbox', { name: 'Preview parameters (JSON)' })).toBeTruthy();
+    await user.click(screen.getByText('Advanced output schema'));
+    expect(
+      await screen.findByRole('textbox', { name: 'Output schema (JSON, optional)' })
+    ).toBeTruthy();
+  });
+
+  it('keeps invalid parameter JSON in the editor until it can be shown as a form', async () => {
+    const user = userEvent.setup();
+    render(<AnalyticsDatasets client={{ analytics: { list: async () => [] } }} />);
+    await user.click(screen.getByRole('button', { name: 'New dataset' }));
+    await user.click(screen.getByRole('button', { name: 'Edit parameter definitions as JSON' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Parameter definitions (JSON)' }), {
+      target: { value: '{"month":null}' }
+    });
+    expect(
+      screen.getByRole('button', { name: 'Edit parameter definitions as form' }).disabled
+    ).toBe(true);
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
   it('previews a new definition without saving it', async () => {
     const analytics = {
       list: vi.fn().mockResolvedValue([]),
@@ -16,10 +67,125 @@ describe('Analytics datasets', () => {
     render(<AnalyticsDatasets client={{ analytics }} />);
     fireEvent.click(screen.getByRole('button', { name: 'New dataset' }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Usage' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run preview' }));
     await screen.findByText('42');
     expect(analytics.preview).toHaveBeenCalledOnce();
     expect(analytics.create).not.toHaveBeenCalled();
+  });
+
+  it('filters the library and opens the guided parameter editor', async () => {
+    const analytics = {
+      list: async () => [
+        {
+          id: 'a',
+          name: 'Usage',
+          revision: 1,
+          definition: { kind: 'statistics', provider: 'statistics.overview' },
+          parameters: {}
+        },
+        {
+          id: 'b',
+          name: 'Latency',
+          revision: 1,
+          definition: { kind: 'sql', dialect: 'sqlite', sql: 'SELECT 1' },
+          parameters: {}
+        }
+      ],
+      usage: async () => []
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    await screen.findByRole('button', { name: 'Usage' });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search datasets' }), {
+      target: { value: 'latency' }
+    });
+    expect(screen.queryByRole('button', { name: 'Usage' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Latency' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Built-in statistics/ }));
+    expect(screen.getByRole('group', { name: 'Statistics source' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /Requests over time/ }));
+    expect(screen.getByRole('radio', { name: /Requests over time/ }).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
+    expect(screen.getByRole('textbox', { name: 'SQL query' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add parameter' }));
+    expect(screen.getByLabelText('Parameter name').value).toBe('parameter_1');
+    fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'boolean' } });
+    expect(screen.getByLabelText('Default').tagName).toBe('SELECT');
+    fireEvent.click(screen.getByRole('button', { name: 'All datasets' }));
+    expect(screen.getByRole('textbox', { name: 'Search datasets' })).toBeTruthy();
+  });
+
+  it('runs the current SQL from the editor and displays its results', async () => {
+    const analytics = {
+      list: async () => [],
+      preview: vi.fn().mockResolvedValue({
+        result: { fields: [{ name: 'requests', type: 'number' }], rows: [[42]] },
+        truncated: false
+      })
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New dataset' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
+    const sql = screen.getByRole('textbox', { name: 'SQL query' });
+    fireEvent.change(sql, { target: { value: 'SELECT 42 AS requests' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Run query' }));
+    await screen.findByText('42');
+    expect(analytics.preview).toHaveBeenCalledWith(
+      expect.objectContaining({
+        definition: expect.objectContaining({ sql: 'SELECT 42 AS requests' })
+      }),
+      {}
+    );
+    fireEvent.change(sql, { target: { value: '' } });
+    expect(screen.getByRole('button', { name: 'Run query' }).disabled).toBe(true);
+    expect(screen.queryByText('42')).toBeNull();
+    expect(screen.getByText(/Run the preview again/)).toBeVisible();
+  });
+
+  it('shows SQL errors in the Messages tab', async () => {
+    const analytics = {
+      list: async () => [],
+      preview: vi.fn().mockRejectedValue(new Error('Invalid SQL'))
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New dataset' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run query' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid SQL');
+    expect(screen.getByRole('tab', { name: 'Messages' }).getAttribute('aria-selected')).toBe(
+      'true'
+    );
+  });
+
+  it('shows the preview schema and execution messages in separate tabs', async () => {
+    const user = userEvent.setup();
+    const analytics = {
+      list: async () => [],
+      preview: vi.fn().mockResolvedValue({
+        result: { fields: [{ name: 'requests', type: 'number', nullable: false }], rows: [[42]] },
+        truncated: true
+      })
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    await user.click(screen.getByRole('button', { name: 'New dataset' }));
+    await user.click(screen.getByRole('button', { name: 'Run preview' }));
+    await screen.findByText('42');
+    expect(screen.getByText('Preview limited')).toBeTruthy();
+    await user.click(screen.getByRole('tab', { name: 'Schema' }));
+    expect(screen.getByRole('columnheader', { name: 'Nullable' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: 'requests' })).toBeVisible();
+    expect(
+      screen
+        .getByRole('cell', { name: 'number' })
+        .querySelector('[data-slot="badge"][data-variant="outline"]')
+    ).toBeTruthy();
+    await user.click(screen.getByRole('tab', { name: 'Messages' }));
+    expect(screen.getByText('Preview completed with a limited result sample.')).toBeVisible();
+    expect(screen.getByText('Preview completed')).toBeVisible();
+    expect(screen.getByText('Rows shown')).toBeVisible();
+    expect(screen.getByText('Fields')).toBeVisible();
+    expect(screen.getByText('The preview contains a limited sample of the result.')).toBeVisible();
+    await user.click(screen.getByRole('tab', { name: 'Results' }));
+    expect(screen.getByText('42')).toBeVisible();
   });
 
   it('shows dashboard references for saved datasets', async () => {
@@ -34,11 +200,20 @@ describe('Analytics datasets', () => {
           fields: []
         }
       ],
-      usage: async () => [{ dashboard_id: 'd', name: 'Monthly dashboard' }]
+      usage: async () => [
+        { dashboard_id: 'd', name: 'Monthly dashboard' },
+        { pipeline_id: 'p', name: 'Usage pipeline' }
+      ]
     };
     render(<AnalyticsDatasets client={{ analytics }} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Usage' }));
     await waitFor(() => expect(screen.getByText('Monthly dashboard')).toBeTruthy());
-    expect(screen.getByRole('button', { name: 'Delete' }).disabled).toBe(true);
+    const dashboard = screen.getByRole('link', { name: /Monthly dashboard/ });
+    const pipeline = screen.getByRole('link', { name: /Usage pipeline/ });
+    expect(dashboard.getAttribute('href')).toBe('#dashboards/d');
+    expect(pipeline.getAttribute('href')).toBe('#analytics/pipelines/p');
+    expect(dashboard.firstElementChild.tagName.toLowerCase()).toBe('svg');
+    expect(pipeline.firstElementChild.tagName.toLowerCase()).toBe('svg');
+    expect(screen.getByRole('button', { name: 'Delete dataset' }).disabled).toBe(true);
   });
 });

@@ -1,4 +1,5 @@
 import React from 'react';
+import { within } from '@testing-library/dom';
 import { AnalyticsDatasets } from '../src/components/analytics/AnalyticsApp.jsx';
 
 const dataset = {
@@ -10,6 +11,40 @@ const dataset = {
   fields: [{ name: 'total_requests', type: 'number', unit: 'requests', nullable: true }]
 };
 
+const datasets = [
+  dataset,
+  {
+    id: 'endpoint-performance',
+    name: 'Endpoint performance',
+    revision: 3,
+    definition: {
+      kind: 'sql',
+      dialect: 'sqlite',
+      sql: 'SELECT path,\n       COUNT(*) AS requests\nFROM operation_metadata\nGROUP BY path'
+    },
+    parameters: {},
+    fields: [
+      { name: 'path', type: 'string' },
+      { name: 'requests', type: 'number' }
+    ]
+  },
+  {
+    id: 'request-trends',
+    name: 'Request trends',
+    revision: 2,
+    definition: {
+      kind: 'statistics',
+      provider: 'statistics.buckets',
+      source_parameters: { interval: 'day' }
+    },
+    parameters: {},
+    fields: [
+      { name: 'timestamp', type: 'string' },
+      { name: 'requests', type: 'number' }
+    ]
+  }
+];
+
 export default {
   title: 'Analytics/Datasets',
   component: AnalyticsDatasets
@@ -19,13 +54,45 @@ export const Saved = {
   args: {
     client: {
       analytics: {
-        list: async () => [dataset],
+        list: async () => datasets,
         usage: async () => [{ dashboard_id: 'monthly', name: 'Monthly API Usage' }],
-        preview: async () => ({
-          result: { fields: dataset.fields, rows: [[120]] },
+        preview: async (request) => ({
+          result:
+            request.definition.kind === 'sql'
+              ? {
+                  fields: datasets[1].fields,
+                  rows: [
+                    ['/api/orders', 76],
+                    ['/api/users', 44]
+                  ]
+                }
+              : { fields: dataset.fields, rows: [[120]] },
           truncated: false
         })
       }
     }
+  }
+};
+
+export const Detail = {
+  args: Saved.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const datasetCard = await canvas.findByRole('button', { name: 'Endpoint performance' });
+    datasetCard.click();
+    const run = await canvas.findByRole('button', { name: 'Run query' });
+    run.click();
+    await canvas.findByText('/api/orders');
+  }
+};
+
+export const Messages = {
+  args: Saved.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    (await canvas.findByRole('button', { name: 'Endpoint performance' })).click();
+    (await canvas.findByRole('button', { name: 'Run query' })).click();
+    await canvas.findByText('/api/orders');
+    canvas.getByRole('tab', { name: 'Messages' }).click();
   }
 };

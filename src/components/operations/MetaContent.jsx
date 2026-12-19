@@ -1,46 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ProtocolBadge } from '../ui/operation-labels.jsx';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../ui/table';
-import { DetailSection, pretty } from '../ui/inspection-details.jsx';
-import { inspectrMetadata, guardLabel } from '../../utils/inspectrMetadata.js';
+import { DetailSection } from '../ui/inspection-details.jsx';
+import MetadataTable from './MetadataTable.jsx';
+import { inspectrMetadata } from '../../utils/inspectrMetadata.js';
 import { isMcpOperation, analyzeSseResponse } from '../../utils/mcp.js';
-
-const valueText = (value) => (typeof value === 'object' ? pretty(value) : String(value ?? ''));
-
-function MetadataTable({ items, label, firstHeading, guard = false, highlight }) {
-  return (
-    <Table aria-label={label} className="inspection-data-table">
-      <TableHeader>
-        <TableRow>
-          <TableHead>{firstHeading}</TableHead>
-          <TableHead>Value</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.map(({ name, value }, index) => (
-          <TableRow
-            key={name + index}
-            data-highlighted={Boolean(
-              highlight && String(name).toLowerCase() === String(highlight).toLowerCase()
-            )}
-          >
-            <TableCell>
-              <div className="metadata-field-name">
-                <code>{name}</code>
-                {guard && guardLabel(name) && (
-                  <ProtocolBadge kind="authentication">{guardLabel(name)}</ProtocolBadge>
-                )}
-              </div>
-            </TableCell>
-            <TableCell>
-              <code>{valueText(value)}</code>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
 
 function captureContext(operation) {
   if (!operation) return [];

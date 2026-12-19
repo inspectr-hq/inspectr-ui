@@ -1167,6 +1167,13 @@ class AnalyticsClient {
   validatePipeline(pipeline) {
     return this.request('/pipelines/validate', { method: 'POST', body: pipeline });
   }
+  previewPipeline(definition, stepId, parameters, options = {}) {
+    return this.request('/pipelines/preview', {
+      ...options,
+      method: 'POST',
+      body: { definition, step_id: stepId, parameters }
+    });
+  }
   runPipeline(id, request) {
     return this.request(`/pipelines/${encodeURIComponent(id)}/run`, {
       method: 'POST',

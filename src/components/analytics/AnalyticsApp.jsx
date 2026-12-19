@@ -1,11 +1,59 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  RiDatabase2Line,
+  RiPlayLine,
+  RiSaveLine,
+  RiCameraLine,
+  RiDeleteBinLine,
+  RiGitBranchLine,
+  RiStackLine,
+  RiCodeSSlashLine,
+  RiDashboardLine,
+  RiArrowRightSLine,
+  RiLineChartLine,
+  RiBarChartLine
+} from '@remixicon/react';
+import {
+  ResourceLibrary,
+  WorkspaceHeader,
+  SectionHeading,
+  ParameterDefinitions,
+  ParameterValues
+} from './AnalyticsWorkspace.jsx';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import AnalyticsSnapshots from './AnalyticsSnapshots.jsx';
 import AnalyticsPipelines from './AnalyticsPipelines.jsx';
 import SaveSnapshotDialog from './SaveSnapshotDialog.jsx';
+import SqlQueryEditor from './SqlQueryEditor.jsx';
+import DatasetQueryPane from './DatasetQueryPane.jsx';
+import { JsonEditorDetails, JsonModeButton, isParameterDefinitions } from './JsonEditor.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card.jsx';
+
+const statisticsSources = [
+  {
+    provider: 'statistics.overview',
+    label: 'Request overview',
+    description: 'Summarize request activity for a selected period.',
+    icon: RiDashboardLine,
+    parameters: {}
+  },
+  {
+    provider: 'statistics.buckets',
+    label: 'Requests over time',
+    description: 'Group requests into time buckets to visualize trends.',
+    icon: RiLineChartLine,
+    parameters: { interval: 'day' }
+  },
+  {
+    provider: 'statistics.aggregate',
+    label: 'Ranked requests',
+    description: 'Compare request groups, such as the most used paths.',
+    icon: RiBarChartLine,
+    parameters: { dimension: 'path', limit: 20 }
+  }
+];
 
 const fresh = () => ({
   name: '',
@@ -28,8 +76,14 @@ export function AnalyticsDatasets({ client }) {
   const [draft, setDraft] = useState(null);
   const [parameters, setParameters] = useState('{}');
   const [values, setValues] = useState('{}');
+  const [parameterMode, setParameterMode] = useState('form');
+  const [previewMode, setPreviewMode] = useState('form');
   const [fields, setFields] = useState('');
   const [preview, setPreview] = useState(null);
+  const [execution, setExecution] = useState(null);
+  const [outputTab, setOutputTab] = useState('results');
+  const outputRef = useRef(null);
+  const inputRevision = useRef(0);
   const [usage, setUsage] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,8 +108,11 @@ export function AnalyticsDatasets({ client }) {
   }, [client]);
 
   const open = async (item) => {
+    inputRevision.current += 1;
     setError('');
     setPreview(null);
+    setExecution(null);
+    setOutputTab('results');
     setUsage([]);
     setValues('{}');
     setSelected(item || null);
@@ -73,9 +130,14 @@ export function AnalyticsDatasets({ client }) {
     }
   };
 
+  const markPreviewStale = () => {
+    inputRevision.current += 1;
+    setPreview(null);
+    setExecution((current) => (current ? { ...current, stale: true } : null));
+  };
   const updateDefinition = (definition) => {
     setDraft((current) => ({ ...current, definition, fields: undefined }));
-    setPreview(null);
+    markPreviewStale();
     setFields('');
   };
   const makeRequest = () => ({
@@ -83,13 +145,50 @@ export function AnalyticsDatasets({ client }) {
     parameters: JSON.parse(parameters),
     fields: fields.trim() ? JSON.parse(fields) : undefined
   });
+  const validParameters = isParameterDefinitions(parameters);
+  const previewDefinitions = validParameters ? JSON.parse(parameters || '{}') : {};
+  const hasParameters = Object.keys(previewDefinitions).length > 0;
+  let outputFields = draft?.fields || [];
+  try {
+    const configured = fields.trim() ? JSON.parse(fields) : null;
+    if (Array.isArray(configured)) outputFields = configured;
+  } catch {
+    // Keep the last valid schema while the advanced JSON is being edited.
+  }
   const perform = async (action) => {
     setBusy(true);
     setError('');
+    const started = performance.now();
+    const startedAt = new Date().toISOString();
+    const revision = inputRevision.current;
+    const revealOutput = () => {
+      window.requestAnimationFrame?.(() =>
+        outputRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+      );
+    };
+    if (action === 'preview') {
+      setExecution({ status: 'running', startedAt });
+      setOutputTab('results');
+      setPreview(null);
+    }
     try {
       if (action === 'preview') {
         const data = await client.analytics.preview(makeRequest(), JSON.parse(values));
-        setPreview({ ...data.result, truncated: data.truncated });
+        const stale = revision !== inputRevision.current;
+        if (!stale) setPreview({ ...data.result, truncated: data.truncated });
+        setExecution({
+          status: 'succeeded',
+          startedAt,
+          stale,
+          elapsedMs: Math.round(performance.now() - started),
+          rowCount: data.result?.rows?.length ?? 0,
+          fieldCount: data.result?.fields?.length ?? 0,
+          truncated: !!data.truncated,
+          message: data.truncated
+            ? 'Preview completed with a limited result sample.'
+            : 'Preview completed successfully.'
+        });
+        revealOutput();
       } else if (action === 'delete') {
         await client.analytics.delete(selected.id, selected.revision);
         setItems((current) => current.filter((item) => item.id !== selected.id));
@@ -105,237 +204,371 @@ export function AnalyticsDatasets({ client }) {
         setDraft(asDraft(saved));
         setFields(JSON.stringify(saved.fields, null, 2));
         setPreview(null);
+        setExecution(null);
+        setOutputTab('results');
       }
     } catch (failure) {
-      setError(failure.message);
+      if (action === 'preview') {
+        setExecution({
+          status: 'failed',
+          startedAt,
+          elapsedMs: Math.round(performance.now() - started),
+          message: failure.message
+        });
+        setOutputTab('messages');
+        revealOutput();
+      } else setError(failure.message);
     } finally {
       setBusy(false);
     }
   };
 
+  if (!draft)
+    return (
+      <ResourceLibrary
+        title="Datasets"
+        description="Reusable queries for dashboards and agents."
+        createLabel="New dataset"
+        onCreate={() => open(null)}
+        items={items}
+        renderIcon={RiDatabase2Line}
+        getIcon={(item) => (item.definition?.kind === 'sql' ? RiCodeSSlashLine : RiDatabase2Line)}
+        searchLabel="Search datasets"
+        describe={(item) => {
+          const count = item.fields?.length || 0;
+          const providers = {
+            'statistics.overview': 'Request overview',
+            'statistics.buckets': 'Requests over time',
+            'statistics.aggregate': 'Ranked requests'
+          };
+          return {
+            description:
+              item.definition?.kind === 'sql'
+                ? 'SQLite query'
+                : providers[item.definition?.provider] || 'Built-in statistics',
+            tags: [`Revision ${item.revision}`, `${count} ${count === 1 ? 'field' : 'fields'}`]
+          };
+        }}
+        onOpen={open}
+      />
+    );
+
+  const actions = (
+    <>
+      <Button disabled={busy} onClick={() => perform('save')}>
+        <RiSaveLine aria-hidden="true" />
+        Save dataset
+      </Button>
+      {selected && (
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => {
+            try {
+              setSnapshotValues(JSON.parse(values));
+              setSavingSnapshot(true);
+            } catch (failure) {
+              setError(failure.message);
+            }
+          }}
+        >
+          <RiCameraLine aria-hidden="true" />
+          Save snapshot
+        </Button>
+      )}
+      {selected && (
+        <Button
+          variant="destructiveOutline"
+          size="icon"
+          aria-label="Delete dataset"
+          disabled={busy || usage.length > 0}
+          onClick={() => {
+            if (window.confirm('Delete this dataset permanently?')) perform('delete');
+          }}
+        >
+          <RiDeleteBinLine aria-hidden="true" />
+        </Button>
+      )}
+    </>
+  );
+
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-5 overflow-auto p-6 text-foreground">
-      <header className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Analytics</h1>
-          <p className="text-sm text-muted-foreground">
-            Reusable queries for dashboards and agents.
-          </p>
-        </div>
-        <Button onClick={() => open(null)}>New dataset</Button>
-      </header>
+    <main className="mx-auto w-full max-w-6xl space-y-6 p-4 text-foreground sm:p-6 lg:p-8">
+      <WorkspaceHeader
+        backLabel="All datasets"
+        onBack={() => {
+          setDraft(null);
+          setSelected(null);
+          setError('');
+        }}
+        title={selected?.name || 'New dataset'}
+        icon={RiDatabase2Line}
+        description={
+          selected ? `Dataset · Revision ${selected.revision}` : 'Create a reusable query'
+        }
+      >
+        {actions}
+      </WorkspaceHeader>
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+        >
           {error}
         </p>
       )}
-      <div className="grid gap-5 md:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)]">
-        <section aria-label="Saved datasets" className="space-y-2">
-          <h2 className="font-semibold">Datasets</h2>
-          {!items.length && <p className="text-sm text-muted-foreground">No saved datasets yet.</p>}
-          {items.map((item) => (
-            <Button
-              key={item.id}
-              variant={selected?.id === item.id ? 'secondary' : 'outline'}
-              className="w-full justify-start"
-              onClick={() => open(item)}
-            >
-              {item.name}
-            </Button>
-          ))}
-        </section>
-        {draft && (
-          <Card>
-            <CardHeader>
-              <CardTitle>{selected ? 'Edit dataset' : 'Create dataset'}</CardTitle>
-              <CardDescription>
-                {selected ? `Revision ${selected.revision}` : 'Define a reusable query.'}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <label className="grid gap-1 text-sm">
-                Name
-                <Input
-                  value={draft.name}
-                  onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                />
-              </label>
-              <label className="grid gap-1 text-sm">
-                Query type
-                <select
-                  className="rounded border border-input bg-background p-2"
-                  value={draft.definition.kind}
-                  onChange={(event) =>
-                    updateDefinition(
-                      event.target.value === 'sql'
-                        ? {
-                            kind: 'sql',
-                            dialect: 'sqlite',
-                            sql: 'SELECT path, COUNT(*) AS requests FROM operation_metadata GROUP BY path'
-                          }
-                        : fresh().definition
-                    )
+      <Card>
+        <CardHeader>
+          <CardTitle>Query configuration</CardTitle>
+          <CardDescription>
+            Choose a statistics source or write a read-only SQLite query.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <label className="grid gap-1 text-sm">
+            Name
+            <Input
+              value={draft.name}
+              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+            />
+          </label>
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-medium">Query type</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                {
+                  kind: 'statistics',
+                  label: 'Built-in statistics',
+                  description: 'Use an existing statistics source.',
+                  Icon: RiDatabase2Line
+                },
+                {
+                  kind: 'sql',
+                  label: 'Custom Query',
+                  description: 'Write a read-only query on operation metadata.',
+                  Icon: RiCodeSSlashLine
+                }
+              ].map(({ kind, label, description, Icon }) => (
+                <label
+                  key={kind}
+                  className={
+                    'flex cursor-pointer items-start gap-3 rounded-lg border p-3 focus-within:ring-2 focus-within:ring-ring ' +
+                    (draft.definition.kind === kind
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border bg-background hover:border-primary/50')
                   }
                 >
-                  <option value="statistics">Built-in statistics</option>
-                  <option value="sql">SQLite SQL</option>
-                </select>
-              </label>
-              {draft.definition.kind === 'statistics' ? (
-                <label className="grid gap-1 text-sm">
-                  Statistics source
-                  <select
-                    className="rounded border border-input bg-background p-2"
-                    value={draft.definition.provider}
-                    onChange={(event) =>
-                      updateDefinition({
-                        kind: 'statistics',
-                        provider: event.target.value,
-                        source_parameters:
-                          event.target.value === 'statistics.aggregate'
-                            ? { dimension: 'path', limit: 20 }
-                            : event.target.value === 'statistics.buckets'
-                              ? { interval: 'day' }
-                              : {}
-                      })
-                    }
-                  >
-                    <option value="statistics.overview">Request overview</option>
-                    <option value="statistics.buckets">Requests over time</option>
-                    <option value="statistics.aggregate">Ranked requests</option>
-                  </select>
-                </label>
-              ) : (
-                <label className="grid gap-1 text-sm">
-                  SQL
-                  <textarea
-                    className="min-h-36 rounded border border-input bg-background p-2 font-mono"
-                    value={draft.definition.sql}
-                    onChange={(event) =>
-                      updateDefinition({ ...draft.definition, sql: event.target.value })
+                  <input
+                    type="radio"
+                    name="query-kind"
+                    value={kind}
+                    checked={draft.definition.kind === kind}
+                    className="sr-only"
+                    onChange={() =>
+                      updateDefinition(
+                        kind === 'sql'
+                          ? {
+                              kind: 'sql',
+                              dialect: 'sqlite',
+                              sql: 'SELECT path,\n       COUNT(*) AS requests\nFROM operation_metadata\nGROUP BY path'
+                            }
+                          : fresh().definition
+                      )
                     }
                   />
+                  <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="space-y-1">
+                    <span className="block text-sm font-medium">{label}</span>
+                    <span className="block text-xs text-muted-foreground">{description}</span>
+                  </span>
                 </label>
-              )}
-              <label className="grid gap-1 text-sm">
-                Parameter definitions (JSON)
-                <textarea
-                  className="min-h-20 rounded border border-input bg-background p-2 font-mono"
-                  value={parameters}
-                  onChange={(event) => setParameters(event.target.value)}
-                />
-              </label>
-              <label className="grid gap-1 text-sm">
-                Output schema (JSON, optional)
-                <textarea
-                  className="min-h-20 rounded border border-input bg-background p-2 font-mono"
-                  placeholder="Inferred from the query when left blank"
-                  value={fields}
-                  onChange={(event) => setFields(event.target.value)}
-                />
-              </label>
-              <label className="grid gap-1 text-sm">
-                Preview parameters (JSON)
-                <textarea
-                  className="min-h-16 rounded border border-input bg-background p-2 font-mono"
-                  value={values}
-                  onChange={(event) => setValues(event.target.value)}
-                />
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <Button disabled={busy} onClick={() => perform('save')}>
-                  Save dataset
-                </Button>
-                <Button disabled={busy} variant="outline" onClick={() => perform('preview')}>
-                  Preview
-                </Button>
-                {selected && (
-                  <Button
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => {
-                      try {
-                        setSnapshotValues(JSON.parse(values));
-                        setSavingSnapshot(true);
-                      } catch (failure) {
-                        setError(failure.message);
+              ))}
+            </div>
+          </fieldset>
+          {draft.definition.kind === 'statistics' ? (
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm font-medium">Statistics source</legend>
+              <p className="text-xs text-muted-foreground">
+                Choose the shape of the result for this dataset.
+              </p>
+              <div className="grid gap-2">
+                {statisticsSources.map(
+                  ({ provider, label, description, icon: Icon, parameters }) => (
+                    <label
+                      key={provider}
+                      className={
+                        'flex cursor-pointer items-center gap-3 rounded-lg border p-3 focus-within:ring-2 focus-within:ring-ring ' +
+                        (draft.definition.provider === provider
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border bg-background hover:border-primary/50')
                       }
-                    }}
-                  >
-                    Save snapshot
-                  </Button>
-                )}
-                {selected && (
-                  <Button
-                    disabled={busy || usage.length > 0}
-                    variant="destructiveOutline"
-                    onClick={() => perform('delete')}
-                  >
-                    Delete
-                  </Button>
+                    >
+                      <input
+                        type="radio"
+                        name="statistics-source"
+                        value={provider}
+                        checked={draft.definition.provider === provider}
+                        className="sr-only"
+                        onChange={() =>
+                          updateDefinition({
+                            kind: 'statistics',
+                            provider,
+                            source_parameters: parameters
+                          })
+                        }
+                      />
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium">{label}</span>
+                        <span className="block text-xs text-muted-foreground">{description}</span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={
+                          'size-4 shrink-0 rounded-full border ' +
+                          (draft.definition.provider === provider
+                            ? 'border-[5px] border-primary bg-primary-foreground'
+                            : 'border-muted-foreground/50')
+                        }
+                      />
+                    </label>
+                  )
                 )}
               </div>
-              {selected?.fields?.length > 0 && (
-                <section>
-                  <h3 className="font-semibold">Output schema</h3>
-                  <ul className="text-sm">
-                    {selected.fields.map((field) => (
-                      <li key={field.name}>
-                        {field.name} · {field.type} {field.unit || ''}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+            </fieldset>
+          ) : (
+            <SqlQueryEditor
+              value={draft.definition.sql}
+              onChange={(sql) => updateDefinition({ ...draft.definition, sql })}
+              onRun={() => perform('preview')}
+              running={busy}
+            />
+          )}
+          <div className="space-y-5 border-t border-border pt-5">
+            <section className="space-y-3">
+              <SectionHeading
+                title="Parameters"
+                description="Define the inputs available to callers."
+              >
+                <JsonModeButton
+                  mode={parameterMode}
+                  onChange={setParameterMode}
+                  value={parameters}
+                  label="parameter definitions"
+                  validate={isParameterDefinitions}
+                />
+              </SectionHeading>
+              <ParameterDefinitions
+                value={parameters}
+                mode={parameterMode}
+                onChange={(next) => {
+                  setParameters(next);
+                  markPreviewStale();
+                }}
+              />
+            </section>
+            <section className="space-y-3 border-t border-border pt-5">
+              <SectionHeading
+                title="Preview inputs"
+                description="Supply values for a preview of this query."
+              >
+                {hasParameters && (
+                  <JsonModeButton
+                    mode={previewMode}
+                    onChange={setPreviewMode}
+                    value={values}
+                    label="preview parameters"
+                  />
+                )}
+              </SectionHeading>
+              {hasParameters ? (
+                <ParameterValues
+                  definitions={previewDefinitions}
+                  value={values}
+                  mode={previewMode}
+                  onChange={(next) => {
+                    setValues(next);
+                    markPreviewStale();
+                  }}
+                  label="Preview parameters"
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {validParameters
+                    ? 'Define a parameter to enter preview values.'
+                    : 'Finish editing the parameter definitions to enter preview values.'}
+                </p>
               )}
-              {selected && (
-                <section>
-                  <h3 className="font-semibold">References</h3>
-                  {usage.length ? (
-                    <ul>
-                      {usage.map((ref) => (
-                        <li key={ref.dashboard_id || ref.pipeline_id}>
-                          {ref.name}
-                          {ref.pipeline_id ? ' (pipeline)' : ''}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No references.</p>
-                  )}
-                </section>
+              {draft.definition.kind !== 'sql' && (
+                <div className="flex justify-end border-t border-border pt-3">
+                  <Button type="button" disabled={busy} onClick={() => perform('preview')}>
+                    <RiPlayLine aria-hidden="true" />
+                    {busy ? 'Running...' : 'Run preview'}
+                  </Button>
+                </div>
               )}
-              {preview && (
-                <section aria-label="Query preview">
-                  <h3 className="font-semibold">Preview</h3>
-                  <div className="overflow-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead>
-                        <tr>
-                          {preview.fields?.map((field) => (
-                            <th key={field.name}>{field.name}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {preview.rows?.map((row, index) => (
-                          <tr key={index}>
-                            {row.map((value, i) => (
-                              <td key={i} className="border-t border-border py-1">
-                                {String(value ?? '')}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  {preview.truncated && <p>Preview limited to the first results.</p>}
-                </section>
-              )}
-            </CardContent>
-          </Card>
-        )}
+            </section>
+          </div>
+          <JsonEditorDetails
+            summary="Advanced output schema"
+            label="Output schema (JSON, optional)"
+            value={fields}
+            onChange={(next) => {
+              setFields(next);
+              markPreviewStale();
+            }}
+          />
+        </CardContent>
+      </Card>
+      <div ref={outputRef} className="scroll-mt-4">
+        <DatasetQueryPane
+          preview={preview}
+          fields={outputFields}
+          execution={execution}
+          tab={outputTab}
+          onTabChange={setOutputTab}
+        />
       </div>
+      {selected && (
+        <Card className="space-y-3">
+          <CardHeader>
+            <CardTitle>References</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {usage.length ? (
+              <ul className="divide-y divide-border">
+                {usage.map((ref) => (
+                  <li key={ref.dashboard_id || ref.pipeline_id} className="py-2 text-sm">
+                    <a
+                      className="flex items-center gap-2 rounded-md text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      href={
+                        ref.pipeline_id
+                          ? `#analytics/pipelines/${encodeURIComponent(ref.pipeline_id)}`
+                          : `#dashboards/${encodeURIComponent(ref.dashboard_id)}`
+                      }
+                    >
+                      {ref.pipeline_id ? (
+                        <RiGitBranchLine className="size-4 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <RiDashboardLine className="size-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <span className="min-w-0 flex-1">{ref.name}</span>
+                      <span className="sr-only">{ref.pipeline_id ? 'Pipeline' : 'Dashboard'}</span>
+                      <RiArrowRightSLine className="size-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No dashboards or pipelines reference this dataset.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
       {savedSnapshot && (
         <p role="status">
           Snapshot saved.{' '}
@@ -365,16 +598,29 @@ export default function AnalyticsApp({ route }) {
     : 'datasets';
   return (
     <div className="min-h-0 flex-1 overflow-auto">
-      <nav aria-label="Analytics sections" className="flex gap-4 border-b border-border px-6 py-3">
-        <a href="#analytics/datasets" aria-current={section === 'datasets' ? 'page' : undefined}>
-          Datasets
-        </a>
-        <a href="#analytics/pipelines" aria-current={section === 'pipelines' ? 'page' : undefined}>
-          Pipelines
-        </a>
-        <a href="#analytics/snapshots" aria-current={section === 'snapshots' ? 'page' : undefined}>
-          Snapshots
-        </a>
+      <nav aria-label="Analytics sections" className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-7xl gap-2 px-4 sm:px-6 lg:px-8">
+          {[
+            ['datasets', 'Datasets', RiDatabase2Line],
+            ['pipelines', 'Pipelines', RiGitBranchLine],
+            ['snapshots', 'Snapshots', RiStackLine]
+          ].map(([id, label, Icon]) => (
+            <a
+              key={id}
+              href={`#analytics/${id}`}
+              aria-current={section === id ? 'page' : undefined}
+              className={
+                'flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium ' +
+                (section === id
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground')
+              }
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </a>
+          ))}
+        </div>
       </nav>
       {section === 'pipelines' ? (
         <AnalyticsPipelines

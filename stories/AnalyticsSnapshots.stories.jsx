@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import AnalyticsSnapshots from '../src/components/analytics/AnalyticsSnapshots.jsx';
 
 const snapshot = {
@@ -14,32 +14,58 @@ const snapshot = {
       ],
       row_count: 2,
       coverage: 'unknown'
+    },
+    errors: {
+      fields: [
+        { name: 'path', type: 'string' },
+        { name: 'errors', type: 'number' }
+      ],
+      row_count: 1,
+      coverage: 'partial'
     }
   },
-  provenance: { source_kind: 'dataset', source_revision: 1 }
+  provenance: { source_kind: 'pipeline', source_revision: 1 }
 };
+const snapshots = [
+  snapshot,
+  {
+    ...snapshot,
+    id: 'previous-usage',
+    name: 'Previous month usage',
+    created_at: '2026-11-01T10:00:00Z'
+  }
+];
+
+const client = {
+  analytics: {
+    listSnapshots: async () => snapshots,
+    getSnapshot: async (id) => snapshots.find((item) => item.id === id),
+    snapshotUsage: async () => [{ dashboard_id: 'monthly', name: 'Monthly API overview' }],
+    querySnapshot: async (_, { table }) => ({
+      result: {
+        fields: snapshot.tables[table].fields,
+        rows:
+          table === 'usage'
+            ? [
+                ['/orders', 42],
+                ['/users', 18]
+              ]
+            : [['/orders', 3]]
+      },
+      truncated: false
+    })
+  }
+};
+
+function InteractiveSnapshots({ selectedId: initialId }) {
+  const [selectedId, setSelectedId] = useState(initialId);
+  return <AnalyticsSnapshots client={client} selectedId={selectedId} onSelect={setSelectedId} />;
+}
 
 export default { title: 'Analytics/Snapshots', component: AnalyticsSnapshots };
 export const Detail = {
-  args: {
-    selectedId: snapshot.id,
-    onSelect: () => {},
-    client: {
-      analytics: {
-        listSnapshots: async () => [snapshot],
-        getSnapshot: async () => snapshot,
-        snapshotUsage: async () => [],
-        querySnapshot: async () => ({
-          result: {
-            fields: snapshot.tables.usage.fields,
-            rows: [
-              ['/orders', 42],
-              ['/users', 18]
-            ]
-          },
-          truncated: false
-        })
-      }
-    }
-  }
+  render: () => <InteractiveSnapshots selectedId={snapshot.id} />
+};
+export const Library = {
+  render: () => <InteractiveSnapshots />
 };

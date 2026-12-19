@@ -1,8 +1,18 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AnalyticsSnapshots from '../../src/components/analytics/AnalyticsSnapshots.jsx';
 import SaveSnapshotDialog from '../../src/components/analytics/SaveSnapshotDialog.jsx';
+
+vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
+  default: ({ value, onChange, options }) => (
+    <textarea
+      aria-label={options.ariaLabel}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  )
+}));
 
 describe('Snapshots', () => {
   it('browses a fixed output and queries it', async () => {
@@ -24,17 +34,72 @@ describe('Snapshots', () => {
     };
     render(<AnalyticsSnapshots client={{ analytics }} selectedId="s1" onSelect={() => {}} />);
     await screen.findByText('42');
-    fireEvent.change(screen.getByLabelText('SQL over snapshot_data (optional)'), {
+    const schema = within(screen.getByRole('table', { name: 'Table schema fields' }));
+    expect(schema.getByRole('columnheader', { name: 'Field' })).toBeVisible();
+    expect(
+      schema
+        .getByRole('cell', { name: 'number' })
+        .querySelector('[data-slot="badge"][data-variant="outline"]')
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'View table metadata' }));
+    expect(screen.getByRole('table', { name: 'Table metadata' })).toBeVisible();
+    fireEvent.change(screen.getByRole('textbox', { name: 'SQL query' }), {
       target: { value: 'SELECT sum(requests) FROM snapshot_data' }
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Query table' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run query' }));
     await waitFor(() =>
       expect(analytics.querySnapshot).toHaveBeenCalledWith('s1', {
         table: 'usage',
         sql: 'SELECT sum(requests) FROM snapshot_data',
+        offset: 0,
         limit: 100
       })
     );
+  });
+
+  it('switches outputs, pages results and protects referenced snapshots', async () => {
+    const snapshot = {
+      id: 's1',
+      name: 'Monthly usage',
+      created_at: '2026-12-01T00:00:00Z',
+      tables: {
+        usage: {
+          fields: [{ name: 'requests', type: 'number' }],
+          row_count: 101,
+          coverage: 'partial'
+        },
+        errors: { fields: [{ name: 'errors', type: 'number' }], row_count: 1, coverage: 'complete' }
+      },
+      provenance: { source_kind: 'dataset' }
+    };
+    const analytics = {
+      listSnapshots: async () => [snapshot],
+      getSnapshot: async () => snapshot,
+      snapshotUsage: async () => [{ dashboard_id: 'd1', name: 'Overview dashboard' }],
+      querySnapshot: vi.fn().mockImplementation(async (_, { table, offset }) => ({
+        result: { fields: snapshot.tables[table].fields, rows: [[offset || 42]] },
+        truncated: table === 'usage' && offset === 0,
+        next_offset: 100
+      }))
+    };
+    render(<AnalyticsSnapshots client={{ analytics }} selectedId="s1" onSelect={() => {}} />);
+    await screen.findByText('42');
+    expect(screen.getByRole('link', { name: 'Overview dashboard' }).getAttribute('href')).toBe(
+      '#dashboards/d1'
+    );
+    expect(screen.getByRole('button', { name: 'Delete snapshot' }).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await screen.findByText('100');
+    fireEvent.click(screen.getByRole('button', { name: /errors/ }));
+    await waitFor(() =>
+      expect(analytics.querySnapshot).toHaveBeenLastCalledWith('s1', {
+        table: 'errors',
+        offset: 0,
+        sql: '',
+        limit: 100
+      })
+    );
+    expect(await screen.findByText('Complete')).toBeTruthy();
   });
 
   it('uses an idempotency key when saving', async () => {

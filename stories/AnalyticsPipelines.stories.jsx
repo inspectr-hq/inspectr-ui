@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import AnalyticsPipelines from '../src/components/analytics/AnalyticsPipelines.jsx';
 
 const pipeline = {
@@ -8,12 +8,14 @@ const pipeline = {
   parameters: { month: { type: 'month', default: 'last_calendar_month' } },
   steps: [
     { id: 'usage', type: 'dataset', dataset_id: 'usage', parameters: { month: '$params.month' } },
+    { id: 'errors', type: 'dataset', dataset_id: 'errors', parameters: { month: '$params.month' } },
     {
       id: 'totals',
       type: 'sql',
       dialect: 'sqlite',
-      inputs: { usage: 'usage' },
-      query: 'SELECT sum(requests) AS requests FROM usage'
+      inputs: { usage: 'usage', errors: 'errors' },
+      query:
+        'SELECT usage.requests, COALESCE(errors.errors, 0) AS errors FROM usage LEFT JOIN errors ON usage.path = errors.path'
     }
   ],
   outputs: [{ step: 'totals', name: 'totals' }]
@@ -28,19 +30,46 @@ const run = {
 };
 export default { title: 'Analytics/Pipelines', component: AnalyticsPipelines };
 export const Editor = {
+  render: (args) => <InteractivePipeline {...args} />,
   args: {
     selectedId: pipeline.id,
     onSelect: () => {},
     client: {
       analytics: {
         listPipelines: async () => [pipeline],
-        list: async () => [{ id: 'usage', name: 'API usage' }],
+        list: async () => [
+          { id: 'usage', name: 'API usage' },
+          { id: 'errors', name: 'HTTP errors' }
+        ],
         getPipeline: async () => pipeline,
         listRuns: async () => [run],
         getRun: async () => run,
         validatePipeline: async () => ({ valid: true }),
+        previewPipeline: async (_definition, stepId) => ({
+          run_id: 'preview-42',
+          status: 'succeeded',
+          row_count: 2,
+          step: {
+            id: stepId,
+            status: 'succeeded',
+            preview: {
+              fields: [{ name: 'requests', type: 'number' }],
+              rows: [[42], [58]]
+            }
+          }
+        }),
         runPipeline: async () => run
       }
     }
   }
+};
+
+function InteractivePipeline({ selectedId: initialId, ...args }) {
+  const [selectedId, setSelectedId] = useState(initialId);
+  return <AnalyticsPipelines {...args} selectedId={selectedId} onSelect={setSelectedId} />;
+}
+
+export const Library = {
+  args: { ...Editor.args, selectedId: undefined },
+  render: (args) => <InteractivePipeline {...args} />
 };

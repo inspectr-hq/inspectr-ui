@@ -304,6 +304,7 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
             'insights',
             'statistics',
             'dashboards',
+            'analytics',
             'settings',
             'usage',
             'rules',
@@ -314,6 +315,7 @@ export function WorkspaceContent({ requestHistoryPageSize = 100 }) {
                 'bg-background',
                 !['statistics', 'usage'].includes(currentNav.slug) && 'bg-page-background',
                 !['statistics', 'usage', 'settings'].includes(currentNav.slug) && 'p-4',
+                currentNav.slug === 'analytics' && 'flex min-h-0 flex-1 flex-col',
                 currentNav.slug === 'settings' && 'flex min-h-0 flex-1 flex-col overflow-hidden'
               )}
             >

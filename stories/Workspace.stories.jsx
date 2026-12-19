@@ -789,6 +789,17 @@ export const WorkspaceScenario = ({
       },
       stats: dashboardClient.stats,
       dashboards: savedDashboardClient.dashboards,
+      analytics: {
+        list: async () => [
+          {
+            id: 'api-usage',
+            name: 'API usage',
+            revision: 1,
+            definition: { kind: 'statistics', provider: 'statistics.overview' },
+            fields: [{ name: 'total_requests', type: 'number' }]
+          }
+        ]
+      },
       rules: {
         list: async () => ({
           rules: mode === 'empty' ? [] : rules,
@@ -1102,6 +1113,7 @@ export default {
 export const Default = () => <WorkspaceScenario mode="prototype" />;
 export const Statistics = () => <WorkspaceScenario mode="populated" initialModule="statistics" />;
 export const Dashboards = () => <WorkspaceScenario mode="populated" initialModule="dashboards" />;
+export const Analytics = () => <WorkspaceScenario mode="populated" initialModule="analytics" />;
 export const PrototypeParity = () => <WorkspaceScenario mode="prototype" />;
 export const MixedProtocolHistory = () => <WorkspaceScenario mode="populated" />;
 export const Empty = () => <WorkspaceScenario mode="empty" />;
