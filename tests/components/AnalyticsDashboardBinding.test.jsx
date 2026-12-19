@@ -34,9 +34,12 @@ describe('Live dataset binding', () => {
       />
     );
     const user = userEvent.setup();
-    const picker = await screen.findByRole('combobox', { name: 'Dataset' });
+    const picker = await screen.findByRole('button', { name: 'Dataset' });
     await user.click(picker);
-    await user.click(await screen.findByRole('option', { name: 'Saved usage' }));
+    await user.type(screen.getByRole('textbox', { name: 'Search datasets' }), 'Saved usage');
+    await user.click(await screen.findByRole('button', { name: /Saved usage/ }));
+    expect(screen.getByText('requests')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Use dataset' }));
     await waitFor(() => expect(onChange).toHaveBeenCalled());
     const next = onChange.mock.calls.at(-1)[0];
     const tile = next.sections[0].tiles[0];
@@ -71,8 +74,9 @@ describe('Live dataset binding', () => {
       />
     );
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('combobox', { name: 'Dataset' }));
-    await user.click(await screen.findByRole('option', { name: 'November usage / usage' }));
+    await user.click(await screen.findByRole('button', { name: 'Dataset' }));
+    await user.click(await screen.findByRole('button', { name: /November usage \/ usage/ }));
+    await user.click(screen.getByRole('button', { name: 'Use dataset' }));
     await waitFor(() => expect(onChange).toHaveBeenCalled());
     const next = onChange.mock.calls.at(-1)[0];
     const tile = next.sections[0].tiles[0];

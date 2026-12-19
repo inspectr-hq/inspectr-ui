@@ -21,8 +21,8 @@ import {
 import SqlQueryEditor from './SqlQueryEditor.jsx';
 import SpreadsheetResults from './SpreadsheetResults.jsx';
 import MetadataTable from '../operations/MetadataTable.jsx';
-import AnalyticsMetric from './AnalyticsMetric.jsx';
 import AnalyticsSchemaTable from './AnalyticsSchemaTable.jsx';
+import AnalyticsMetric from './AnalyticsMetric.jsx';
 import { DetailSection } from '../ui/inspection-details.jsx';
 
 const formatDate = (value) => {
@@ -250,8 +250,8 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
             <AnalyticsMetric icon={RiLockLine} label="Storage" value="Immutable" />
           </div>
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
-            <div className="space-y-5">
-              <Card className="space-y-4">
+            <Card className="space-y-4">
+              <>
                 <SectionHeading
                   title="Output tables"
                   description="Select a saved table to explore its captured rows."
@@ -280,83 +280,81 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                     </button>
                   ))}
                 </div>
-                {selectedTable && mode === 'query' && (
-                  <section
-                    className="space-y-3 border-t border-border pt-4"
-                    aria-label="Query snapshot"
-                  >
-                    <h3 className="flex items-center gap-2 font-semibold">
-                      <RiCodeSSlashLine className="size-4 text-primary" aria-hidden="true" /> Query
-                      with SQL
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      Run a read-only query on the selected table as snapshot_data.
+              </>
+              {selectedTable && mode === 'query' && (
+                <section
+                  className="space-y-3 border-t border-border pt-4"
+                  aria-label="Query snapshot"
+                >
+                  <h3 className="flex items-center gap-2 font-semibold">
+                    <RiCodeSSlashLine className="size-4 text-primary" aria-hidden="true" /> Query
+                    with SQL
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Run a read-only query on the selected table as snapshot_data.
+                  </p>
+                  <SqlQueryEditor value={sql} onChange={setSQL} onRun={query} running={busy} />
+                </section>
+              )}
+              {selectedTable && (
+                <section
+                  className="space-y-3 border-t border-border pt-4"
+                  aria-label="Table results"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <SectionHeading
+                      title={table}
+                      description={appliedSQL ? 'SQL query results' : 'Captured table rows'}
+                    />
+                    <CoverageBadge value={selectedTable.coverage} />
+                  </div>
+                  {queryError && (
+                    <p
+                      role="alert"
+                      className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                    >
+                      {queryError}
                     </p>
-                    <SqlQueryEditor value={sql} onChange={setSQL} onRun={query} running={busy} />
-                  </section>
-                )}
-                {selectedTable && (
-                  <section
-                    className="space-y-3 border-t border-border pt-4"
-                    aria-label="Table results"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <SectionHeading
-                        title={table}
-                        description={appliedSQL ? 'SQL query results' : 'Captured table rows'}
-                      />
-                      <CoverageBadge value={selectedTable.coverage} />
-                    </div>
-                    {queryError && (
-                      <p
-                        role="alert"
-                        className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-                      >
-                        {queryError}
-                      </p>
-                    )}
-                    {busy && (
-                      <p role="status" className="text-sm text-muted-foreground">
-                        Loading rows...
-                      </p>
-                    )}
-                    {!busy && result && (
-                      <SpreadsheetResults result={result.result} offset={offset} />
-                    )}
-                    {!busy && result && (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-muted-foreground">
-                          Offset {offset.toLocaleString()}
-                        </span>
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={offset === 0}
-                            onClick={() => setOffset(Math.max(0, offset - 100))}
-                          >
-                            <RiArrowLeftSLine aria-hidden="true" /> Previous page
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={
-                              !result.truncated ||
-                              result.next_offset == null ||
-                              result.next_offset <= offset
-                            }
-                            onClick={() => setOffset(result.next_offset)}
-                          >
-                            Next page <RiArrowRightSLine aria-hidden="true" />
-                          </Button>
-                        </div>
+                  )}
+                  {busy && (
+                    <p role="status" className="text-sm text-muted-foreground">
+                      Loading rows...
+                    </p>
+                  )}
+                  {!busy && result && <SpreadsheetResults result={result.result} offset={offset} />}
+                  {!busy && result && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        Offset {offset.toLocaleString()}
+                      </span>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={offset === 0}
+                          onClick={() => setOffset(Math.max(0, offset - 100))}
+                        >
+                          <RiArrowLeftSLine aria-hidden="true" /> Previous page
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={
+                            !result.truncated ||
+                            result.next_offset == null ||
+                            result.next_offset <= offset
+                          }
+                          onClick={() => setOffset(result.next_offset)}
+                        >
+                          Next page <RiArrowRightSLine aria-hidden="true" />
+                        </Button>
                       </div>
-                    )}
-                  </section>
-                )}
-              </Card>
-            </div>
-            <aside className="space-y-4 lg:sticky lg:top-4">
+                    </div>
+                  )}
+                </section>
+              )}
+            </Card>
+            <aside aria-label="Snapshot details" className="space-y-4 lg:sticky lg:top-4">
               <Card className="space-y-3">
                 <CardHeader>
                   <CardTitle>Table schema</CardTitle>
@@ -391,7 +389,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
               </Card>
               <Card className="space-y-3">
                 <CardHeader>
-                  <CardTitle>Dashboard references</CardTitle>
+                  <CardTitle>References</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {usage.length ? (
@@ -418,7 +416,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
               </Card>
               <Card className="space-y-3">
                 <CardHeader>
-                  <CardTitle>Provenance</CardTitle>
+                  <CardTitle>Data origin</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                   {manifest.run_id && (
@@ -441,15 +439,15 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                   )}
                   <div className="inspection-details metadata-details">
                     <DetailSection
-                      title="View full provenance"
+                      title="View full data origin"
                       copy={manifest.provenance || {}}
-                      copyLabel="Copy provenance"
+                      copyLabel="Copy data origin"
                       defaultOpen={false}
                       headingLevel={3}
                     >
                       {Object.keys(manifest.provenance || {}).length ? (
                         <MetadataTable
-                          label="Snapshot provenance"
+                          label="Snapshot data origin"
                           firstHeading="Field"
                           items={Object.entries(manifest.provenance).map(([name, value]) => ({
                             name,
@@ -457,7 +455,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                           }))}
                         />
                       ) : (
-                        <p className="text-sm text-muted-foreground">No provenance available.</p>
+                        <p className="text-sm text-muted-foreground">No data origin available.</p>
                       )}
                     </DetailSection>
                   </div>

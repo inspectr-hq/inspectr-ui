@@ -58,14 +58,34 @@ const client = {
   }
 };
 
-function InteractiveSnapshots({ selectedId: initialId }) {
+function InteractiveSnapshots({ selectedId: initialId, storyClient = client }) {
   const [selectedId, setSelectedId] = useState(initialId);
-  return <AnalyticsSnapshots client={client} selectedId={selectedId} onSelect={setSelectedId} />;
+  return (
+    <AnalyticsSnapshots client={storyClient} selectedId={selectedId} onSelect={setSelectedId} />
+  );
 }
 
 export default { title: 'Analytics/Snapshots', component: AnalyticsSnapshots };
 export const Detail = {
   render: () => <InteractiveSnapshots selectedId={snapshot.id} />
+};
+export const SingleTable = {
+  render: () => (
+    <InteractiveSnapshots
+      selectedId={snapshot.id}
+      storyClient={{
+        analytics: {
+          ...client.analytics,
+          getSnapshot: async () => ({ ...snapshot, tables: { usage: snapshot.tables.usage } })
+        }
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('heading', { name: 'Output tables' });
+    await canvas.findByRole('heading', { name: 'Table schema' });
+  }
 };
 export const ViewMode = {
   render: Detail.render,

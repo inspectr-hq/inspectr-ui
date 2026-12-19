@@ -60,6 +60,9 @@ for (const theme of process.env.THEME ? [process.env.THEME] : ['light', 'dark'])
         await page.addStyleTag({
           content: 'html, body { margin: 0 !important; padding: 0 !important; } #storybook-root { padding: 0 !important; }'
         });
+        if (id.startsWith('apps-framed-analytics--') || id === 'apps-framed--dashboard-editor') {
+          await page.locator('[data-documentation-ready="true"]').waitFor({ timeout: 15000 });
+        }
       }
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(300);

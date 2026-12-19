@@ -85,12 +85,13 @@ describe('Snapshots', () => {
     };
     render(<AnalyticsSnapshots client={{ analytics }} selectedId="s1" onSelect={() => {}} />);
     await screen.findByText('42');
-    expect(screen.getByRole('link', { name: 'Overview dashboard' }).getAttribute('href')).toBe(
+    const references = within(screen.getByRole('complementary', { name: 'Snapshot details' }));
+    expect(references.getByRole('link', { name: 'Overview dashboard' }).getAttribute('href')).toBe(
       '#dashboards/d1'
     );
     expect(screen.getByRole('button', { name: 'Delete snapshot' }).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'View full provenance' }));
-    const provenance = within(screen.getByRole('table', { name: 'Snapshot provenance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View full data origin' }));
+    const provenance = within(screen.getByRole('table', { name: 'Snapshot data origin' }));
     expect(provenance.getByRole('cell', { name: 'source_kind' })).toBeVisible();
     expect(provenance.getByRole('cell', { name: 'dataset' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));

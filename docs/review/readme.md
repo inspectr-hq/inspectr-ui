@@ -11,3 +11,5 @@ Regenerate this subset with `npm run screenshots:product -- --set website-apps -
 
 Framed app captures use the workspace primary navigation and are stored in [Framed app captures](./website-framed-app-captures).
 Regenerate them with `npm run screenshots:product -- --set website-framed-apps --out <directory> --theme both --viewport 1440x900`.
+
+Dashboard and analytics views are also available as the `website-framed-analytics` capture set. Review the stories under **Apps → Framed → Analytics** and **Apps → Framed → Dashboard List / Dashboard Detail / Dashboard Editor**.

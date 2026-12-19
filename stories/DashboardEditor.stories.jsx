@@ -152,3 +152,55 @@ export const TileDisplay = {
     );
   }
 };
+
+export const DatasetBrowser = {
+  render: () => {
+    const [draft, setDraft] = useState(() => structuredClone(definition));
+    const client = React.useMemo(() => {
+      const base = createDashboardClient();
+      return {
+        ...base,
+        dashboards: {
+          ...base.dashboards,
+          query: (source, ...args) => {
+            if (source.type === 'dataset')
+              return Promise.resolve({
+                rows: [{ total_requests: 1140, error_rate: 0.063 }]
+              });
+            if (source.type === 'snapshot') return Promise.resolve({ rows: [{ requests: 980 }] });
+            return base.dashboards.query(source, ...args);
+          }
+        },
+        analytics: {
+          list: async () => [
+            {
+              id: 'api-usage',
+              name: 'API usage',
+              fields: [
+                { name: 'total_requests', type: 'number', unit: 'requests' },
+                { name: 'error_rate', type: 'number', unit: 'fraction' }
+              ]
+            }
+          ],
+          listSnapshots: async () => [
+            {
+              id: 'monthly-usage',
+              name: 'Monthly API usage',
+              tables: { usage: { fields: [{ name: 'requests', type: 'number' }] } }
+            }
+          ]
+        }
+      };
+    }, []);
+    return (
+      <DashboardEditor
+        definition={draft}
+        client={client}
+        catalog={catalog}
+        onChange={setDraft}
+        onSave={() => {}}
+        onCancel={() => setDraft(structuredClone(definition))}
+      />
+    );
+  }
+};

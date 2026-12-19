@@ -1,4 +1,5 @@
 import React from 'react';
+import { within } from '@testing-library/dom';
 import { WorkspaceScenario } from './Workspace.stories.jsx';
 import { websiteMcpToolsTrace } from './fixtures/websiteMcpTrace.js';
 
@@ -8,7 +9,9 @@ export default {
 };
 
 // Use the real workspace shell so navigation and connection controls match the app.
-const ConnectedWorkspace = (props) => <WorkspaceScenario {...props} connectionStatus="connected" />;
+const ConnectedWorkspace = (props) => (
+  <WorkspaceScenario {...props} connectionStatus="connected" analyticsDashboard />
+);
 
 export const Statistics = () => <ConnectedWorkspace mode="populated" initialModule="statistics" />;
 export const DashboardList = () => (
@@ -21,6 +24,21 @@ export const DashboardDetail = () => (
     initialView="dashboards/monthly"
   />
 );
+export const DashboardEditor = {
+  render: () => (
+    <ConnectedWorkspace
+      mode="populated"
+      initialModule="dashboards"
+      initialView="dashboards/monthly"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    (await canvas.findByRole('button', { name: 'Edit', exact: true })).click();
+    await canvas.findByRole('main', { name: 'Dashboard canvas' });
+    canvasElement.dataset.documentationReady = 'true';
+  }
+};
 export const History = () => <ConnectedWorkspace mode="reference" />;
 export const HistoryMcp = () => <ConnectedWorkspace mode="mcp" initialTab="mcp" />;
 export const Insights = () => <ConnectedWorkspace mode="populated" initialModule="insights" />;

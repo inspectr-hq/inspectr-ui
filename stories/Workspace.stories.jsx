@@ -18,6 +18,7 @@ import {
 import { createUsageClient } from './fixtures/usageFixtures.js';
 import { createStatisticsClient } from './fixtures/statisticsFixtures.js';
 import { createDashboardClient } from './fixtures/dashboardFixtures.js';
+import { createAnalyticsStoryClient } from './fixtures/analyticsFixtures.js';
 import { initialOperations as createPrototypeOperations } from '../docs/design/2026-11-20-inspectr/prototype/src/fixtures.js';
 import { createPrototypeTraceFixture } from './fixtures/prototypeTraceFixtures.js';
 import { websiteMcpToolsTrace } from './fixtures/websiteMcpTrace.js';
@@ -666,6 +667,7 @@ export const WorkspaceScenario = ({
   initialOperationId,
   initialTab,
   connectionStatus,
+  analyticsDashboard = false,
   operationsOverride
 }) => {
   const theme = resolveCaptureTheme(storyTheme);
@@ -754,8 +756,8 @@ export const WorkspaceScenario = ({
     [mode]
   );
   const savedDashboardClient = useMemo(
-    () => createDashboardClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
-    [mode]
+    () => createDashboardClient({ mode: mode === 'empty' ? 'empty' : 'populated', analytics: analyticsDashboard }),
+    [mode, analyticsDashboard]
   );
   const insightsClient = useMemo(
     () => createInsightsClient({ mode: mode === 'empty' ? 'empty' : 'populated' }),
@@ -789,17 +791,7 @@ export const WorkspaceScenario = ({
       },
       stats: dashboardClient.stats,
       dashboards: savedDashboardClient.dashboards,
-      analytics: {
-        list: async () => [
-          {
-            id: 'api-usage',
-            name: 'API usage',
-            revision: 1,
-            definition: { kind: 'statistics', provider: 'statistics.overview' },
-            fields: [{ name: 'total_requests', type: 'number' }]
-          }
-        ]
-      },
+      analytics: createAnalyticsStoryClient({ empty: mode === 'empty' }),
       rules: {
         list: async () => ({
           rules: mode === 'empty' ? [] : rules,

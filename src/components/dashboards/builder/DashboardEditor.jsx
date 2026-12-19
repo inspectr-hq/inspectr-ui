@@ -18,6 +18,7 @@ import {
 import { Button } from '../../ui/button.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs.jsx';
 import DashboardTilePicker, { suggestedTiles, TileTypeIcon } from './DashboardTilePicker.jsx';
+import DashboardDatasetPicker from './DashboardDatasetPicker.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
 import { getTileResult, useDashboardData } from './useDashboardData.js';
 import { useDashboardHistory } from './useDashboardHistory.js';
@@ -423,6 +424,7 @@ function TileSettings({
   onDuplicate,
   canDuplicate,
   dashboardFilters,
+  client,
   tags,
   activeTab,
   onTabChange,
@@ -433,10 +435,11 @@ function TileSettings({
   const fields = availableFields(datasets[tile.dataset], catalog);
   const bindingCatalog = scopedCatalog(datasets[tile.dataset], catalog);
   const datasetOptions = [
-    ...Object.entries(datasets).map(([id, dataset], index) => [
-      id,
-      datasetLabel(dataset, index, catalog)
-    ]),
+    ...Object.entries(datasets).map(([id, dataset], index) => ({
+      key: id,
+      label: datasetLabel(dataset, index, catalog),
+      source: dataset.source
+    })),
     ...Object.values(catalog.savedDatasets || {})
       .filter(
         (saved) =>
@@ -444,7 +447,11 @@ function TileSettings({
             (entry) => entry.source?.parameters?.dataset_id === saved.id
           )
       )
-      .map((saved) => [`saved:${saved.id}`, saved.name]),
+      .map((saved) => ({
+        key: `saved:${saved.id}`,
+        label: saved.name,
+        source: { type: 'dataset', parameters: { dataset_id: saved.id, values: {} } }
+      })),
     ...snapshotOptions(catalog)
       .filter(
         (option) =>
@@ -455,8 +462,24 @@ function TileSettings({
               entry.source.parameters?.output === option.output
           )
       )
-      .map((option) => [option.key, option.label])
-  ];
+      .map((option) => ({
+        key: option.key,
+        label: option.label,
+        source: { type: 'snapshot', parameters: { snapshot_id: option.id, output: option.output } }
+      }))
+  ]
+    .filter((option) => option.source)
+    .map((option) => {
+      const dataset = { source: option.source };
+      const sourceCatalog = scopedCatalog(dataset, catalog);
+      return {
+        ...option,
+        fields: availableFields(dataset, catalog).map((name) => ({
+          ...sourceCatalog.fields[name],
+          name
+        }))
+      };
+    });
   const tileIndex = section.tiles.findIndex((entry) => entry.id === tile.id);
   return (
     <Card className="dashboard-inspector">
@@ -542,30 +565,34 @@ function TileSettings({
                 </>
               ) : (
                 <>
-                  <Choice
-                    label="Dataset"
-                    value={tile.dataset}
-                    options={datasetOptions}
-                    onChange={(dataset) => {
-                      if (dataset.startsWith('snapshot:')) {
-                        const option = snapshotOptions(catalog).find(
-                          (item) => item.key === dataset
-                        );
-                        if (option) onSelectSnapshot(option.id, option.output);
-                        return;
-                      }
-                      if (dataset.startsWith('saved:')) {
-                        onSelectSaved(dataset.slice(6));
-                        return;
-                      }
-                      onChange({
-                        ...tile,
-                        dataset,
-                        interactions: undefined,
-                        bindings: defaultBindings(tile.type, datasets[dataset], catalog)
-                      });
-                    }}
-                  />
+                  <div className="dashboard-dataset-field">
+                    <span className="dashboard-dataset-field-label">Dataset</span>
+                    <DashboardDatasetPicker
+                      value={tile.dataset}
+                      options={datasetOptions}
+                      client={client}
+                      filters={tile.filters || dashboardFilters}
+                      onChange={(dataset) => {
+                        if (dataset.startsWith('snapshot:')) {
+                          const option = snapshotOptions(catalog).find(
+                            (item) => item.key === dataset
+                          );
+                          if (option) onSelectSnapshot(option.id, option.output);
+                          return;
+                        }
+                        if (dataset.startsWith('saved:')) {
+                          onSelectSaved(dataset.slice(6));
+                          return;
+                        }
+                        onChange({
+                          ...tile,
+                          dataset,
+                          interactions: undefined,
+                          bindings: defaultBindings(tile.type, datasets[dataset], catalog)
+                        });
+                      }}
+                    />
+                  </div>
                   {Object.entries(catalog.tiles[tile.type] || {}).map(([key, kind]) => {
                     const plural = kind.endsWith('s');
                     const expected = plural ? kind.slice(0, -1) : kind;
@@ -1339,6 +1366,7 @@ export default function DashboardEditor({
                   sections={definition.sections}
                   datasets={definition.datasets}
                   catalog={catalog}
+                  client={client}
                   onChange={changeTile}
                   onSelectSnapshot={(snapshotId, output) => {
                     const id = newId();
