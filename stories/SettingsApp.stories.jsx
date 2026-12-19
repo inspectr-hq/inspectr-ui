@@ -26,9 +26,9 @@ const createSettingsClient = ({ mode = 'populated', delay = 0 } = {}) => {
   };
   let mcpConfig = {
     enabled: true,
-    public: false,
+    public: mode === 'public-mcp',
     local_url: 'http://localhost:4005/mcp',
-    public_url: ''
+    public_url: mode === 'public-mcp' ? 'https://acme.inspectr.test/mcp' : ''
   };
   return {
     configure: () => {},
@@ -144,6 +144,7 @@ export const ServiceError = () => <SettingsStory mode="error" />;
 export const Mock = () => <SettingsStory page="mock" />;
 export const MockError = () => <SettingsStory page="mock" mode="error" />;
 export const McpServer = () => <SettingsStory page="mcp-server" />;
+export const McpServerPublic = () => <SettingsStory page="mcp-server" mode="public-mcp" />;
 export const McpUnavailable = () => <SettingsStory page="mcp-server" mode="empty" />;
 export const FeaturePreviews = () => <SettingsStory page="previews" />;
 

@@ -5,6 +5,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Switch } from '../ui/switch';
 import { SettingsSection, SettingsRows, SettingRow, SettingsUrl } from './SettingsSection.jsx';
+import McpClientConfigurations from './McpClientConfigurations.jsx';
 
 export default function SettingsMcpInfo() {
   const { client } = useInspectr();
@@ -92,46 +93,49 @@ export default function SettingsMcpInfo() {
         </div>
       )}
       {info ? (
-        <SettingsRows>
-          <SettingRow label="Status">
-            <Badge variant={serverEnabled ? 'success' : 'secondary'}>{statusLabel}</Badge>
-          </SettingRow>
-          <SettingRow
-            label="Public access"
-            description="Allow external agents to connect through the public Inspectr MCP endpoint."
-          >
-            <div className="settings-toggle">
-              <Switch
-                checked={publicMcpEnabled}
-                onCheckedChange={handleTogglePublic}
-                disabled={saving || loading || !client?.mcp?.updateMCPServerSettings}
-                aria-label="Toggle public MCP access"
-              />
-              <span>{publicMcpEnabled ? 'Enabled' : 'Local only'}</span>
-              {saving && (
-                <span role="status" className="settings-muted">
-                  Saving…
-                </span>
+        <>
+          <SettingsRows>
+            <SettingRow label="Status">
+              <Badge variant={serverEnabled ? 'success' : 'secondary'}>{statusLabel}</Badge>
+            </SettingRow>
+            <SettingRow
+              label="Public access"
+              description="Allow external agents to connect through the public Inspectr MCP endpoint."
+            >
+              <div className="settings-toggle">
+                <Switch
+                  checked={publicMcpEnabled}
+                  onCheckedChange={handleTogglePublic}
+                  disabled={saving || loading || !client?.mcp?.updateMCPServerSettings}
+                  aria-label="Toggle public MCP access"
+                />
+                <span>{publicMcpEnabled ? 'Enabled' : 'Local only'}</span>
+                {saving && (
+                  <span role="status" className="settings-muted">
+                    Saving…
+                  </span>
+                )}
+              </div>
+            </SettingRow>
+            <SettingRow
+              label="Local URL"
+              description="For clients on the same network as your Inspectr instance."
+            >
+              <SettingsUrl value={localUrl} label="local MCP URL" />
+            </SettingRow>
+            <SettingRow
+              label="Public URL"
+              description="For external MCP clients after enabling public access."
+            >
+              {publicUrl ? (
+                <SettingsUrl value={publicUrl} label="public MCP URL" />
+              ) : (
+                <span className="settings-muted">{publicUrlText}</span>
               )}
-            </div>
-          </SettingRow>
-          <SettingRow
-            label="Local URL"
-            description="For clients on the same network as your Inspectr instance."
-          >
-            <SettingsUrl value={localUrl} label="local MCP URL" />
-          </SettingRow>
-          <SettingRow
-            label="Public URL"
-            description="For external MCP clients after enabling public access."
-          >
-            {publicUrl ? (
-              <SettingsUrl value={publicUrl} label="public MCP URL" />
-            ) : (
-              <span className="settings-muted">{publicUrlText}</span>
-            )}
-          </SettingRow>
-        </SettingsRows>
+            </SettingRow>
+          </SettingsRows>
+          <McpClientConfigurations localUrl={localUrl} publicUrl={publicUrl} />
+        </>
       ) : (
         !loading && !error && <p className="settings-state">MCP server settings are unavailable.</p>
       )}

@@ -94,6 +94,90 @@
 .settings-section-content {
   padding: 0 16px;
 }
+.mcp-client-configs {
+  border-top: 1px solid var(--ui-border);
+  padding: 16px 0;
+}
+.mcp-config-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mcp-config-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.mcp-config-heading h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.mcp-config-heading p,
+.mcp-config-tabs [data-slot='tabs-content'] > p {
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+  line-height: 18px;
+}
+.mcp-config-endpoints {
+  display: flex;
+  gap: 4px;
+}
+.mcp-config-tabs {
+  min-width: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+}
+.mcp-config-tabs [data-slot='tabs-list'] {
+  padding: 0 12px;
+}
+.mcp-config-tabs [data-slot='tabs-trigger'] > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mcp-config-tabs [data-slot='tabs-trigger'] img,
+.mcp-config-tabs [data-slot='tabs-trigger'] svg,
+.mcp-openai-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.mcp-config-tabs [data-slot='tabs-content'] {
+  margin: 0;
+  padding: 12px;
+}
+.mcp-openai-icon {
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+.mcp-config-code {
+  margin-top: 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: 5px;
+  background: var(--ui-heading-surface);
+}
+.mcp-config-code > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 4px 12px;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+.mcp-config-code pre {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 18px;
+  font-family: var(--font-mono, monospace);
+}
+.mcp-config-tabs .mcp-config-note {
+  margin-top: 10px;
+}
 .settings-actions,
 .settings-toggle {
   display: flex;
