@@ -1136,6 +1136,39 @@ class AnalyticsClient {
   discover(options) {
     return this.request('/discover', options);
   }
+  listSnapshotsPage(limit = 100, offset = 0, options) {
+    return this.request(`/snapshots?limit=${limit}&offset=${offset}`, options);
+  }
+  async listSnapshots(options) {
+    const snapshots = [];
+    for (let offset = 0; ; offset += 100) {
+      const page = await this.listSnapshotsPage(100, offset, options);
+      snapshots.push(...page);
+      if (page.length < 100) return snapshots;
+    }
+  }
+  createSnapshot(request) {
+    return this.request('/snapshots', { method: 'POST', body: request });
+  }
+  getSnapshot(id, options) {
+    return this.request(`/snapshots/${encodeURIComponent(id)}`, options);
+  }
+  snapshotUsage(id, options) {
+    return this.request(`/snapshots/${encodeURIComponent(id)}/usage`, options);
+  }
+  querySnapshot(id, query) {
+    return this.request(`/snapshots/${encodeURIComponent(id)}/query`, {
+      method: 'POST',
+      body: query
+    });
+  }
+  deleteSnapshot(id) {
+    return this.request(`/snapshots/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  }
+  getRun(id, options) {
+    return this.request(`/runs/${encodeURIComponent(id)}`, options);
+  }
+
   listPage(limit = 100, offset = 0, options) {
     return this.request(`/datasets?limit=${limit}&offset=${offset}`, options);
   }

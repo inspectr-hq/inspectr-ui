@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useInspectr } from '../../context/InspectrContext.jsx';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
+import AnalyticsSnapshots from './AnalyticsSnapshots.jsx';
+import SaveSnapshotDialog from './SaveSnapshotDialog.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card.jsx';
 
 const fresh = () => ({
@@ -30,6 +32,9 @@ export function AnalyticsDatasets({ client }) {
   const [usage, setUsage] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [savingSnapshot, setSavingSnapshot] = useState(false);
+  const [snapshotValues, setSnapshotValues] = useState({});
+  const [savedSnapshot, setSavedSnapshot] = useState('');
 
   useEffect(() => {
     if (!client?.analytics) return undefined;
@@ -245,6 +250,22 @@ export function AnalyticsDatasets({ client }) {
                 </Button>
                 {selected && (
                   <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => {
+                      try {
+                        setSnapshotValues(JSON.parse(values));
+                        setSavingSnapshot(true);
+                      } catch (failure) {
+                        setError(failure.message);
+                      }
+                    }}
+                  >
+                    Save snapshot
+                  </Button>
+                )}
+                {selected && (
+                  <Button
                     disabled={busy || usage.length > 0}
                     variant="destructiveOutline"
                     onClick={() => perform('delete')}
@@ -311,11 +332,52 @@ export function AnalyticsDatasets({ client }) {
           </Card>
         )}
       </div>
+      {savedSnapshot && (
+        <p role="status">
+          Snapshot saved.{' '}
+          <a className="underline" href={`#analytics/snapshots/${savedSnapshot}`}>
+            Open snapshot
+          </a>
+        </p>
+      )}
+      {savingSnapshot && (
+        <SaveSnapshotDialog
+          client={client}
+          source={{ kind: 'dataset', id: selected.id }}
+          parameters={snapshotValues}
+          defaultName={selected.name}
+          onClose={() => setSavingSnapshot(false)}
+          onSaved={setSavedSnapshot}
+        />
+      )}
     </main>
   );
 }
 
-export default function AnalyticsApp() {
+export default function AnalyticsApp({ route }) {
   const { client } = useInspectr();
-  return <AnalyticsDatasets client={client} />;
+  const section = route?.operationId === 'snapshots' ? 'snapshots' : 'datasets';
+  return (
+    <div className="min-h-0 flex-1 overflow-auto">
+      <nav aria-label="Analytics sections" className="flex gap-4 border-b border-border px-6 py-3">
+        <a href="#analytics/datasets" aria-current={section === 'datasets' ? 'page' : undefined}>
+          Datasets
+        </a>
+        <a href="#analytics/snapshots" aria-current={section === 'snapshots' ? 'page' : undefined}>
+          Snapshots
+        </a>
+      </nav>
+      {section === 'snapshots' ? (
+        <AnalyticsSnapshots
+          client={client}
+          selectedId={route?.subTab}
+          onSelect={(id) => {
+            window.location.hash = id ? `analytics/snapshots/${id}` : 'analytics/snapshots';
+          }}
+        />
+      ) : (
+        <AnalyticsDatasets client={client} />
+      )}
+    </div>
+  );
 }

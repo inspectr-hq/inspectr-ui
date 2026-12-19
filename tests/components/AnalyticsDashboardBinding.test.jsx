@@ -43,4 +43,43 @@ describe('Live dataset binding', () => {
     expect(next.datasets[tile.dataset].source.parameters.dataset_id).toBe('saved-usage');
     expect(tile.bindings.value).toBe('requests');
   });
+
+  it('binds a dashboard tile to a fixed snapshot output', async () => {
+    const client = {
+      analytics: {
+        list: async () => [],
+        listSnapshots: async () => [
+          {
+            id: 'snapshot-1',
+            name: 'November usage',
+            tables: { usage: { fields: [{ name: 'requests', type: 'number', unit: 'requests' }] } }
+          }
+        ]
+      },
+      dashboards: { query: async () => ({ rows: [], columns: {} }) },
+      operations: { listTags: async () => ({ tags: [] }) }
+    };
+    const onChange = vi.fn();
+    render(
+      <DashboardEditor
+        definition={definition}
+        catalog={catalog}
+        client={client}
+        onChange={onChange}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('combobox', { name: 'Dataset' }));
+    await user.click(await screen.findByRole('option', { name: 'November usage / usage' }));
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    const next = onChange.mock.calls.at(-1)[0];
+    const tile = next.sections[0].tiles[0];
+    expect(next.datasets[tile.dataset].source).toEqual({
+      type: 'snapshot',
+      parameters: { snapshot_id: 'snapshot-1', output: 'usage' }
+    });
+    expect(tile.bindings.value).toBe('requests');
+  });
 });

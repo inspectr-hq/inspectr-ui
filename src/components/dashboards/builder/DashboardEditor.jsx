@@ -66,6 +66,8 @@ const sourceDefaults = (type) =>
       ? { dimension: 'path', limit: 20 }
       : {};
 const datasetLabel = (dataset, index, catalog) =>
+  (dataset?.source?.type === 'snapshot' &&
+    catalog?.savedSnapshots?.[dataset.source.parameters?.snapshot_id]?.name) ||
   catalog?.savedDatasets?.[dataset?.source?.parameters?.dataset_id]?.name ||
   (providerLabels[dataset?.source?.type] || 'Dataset') + ' ' + (index + 1);
 const preferredSource = (type) =>
@@ -95,8 +97,28 @@ const fieldLabel = (field) =>
     p99_ms: 'p99 latency'
   })[field] || field.replaceAll('_', ' ').replace(/^./, (letter) => letter.toUpperCase());
 
+const snapshotOption = (id, output) => `snapshot:${id}:${encodeURIComponent(output)}`;
+
+function snapshotOptions(catalog) {
+  return Object.values(catalog.savedSnapshots || {}).flatMap((snapshot) =>
+    Object.keys(snapshot.tables || {}).map((output) => ({
+      id: snapshot.id,
+      output,
+      key: snapshotOption(snapshot.id, output),
+      label: `${snapshot.name} / ${output}`
+    }))
+  );
+}
+
 function availableFields(dataset, catalog) {
   const source = dataset?.source;
+  if (source?.type === 'snapshot') {
+    return (
+      catalog.savedSnapshots?.[source.parameters?.snapshot_id]?.tables?.[
+        source.parameters?.output
+      ]?.fields?.map((field) => field.name) || []
+    );
+  }
   if (source?.type === 'dataset') {
     return (
       catalog.savedDatasets?.[source.parameters?.dataset_id]?.fields?.map((field) => field.name) ||
@@ -110,7 +132,13 @@ function availableFields(dataset, catalog) {
 }
 
 function scopedCatalog(dataset, catalog) {
-  const saved = catalog.savedDatasets?.[dataset?.source?.parameters?.dataset_id];
+  const source = dataset?.source;
+  const saved =
+    source?.type === 'snapshot'
+      ? catalog.savedSnapshots?.[source.parameters?.snapshot_id]?.tables?.[
+          source.parameters?.output
+        ]
+      : catalog.savedDatasets?.[source?.parameters?.dataset_id];
   if (!saved) return catalog;
   return {
     ...catalog,
@@ -399,7 +427,8 @@ function TileSettings({
   activeTab,
   onTabChange,
   onRemove,
-  onSelectSaved
+  onSelectSaved,
+  onSelectSnapshot
 }) {
   const fields = availableFields(datasets[tile.dataset], catalog);
   const bindingCatalog = scopedCatalog(datasets[tile.dataset], catalog);
@@ -415,7 +444,18 @@ function TileSettings({
             (entry) => entry.source?.parameters?.dataset_id === saved.id
           )
       )
-      .map((saved) => [`saved:${saved.id}`, saved.name])
+      .map((saved) => [`saved:${saved.id}`, saved.name]),
+    ...snapshotOptions(catalog)
+      .filter(
+        (option) =>
+          !Object.values(datasets).some(
+            (entry) =>
+              entry.source?.type === 'snapshot' &&
+              entry.source.parameters?.snapshot_id === option.id &&
+              entry.source.parameters?.output === option.output
+          )
+      )
+      .map((option) => [option.key, option.label])
   ];
   const tileIndex = section.tiles.findIndex((entry) => entry.id === tile.id);
   return (
@@ -507,6 +547,13 @@ function TileSettings({
                     value={tile.dataset}
                     options={datasetOptions}
                     onChange={(dataset) => {
+                      if (dataset.startsWith('snapshot:')) {
+                        const option = snapshotOptions(catalog).find(
+                          (item) => item.key === dataset
+                        );
+                        if (option) onSelectSnapshot(option.id, option.output);
+                        return;
+                      }
                       if (dataset.startsWith('saved:')) {
                         onSelectSaved(dataset.slice(6));
                         return;
@@ -733,9 +780,11 @@ export default function DashboardEditor({
 }) {
   const history = useDashboardHistory(definition, onChange);
   const [savedDatasets, setSavedDatasets] = useState([]);
+  const [savedSnapshots, setSavedSnapshots] = useState([]);
   const catalog = {
     ...baseCatalog,
-    savedDatasets: Object.fromEntries(savedDatasets.map((item) => [item.id, item]))
+    savedDatasets: Object.fromEntries(savedDatasets.map((item) => [item.id, item])),
+    savedSnapshots: Object.fromEntries(savedSnapshots.map((item) => [item.id, item]))
   };
   useEffect(() => {
     if (!client?.analytics) return undefined;
@@ -744,6 +793,19 @@ export default function DashboardEditor({
       .list()
       .then((items) => {
         if (active) setSavedDatasets(items || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [client]);
+  useEffect(() => {
+    if (!client?.analytics?.listSnapshots) return undefined;
+    let active = true;
+    client.analytics
+      .listSnapshots()
+      .then((items) => {
+        if (active) setSavedSnapshots(items || []);
       })
       .catch(() => {});
     return () => {
@@ -1278,6 +1340,23 @@ export default function DashboardEditor({
                   datasets={definition.datasets}
                   catalog={catalog}
                   onChange={changeTile}
+                  onSelectSnapshot={(snapshotId, output) => {
+                    const id = newId();
+                    const dataset = {
+                      source: { type: 'snapshot', parameters: { snapshot_id: snapshotId, output } }
+                    };
+                    const updated = {
+                      ...selectedTile,
+                      dataset: id,
+                      interactions: undefined,
+                      bindings: defaultBindings(selectedTile.type, dataset, catalog)
+                    };
+                    const sections = definition.sections.map((section) => ({
+                      ...section,
+                      tiles: section.tiles.map((tile) => (tile.id === updated.id ? updated : tile))
+                    }));
+                    update({ datasets: { ...definition.datasets, [id]: dataset }, sections });
+                  }}
                   onSelectSaved={(savedId) => {
                     const id = newId();
                     const dataset = {
@@ -1324,17 +1403,32 @@ export default function DashboardEditor({
                         value={
                           dataset.source.type === 'dataset'
                             ? `saved:${dataset.source.parameters.dataset_id}`
-                            : dataset.source.type
+                            : dataset.source.type === 'snapshot'
+                              ? snapshotOption(
+                                  dataset.source.parameters.snapshot_id,
+                                  dataset.source.parameters.output
+                                )
+                              : dataset.source.type
                         }
                         options={[
                           ...Object.keys(catalog.providers).map((type) => [
                             type,
                             providerLabels[type] || type
                           ]),
-                          ...savedDatasets.map((item) => [`saved:${item.id}`, item.name])
+                          ...savedDatasets.map((item) => [`saved:${item.id}`, item.name]),
+                          ...snapshotOptions(catalog).map((item) => [item.key, item.label])
                         ]}
                         onChange={(type) => {
-                          if (type.startsWith('saved:')) {
+                          if (type.startsWith('snapshot:')) {
+                            const option = snapshotOptions(catalog).find(
+                              (item) => item.key === type
+                            );
+                            if (option)
+                              updateDataset(id, {
+                                type: 'snapshot',
+                                parameters: { snapshot_id: option.id, output: option.output }
+                              });
+                          } else if (type.startsWith('saved:')) {
                             updateDataset(id, {
                               type: 'dataset',
                               parameters: { dataset_id: type.slice(6), values: {} }

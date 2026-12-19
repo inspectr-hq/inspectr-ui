@@ -13,6 +13,7 @@ import { useInspectr } from '../../../context/InspectrContext.jsx';
 import { Button } from '../../ui/button.jsx';
 import { Card, CardHeader, CardTitle, CardDescription } from '../../ui/card.jsx';
 import DashboardEditor from './DashboardEditor.jsx';
+import SaveSnapshotDialog from '../../analytics/SaveSnapshotDialog.jsx';
 import FilterControls from './FilterControls.jsx';
 import InspectrDashboardRenderer from './InspectrDashboardRenderer.jsx';
 import { isDashboardLoading, useDashboardData } from './useDashboardData.js';
@@ -137,6 +138,8 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
   const [saving, setSaving] = useState(false);
   const [tags, setTags] = useState([]);
   const [selection, setSelection] = useState(null);
+  const [snapshotOpen, setSnapshotOpen] = useState(false);
+  const [savedSnapshot, setSavedSnapshot] = useState('');
   useEffect(() => {
     if (!client || !dashboardId) return undefined;
     const controller = new AbortController();
@@ -250,6 +253,9 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
             <RiRestartLine data-icon="inline-start" aria-hidden="true" />
             {refreshing ? 'Updating…' : 'Refresh'}
           </Button>
+          <Button variant="outline" size="sm" onClick={() => setSnapshotOpen(true)}>
+            Save snapshot
+          </Button>
           <Button variant="outline" size="sm" onClick={() => exportDashboard(record.definition)}>
             <RiDownloadLine aria-hidden="true" /> Export JSON
           </Button>
@@ -273,6 +279,24 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
         </div>
       </header>
       {error && <p role="alert">{error}</p>}
+      {savedSnapshot && (
+        <p role="status">
+          Snapshot saved.{' '}
+          <a className="underline" href={`#analytics/snapshots/${savedSnapshot}`}>
+            Open snapshot
+          </a>
+        </p>
+      )}
+      {snapshotOpen && (
+        <SaveSnapshotDialog
+          client={client}
+          source={{ kind: 'dashboard', id: record.id }}
+          filters={filters || record.definition.filters}
+          defaultName={record.definition.name}
+          onClose={() => setSnapshotOpen(false)}
+          onSaved={setSavedSnapshot}
+        />
+      )}
       {filters && (
         <section className="dashboard-filter-bar" aria-label="Dashboard filters">
           <FilterControls
