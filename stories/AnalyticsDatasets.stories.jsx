@@ -54,6 +54,17 @@ export const Saved = {
   args: {
     client: {
       analytics: {
+        discover: async () => ({
+          sql_enabled: true,
+          operation_metadata: [
+            { name: 'operation_id', type: 'string' },
+            { name: 'timestamp', type: 'string' },
+            { name: 'method', type: 'string' },
+            { name: 'path', type: 'string' },
+            { name: 'status', type: 'number', nullable: true },
+            { name: 'duration_ms', type: 'number', unit: 'ms', nullable: true }
+          ]
+        }),
         list: async () => datasets,
         usage: async () => [{ dashboard_id: 'monthly', name: 'Monthly API Usage' }],
         preview: async (request) => ({
@@ -71,6 +82,16 @@ export const Saved = {
         })
       }
     }
+  }
+};
+
+export const SourceSettings = {
+  args: Saved.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole('button', { name: 'New dataset' }).click();
+    (await canvas.findByRole('radio', { name: /Ranked requests/ })).click();
+    await canvas.findByLabelText('Dimension');
   }
 };
 

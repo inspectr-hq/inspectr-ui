@@ -61,6 +61,70 @@ const fresh = () => ({
   parameters: {}
 });
 
+function StatisticsSourceSettings({ provider, parameters = {}, onChange }) {
+  if (provider === 'statistics.overview') return null;
+
+  const selectClass =
+    'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground';
+  return (
+    <section className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+      <div>
+        <h3 className="text-sm font-medium">Source settings</h3>
+        <p className="text-xs text-muted-foreground">Configure the selected statistics source.</p>
+      </div>
+      {provider === 'statistics.buckets' ? (
+        <label className="grid max-w-xs gap-1 text-sm">
+          Interval
+          <select
+            className={selectClass}
+            value={parameters.interval || 'day'}
+            onChange={(event) => onChange({ ...parameters, interval: event.target.value })}
+          >
+            {['hour', 'day', 'week', 'month'].map((interval) => (
+              <option key={interval} value={interval}>
+                {interval[0].toUpperCase() + interval.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm">
+            Dimension
+            <select
+              className={selectClass}
+              value={parameters.dimension || 'path'}
+              onChange={(event) => onChange({ ...parameters, dimension: event.target.value })}
+            >
+              <option value="path">Path</option>
+              <option value="method">Method</option>
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            Result limit
+            <Input
+              type="number"
+              min="1"
+              max="200"
+              step="1"
+              value={parameters.limit ?? 20}
+              onChange={(event) =>
+                onChange({
+                  ...parameters,
+                  limit: event.target.value === '' ? '' : Number(event.target.value)
+                })
+              }
+            />
+            <span className="text-xs text-muted-foreground">
+              Choose a whole number from 1 to 200.
+            </span>
+          </label>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function asDraft(dataset) {
   return {
     name: dataset.name,
@@ -148,6 +212,11 @@ export function AnalyticsDatasets({ client }) {
   const validParameters = isParameterDefinitions(parameters);
   const previewDefinitions = validParameters ? JSON.parse(parameters || '{}') : {};
   const hasParameters = Object.keys(previewDefinitions).length > 0;
+  const limit = draft?.definition?.source_parameters?.limit;
+  const invalidSourceLimit =
+    draft?.definition?.provider === 'statistics.aggregate' &&
+    limit != null &&
+    (!Number.isInteger(limit) || limit < 1 || limit > 200);
   let outputFields = draft?.fields || [];
   try {
     const configured = fields.trim() ? JSON.parse(fields) : null;
@@ -156,6 +225,7 @@ export function AnalyticsDatasets({ client }) {
     // Keep the last valid schema while the advanced JSON is being edited.
   }
   const perform = async (action) => {
+    if (action !== 'delete' && invalidSourceLimit) return;
     setBusy(true);
     setError('');
     const started = performance.now();
@@ -255,7 +325,7 @@ export function AnalyticsDatasets({ client }) {
 
   const actions = (
     <>
-      <Button disabled={busy} onClick={() => perform('save')}>
+      <Button disabled={busy || invalidSourceLimit} onClick={() => perform('save')}>
         <RiSaveLine aria-hidden="true" />
         Save dataset
       </Button>
@@ -394,52 +464,63 @@ export function AnalyticsDatasets({ client }) {
               <div className="grid gap-2">
                 {statisticsSources.map(
                   ({ provider, label, description, icon: Icon, parameters }) => (
-                    <label
-                      key={provider}
-                      className={
-                        'flex cursor-pointer items-center gap-3 rounded-lg border p-3 focus-within:ring-2 focus-within:ring-ring ' +
-                        (draft.definition.provider === provider
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border bg-background hover:border-primary/50')
-                      }
-                    >
-                      <input
-                        type="radio"
-                        name="statistics-source"
-                        value={provider}
-                        checked={draft.definition.provider === provider}
-                        className="sr-only"
-                        onChange={() =>
-                          updateDefinition({
-                            kind: 'statistics',
-                            provider,
-                            source_parameters: parameters
-                          })
-                        }
-                      />
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                        <Icon className="size-5" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{label}</span>
-                        <span className="block text-xs text-muted-foreground">{description}</span>
-                      </span>
-                      <span
-                        aria-hidden="true"
+                    <div key={provider} className="space-y-2">
+                      <label
                         className={
-                          'size-4 shrink-0 rounded-full border ' +
+                          'flex cursor-pointer items-center gap-3 rounded-lg border p-3 focus-within:ring-2 focus-within:ring-ring ' +
                           (draft.definition.provider === provider
-                            ? 'border-[5px] border-primary bg-primary-foreground'
-                            : 'border-muted-foreground/50')
+                            ? 'border-primary bg-primary/5'
+                            : 'border-border bg-background hover:border-primary/50')
                         }
-                      />
-                    </label>
+                      >
+                        <input
+                          type="radio"
+                          name="statistics-source"
+                          value={provider}
+                          checked={draft.definition.provider === provider}
+                          className="sr-only"
+                          onChange={() =>
+                            updateDefinition({
+                              kind: 'statistics',
+                              provider,
+                              source_parameters: parameters
+                            })
+                          }
+                        />
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                          <Icon className="size-5" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium">{label}</span>
+                          <span className="block text-xs text-muted-foreground">{description}</span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={
+                            'size-4 shrink-0 rounded-full border ' +
+                            (draft.definition.provider === provider
+                              ? 'border-[5px] border-primary bg-primary-foreground'
+                              : 'border-muted-foreground/50')
+                          }
+                        />
+                      </label>
+                      {draft.definition.provider === provider && (
+                        <StatisticsSourceSettings
+                          provider={provider}
+                          parameters={draft.definition.source_parameters}
+                          onChange={(source_parameters) =>
+                            updateDefinition({ ...draft.definition, source_parameters })
+                          }
+                        />
+                      )}
+                    </div>
                   )
                 )}
               </div>
             </fieldset>
           ) : (
             <SqlQueryEditor
+              analytics={client?.analytics}
               value={draft.definition.sql}
               onChange={(sql) => updateDefinition({ ...draft.definition, sql })}
               onRun={() => perform('preview')}
@@ -503,7 +584,11 @@ export function AnalyticsDatasets({ client }) {
               )}
               {draft.definition.kind !== 'sql' && (
                 <div className="flex justify-end border-t border-border pt-3">
-                  <Button type="button" disabled={busy} onClick={() => perform('preview')}>
+                  <Button
+                    type="button"
+                    disabled={busy || invalidSourceLimit}
+                    onClick={() => perform('preview')}
+                  >
                     <RiPlayLine aria-hidden="true" />
                     {busy ? 'Running...' : 'Run preview'}
                   </Button>

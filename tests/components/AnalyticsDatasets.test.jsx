@@ -15,6 +15,78 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
 }));
 
 describe('Analytics datasets', () => {
+  it('shows the discovered operation metadata schema beside the custom query', async () => {
+    const analytics = {
+      list: async () => [],
+      discover: vi.fn().mockResolvedValue({
+        operation_metadata: [
+          { name: 'path', type: 'string' },
+          { name: 'duration_ms', type: 'number', unit: 'ms' }
+        ]
+      })
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New dataset' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
+    expect(await screen.findByText('operation_metadata')).toBeVisible();
+    expect(screen.getByText('duration_ms')).toBeVisible();
+    expect(screen.getByText('number')).toBeVisible();
+    expect(analytics.discover).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the query editor usable when table discovery fails', async () => {
+    const analytics = {
+      list: async () => [],
+      discover: vi.fn().mockRejectedValue(new Error('Unavailable'))
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New dataset' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
+    expect(await screen.findByText('Could not load available tables.')).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'SQL query' })).toBeVisible();
+  });
+
+  it('passes source settings to previews and saves, and validates ranking limits', async () => {
+    const analytics = {
+      list: async () => [],
+      preview: vi.fn().mockResolvedValue({ result: { fields: [], rows: [] } }),
+      create: vi
+        .fn()
+        .mockImplementation(async (request) => ({ ...request, id: 'ranked', revision: 1 }))
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New dataset' }));
+    expect(screen.queryByText('Source settings')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Requests over time/ }));
+    fireEvent.change(screen.getByLabelText('Interval'), { target: { value: 'week' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Run preview' }));
+    await waitFor(() =>
+      expect(analytics.preview).toHaveBeenCalledWith(
+        expect.objectContaining({
+          definition: expect.objectContaining({ source_parameters: { interval: 'week' } })
+        }),
+        {}
+      )
+    );
+    fireEvent.click(screen.getByRole('radio', { name: /Ranked requests/ }));
+    fireEvent.change(screen.getByLabelText('Dimension'), { target: { value: 'method' } });
+    fireEvent.change(screen.getByLabelText(/Result limit/), { target: { value: '201' } });
+    expect(screen.getByRole('button', { name: 'Run preview' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Save dataset' }).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(/Result limit/), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Methods' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save dataset' }));
+    await waitFor(() =>
+      expect(analytics.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          definition: expect.objectContaining({
+            source_parameters: { dimension: 'method', limit: 10 }
+          })
+        })
+      )
+    );
+  });
+
   it('edits advanced JSON with Monaco while retaining typed parameter controls', async () => {
     const user = userEvent.setup();
     render(<AnalyticsDatasets client={{ analytics: { list: async () => [] } }} />);
