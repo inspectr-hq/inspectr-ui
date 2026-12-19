@@ -5,6 +5,46 @@
   padding: 1rem;
   color: var(--color-foreground, hsl(var(--foreground, 220 40% 11%)));
 }
+.dashboard-operation-list {
+  display: grid;
+  gap: 0.25rem;
+}
+.dashboard-html-report {
+  display: block;
+  width: 100%;
+  height: 18rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: white;
+}
+.dashboard-html-report.is-compact {
+  height: 16rem;
+}
+.dashboard-tile-wrap[data-height='tall'] .dashboard-html-report,
+.dashboard-rendered-tile[data-height='tall'] .dashboard-html-report {
+  height: 26rem;
+}
+.dashboard-tile-wrap[data-height='compact'] .dashboard-html-report,
+.dashboard-rendered-tile[data-height='compact'] .dashboard-html-report {
+  height: 10rem;
+}
+.dashboard-operation-list a {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 2.5rem 4rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--color-border, hsl(var(--border)));
+  font-size: 0.8125rem;
+}
+.dashboard-operation-list a:hover {
+  background: var(--color-muted, hsl(var(--muted)));
+}
+.dashboard-operation-list a span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dashboard-list-header {
   display: flex;
   align-items: center;

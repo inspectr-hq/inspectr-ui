@@ -79,6 +79,8 @@ export const RankedListTile = () => <TileExample type="bar_list" />;
 export const TableTile = () => <TileExample type="table" />;
 export const PercentileTile = () => <TileExample type="percentile" />;
 export const TextTile = () => <TileExample type="text" />;
+export const OperationListTile = () => <TileExample type="operation_list" />;
+export const HtmlReportTile = () => <TileExample type="html" />;
 
 export const EmptySection = {
   render: () => {

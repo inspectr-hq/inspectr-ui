@@ -651,8 +651,8 @@ class OperationsClient {
     setParam('operation_id', options.operationId);
     setParam('since', toISOString(options.since));
     setParam('until', toISOString(options.until));
-    setParam('sort_field', options.sortField);
-    setParam('sort_direction', options.sortDirection);
+    setParam('sort', options.sortField);
+    setParam('direction', options.sortDirection);
     setParam('page', options.page);
     setParam('limit', options.limit);
     setParam('filter[status]', options.status);
@@ -673,6 +673,7 @@ class OperationsClient {
     const query = qs.toString();
     const url = `${this.client.apiEndpoint}/operations/compact${query ? `?${query}` : ''}`;
     const res = await fetch(url, {
+      signal: options.signal,
       headers: { ...this.client.defaultHeaders, Accept: 'application/json' }
     });
     if (!res.ok) throw new Error(`List compact operations failed (${res.status})`);

@@ -22,7 +22,7 @@ describe('Saved dashboards', () => {
     );
     const link = await screen.findByRole('link', { name: /Monthly API Usage/ });
     expect(link).toHaveAttribute('href', '#dashboards/monthly');
-    expect(within(link).getByText(/9 tiles/)).toBeVisible();
+    expect(within(link).getByText(/11 tiles/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Import JSON' })).toBeEnabled();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Create dashboard' }));
     expect(screen.getByRole('heading', { name: 'Untitled dashboard' })).toBeVisible();

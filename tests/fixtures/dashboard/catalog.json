@@ -185,7 +185,9 @@
       "x": "time",
       "series": "numbers"
     },
-    "text": {}
+    "text": {},
+    "operation_list": {},
+    "html": {}
   },
   "interactions": {
     "drill_down": {

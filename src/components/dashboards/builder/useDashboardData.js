@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { queryKey } from './model.js';
+import { queryKey, resolvedWindows } from './model.js';
 
 const tileResults = Symbol('tileResults');
 
 export function getTileResult(results, tile, tileDatasets = {}) {
+  if (tile.type === 'operation_list')
+    return tileDatasets[tile.id] || results[tileResults]?.[tile.id];
   return tile.filters
     ? tileDatasets[tile.id] || results[tileResults]?.[tile.id]
     : results[tile.dataset];
@@ -23,10 +25,16 @@ export function useDashboardData(client, definition, filters, refresh = 0) {
     definition?.datasets || {},
     filters,
     client?.apiEndpoint,
-    overrides
+    overrides,
+    (definition?.sections || []).flatMap((section) =>
+      section.tiles
+        .filter((tile) => tile.type === 'operation_list')
+        .map((tile) => ({ id: tile.id, options: tile.operation_list, filters: tile.filters }))
+    )
   ]);
   const requests = useMemo(() => {
-    const [datasets, resolvedFilters, endpoint, tileOverrides] = JSON.parse(requestKey);
+    const [datasets, resolvedFilters, endpoint, tileOverrides, operationTiles] =
+      JSON.parse(requestKey);
     const now = new Date();
     const grouped = new Map();
     for (const [id, dataset] of Object.entries(datasets)) {
@@ -47,6 +55,14 @@ export function useDashboardData(client, definition, filters, refresh = 0) {
         grouped.set(key, { source, comparison, filters: tile.filters, ids: [], tiles: [] });
       grouped.get(key).tiles.push(tile.id);
     }
+    for (const tile of operationTiles) {
+      grouped.set('operation-list:' + tile.id, {
+        operationList: tile.options || {},
+        filters: tile.filters || resolvedFilters,
+        ids: [],
+        tiles: [tile.id]
+      });
+    }
     return { groups: [...grouped.values()], asOf: now.toISOString() };
   }, [requestKey, refresh]);
   const [results, setResults] = useState({});
@@ -65,16 +81,40 @@ export function useDashboardData(client, definition, filters, refresh = 0) {
     const queue = [...requests.groups];
     const run = async () => {
       while (queue.length && !controller.signal.aborted) {
-        const { source, comparison, ids, tiles, filters: queryFilters } = queue.shift();
+        const {
+          source,
+          comparison,
+          ids,
+          tiles,
+          operationList,
+          filters: queryFilters
+        } = queue.shift();
         let result;
         try {
-          result = await client.dashboards.query(
-            source,
-            ids.length ? filters : queryFilters,
-            comparison,
-            controller.signal,
-            requests.asOf
-          );
+          if (operationList) {
+            const window = resolvedWindows(queryFilters, new Date(requests.asOf));
+            const response = await client.operations.listCompact({
+              since: new Date(window.from).toISOString(),
+              until: new Date(window.to).toISOString(),
+              tag: window.tag || undefined,
+              limit: operationList.limit || 10,
+              sortField: 'timestamp',
+              sortDirection: 'desc',
+              signal: controller.signal,
+              ...(operationList.mode === 'errors' && {
+                statuses: Array.from({ length: 200 }, (_, index) => 400 + index)
+              })
+            });
+            result = { operations: response.operations || [] };
+          } else {
+            result = await client.dashboards.query(
+              source,
+              ids.length ? filters : queryFilters,
+              comparison,
+              controller.signal,
+              requests.asOf
+            );
+          }
         } catch (error) {
           result = { error: error.message, retry: () => setRetry((value) => value + 1) };
         }

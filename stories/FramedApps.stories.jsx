@@ -11,6 +11,16 @@ export default {
 const ConnectedWorkspace = (props) => <WorkspaceScenario {...props} connectionStatus="connected" />;
 
 export const Statistics = () => <ConnectedWorkspace mode="populated" initialModule="statistics" />;
+export const DashboardList = () => (
+  <ConnectedWorkspace mode="populated" initialModule="dashboards" initialView="dashboards" />
+);
+export const DashboardDetail = () => (
+  <ConnectedWorkspace
+    mode="populated"
+    initialModule="dashboards"
+    initialView="dashboards/monthly"
+  />
+);
 export const History = () => <ConnectedWorkspace mode="reference" />;
 export const HistoryMcp = () => <ConnectedWorkspace mode="mcp" initialTab="mcp" />;
 export const Insights = () => <ConnectedWorkspace mode="populated" initialModule="insights" />;

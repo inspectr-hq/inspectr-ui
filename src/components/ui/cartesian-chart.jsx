@@ -146,7 +146,9 @@ const CartesianChart = React.forwardRef(
             hide={!showXAxis}
             type={kind === 'bar' && barOrientation === 'horizontal' ? 'number' : 'category'}
             dataKey={kind === 'bar' && barOrientation === 'horizontal' ? undefined : index}
-            tickFormatter={kind === 'bar' && barOrientation === 'horizontal' ? valueFormatter : indexFormatter}
+            tickFormatter={
+              kind === 'bar' && barOrientation === 'horizontal' ? valueFormatter : indexFormatter
+            }
             tick={{ transform: 'translate(0, 6)', fill: 'var(--ui-muted-foreground)' }}
             className="fill-muted-foreground text-xs"
             interval="equidistantPreserveStart"
@@ -164,7 +166,9 @@ const CartesianChart = React.forwardRef(
             className="fill-muted-foreground text-xs"
             tickLine={false}
             axisLine={false}
-            tickFormatter={kind === 'bar' && barOrientation === 'horizontal' ? indexFormatter : valueFormatter}
+            tickFormatter={
+              kind === 'bar' && barOrientation === 'horizontal' ? indexFormatter : valueFormatter
+            }
             allowDecimals
           />
           <ChartTooltip
@@ -265,7 +269,13 @@ const CartesianChart = React.forwardRef(
                       : undefined
                   }
                 >
-                  {showValues && <LabelList dataKey={category} position={barOrientation === 'horizontal' ? 'right' : 'top'} formatter={valueFormatter} />}
+                  {showValues && (
+                    <LabelList
+                      dataKey={category}
+                      position={barOrientation === 'horizontal' ? 'right' : 'top'}
+                      formatter={valueFormatter}
+                    />
+                  )}
                 </Bar>
               );
             const Series = kind === 'area' ? Area : Line;

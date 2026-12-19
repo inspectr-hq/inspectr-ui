@@ -92,7 +92,15 @@ export const createDashboardClient = ({ mode = 'populated', delay = 0 } = {}) =>
     },
     operations: {
       listTags: async () => ({ tags: ['checkout', 'orders'] }),
-      listCompact: async () => ({ operations: [] })
+      listCompact: async (options = {}) => wait({
+        operations: [
+          { operation_id: 'example-1', method: 'POST', path: '/checkout', status: 503, duration: 210 },
+          { operation_id: 'example-2', method: 'GET', path: '/orders', status: 500, duration: 96 },
+          ...(!options.statuses ? [
+            { operation_id: 'example-3', method: 'GET', path: '/products', status: 200, duration: 64 }
+          ] : [])
+        ].slice(0, options.limit || 10)
+      })
     }
   };
 };

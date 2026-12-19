@@ -7,6 +7,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '.
 import StatisticsPanel from '../StatisticsPanel.jsx';
 import { formatField, comparisonDelta, resolvedWindows, tileSpan } from './model.js';
 import { getTileResult } from './useDashboardData.js';
+import HtmlReportTile from './HtmlReportTile.jsx';
 import './dashboard-builder.css';
 
 function Metric({ field, result, display = {} }) {
@@ -22,7 +23,9 @@ function Metric({ field, result, display = {} }) {
   return (
     <div className="dashboard-metric">
       <span>{field.replaceAll('_', ' ')}</span>
-      <strong>{formatField(value, metadata, display.compact_numbers, display.decimal_places)}</strong>
+      <strong>
+        {formatField(value, metadata, display.compact_numbers, display.decimal_places)}
+      </strong>
       {display.show_trend !== false && delta && (
         <small>
           {delta.label}
@@ -35,6 +38,31 @@ function Metric({ field, result, display = {} }) {
 
 export function TileContent({ tile, result, filters, compact = false }) {
   const display = tile.display || {};
+  if (tile.type === 'html') return <HtmlReportTile tile={tile} compact={compact} />;
+  if (tile.type === 'operation_list') {
+    if (!result || result.loading) return <p role="status">Loading operations…</p>;
+    if (result.error)
+      return (
+        <p role="alert">
+          {result.error} {result.retry && <button onClick={result.retry}>Retry</button>}
+        </p>
+      );
+    if (!result.operations?.length) return <p>No matching captured operations.</p>;
+    return (
+      <ul className="dashboard-operation-list">
+        {result.operations.map((operation) => (
+          <li key={operation.operation_id}>
+            <a href={`#inspectr/${encodeURIComponent(operation.operation_id)}`}>
+              <strong>{operation.method}</strong>
+              <span>{operation.path}</span>
+              <span>{operation.status ?? operation.status_code}</span>
+              <small>{operation.duration} ms</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   if (tile.type === 'text') {
     const context = tile.provenance?.context;
     const mismatch = context && (context.tag || '') !== (filters?.tag || '');
@@ -103,7 +131,12 @@ export function TileContent({ tile, result, filters, compact = false }) {
                   {result.columns?.[field]?.type === 'category' ||
                   result.columns?.[field]?.type === 'time'
                     ? String(row[field] ?? 'N/A')
-                    : formatField(row[field], result.columns?.[field], display.compact_numbers, display.decimal_places)}
+                    : formatField(
+                        row[field],
+                        result.columns?.[field],
+                        display.compact_numbers,
+                        display.decimal_places
+                      )}
                 </TableCell>
               ))}
             </TableRow>
@@ -124,7 +157,12 @@ export function TileContent({ tile, result, filters, compact = false }) {
         ...(display.series_color && { color: display.series_color })
       }));
     const format = (value) =>
-      formatField(value, result.columns?.[bindings.value], display.compact_numbers, display.decimal_places);
+      formatField(
+        value,
+        result.columns?.[bindings.value],
+        display.compact_numbers,
+        display.decimal_places
+      );
     const legendConfig =
       tile.type === 'donut'
         ? createChartConfig(
@@ -190,7 +228,12 @@ export function TileContent({ tile, result, filters, compact = false }) {
             : chartColors
         }
         valueFormatter={(value) =>
-          formatField(value, result.columns?.[bindings.series[0]], display.compact_numbers, display.decimal_places)
+          formatField(
+            value,
+            result.columns?.[bindings.series[0]],
+            display.compact_numbers,
+            display.decimal_places
+          )
         }
         showLegend={display.show_legend !== false}
         showGradient={false}

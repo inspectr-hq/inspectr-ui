@@ -362,30 +362,30 @@ export default function InspectrDashboardsApp({ route }) {
           </Button>
         </div>
       </header>
-        <input
-          ref={importRef}
-          hidden
-          aria-label="Import dashboard JSON"
-          type="file"
-          accept=".json,application/json"
-          disabled={!catalog}
-          onChange={async (event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (!file) return;
-            setError('');
-            try {
-              if (file.size > 256 * 1024) throw new Error('Dashboard file exceeds 256 KB.');
-              const definition = JSON.parse(await file.text());
-              if (!supportedDocument(definition, catalog))
-                throw new Error('Unsupported dashboard schema or tile type.');
-              await client.dashboards.validate(definition);
-              setDraft(definition);
-            } catch (failure) {
-              setError(failure.message);
-            }
-          }}
-        />
+      <input
+        ref={importRef}
+        hidden
+        aria-label="Import dashboard JSON"
+        type="file"
+        accept=".json,application/json"
+        disabled={!catalog}
+        onChange={async (event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (!file) return;
+          setError('');
+          try {
+            if (file.size > 256 * 1024) throw new Error('Dashboard file exceeds 256 KB.');
+            const definition = JSON.parse(await file.text());
+            if (!supportedDocument(definition, catalog))
+              throw new Error('Unsupported dashboard schema or tile type.');
+            await client.dashboards.validate(definition);
+            setDraft(definition);
+          } catch (failure) {
+            setError(failure.message);
+          }
+        }}
+      />
       {error && <p role="alert">{error}</p>}
       {!catalog && !error && <p role="status">Loading dashboards…</p>}
       {catalog && !records.length && (

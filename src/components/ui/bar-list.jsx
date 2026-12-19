@@ -5,7 +5,15 @@ import { badgeTones } from '../../lib/badge-tones';
 
 const BarList = React.forwardRef(
   (
-    { data = [], valueFormatter = numberFormatter, sort = true, size = 'sm', showValues = true, className, ...props },
+    {
+      data = [],
+      valueFormatter = numberFormatter,
+      sort = true,
+      size = 'sm',
+      showValues = true,
+      className,
+      ...props
+    },
     ref
   ) => {
     const ranked = sort ? [...data].sort((a, b) => b.value - a.value) : data;
@@ -60,20 +68,25 @@ const BarList = React.forwardRef(
             </div>
           ))}
         </div>
-        {showValues && <div className={cn('flex flex-col', rowGap)}>
-          {ranked.map((item, index) => (
-            <div key={item.key ?? index} className={cn('flex items-center justify-end', rowHeight)}>
-              <p
-                className={cn(
-                  'truncate text-right leading-none tabular-nums text-secondary-foreground',
-                  labelSize
-                )}
+        {showValues && (
+          <div className={cn('flex flex-col', rowGap)}>
+            {ranked.map((item, index) => (
+              <div
+                key={item.key ?? index}
+                className={cn('flex items-center justify-end', rowHeight)}
               >
-                {valueFormatter(item.value)}
-              </p>
-            </div>
-          ))}
-        </div>}
+                <p
+                  className={cn(
+                    'truncate text-right leading-none tabular-nums text-secondary-foreground',
+                    labelSize
+                  )}
+                >
+                  {valueFormatter(item.value)}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     );
   }

@@ -48,6 +48,8 @@ const tileLabels = {
   bar_list: 'Ranked list',
   donut: 'Donut chart',
   table: 'Table',
+  operation_list: 'Operation list',
+  html: 'HTML report',
   text: 'Text insight'
 };
 const tileName = (type) => tileLabels[type] || type.replaceAll('_', ' ');
@@ -115,6 +117,9 @@ function defaultTile(type, definition, catalog) {
   const entry = entries.find(([, dataset]) => dataset.source.type === preferred) || entries[0];
   const tile = { id: newId(), type, title: tileName(type) };
   if (type === 'text') return { ...tile, text: '' };
+  if (type === 'html')
+    return { ...tile, html: '<h2>API report</h2><p>Write your report here.</p>' };
+  if (type === 'operation_list') return tile;
   if (!entry) return { ...tile, dataset: '', bindings: {} };
   return { ...tile, dataset: entry[0], bindings: defaultBindings(type, entry[1], catalog) };
 }
@@ -223,7 +228,7 @@ function DisplayOptions({ tile, sourceType, onChange }) {
   };
   const metric = ['metric', 'metric_group'].includes(tile.type);
   const chart = ['line', 'bar', 'percentile', 'donut'].includes(tile.type);
-  if (tile.type === 'text') return null;
+  if (['text', 'operation_list', 'html'].includes(tile.type)) return null;
   return (
     <div className="dashboard-display-options">
       {metric && sourceType === 'statistics.overview' && (
@@ -276,13 +281,15 @@ function DisplayOptions({ tile, sourceType, onChange }) {
             ['vertical', 'Vertical'],
             ['horizontal', 'Horizontal']
           ]}
-          onChange={(value) => update({ bar_orientation: value === 'vertical' ? undefined : value })}
+          onChange={(value) =>
+            update({ bar_orientation: value === 'vertical' ? undefined : value })
+          }
         />
       )}
       {['bar', 'bar_list'].includes(tile.type) && (
         <DisplayToggle
           label="Show values"
-          checked={display.show_values ?? (tile.type === 'bar_list')}
+          checked={display.show_values ?? tile.type === 'bar_list'}
           onChange={(value) =>
             update({ show_values: value === (tile.type === 'bar_list') ? undefined : value })
           }
@@ -308,7 +315,9 @@ function DisplayOptions({ tile, sourceType, onChange }) {
           ['auto', 'Automatic'],
           ...Array.from({ length: 7 }, (_, index) => [String(index), String(index)])
         ]}
-        onChange={(value) => update({ decimal_places: value === 'auto' ? undefined : Number(value) })}
+        onChange={(value) =>
+          update({ decimal_places: value === 'auto' ? undefined : Number(value) })
+        }
       />
       {(chart || tile.type === 'bar_list') && (
         <Choice
@@ -393,6 +402,47 @@ function TileSettings({
                     onChange={(event) => onChange({ ...tile, text: event.target.value })}
                   />
                 </Field>
+              ) : tile.type === 'html' ? (
+                <Field>
+                  <FieldLabel htmlFor="dashboard-html-report">HTML source</FieldLabel>
+                  <textarea
+                    id="dashboard-html-report"
+                    className="rounded-md border border-input bg-background p-2 font-mono text-ui"
+                    rows={12}
+                    maxLength={65536}
+                    value={tile.html || ''}
+                    onChange={(event) => onChange({ ...tile, html: event.target.value })}
+                  />
+                  <small>
+                    Static HTML and inline CSS are supported. Scripts and external resources are
+                    blocked.
+                  </small>
+                </Field>
+              ) : tile.type === 'operation_list' ? (
+                <>
+                  <Choice
+                    label="Operations"
+                    value={tile.operation_list?.mode || 'recent'}
+                    options={[
+                      ['recent', 'Recent requests'],
+                      ['errors', 'HTTP errors']
+                    ]}
+                    onChange={(mode) =>
+                      onChange({ ...tile, operation_list: { ...tile.operation_list, mode } })
+                    }
+                  />
+                  <Choice
+                    label="Maximum rows"
+                    value={String(tile.operation_list?.limit || 10)}
+                    options={['5', '10', '20', '50'].map((value) => [value, value])}
+                    onChange={(limit) =>
+                      onChange({
+                        ...tile,
+                        operation_list: { ...tile.operation_list, limit: Number(limit) }
+                      })
+                    }
+                  />
+                </>
               ) : (
                 <>
                   <Choice
@@ -714,6 +764,7 @@ export default function DashboardEditor({
       tile.bindings = defaultBindings(preset.type, nextDatasets[datasetId], catalog);
     }
     if (preset.bindings) tile.bindings = preset.bindings;
+    if (preset.operationMode) tile.operation_list = { mode: preset.operationMode };
     if (preset.title) tile.title = preset.title;
     setNotice('');
     return { tile, datasets: nextDatasets };
@@ -1049,7 +1100,7 @@ export default function DashboardEditor({
                             </div>
                           </div>
                           <div className="dashboard-tile-visual" inert>
-                            {client || tile.type === 'text' ? (
+                            {client || ['text', 'html'].includes(tile.type) ? (
                               <TileContent
                                 tile={tile}
                                 result={getTileResult(datasets, tile)}

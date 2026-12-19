@@ -25,6 +25,13 @@ test('dashboard fixture uses supported tiles and protects future documents', () 
   );
 });
 
+test('the Storybook dashboard detail includes every supported tile type', () => {
+  const examples = new Set(definition.sections.flatMap((section) => section.tiles.map((tile) => tile.type)));
+  for (const type of Object.keys(catalog.tiles)) {
+    assert.ok(examples.has(type), `Missing Storybook example for ${type}`);
+  }
+});
+
 test('formats units and compares only usable periods', () => {
   assert.equal(formatField(0.987, { unit: 'fraction' }), '98.7%');
   assert.equal(formatField(120, { unit: 'ms' }), '120 ms');

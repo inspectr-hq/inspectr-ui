@@ -3,9 +3,11 @@ import {
   RiAddLine,
   RiBarChartLine,
   RiDonutChartLine,
+  RiCodeSSlashLine,
   RiLineChartLine,
   RiListCheck,
   RiNumbersLine,
+  RiListUnordered,
   RiSearchLine,
   RiTableLine,
   RiText
@@ -29,6 +31,8 @@ const icons = {
   bar_list: RiListCheck,
   donut: RiDonutChartLine,
   table: RiTableLine,
+  operation_list: RiListUnordered,
+  html: RiCodeSSlashLine,
   text: RiText
 };
 
@@ -89,7 +93,19 @@ const presets = [
     source: 'statistics.aggregate',
     bindings: { columns: ['path', 'count', 'avg_ms'] }
   },
-  { title: 'Text insight', description: 'Add a static note to the dashboard', type: 'text' }
+  { title: 'Text insight', description: 'Add a static note to the dashboard', type: 'text' },
+  {
+    title: 'Recent requests',
+    description: 'Open captured requests directly',
+    type: 'operation_list'
+  },
+  {
+    title: 'Recent errors',
+    description: 'Inspect recent HTTP failures',
+    type: 'operation_list',
+    operationMode: 'errors'
+  },
+  { title: 'HTML report', description: 'Render a static report with inline CSS', type: 'html' }
 ];
 
 export function suggestedTiles(catalog) {
@@ -125,6 +141,8 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
               bar_list: 'Ranked list',
               donut: 'Donut chart',
               table: 'Table',
+              operation_list: 'Operation list',
+              html: 'HTML report',
               text: 'Text insight'
             }[type] || type,
           description: 'Configure this visualization'

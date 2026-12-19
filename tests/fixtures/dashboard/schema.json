@@ -777,6 +777,81 @@
               "maxLength": 128
             },
             "type": {
+              "const": "operation_list"
+            },
+            "title": {
+              "type": "string"
+            },
+            "operation_list": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "recent",
+                    "errors"
+                  ]
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              },
+              "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "html"
+            },
+            "title": {
+              "type": "string"
+            },
+            "html": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "html"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
               "const": "text"
             },
             "title": {
@@ -831,29 +906,6 @@
     "tileDisplay": {
       "type": "object",
       "properties": {
-        "show_gridlines": {
-          "type": "boolean"
-        },
-        "line_style": {
-          "enum": ["linear", "monotone", "step"]
-        },
-        "show_points": {
-          "type": "boolean"
-        },
-        "bar_orientation": {
-          "enum": ["vertical", "horizontal"]
-        },
-        "show_values": {
-          "type": "boolean"
-        },
-        "show_total": {
-          "type": "boolean"
-        },
-        "decimal_places": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 6
-        },
         "show_trend": {
           "type": "boolean"
         },
@@ -879,6 +931,36 @@
             "compact",
             "comfortable"
           ]
+        },
+        "show_gridlines": {
+          "type": "boolean"
+        },
+        "line_style": {
+          "enum": [
+            "linear",
+            "monotone",
+            "step"
+          ]
+        },
+        "show_points": {
+          "type": "boolean"
+        },
+        "bar_orientation": {
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "show_values": {
+          "type": "boolean"
+        },
+        "show_total": {
+          "type": "boolean"
+        },
+        "decimal_places": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
         }
       },
       "additionalProperties": false
