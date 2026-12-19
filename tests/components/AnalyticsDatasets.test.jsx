@@ -15,7 +15,36 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
 }));
 
 describe('Analytics datasets', () => {
+  it('opens saved datasets in a sortable result view and switches to editing', async () => {
+    const dataset = {
+      id: 'usage',
+      name: 'Usage',
+      revision: 1,
+      definition: { kind: 'statistics', provider: 'statistics.overview' },
+      parameters: {}
+    };
+    const analytics = {
+      list: async () => [dataset],
+      usage: async () => [],
+      previewSaved: vi.fn().mockResolvedValue({
+        result: { fields: [{ name: 'requests', type: 'number' }], rows: [[20], [3]] }
+      })
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Usage' }));
+    expect(await screen.findByRole('table', { name: 'Result spreadsheet' })).toBeVisible();
+    expect(analytics.previewSaved).toHaveBeenCalledWith('usage', {});
+    fireEvent.click(screen.getByRole('button', { name: /requests/ }));
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('3');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit dataset' }));
+    expect(screen.getByText('Query configuration')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'View saved results' }));
+    expect(await screen.findByRole('table', { name: 'Result spreadsheet' })).toBeVisible();
+  });
+
   it('shows the discovered operation metadata schema beside the custom query', async () => {
+    const user = userEvent.setup();
+    const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     const analytics = {
       list: async () => [],
       discover: vi.fn().mockResolvedValue({
@@ -32,6 +61,10 @@ describe('Analytics datasets', () => {
     expect(screen.getByText('duration_ms')).toBeVisible();
     expect(screen.getByText('number')).toBeVisible();
     expect(analytics.discover).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole('button', { name: 'Copy table name operation_metadata' }));
+    expect(copy).toHaveBeenCalledWith('operation_metadata');
+    await user.click(screen.getByRole('button', { name: 'Copy column name duration_ms' }));
+    expect(copy).toHaveBeenCalledWith('duration_ms');
   });
 
   it('keeps the query editor usable when table discovery fails', async () => {
@@ -172,6 +205,7 @@ describe('Analytics datasets', () => {
     });
     expect(screen.queryByRole('button', { name: 'Usage' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Latency' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit dataset' }));
     fireEvent.click(screen.getByRole('radio', { name: /Built-in statistics/ }));
     expect(screen.getByRole('group', { name: 'Statistics source' })).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: /Requests over time/ }));
@@ -286,6 +320,6 @@ describe('Analytics datasets', () => {
     expect(pipeline.getAttribute('href')).toBe('#analytics/pipelines/p');
     expect(dashboard.firstElementChild.tagName.toLowerCase()).toBe('svg');
     expect(pipeline.firstElementChild.tagName.toLowerCase()).toBe('svg');
-    expect(screen.getByRole('button', { name: 'Delete dataset' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Delete Dataset' }).disabled).toBe(true);
   });
 });

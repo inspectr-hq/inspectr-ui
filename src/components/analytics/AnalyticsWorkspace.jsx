@@ -8,6 +8,9 @@ import FieldTypeBadge from './FieldTypeBadge.jsx';
 export const controlClass =
   'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
+export const analyticsWidthClass = 'mx-auto w-full max-w-[1600px]';
+export const analyticsPageClass = `${analyticsWidthClass} space-y-6 p-4 text-foreground sm:p-6 lg:p-8`;
+
 export function ResourceLibrary({
   title,
   description,
@@ -26,7 +29,7 @@ export function ResourceLibrary({
     item.name.toLowerCase().includes(search.trim().toLowerCase())
   );
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 p-4 text-foreground sm:p-6 lg:p-8">
+    <main className={analyticsPageClass}>
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-7">
         <div className="max-w-2xl space-y-2">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Analytics</p>

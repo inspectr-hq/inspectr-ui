@@ -101,9 +101,29 @@ export const Detail = {
     const canvas = within(canvasElement);
     const datasetCard = await canvas.findByRole('button', { name: 'Endpoint performance' });
     datasetCard.click();
+    (await canvas.findByRole('button', { name: 'Edit dataset' })).click();
     const run = await canvas.findByRole('button', { name: 'Run query' });
     run.click();
     await canvas.findByText('/api/orders');
+  }
+};
+
+export const ResultView = {
+  args: Saved.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    (await canvas.findByRole('button', { name: 'Endpoint performance' })).click();
+    await canvas.findByRole('table', { name: 'Result spreadsheet' });
+  }
+};
+
+export const EditMode = {
+  args: Saved.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    (await canvas.findByRole('button', { name: 'Endpoint performance' })).click();
+    (await canvas.findByRole('button', { name: 'Edit dataset' })).click();
+    await canvas.findByText('Query configuration');
   }
 };
 
@@ -112,6 +132,7 @@ export const Messages = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     (await canvas.findByRole('button', { name: 'Endpoint performance' })).click();
+    (await canvas.findByRole('button', { name: 'Edit dataset' })).click();
     (await canvas.findByRole('button', { name: 'Run query' })).click();
     await canvas.findByText('/api/orders');
     canvas.getByRole('tab', { name: 'Messages' }).click();

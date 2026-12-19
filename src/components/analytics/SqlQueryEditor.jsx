@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RiCodeSSlashLine, RiDatabase2Line, RiPlayLine, RiTableLine } from '@remixicon/react';
 import MonacoViewer from '../payload/MonacoViewer.jsx';
 import { Button } from '../ui/button.jsx';
+import { InspectionCopyButton } from '../ui/inspection-details.jsx';
 import FieldTypeBadge from './FieldTypeBadge.jsx';
+import { createSqlCompletions } from './sqlCompletions.js';
 
-function QuerySources({ analytics }) {
+function useQuerySources(analytics) {
   const [discovery, setDiscovery] = useState({ status: 'loading' });
   useEffect(() => {
     if (!analytics?.discover) return undefined;
@@ -21,6 +23,10 @@ function QuerySources({ analytics }) {
     return () => controller.abort();
   }, [analytics]);
 
+  return discovery;
+}
+
+function QuerySources({ analytics, discovery }) {
   if (!analytics?.discover) return null;
   const fields = discovery.data?.operation_metadata;
   return (
@@ -40,13 +46,23 @@ function QuerySources({ analytics }) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 border-b border-border pb-2">
               <RiTableLine className="size-4 text-muted-foreground" aria-hidden="true" />
-              <code className="text-xs font-medium">operation_metadata</code>
+              <code className="min-w-0 flex-1 text-xs font-medium">operation_metadata</code>
+              <InspectionCopyButton
+                value="operation_metadata"
+                label="Copy table name operation_metadata"
+                className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+              />
             </div>
             <ul className="space-y-1.5">
               {fields.map((field) => (
                 <li key={field.name} className="flex items-center justify-between gap-2">
-                  <code className="text-xs text-foreground">{field.name}</code>
+                  <code className="min-w-0 flex-1 text-xs text-foreground">{field.name}</code>
                   <FieldTypeBadge type={field.type} />
+                  <InspectionCopyButton
+                    value={field.name}
+                    label={`Copy column name ${field.name}`}
+                    className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+                  />
                 </li>
               ))}
             </ul>
@@ -60,12 +76,22 @@ function QuerySources({ analytics }) {
 }
 
 export default function SqlQueryEditor({ value, onChange, onRun, running = false, analytics }) {
+  const discovery = useQuerySources(analytics);
+  const fieldsRef = useRef([]);
+  fieldsRef.current = Array.isArray(discovery.data?.operation_metadata)
+    ? discovery.data.operation_metadata.filter((field) => typeof field?.name === 'string')
+    : [];
   const runRef = useRef(null);
   runRef.current = () => {
     if (!running && value?.trim()) onRun();
   };
 
   const handleMount = useCallback((editor, monaco) => {
+    const completions = monaco.languages.registerCompletionItemProvider(
+      'sql',
+      createSqlCompletions(monaco, () => editor.getModel(), () => fieldsRef.current)
+    );
+    editor.onDidDispose(() => completions.dispose());
     editor.addAction({
       id: 'inspectr.runSqlQuery',
       label: 'Run query',
@@ -122,7 +148,7 @@ export default function SqlQueryEditor({ value, onChange, onRun, running = false
           </div>
         </section>
       </div>
-      <QuerySources analytics={analytics} />
+      <QuerySources analytics={analytics} discovery={discovery} />
     </div>
   );
 }

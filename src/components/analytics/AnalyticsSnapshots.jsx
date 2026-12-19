@@ -14,13 +14,15 @@ import { Button } from '../ui/button.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card.jsx';
 import {
   ResourceLibrary,
+  analyticsPageClass,
   WorkspaceHeader,
-  SectionHeading,
-  ResultTable
+  SectionHeading
 } from './AnalyticsWorkspace.jsx';
 import SqlQueryEditor from './SqlQueryEditor.jsx';
+import SpreadsheetResults from './SpreadsheetResults.jsx';
 import MetadataTable from '../operations/MetadataTable.jsx';
-import FieldTypeBadge from './FieldTypeBadge.jsx';
+import AnalyticsMetric from './AnalyticsMetric.jsx';
+import AnalyticsSchemaTable from './AnalyticsSchemaTable.jsx';
 import { DetailSection } from '../ui/inspection-details.jsx';
 
 const formatDate = (value) => {
@@ -46,26 +48,13 @@ function CoverageBadge({ value }) {
   );
 }
 
-function SnapshotMetric({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-4">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="break-words text-sm font-semibold">{value}</p>
-      </div>
-    </div>
-  );
-}
-
 export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
   const [items, setItems] = useState([]);
   const [manifest, setManifest] = useState(null);
   const [usage, setUsage] = useState([]);
   const [table, setTable] = useState('');
   const [sql, setSQL] = useState('SELECT * FROM snapshot_data');
+  const [mode, setMode] = useState('view');
   const [appliedSQL, setAppliedSQL] = useState('');
   const [result, setResult] = useState(null);
   const [offset, setOffset] = useState(0);
@@ -98,6 +87,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
     setUsage([]);
     setTable('');
     setSQL('SELECT * FROM snapshot_data');
+    setMode('view');
     setAppliedSQL('');
     setOffset(0);
     setError('');
@@ -191,7 +181,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
   const selectedTable = manifest?.tables?.[table];
   const rowCount = tables.reduce((sum, [, entry]) => sum + (entry.row_count || 0), 0);
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 p-4 text-foreground sm:p-6 lg:p-8">
+    <main className={analyticsPageClass}>
       <WorkspaceHeader
         backLabel="All snapshots"
         onBack={() => onSelect(null)}
@@ -199,6 +189,24 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
         icon={RiStackLine}
         description="Immutable saved results"
       >
+        <div className="flex gap-1" role="group" aria-label="Snapshot mode">
+          {['view', 'query'].map((next) => (
+            <Button
+              key={next}
+              variant={mode === next ? 'secondary' : 'outline'}
+              aria-pressed={mode === next}
+              onClick={() => {
+                setMode(next);
+                if (next === 'view') {
+                  setAppliedSQL('');
+                  setOffset(0);
+                }
+              }}
+            >
+              {next === 'view' ? 'View' : 'Query'}
+            </Button>
+          ))}
+        </div>
         <Button
           variant="destructiveOutline"
           disabled={!manifest || usage.length > 0}
@@ -224,13 +232,13 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <SnapshotMetric
+            <AnalyticsMetric
               icon={RiCalendarLine}
               label="Created"
               value={formatDate(manifest.created_at)}
             />
-            <SnapshotMetric icon={RiTableLine} label="Output tables" value={tables.length} />
-            <SnapshotMetric
+            <AnalyticsMetric icon={RiTableLine} label="Output tables" value={tables.length} />
+            <AnalyticsMetric
               icon={RiStackLine}
               label="Stored rows"
               value={
@@ -239,7 +247,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                   : 'Unknown'
               }
             />
-            <SnapshotMetric icon={RiLockLine} label="Storage" value="Immutable" />
+            <AnalyticsMetric icon={RiLockLine} label="Storage" value="Immutable" />
           </div>
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
             <div className="space-y-5">
@@ -272,17 +280,20 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                     </button>
                   ))}
                 </div>
-                {selectedTable && (
-                  <details className="space-y-3 border-t border-border pt-4">
-                    <summary className="flex cursor-pointer items-center gap-2 font-semibold">
+                {selectedTable && mode === 'query' && (
+                  <section
+                    className="space-y-3 border-t border-border pt-4"
+                    aria-label="Query snapshot"
+                  >
+                    <h3 className="flex items-center gap-2 font-semibold">
                       <RiCodeSSlashLine className="size-4 text-primary" aria-hidden="true" /> Query
                       with SQL
-                    </summary>
+                    </h3>
                     <p className="text-sm text-muted-foreground">
                       Run a read-only query on the selected table as snapshot_data.
                     </p>
                     <SqlQueryEditor value={sql} onChange={setSQL} onRun={query} running={busy} />
-                  </details>
+                  </section>
                 )}
                 {selectedTable && (
                   <section
@@ -309,7 +320,9 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                         Loading rows...
                       </p>
                     )}
-                    {!busy && result && <ResultTable result={result.result} />}
+                    {!busy && result && (
+                      <SpreadsheetResults result={result.result} offset={offset} />
+                    )}
                     {!busy && result && (
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-muted-foreground">
@@ -350,30 +363,10 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                   <CardDescription>{table || 'No table selected'}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {selectedTable?.fields?.length ? (
-                    <div className="inspection-details metadata-details">
-                      <MetadataTable
-                        label="Table schema fields"
-                        firstHeading="Field"
-                        valueHeading="Type"
-                        items={selectedTable.fields.map((field) => ({
-                          name: field.name,
-                          value: field.type,
-                          unit: field.unit
-                        }))}
-                        renderValue={(type, field) => (
-                          <span className="flex flex-wrap items-center gap-2">
-                            <FieldTypeBadge type={type} />
-                            {field.unit && (
-                              <span className="text-xs text-muted-foreground">{field.unit}</span>
-                            )}
-                          </span>
-                        )}
-                      />
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No fields available.</p>
-                  )}
+                  <AnalyticsSchemaTable
+                    fields={selectedTable?.fields}
+                    label="Table schema fields"
+                  />
                   {selectedTable && (
                     <div className="inspection-details metadata-details">
                       <DetailSection
@@ -446,14 +439,28 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                       {manifest.provenance.source_revision}
                     </p>
                   )}
-                  <details>
-                    <summary className="cursor-pointer text-muted-foreground">
-                      View full provenance
-                    </summary>
-                    <pre className="mt-2 overflow-auto rounded bg-muted/50 p-2 text-xs">
-                      {JSON.stringify(manifest.provenance || {}, null, 2)}
-                    </pre>
-                  </details>
+                  <div className="inspection-details metadata-details">
+                    <DetailSection
+                      title="View full provenance"
+                      copy={manifest.provenance || {}}
+                      copyLabel="Copy provenance"
+                      defaultOpen={false}
+                      headingLevel={3}
+                    >
+                      {Object.keys(manifest.provenance || {}).length ? (
+                        <MetadataTable
+                          label="Snapshot provenance"
+                          firstHeading="Field"
+                          items={Object.entries(manifest.provenance).map(([name, value]) => ({
+                            name,
+                            value
+                          }))}
+                        />
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No provenance available.</p>
+                      )}
+                    </DetailSection>
+                  </div>
                 </CardContent>
               </Card>
             </aside>

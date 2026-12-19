@@ -43,6 +43,7 @@ describe('Snapshots', () => {
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'View table metadata' }));
     expect(screen.getByRole('table', { name: 'Table metadata' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Query', exact: true }));
     fireEvent.change(screen.getByRole('textbox', { name: 'SQL query' }), {
       target: { value: 'SELECT sum(requests) FROM snapshot_data' }
     });
@@ -88,6 +89,10 @@ describe('Snapshots', () => {
       '#dashboards/d1'
     );
     expect(screen.getByRole('button', { name: 'Delete snapshot' }).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'View full provenance' }));
+    const provenance = within(screen.getByRole('table', { name: 'Snapshot provenance' }));
+    expect(provenance.getByRole('cell', { name: 'source_kind' })).toBeVisible();
+    expect(provenance.getByRole('cell', { name: 'dataset' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
     await screen.findByText('100');
     fireEvent.click(screen.getByRole('button', { name: /errors/ }));

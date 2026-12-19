@@ -13,6 +13,7 @@ import {
 } from '@remixicon/react';
 import {
   ResourceLibrary,
+  analyticsPageClass,
   WorkspaceHeader,
   SectionHeading,
   ParameterDefinitions,
@@ -601,7 +602,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     );
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 p-4 text-foreground sm:p-6 lg:p-8">
+    <main className={analyticsPageClass}>
       <WorkspaceHeader
         backLabel="All pipelines"
         onBack={() => {

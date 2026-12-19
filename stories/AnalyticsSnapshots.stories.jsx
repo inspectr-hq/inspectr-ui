@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { within } from '@testing-library/dom';
 import AnalyticsSnapshots from '../src/components/analytics/AnalyticsSnapshots.jsx';
 
 const snapshot = {
@@ -65,6 +66,21 @@ function InteractiveSnapshots({ selectedId: initialId }) {
 export default { title: 'Analytics/Snapshots', component: AnalyticsSnapshots };
 export const Detail = {
   render: () => <InteractiveSnapshots selectedId={snapshot.id} />
+};
+export const ViewMode = {
+  render: Detail.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('table', { name: 'Result spreadsheet' });
+  }
+};
+export const QueryMode = {
+  render: Detail.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    (await canvas.findByRole('button', { name: 'Query', exact: true })).click();
+    await canvas.findByRole('region', { name: 'Query snapshot' });
+  }
 };
 export const Library = {
   render: () => <InteractiveSnapshots />
