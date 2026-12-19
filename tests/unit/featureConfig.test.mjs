@@ -9,6 +9,8 @@ test('getDefaultFeatureConfig enables all baseline modules and actions', () => {
     detail: true,
     trace: true,
     statistics: true,
+    dashboards: true,
+    analytics: true,
     rules: true,
     settings: true
   });

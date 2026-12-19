@@ -1120,34 +1120,67 @@ class AnalyticsClient {
     });
     if (!response.ok) {
       const message = await response.text();
-      const error = new Error(message.trim() || `Analytics request failed (${response.status})`);
+      let detail = message.trim();
+      try {
+        detail = JSON.parse(detail).error || detail;
+      } catch {
+        // Some request failures return plain text.
+      }
+      const error = new Error(detail || `Analytics request failed (${response.status})`);
       error.status = response.status;
       throw error;
     }
     return response.json();
   }
 
-  discover(options) { return this.request('/discover', options); }
-  list(options) { return this.request('/datasets', options); }
-  get(id, options) { return this.request(`/datasets/${encodeURIComponent(id)}`, options); }
-  create(dataset) { return this.request('/datasets', { method: 'POST', body: dataset }); }
+  discover(options) {
+    return this.request('/discover', options);
+  }
+  listPage(limit = 100, offset = 0, options) {
+    return this.request(`/datasets?limit=${limit}&offset=${offset}`, options);
+  }
+  async list(options) {
+    const datasets = [];
+    for (let offset = 0; ; offset += 100) {
+      const page = await this.listPage(100, offset, options);
+      datasets.push(...page);
+      if (page.length < 100) return datasets;
+    }
+  }
+  get(id, options) {
+    return this.request(`/datasets/${encodeURIComponent(id)}`, options);
+  }
+  create(dataset) {
+    return this.request('/datasets', { method: 'POST', body: dataset });
+  }
   update(id, revision, dataset) {
     return this.request(`/datasets/${encodeURIComponent(id)}?revision=${revision}`, {
-      method: 'PUT', body: dataset
+      method: 'PUT',
+      body: dataset
     });
   }
   delete(id, revision) {
-    return this.request(`/datasets/${encodeURIComponent(id)}?revision=${revision}`, { method: 'DELETE' });
+    return this.request(`/datasets/${encodeURIComponent(id)}?revision=${revision}`, {
+      method: 'DELETE'
+    });
   }
-  usage(id, options) { return this.request(`/datasets/${encodeURIComponent(id)}/usage`, options); }
+  usage(id, options) {
+    return this.request(`/datasets/${encodeURIComponent(id)}/usage`, options);
+  }
   preview(dataset, parameters) {
     return this.request('/datasets/preview', { method: 'POST', body: { dataset, parameters } });
   }
   previewSaved(id, parameters) {
-    return this.request(`/datasets/${encodeURIComponent(id)}/preview`, { method: 'POST', body: { parameters } });
+    return this.request(`/datasets/${encodeURIComponent(id)}/preview`, {
+      method: 'POST',
+      body: { parameters }
+    });
   }
   query(id, parameters) {
-    return this.request(`/datasets/${encodeURIComponent(id)}/query`, { method: 'POST', body: { parameters } });
+    return this.request(`/datasets/${encodeURIComponent(id)}/query`, {
+      method: 'POST',
+      body: { parameters }
+    });
   }
 }
 

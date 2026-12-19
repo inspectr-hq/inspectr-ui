@@ -8,10 +8,12 @@ import {
   RiDeleteBinLine,
   RiDraggable,
   RiEqualizerLine,
+  RiEyeLine,
   RiFileCopyLine,
   RiLayoutGridLine,
   RiMoreFill,
-  RiPencilLine
+  RiPencilLine,
+  RiSaveLine
 } from '@remixicon/react';
 import { Button } from '../../ui/button.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs.jsx';
@@ -96,7 +98,10 @@ const fieldLabel = (field) =>
 function availableFields(dataset, catalog) {
   const source = dataset?.source;
   if (source?.type === 'dataset') {
-    return catalog.savedDatasets?.[source.parameters?.dataset_id]?.fields?.map((field) => field.name) || [];
+    return (
+      catalog.savedDatasets?.[source.parameters?.dataset_id]?.fields?.map((field) => field.name) ||
+      []
+    );
   }
   const fields = catalog.providers[source?.type]?.fields || [];
   if (source?.type !== 'statistics.aggregate') return fields;
@@ -107,9 +112,15 @@ function availableFields(dataset, catalog) {
 function scopedCatalog(dataset, catalog) {
   const saved = catalog.savedDatasets?.[dataset?.source?.parameters?.dataset_id];
   if (!saved) return catalog;
-  return { ...catalog, fields: Object.fromEntries(saved.fields.map((field) => [
-    field.name, { ...field, type: field.type === 'string' ? 'category' : field.type }
-  ])) };
+  return {
+    ...catalog,
+    fields: Object.fromEntries(
+      saved.fields.map((field) => [
+        field.name,
+        { ...field, type: field.type === 'string' ? 'category' : field.type }
+      ])
+    )
+  };
 }
 
 function matches(field, kind, catalog) {
@@ -393,9 +404,17 @@ function TileSettings({
   const fields = availableFields(datasets[tile.dataset], catalog);
   const bindingCatalog = scopedCatalog(datasets[tile.dataset], catalog);
   const datasetOptions = [
-    ...Object.entries(datasets).map(([id, dataset], index) => [id, datasetLabel(dataset, index, catalog)]),
+    ...Object.entries(datasets).map(([id, dataset], index) => [
+      id,
+      datasetLabel(dataset, index, catalog)
+    ]),
     ...Object.values(catalog.savedDatasets || {})
-      .filter((saved) => !Object.values(datasets).some((entry) => entry.source?.parameters?.dataset_id === saved.id))
+      .filter(
+        (saved) =>
+          !Object.values(datasets).some(
+            (entry) => entry.source?.parameters?.dataset_id === saved.id
+          )
+      )
       .map((saved) => [`saved:${saved.id}`, saved.name])
   ];
   const tileIndex = section.tiles.findIndex((entry) => entry.id === tile.id);
@@ -435,7 +454,10 @@ function TileSettings({
                     value={tile.markdown || ''}
                     onChange={(event) => onChange({ ...tile, markdown: event.target.value })}
                   />
-                  <small>Headings, tables, lists and code blocks are supported. Embedded HTML is disabled.</small>
+                  <small>
+                    Headings, tables, lists and code blocks are supported. Embedded HTML is
+                    disabled.
+                  </small>
                 </Field>
               ) : tile.type === 'html' ? (
                 <Field>
@@ -718,10 +740,15 @@ export default function DashboardEditor({
   useEffect(() => {
     if (!client?.analytics) return undefined;
     let active = true;
-    client.analytics.list().then((items) => {
-      if (active) setSavedDatasets(items || []);
-    }).catch(() => {});
-    return () => { active = false; };
+    client.analytics
+      .list()
+      .then((items) => {
+        if (active) setSavedDatasets(items || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [client]);
   const datasets = useDashboardData(client, definition, definition.filters);
   const [selectedId, setSelectedId] = useState(
@@ -936,7 +963,7 @@ export default function DashboardEditor({
           )}
         </div>
         <div className="dashboard-actions">
-          <div className="dashboard-actions" role="group" aria-label="Edit history">
+          <div className="dashboard-history-actions" role="group" aria-label="Edit history">
             <Button
               variant="outline"
               size="icon-sm"
@@ -958,13 +985,15 @@ export default function DashboardEditor({
               <RiArrowGoForwardLine aria-hidden="true" />
             </Button>
           </div>
-          <Button variant="outline" onClick={onCancel} disabled={saving}>
+          <Button variant="outline" size="sm" onClick={onCancel} disabled={saving}>
             Cancel
           </Button>
-          <Button variant="outline" onClick={() => setShowPreview(!showPreview)}>
+          <Button variant="outline" size="sm" onClick={() => setShowPreview(!showPreview)}>
+            {showPreview ? <RiPencilLine aria-hidden="true" /> : <RiEyeLine aria-hidden="true" />}
             {showPreview ? 'Edit' : 'Preview'}
           </Button>
-          <Button onClick={onSave} disabled={saving}>
+          <Button size="sm" onClick={onSave} disabled={saving}>
+            <RiSaveLine aria-hidden="true" />
             Save dashboard
           </Button>
         </div>
@@ -1251,7 +1280,9 @@ export default function DashboardEditor({
                   onChange={changeTile}
                   onSelectSaved={(savedId) => {
                     const id = newId();
-                    const dataset = { source: { type: 'dataset', parameters: { dataset_id: savedId, values: {} } } };
+                    const dataset = {
+                      source: { type: 'dataset', parameters: { dataset_id: savedId, values: {} } }
+                    };
                     const updated = {
                       ...selectedTile,
                       dataset: id,
@@ -1259,7 +1290,8 @@ export default function DashboardEditor({
                       bindings: defaultBindings(selectedTile.type, dataset, catalog)
                     };
                     const sections = definition.sections.map((section) => ({
-                      ...section, tiles: section.tiles.map((tile) => tile.id === updated.id ? updated : tile)
+                      ...section,
+                      tiles: section.tiles.map((tile) => (tile.id === updated.id ? updated : tile))
                     }));
                     update({ datasets: { ...definition.datasets, [id]: dataset }, sections });
                   }}
@@ -1289,15 +1321,24 @@ export default function DashboardEditor({
                     <FieldGroup>
                       <Choice
                         label="Source"
-                        value={dataset.source.type === 'dataset'
-                          ? `saved:${dataset.source.parameters.dataset_id}` : dataset.source.type}
+                        value={
+                          dataset.source.type === 'dataset'
+                            ? `saved:${dataset.source.parameters.dataset_id}`
+                            : dataset.source.type
+                        }
                         options={[
-                          ...Object.keys(catalog.providers).map((type) => [type, providerLabels[type] || type]),
+                          ...Object.keys(catalog.providers).map((type) => [
+                            type,
+                            providerLabels[type] || type
+                          ]),
                           ...savedDatasets.map((item) => [`saved:${item.id}`, item.name])
                         ]}
                         onChange={(type) => {
                           if (type.startsWith('saved:')) {
-                            updateDataset(id, { type: 'dataset', parameters: { dataset_id: type.slice(6), values: {} } });
+                            updateDataset(id, {
+                              type: 'dataset',
+                              parameters: { dataset_id: type.slice(6), values: {} }
+                            });
                           } else {
                             updateDataset(id, { type, parameters: sourceDefaults(type) });
                           }
@@ -1305,18 +1346,37 @@ export default function DashboardEditor({
                       />
                       {dataset.source.type === 'dataset' && (
                         <div className="space-y-2">
-                          {Object.entries(catalog.savedDatasets?.[dataset.source.parameters.dataset_id]?.parameters || {}).map(([name, parameter]) => (
-                            <label key={name} className="grid gap-1 text-sm">{name}{parameter.required ? ' (required)' : ''}
+                          {Object.entries(
+                            catalog.savedDatasets?.[dataset.source.parameters.dataset_id]
+                              ?.parameters || {}
+                          ).map(([name, parameter]) => (
+                            <label key={name} className="grid gap-1 text-sm">
+                              {name}
+                              {parameter.required ? ' (required)' : ''}
                               <Input
-                                type={parameter.type === 'number' ? 'number' : parameter.type === 'month' ? 'month' : 'text'}
+                                type={
+                                  parameter.type === 'number'
+                                    ? 'number'
+                                    : parameter.type === 'month'
+                                      ? 'month'
+                                      : 'text'
+                                }
                                 value={String(dataset.source.parameters.values?.[name] ?? '')}
                                 onChange={(event) => {
                                   const values = { ...dataset.source.parameters.values };
                                   const value = event.target.value;
                                   if (value === '') delete values[name];
-                                  else values[name] = parameter.type === 'number' ? Number(value)
-                                    : parameter.type === 'boolean' ? value === 'true' : value;
-                                  updateDataset(id, { ...dataset.source, parameters: { ...dataset.source.parameters, values } });
+                                  else
+                                    values[name] =
+                                      parameter.type === 'number'
+                                        ? Number(value)
+                                        : parameter.type === 'boolean'
+                                          ? value === 'true'
+                                          : value;
+                                  updateDataset(id, {
+                                    ...dataset.source,
+                                    parameters: { ...dataset.source.parameters, values }
+                                  });
                                 }}
                               />
                             </label>
