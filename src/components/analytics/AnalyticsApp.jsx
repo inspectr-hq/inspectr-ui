@@ -3,6 +3,7 @@ import { useInspectr } from '../../context/InspectrContext.jsx';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import AnalyticsSnapshots from './AnalyticsSnapshots.jsx';
+import AnalyticsPipelines from './AnalyticsPipelines.jsx';
 import SaveSnapshotDialog from './SaveSnapshotDialog.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card.jsx';
 
@@ -288,11 +289,14 @@ export function AnalyticsDatasets({ client }) {
               )}
               {selected && (
                 <section>
-                  <h3 className="font-semibold">Dashboard references</h3>
+                  <h3 className="font-semibold">References</h3>
                   {usage.length ? (
                     <ul>
                       {usage.map((ref) => (
-                        <li key={ref.dashboard_id}>{ref.name}</li>
+                        <li key={ref.dashboard_id || ref.pipeline_id}>
+                          {ref.name}
+                          {ref.pipeline_id ? ' (pipeline)' : ''}
+                        </li>
                       ))}
                     </ul>
                   ) : (
@@ -356,18 +360,31 @@ export function AnalyticsDatasets({ client }) {
 
 export default function AnalyticsApp({ route }) {
   const { client } = useInspectr();
-  const section = route?.operationId === 'snapshots' ? 'snapshots' : 'datasets';
+  const section = ['snapshots', 'pipelines'].includes(route?.operationId)
+    ? route.operationId
+    : 'datasets';
   return (
     <div className="min-h-0 flex-1 overflow-auto">
       <nav aria-label="Analytics sections" className="flex gap-4 border-b border-border px-6 py-3">
         <a href="#analytics/datasets" aria-current={section === 'datasets' ? 'page' : undefined}>
           Datasets
         </a>
+        <a href="#analytics/pipelines" aria-current={section === 'pipelines' ? 'page' : undefined}>
+          Pipelines
+        </a>
         <a href="#analytics/snapshots" aria-current={section === 'snapshots' ? 'page' : undefined}>
           Snapshots
         </a>
       </nav>
-      {section === 'snapshots' ? (
+      {section === 'pipelines' ? (
+        <AnalyticsPipelines
+          client={client}
+          selectedId={route?.subTab}
+          onSelect={(id) => {
+            window.location.hash = id ? `analytics/pipelines/${id}` : 'analytics/pipelines';
+          }}
+        />
+      ) : section === 'snapshots' ? (
         <AnalyticsSnapshots
           client={client}
           selectedId={route?.subTab}

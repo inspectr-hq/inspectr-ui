@@ -1136,6 +1136,51 @@ class AnalyticsClient {
   discover(options) {
     return this.request('/discover', options);
   }
+  listPipelinesPage(limit = 100, offset = 0, options) {
+    return this.request(`/pipelines?limit=${limit}&offset=${offset}`, options);
+  }
+  async listPipelines(options) {
+    const pipelines = [];
+    for (let offset = 0; ; offset += 100) {
+      const page = await this.listPipelinesPage(100, offset, options);
+      pipelines.push(...page);
+      if (page.length < 100) return pipelines;
+    }
+  }
+  getPipeline(id, options) {
+    return this.request(`/pipelines/${encodeURIComponent(id)}`, options);
+  }
+  createPipeline(pipeline) {
+    return this.request('/pipelines', { method: 'POST', body: pipeline });
+  }
+  updatePipeline(id, revision, pipeline) {
+    return this.request(`/pipelines/${encodeURIComponent(id)}?revision=${revision}`, {
+      method: 'PUT',
+      body: pipeline
+    });
+  }
+  deletePipeline(id, revision) {
+    return this.request(`/pipelines/${encodeURIComponent(id)}?revision=${revision}`, {
+      method: 'DELETE'
+    });
+  }
+  validatePipeline(pipeline) {
+    return this.request('/pipelines/validate', { method: 'POST', body: pipeline });
+  }
+  runPipeline(id, request) {
+    return this.request(`/pipelines/${encodeURIComponent(id)}/run`, {
+      method: 'POST',
+      body: request
+    });
+  }
+  listRuns(limit = 100, offset = 0, options, pipelineId) {
+    const filter = pipelineId ? `&pipeline_id=${encodeURIComponent(pipelineId)}` : '';
+    return this.request(`/runs?limit=${limit}&offset=${offset}${filter}`, options);
+  }
+  cancelRun(id) {
+    return this.request(`/runs/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+  }
+
   listSnapshotsPage(limit = 100, offset = 0, options) {
     return this.request(`/snapshots?limit=${limit}&offset=${offset}`, options);
   }
