@@ -8,6 +8,7 @@ import StatisticsPanel from '../StatisticsPanel.jsx';
 import { formatField, comparisonDelta, resolvedWindows, tileSpan } from './model.js';
 import { getTileResult } from './useDashboardData.js';
 import HtmlReportTile from './HtmlReportTile.jsx';
+import MarkdownReportTile from './MarkdownReportTile.jsx';
 import './dashboard-builder.css';
 
 function Metric({ field, result, display = {} }) {
@@ -39,6 +40,7 @@ function Metric({ field, result, display = {} }) {
 export function TileContent({ tile, result, filters, compact = false }) {
   const display = tile.display || {};
   if (tile.type === 'html') return <HtmlReportTile tile={tile} compact={compact} />;
+  if (tile.type === 'markdown') return <MarkdownReportTile tile={tile} />;
   if (tile.type === 'operation_list') {
     if (!result || result.loading) return <p role="status">Loading operations…</p>;
     if (result.error)

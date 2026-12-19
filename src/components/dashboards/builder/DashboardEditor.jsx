@@ -50,6 +50,7 @@ const tileLabels = {
   table: 'Table',
   operation_list: 'Operation list',
   html: 'HTML report',
+  markdown: 'Markdown report',
   text: 'Text insight'
 };
 const tileName = (type) => tileLabels[type] || type.replaceAll('_', ' ');
@@ -117,6 +118,7 @@ function defaultTile(type, definition, catalog) {
   const entry = entries.find(([, dataset]) => dataset.source.type === preferred) || entries[0];
   const tile = { id: newId(), type, title: tileName(type) };
   if (type === 'text') return { ...tile, text: '' };
+  if (type === 'markdown') return { ...tile, markdown: '## API report\n\nWrite your report here.' };
   if (type === 'html')
     return { ...tile, html: '<h2>API report</h2><p>Write your report here.</p>' };
   if (type === 'operation_list') return tile;
@@ -228,7 +230,7 @@ function DisplayOptions({ tile, sourceType, onChange }) {
   };
   const metric = ['metric', 'metric_group'].includes(tile.type);
   const chart = ['line', 'bar', 'percentile', 'donut'].includes(tile.type);
-  if (['text', 'operation_list', 'html'].includes(tile.type)) return null;
+  if (['text', 'operation_list', 'html', 'markdown'].includes(tile.type)) return null;
   return (
     <div className="dashboard-display-options">
       {metric && sourceType === 'statistics.overview' && (
@@ -401,6 +403,19 @@ function TileSettings({
                     value={tile.text || ''}
                     onChange={(event) => onChange({ ...tile, text: event.target.value })}
                   />
+                </Field>
+              ) : tile.type === 'markdown' ? (
+                <Field>
+                  <FieldLabel htmlFor="dashboard-markdown-report">Markdown source</FieldLabel>
+                  <textarea
+                    id="dashboard-markdown-report"
+                    className="rounded-md border border-input bg-background p-2 font-mono text-ui"
+                    rows={12}
+                    maxLength={65536}
+                    value={tile.markdown || ''}
+                    onChange={(event) => onChange({ ...tile, markdown: event.target.value })}
+                  />
+                  <small>Headings, tables, lists and code blocks are supported. Embedded HTML is disabled.</small>
                 </Field>
               ) : tile.type === 'html' ? (
                 <Field>
@@ -1100,7 +1115,7 @@ export default function DashboardEditor({
                             </div>
                           </div>
                           <div className="dashboard-tile-visual" inert>
-                            {client || ['text', 'html'].includes(tile.type) ? (
+                            {client || ['text', 'html', 'markdown'].includes(tile.type) ? (
                               <TileContent
                                 tile={tile}
                                 result={getTileResult(datasets, tile)}

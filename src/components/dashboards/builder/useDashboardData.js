@@ -3,6 +3,12 @@ import { queryKey, resolvedWindows } from './model.js';
 
 const tileResults = Symbol('tileResults');
 
+export function isDashboardLoading(results) {
+  return [...Object.values(results), ...Object.values(results[tileResults] || {})].some(
+    (result) => result?.loading
+  );
+}
+
 export function getTileResult(results, tile, tileDatasets = {}) {
   if (tile.type === 'operation_list')
     return tileDatasets[tile.id] || results[tileResults]?.[tile.id];

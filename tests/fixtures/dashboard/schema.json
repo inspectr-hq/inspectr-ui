@@ -852,6 +852,36 @@
               "maxLength": 128
             },
             "type": {
+              "const": "markdown"
+            },
+            "title": {
+              "type": "string"
+            },
+            "markdown": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "markdown"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
               "const": "text"
             },
             "title": {

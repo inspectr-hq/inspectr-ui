@@ -1,12 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RiAddLine, RiArrowRightSLine, RiFileUploadLine, RiLayoutGridLine } from '@remixicon/react';
+import {
+  RiAddLine,
+  RiArrowRightSLine,
+  RiDeleteBinLine,
+  RiDownloadLine,
+  RiEditLine,
+  RiFileUploadLine,
+  RiLayoutGridLine,
+  RiRestartLine
+} from '@remixicon/react';
 import { useInspectr } from '../../../context/InspectrContext.jsx';
 import { Button } from '../../ui/button.jsx';
 import { Card, CardHeader, CardTitle, CardDescription } from '../../ui/card.jsx';
 import DashboardEditor from './DashboardEditor.jsx';
 import FilterControls from './FilterControls.jsx';
 import InspectrDashboardRenderer from './InspectrDashboardRenderer.jsx';
-import { useDashboardData } from './useDashboardData.js';
+import { isDashboardLoading, useDashboardData } from './useDashboardData.js';
 import { newDashboard, supportedDocument } from './model.js';
 import './dashboard-builder.css';
 
@@ -157,6 +166,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
     return () => controller.abort();
   }, [client, dashboardId]);
   const results = useDashboardData(client, record?.definition, filters, refresh);
+  const refreshing = isDashboardLoading(results);
   const save = async () => {
     setSaving(true);
     setError('');
@@ -223,21 +233,31 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
         <div className="dashboard-actions">
           <Button
             variant="outline"
+            size="sm"
             onClick={() => {
               setDraft(structuredClone(record.definition));
               setError('');
             }}
           >
-            Edit
-          </Button>
-          <Button variant="outline" onClick={() => setRefresh((value) => value + 1)}>
-            Refresh
-          </Button>
-          <Button variant="outline" onClick={() => exportDashboard(record.definition)}>
-            Export JSON
+            <RiEditLine aria-hidden="true" /> Edit
           </Button>
           <Button
-            variant="destructiveOutline"
+            variant="outline"
+            size="sm"
+            disabled={refreshing}
+            onClick={() => setRefresh((value) => value + 1)}
+          >
+            <RiRestartLine data-icon="inline-start" aria-hidden="true" />
+            {refreshing ? 'Updating…' : 'Refresh'}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => exportDashboard(record.definition)}>
+            <RiDownloadLine aria-hidden="true" /> Export JSON
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label="Delete dashboard"
+            title="Delete dashboard"
             onClick={async () => {
               if (!window.confirm('Delete this dashboard?')) return;
               try {
@@ -248,7 +268,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
               }
             }}
           >
-            Delete
+            <RiDeleteBinLine aria-hidden="true" />
           </Button>
         </div>
       </header>

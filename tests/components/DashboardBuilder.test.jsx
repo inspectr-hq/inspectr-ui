@@ -213,7 +213,9 @@ describe('dashboard builder', () => {
     expect(screen.getByText('Orders account for the most traffic.')).toBeInTheDocument();
     expect(screen.getByText('Donut chart')).toBeInTheDocument();
     expect(screen.getAllByText('Line chart')).toHaveLength(2);
-    expect(screen.getByRole('table')).toHaveTextContent('/orders');
+    expect(screen.getByRole('columnheader', { name: 'path' }).closest('table')).toHaveTextContent(
+      '/orders'
+    );
   });
 
   it('inserts a tile and moves it with keyboard-accessible controls', async () => {

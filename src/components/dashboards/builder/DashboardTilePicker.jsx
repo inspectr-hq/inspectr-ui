@@ -4,6 +4,7 @@ import {
   RiBarChartLine,
   RiDonutChartLine,
   RiCodeSSlashLine,
+  RiMarkdownLine,
   RiLineChartLine,
   RiListCheck,
   RiNumbersLine,
@@ -33,6 +34,7 @@ const icons = {
   table: RiTableLine,
   operation_list: RiListUnordered,
   html: RiCodeSSlashLine,
+  markdown: RiMarkdownLine,
   text: RiText
 };
 
@@ -105,7 +107,8 @@ const presets = [
     type: 'operation_list',
     operationMode: 'errors'
   },
-  { title: 'HTML report', description: 'Render a static report with inline CSS', type: 'html' }
+  { title: 'HTML report', description: 'Render a static report with inline CSS', type: 'html' },
+  { title: 'Markdown report', description: 'Render a formatted Markdown report', type: 'markdown' }
 ];
 
 export function suggestedTiles(catalog) {
@@ -143,6 +146,7 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
               table: 'Table',
               operation_list: 'Operation list',
               html: 'HTML report',
+              markdown: 'Markdown report',
               text: 'Text insight'
             }[type] || type,
           description: 'Configure this visualization'
