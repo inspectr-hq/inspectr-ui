@@ -693,8 +693,8 @@ export function AnalyticsDatasets({ client }) {
           </Card>
         </div>
         <aside
-          aria-label="Dataset parameters"
-          className="min-w-0 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-1 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto"
+          aria-label="Dataset settings"
+          className="min-w-0 space-y-4 xl:sticky xl:top-4 xl:col-start-2 xl:row-start-1 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto"
         >
           <Card>
             <CardContent className="pt-4">
@@ -757,6 +757,7 @@ export function AnalyticsDatasets({ client }) {
               </div>
             </CardContent>
           </Card>
+          {selected && <DatasetReferences usage={usage} />}
         </aside>
         <div className="min-w-0 scroll-mt-4 xl:col-start-1" ref={outputRef}>
           <DatasetQueryPane
@@ -768,7 +769,6 @@ export function AnalyticsDatasets({ client }) {
           />
         </div>
       </div>
-      {selected && <DatasetReferences usage={usage} />}
       {savedSnapshot && (
         <p role="status">
           Snapshot saved.{' '}

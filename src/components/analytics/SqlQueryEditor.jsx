@@ -89,7 +89,11 @@ export default function SqlQueryEditor({ value, onChange, onRun, running = false
   const handleMount = useCallback((editor, monaco) => {
     const completions = monaco.languages.registerCompletionItemProvider(
       'sql',
-      createSqlCompletions(monaco, () => editor.getModel(), () => fieldsRef.current)
+      createSqlCompletions(
+        monaco,
+        () => editor.getModel(),
+        () => fieldsRef.current
+      )
     );
     editor.onDidDispose(() => completions.dispose());
     editor.addAction({

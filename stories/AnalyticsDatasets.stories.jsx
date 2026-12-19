@@ -124,6 +124,8 @@ export const EditMode = {
     (await canvas.findByRole('button', { name: 'Endpoint performance' })).click();
     (await canvas.findByRole('button', { name: 'Edit dataset' })).click();
     await canvas.findByText('Query configuration');
+    const sidebar = within(canvas.getByRole('complementary', { name: 'Dataset settings' }));
+    await sidebar.findByRole('link', { name: /Monthly API Usage/ });
   }
 };
 

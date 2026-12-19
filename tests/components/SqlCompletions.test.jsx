@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { createSqlCompletions } from '../../src/components/analytics/sqlCompletions.js';
+
+const monaco = { languages: { CompletionItemKind: { Struct: 6, Field: 3 } } };
+
+function makeModel(line, column, word = '') {
+  return {
+    getWordUntilPosition: () => ({ word, startColumn: column - word.length, endColumn: column }),
+    getLineContent: () => line
+  };
+}
+
+describe('SQL schema completions', () => {
+  it('uses the latest discovered fields and scopes suggestions to the editor model', () => {
+    const model = makeModel('SELECT ', 8);
+    let fields = [];
+    const provider = createSqlCompletions(
+      monaco,
+      () => model,
+      () => fields
+    );
+    expect(
+      provider.provideCompletionItems(model, { lineNumber: 1, column: 8 }).suggestions
+    ).toEqual([]);
+    fields = [{ name: 'custom_field', type: 'number', unit: 'ms' }];
+    const { suggestions } = provider.provideCompletionItems(model, { lineNumber: 1, column: 8 });
+    expect(suggestions.map((item) => item.label)).toEqual(['operation_metadata', 'custom_field']);
+    expect(suggestions[1].detail).toBe('number · ms');
+    expect(provider.provideCompletionItems({}, { lineNumber: 1, column: 8 }).suggestions).toEqual(
+      []
+    );
+  });
+
+  it('suggests tables after FROM and columns after a qualifier', () => {
+    const table = makeModel('FROM op', 8, 'op');
+    const column = makeModel('SELECT o.pa', 12, 'pa');
+    let active = table;
+    const provider = createSqlCompletions(
+      monaco,
+      () => active,
+      () => [{ name: 'path', type: 'string' }]
+    );
+    const position = { lineNumber: 1, column: 8 };
+    expect(
+      provider.provideCompletionItems(table, position).suggestions.map((item) => item.label)
+    ).toEqual(['operation_metadata']);
+    active = column;
+    const { suggestions } = provider.provideCompletionItems(column, { lineNumber: 1, column: 12 });
+    expect(suggestions[0]).toMatchObject({
+      label: 'path',
+      range: { startColumn: 10, endColumn: 12 }
+    });
+  });
+});

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Button } from '../ui/button.jsx';
 import { newId } from '../dashboards/builder/model.js';
 import { Input } from '../ui/input.jsx';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog.jsx';
+import ConfigurationDialog from '../ui/configuration-dialog.jsx';
 
 export default function SaveSnapshotDialog({
   client,
@@ -13,6 +13,7 @@ export default function SaveSnapshotDialog({
   onClose,
   onSaved
 }) {
+  const formId = useId();
   const [name, setName] = useState(defaultName || '');
   const [key, setKey] = useState(() => newId());
   const [busy, setBusy] = useState(false);
@@ -47,40 +48,43 @@ export default function SaveSnapshotDialog({
   };
 
   return (
-    <Dialog
+    <ConfigurationDialog
       open
-      onOpenChange={(open) => {
-        if (!open && !busy) onClose();
-      }}
+      title="Save snapshot"
+      description="Save the current results as a fixed historical snapshot."
+      size="compact"
+      busy={busy}
+      dismissible={!busy}
+      onClose={onClose}
+      footer={
+        <>
+          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form={formId} disabled={busy}>
+            {busy ? 'Saving…' : 'Save snapshot'}
+          </Button>
+        </>
+      }
     >
-      <DialogContent>
-        <DialogTitle>Save snapshot</DialogTitle>
-        <DialogDescription>
-          Save the current results as a fixed historical snapshot.
-        </DialogDescription>
-        <form className="space-y-4" onSubmit={save}>
-          <label className="grid gap-1 text-sm">
-            Snapshot name
-            <Input
-              required
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setKey(newId());
-              }}
-            />
-          </label>
-          {error && <p role="alert">{error}</p>}
-          <div className="flex gap-2">
-            <Button type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Save snapshot'}
-            </Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <form id={formId} onSubmit={save}>
+        <label className="grid gap-1 text-sm">
+          Snapshot name
+          <Input
+            required
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setKey(newId());
+            }}
+          />
+        </label>
+        {error && (
+          <p role="alert" className="configuration-dialog-error mt-2">
+            {error}
+          </p>
+        )}
+      </form>
+    </ConfigurationDialog>
   );
 }

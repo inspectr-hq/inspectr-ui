@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AnalyticsDatasets } from '../../src/components/analytics/AnalyticsApp.jsx';
@@ -321,5 +321,9 @@ describe('Analytics datasets', () => {
     expect(dashboard.firstElementChild.tagName.toLowerCase()).toBe('svg');
     expect(pipeline.firstElementChild.tagName.toLowerCase()).toBe('svg');
     expect(screen.getByRole('button', { name: 'Delete Dataset' }).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit dataset' }));
+    const sidebar = within(screen.getByRole('complementary', { name: 'Dataset settings' }));
+    expect(sidebar.getByRole('link', { name: /Monthly dashboard/ })).toHaveAttribute('href', '#dashboards/d');
+    expect(sidebar.getByRole('link', { name: /Usage pipeline/ })).toHaveAttribute('href', '#analytics/pipelines/p');
   });
 });
