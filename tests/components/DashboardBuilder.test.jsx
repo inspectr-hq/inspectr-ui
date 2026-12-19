@@ -19,6 +19,34 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('undoes and redoes draft changes with buttons and keyboard shortcuts', async () => {
+    const user = userEvent.setup();
+    function Editor() {
+      const [draft, setDraft] = useState(definition);
+      return (
+        <DashboardEditor
+          definition={draft}
+          catalog={catalog}
+          onChange={setDraft}
+          onSave={() => {}}
+          onCancel={() => {}}
+        />
+      );
+    }
+    render(<Editor />);
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '7D' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByRole('button', { name: 'Redo' })).toBeEnabled();
+    await user.keyboard('{Control>}y{/Control}');
+    expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
+    await user.keyboard('{Control>}z{/Control}');
+    expect(screen.getByRole('button', { name: 'Redo' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: '30D' }));
+    expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
+  });
+
   it('uses the shared range presets and applies validated custom UTC ranges', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

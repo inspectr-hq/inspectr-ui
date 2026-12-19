@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { InspectrTheme } from './ui/theme.jsx';
 import StatisticsApp from './StatisticsApp.jsx';
+import AnalyticsApp from './analytics/AnalyticsApp.jsx';
 import InspectrDashboardsApp from './dashboards/builder/InspectrDashboardsApp.jsx';
 import InspectrApp from './InspectrApp.jsx';
 import SettingsApp from './SettingsApp.jsx';
@@ -39,6 +40,7 @@ const BASE_NAVIGATION = [
   { name: 'Insights', slug: 'insights', component: InsightsApp },
   { name: 'Statistics', slug: 'statistics', component: StatisticsApp },
   { name: 'Dashboards', slug: 'dashboards', component: InspectrDashboardsApp },
+  { name: 'Analytics', slug: 'analytics', component: AnalyticsApp },
   { name: 'Usage', slug: 'usage', component: UsageApp },
   { name: 'Rules', slug: 'rules', component: RulesApp },
   { name: 'Settings', slug: 'settings', component: SettingsApp }
@@ -49,6 +51,7 @@ const NAVIGATION_MODULE_MAP = Object.freeze({
   traces: 'trace',
   statistics: 'statistics',
   dashboards: 'dashboards',
+  analytics: 'analytics',
   rules: 'rules',
   settings: 'settings'
 });

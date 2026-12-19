@@ -2,6 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   RiAddLine,
   RiArrowDownLine,
+  RiArrowGoBackLine,
+  RiArrowGoForwardLine,
   RiArrowUpLine,
   RiDeleteBinLine,
   RiDraggable,
@@ -16,6 +18,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs.jsx';
 import DashboardTilePicker, { suggestedTiles, TileTypeIcon } from './DashboardTilePicker.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
 import { getTileResult, useDashboardData } from './useDashboardData.js';
+import { useDashboardHistory } from './useDashboardHistory.js';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/card.jsx';
 import { Badge } from '../../ui/badge.jsx';
 import { Input } from '../../ui/input.jsx';
@@ -60,7 +63,8 @@ const sourceDefaults = (type) =>
     : type === 'statistics.aggregate'
       ? { dimension: 'path', limit: 20 }
       : {};
-const datasetLabel = (dataset, index) =>
+const datasetLabel = (dataset, index, catalog) =>
+  catalog?.savedDatasets?.[dataset?.source?.parameters?.dataset_id]?.name ||
   (providerLabels[dataset?.source?.type] || 'Dataset') + ' ' + (index + 1);
 const preferredSource = (type) =>
   ['metric', 'metric_group'].includes(type)
@@ -91,10 +95,21 @@ const fieldLabel = (field) =>
 
 function availableFields(dataset, catalog) {
   const source = dataset?.source;
+  if (source?.type === 'dataset') {
+    return catalog.savedDatasets?.[source.parameters?.dataset_id]?.fields?.map((field) => field.name) || [];
+  }
   const fields = catalog.providers[source?.type]?.fields || [];
   if (source?.type !== 'statistics.aggregate') return fields;
   const dimension = source.parameters?.dimension || 'path';
   return fields.filter((field) => !['path', 'method'].includes(field) || field === dimension);
+}
+
+function scopedCatalog(dataset, catalog) {
+  const saved = catalog.savedDatasets?.[dataset?.source?.parameters?.dataset_id];
+  if (!saved) return catalog;
+  return { ...catalog, fields: Object.fromEntries(saved.fields.map((field) => [
+    field.name, { ...field, type: field.type === 'string' ? 'category' : field.type }
+  ])) };
 }
 
 function matches(field, kind, catalog) {
@@ -128,6 +143,7 @@ function defaultTile(type, definition, catalog) {
 
 function defaultBindings(type, dataset, catalog) {
   const fields = availableFields(dataset, catalog);
+  catalog = scopedCatalog(dataset, catalog);
   const bindings = {};
   for (const [key, kind] of Object.entries(catalog.tiles[type] || {})) {
     const plural = kind.endsWith('s');
@@ -371,13 +387,17 @@ function TileSettings({
   tags,
   activeTab,
   onTabChange,
-  onRemove
+  onRemove,
+  onSelectSaved
 }) {
   const fields = availableFields(datasets[tile.dataset], catalog);
-  const datasetOptions = Object.entries(datasets).map(([id, dataset], index) => [
-    id,
-    datasetLabel(dataset, index)
-  ]);
+  const bindingCatalog = scopedCatalog(datasets[tile.dataset], catalog);
+  const datasetOptions = [
+    ...Object.entries(datasets).map(([id, dataset], index) => [id, datasetLabel(dataset, index, catalog)]),
+    ...Object.values(catalog.savedDatasets || {})
+      .filter((saved) => !Object.values(datasets).some((entry) => entry.source?.parameters?.dataset_id === saved.id))
+      .map((saved) => [`saved:${saved.id}`, saved.name])
+  ];
   const tileIndex = section.tiles.findIndex((entry) => entry.id === tile.id);
   return (
     <Card className="dashboard-inspector">
@@ -464,20 +484,24 @@ function TileSettings({
                     label="Dataset"
                     value={tile.dataset}
                     options={datasetOptions}
-                    onChange={(dataset) =>
+                    onChange={(dataset) => {
+                      if (dataset.startsWith('saved:')) {
+                        onSelectSaved(dataset.slice(6));
+                        return;
+                      }
                       onChange({
                         ...tile,
                         dataset,
                         interactions: undefined,
                         bindings: defaultBindings(tile.type, datasets[dataset], catalog)
-                      })
-                    }
+                      });
+                    }}
                   />
                   {Object.entries(catalog.tiles[tile.type] || {}).map(([key, kind]) => {
                     const plural = kind.endsWith('s');
                     const expected = plural ? kind.slice(0, -1) : kind;
                     const choices = fields.filter((field) =>
-                      matchesTile(field, expected, tile.type, catalog)
+                      matchesTile(field, expected, tile.type, bindingCatalog)
                     );
                     const value = tile.bindings?.[key];
                     return plural ? (
@@ -676,7 +700,7 @@ function TileSettings({
 
 export default function DashboardEditor({
   definition,
-  catalog,
+  catalog: baseCatalog,
   onChange,
   onSave,
   onCancel,
@@ -685,6 +709,20 @@ export default function DashboardEditor({
   preview,
   client
 }) {
+  const history = useDashboardHistory(definition, onChange);
+  const [savedDatasets, setSavedDatasets] = useState([]);
+  const catalog = {
+    ...baseCatalog,
+    savedDatasets: Object.fromEntries(savedDatasets.map((item) => [item.id, item]))
+  };
+  useEffect(() => {
+    if (!client?.analytics) return undefined;
+    let active = true;
+    client.analytics.list().then((items) => {
+      if (active) setSavedDatasets(items || []);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [client]);
   const datasets = useDashboardData(client, definition, definition.filters);
   const [selectedId, setSelectedId] = useState(
     () => definition.sections.flatMap((section) => section.tiles)[0]?.id || null
@@ -699,6 +737,19 @@ export default function DashboardEditor({
   const [focusRequest, setFocusRequest] = useState(0);
   const [tags, setTags] = useState([]);
   const settingsRef = useRef(null);
+  useEffect(() => {
+    const handleHistoryShortcut = (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || saving) return;
+      const key = event.key.toLowerCase();
+      if (key === 'z' || (key === 'y' && !event.shiftKey)) {
+        event.preventDefault();
+        if (key === 'y' || event.shiftKey) history.redo();
+        else history.undo();
+      }
+    };
+    document.addEventListener('keydown', handleHistoryShortcut);
+    return () => document.removeEventListener('keydown', handleHistoryShortcut);
+  }, [history, saving]);
   useEffect(() => {
     let active = true;
     const request = client?.operations?.listTags?.();
@@ -715,7 +766,7 @@ export default function DashboardEditor({
     if (focusRequest)
       settingsRef.current?.querySelector('[role="tab"][data-state="active"]')?.focus();
   }, [focusRequest]);
-  const update = (patch) => onChange({ ...definition, ...patch });
+  const update = (patch) => history.change({ ...definition, ...patch });
   const selectedSection = definition.sections.find((section) =>
     section.tiles.some((tile) => tile.id === selectedId)
   );
@@ -855,7 +906,7 @@ export default function DashboardEditor({
     update({ datasets });
   };
   return (
-    <div className="dashboard-editor">
+    <div className="dashboard-editor" onBlurCapture={history.endTyping}>
       <header className="dashboard-editor-header">
         <div>
           <p>Dashboards / Editing</p>
@@ -885,6 +936,28 @@ export default function DashboardEditor({
           )}
         </div>
         <div className="dashboard-actions">
+          <div className="dashboard-actions" role="group" aria-label="Edit history">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label="Undo"
+              title="Undo (Ctrl or Cmd+Z)"
+              disabled={!history.canUndo || saving}
+              onClick={history.undo}
+            >
+              <RiArrowGoBackLine aria-hidden="true" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label="Redo"
+              title="Redo (Ctrl or Cmd+Shift+Z)"
+              disabled={!history.canRedo || saving}
+              onClick={history.redo}
+            >
+              <RiArrowGoForwardLine aria-hidden="true" />
+            </Button>
+          </div>
           <Button variant="outline" onClick={onCancel} disabled={saving}>
             Cancel
           </Button>
@@ -1176,6 +1249,20 @@ export default function DashboardEditor({
                   datasets={definition.datasets}
                   catalog={catalog}
                   onChange={changeTile}
+                  onSelectSaved={(savedId) => {
+                    const id = newId();
+                    const dataset = { source: { type: 'dataset', parameters: { dataset_id: savedId, values: {} } } };
+                    const updated = {
+                      ...selectedTile,
+                      dataset: id,
+                      interactions: undefined,
+                      bindings: defaultBindings(selectedTile.type, dataset, catalog)
+                    };
+                    const sections = definition.sections.map((section) => ({
+                      ...section, tiles: section.tiles.map((tile) => tile.id === updated.id ? updated : tile)
+                    }));
+                    update({ datasets: { ...definition.datasets, [id]: dataset }, sections });
+                  }}
                   onTypeChange={changeTileType}
                   onMove={moveSelected}
                   onDuplicate={() => duplicateTile(selectedSection, selectedTile)}
@@ -1196,21 +1283,46 @@ export default function DashboardEditor({
               {Object.entries(definition.datasets).map(([id, dataset], index) => (
                 <Card key={id}>
                   <CardHeader>
-                    <CardTitle>{datasetLabel(dataset, index)}</CardTitle>
+                    <CardTitle>{datasetLabel(dataset, index, catalog)}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <FieldGroup>
                       <Choice
                         label="Source"
-                        value={dataset.source.type}
-                        options={Object.keys(catalog.providers).map((type) => [
-                          type,
-                          providerLabels[type] || type
-                        ])}
-                        onChange={(type) =>
-                          updateDataset(id, { type, parameters: sourceDefaults(type) })
-                        }
+                        value={dataset.source.type === 'dataset'
+                          ? `saved:${dataset.source.parameters.dataset_id}` : dataset.source.type}
+                        options={[
+                          ...Object.keys(catalog.providers).map((type) => [type, providerLabels[type] || type]),
+                          ...savedDatasets.map((item) => [`saved:${item.id}`, item.name])
+                        ]}
+                        onChange={(type) => {
+                          if (type.startsWith('saved:')) {
+                            updateDataset(id, { type: 'dataset', parameters: { dataset_id: type.slice(6), values: {} } });
+                          } else {
+                            updateDataset(id, { type, parameters: sourceDefaults(type) });
+                          }
+                        }}
                       />
+                      {dataset.source.type === 'dataset' && (
+                        <div className="space-y-2">
+                          {Object.entries(catalog.savedDatasets?.[dataset.source.parameters.dataset_id]?.parameters || {}).map(([name, parameter]) => (
+                            <label key={name} className="grid gap-1 text-sm">{name}{parameter.required ? ' (required)' : ''}
+                              <Input
+                                type={parameter.type === 'number' ? 'number' : parameter.type === 'month' ? 'month' : 'text'}
+                                value={String(dataset.source.parameters.values?.[name] ?? '')}
+                                onChange={(event) => {
+                                  const values = { ...dataset.source.parameters.values };
+                                  const value = event.target.value;
+                                  if (value === '') delete values[name];
+                                  else values[name] = parameter.type === 'number' ? Number(value)
+                                    : parameter.type === 'boolean' ? value === 'true' : value;
+                                  updateDataset(id, { ...dataset.source, parameters: { ...dataset.source.parameters, values } });
+                                }}
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      )}
                       {dataset.source.type === 'statistics.buckets' && (
                         <Choice
                           label="Interval"

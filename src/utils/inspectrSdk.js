@@ -63,6 +63,7 @@ class InspectrClient {
     this.service = new ServiceClient(this);
     this.stats = new StatsClient(this);
     this.dashboards = new DashboardsClient(this);
+    this.analytics = new AnalyticsClient(this);
     this.mock = new MockClient(this);
     this.mcp = new McpSettingsClient(this);
     this.rules = new RulesClient(this);
@@ -1102,6 +1103,51 @@ class DashboardsClient {
       body: { source, filters, comparison, as_of: asOf },
       signal
     });
+  }
+}
+
+class AnalyticsClient {
+  constructor(client) {
+    this.client = client;
+  }
+
+  async request(path, { method = 'GET', body, signal } = {}) {
+    const response = await fetch(`${this.client.apiEndpoint}/analytics${path}`, {
+      method,
+      headers: body === undefined ? this.client.defaultHeaders : this.client.jsonHeaders,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal
+    });
+    if (!response.ok) {
+      const message = await response.text();
+      const error = new Error(message.trim() || `Analytics request failed (${response.status})`);
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+
+  discover(options) { return this.request('/discover', options); }
+  list(options) { return this.request('/datasets', options); }
+  get(id, options) { return this.request(`/datasets/${encodeURIComponent(id)}`, options); }
+  create(dataset) { return this.request('/datasets', { method: 'POST', body: dataset }); }
+  update(id, revision, dataset) {
+    return this.request(`/datasets/${encodeURIComponent(id)}?revision=${revision}`, {
+      method: 'PUT', body: dataset
+    });
+  }
+  delete(id, revision) {
+    return this.request(`/datasets/${encodeURIComponent(id)}?revision=${revision}`, { method: 'DELETE' });
+  }
+  usage(id, options) { return this.request(`/datasets/${encodeURIComponent(id)}/usage`, options); }
+  preview(dataset, parameters) {
+    return this.request('/datasets/preview', { method: 'POST', body: { dataset, parameters } });
+  }
+  previewSaved(id, parameters) {
+    return this.request(`/datasets/${encodeURIComponent(id)}/preview`, { method: 'POST', body: { parameters } });
+  }
+  query(id, parameters) {
+    return this.request(`/datasets/${encodeURIComponent(id)}/query`, { method: 'POST', body: { parameters } });
   }
 }
 
