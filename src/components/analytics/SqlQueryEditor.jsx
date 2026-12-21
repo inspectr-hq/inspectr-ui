@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RiCodeSSlashLine, RiDatabase2Line, RiPlayLine, RiTableLine } from '@remixicon/react';
 import MonacoViewer from '../payload/MonacoViewer.jsx';
 import { Button } from '../ui/button.jsx';
+import PipelineAliasControl from './PipelineAliasControl.jsx';
 import { InspectionCopyButton } from '../ui/inspection-details.jsx';
 import FieldTypeBadge from './FieldTypeBadge.jsx';
 import { createSqlCompletions } from './sqlCompletions.js';
@@ -90,7 +91,9 @@ function QuerySources({ analytics, discovery, onInsert, ready }) {
   );
 }
 
-function InputTables({ tables, onInsert, ready }) {
+function InputTables({ tables, onInsert, ready, mapping, onRename }) {
+  const available =
+    mapping?.earlier.filter((step) => !Object.values(mapping.inputs).includes(step.id)) || [];
   return (
     <aside className="space-y-3 rounded-lg border border-border bg-muted/20 p-3 lg:w-64 lg:shrink-0">
       <div className="flex items-center gap-2 text-sm font-medium">
@@ -98,10 +101,26 @@ function InputTables({ tables, onInsert, ready }) {
         Available tables
       </div>
       {!tables.length && (
-        <p className="text-xs text-muted-foreground">Add an input table to use an earlier step.</p>
+        <p className="text-xs text-muted-foreground">
+          Connect an input step to use its results in SQL.
+        </p>
       )}
       {tables.map((table) => (
         <div key={table.name} className="space-y-2">
+          {mapping && (
+            <div className="flex items-center justify-between gap-2">
+              <p className="break-words text-xs text-muted-foreground">
+                Input step: {table.stepId}
+              </p>
+              <PipelineAliasControl
+                key={table.name}
+                name={table.name}
+                source={table.stepId}
+                inputs={mapping.inputs}
+                onRename={onRename}
+              />
+            </div>
+          )}
           <div className="flex items-center gap-2 border-b border-border pb-2">
             <RiTableLine className="size-4 text-muted-foreground" aria-hidden="true" />
             <IdentifierButton name={table.name} table onInsert={onInsert} ready={ready} />
@@ -111,7 +130,7 @@ function InputTables({ tables, onInsert, ready }) {
               className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
             />
           </div>
-          <p className="text-xs text-muted-foreground">Step: {table.stepId}</p>
+          {!mapping && <p className="text-xs text-muted-foreground">Step: {table.stepId}</p>}
           {table.fields?.map((field) => (
             <div key={field.name} className="flex items-center justify-between gap-2">
               <IdentifierButton name={field.name} onInsert={onInsert} ready={ready} />
@@ -128,6 +147,27 @@ function InputTables({ tables, onInsert, ready }) {
           )}
         </div>
       ))}
+      {mapping && (
+        <>
+          <label className="grid gap-1 text-xs font-medium">
+            Add input step
+            <select
+              className="w-full rounded-md border border-input bg-background px-2 py-2 text-sm"
+              value=""
+              disabled={!available.length}
+              onChange={(event) => mapping.onAdd(event.target.value)}
+            >
+              <option value="">Select a step</option>
+              {available.map((step) => (
+                <option key={step.id} value={step.id}>
+                  {step.id}
+                </option>
+              ))}
+            </select>
+          </label>
+          {mapping.advanced}
+        </>
+      )}
     </aside>
   );
 }
@@ -139,9 +179,11 @@ export default function SqlQueryEditor({
   running = false,
   analytics,
   showRunButton = true,
-  tables
+  tables,
+  inputMapping
 }) {
   const discovery = useQuerySources(analytics);
+  const renameAlias = (previous, next) => inputMapping.onRename(previous, next);
   const fieldsRef = useRef([]);
   fieldsRef.current = Array.isArray(discovery.data?.operation_metadata)
     ? discovery.data.operation_metadata.filter((field) => typeof field?.name === 'string')
@@ -224,7 +266,9 @@ export default function SqlQueryEditor({
             height="240px"
             language="sql"
             value={value || ''}
-            onChange={(next) => onChange(next ?? '')}
+            onChange={(next) => {
+              onChange(next ?? '');
+            }}
             onMount={handleMount}
             loading={<div className="p-4 text-sm text-muted-foreground">Loading SQL editor...</div>}
             options={{
@@ -244,9 +288,20 @@ export default function SqlQueryEditor({
             {!onRun && <span className="text-xs text-muted-foreground">SQL transformation</span>}
           </div>
         </section>
+        {inputMapping?.warning && (
+          <p role="status" className="mt-2 text-sm text-amber-700 dark:text-amber-300">
+            Review the SQL query for references to the previous alias {inputMapping.warning}.
+          </p>
+        )}
       </div>
       {tables ? (
-        <InputTables tables={tables} onInsert={insertIdentifier} ready={editorReady} />
+        <InputTables
+          tables={tables}
+          onInsert={insertIdentifier}
+          ready={editorReady}
+          mapping={inputMapping}
+          onRename={renameAlias}
+        />
       ) : (
         <QuerySources
           analytics={analytics}

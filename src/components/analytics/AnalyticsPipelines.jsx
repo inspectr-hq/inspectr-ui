@@ -9,10 +9,8 @@ import {
   RiCheckLine,
   RiDeleteBinLine,
   RiFileCopyLine,
-  RiArrowRightBoxLine,
   RiArrowUpLine,
-  RiArrowDownLine,
-  RiAddLine
+  RiArrowDownLine
 } from '@remixicon/react';
 import {
   ResourceLibrary,
@@ -111,140 +109,9 @@ function StepIdInput({ value, onChange }) {
   );
 }
 
-function StepInputs({ value, earlier, onChange }) {
-  const inputs = parseObject(value);
-  const editedAliases = useRef(new Set());
-  const automaticAliases = useRef(new Set());
-  const commit = (next) => onChange(JSON.stringify(next, null, 2));
-  const uniqueAlias = (base, current) => {
-    const safeBase = /^(sqlite_|operation_metadata$|snapshot_data$)/i.test(base) ? 'input' : base;
-    const taken = new Set(
-      Object.keys(inputs)
-        .filter((key) => key !== current)
-        .map((key) => key.toLowerCase())
-    );
-    let candidate = safeBase;
-    let suffix = 2;
-    while (taken.has(candidate.toLowerCase())) {
-      const ending = `_${suffix++}`;
-      candidate = safeBase.slice(0, 64 - ending.length) + ending;
-    }
-    return candidate;
-  };
-  const rename = (oldAlias, nextAlias, stepId) =>
-    Object.fromEntries(
-      Object.entries(inputs).map(([key, source]) => [
-        key === oldAlias ? nextAlias : key,
-        key === oldAlias ? stepId : source
-      ])
-    );
-  return (
-    <div className="space-y-2">
-      <h4 className="flex items-center gap-2 text-sm font-medium">
-        <RiArrowRightBoxLine className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        Input tables
-      </h4>
-      <p className="text-xs text-muted-foreground">Give earlier results an alias to use in SQL.</p>
-      {Object.entries(inputs).map(([alias, source]) => (
-        <div
-          key={alias}
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]"
-        >
-          <label className="col-span-2 grid min-w-0 gap-1 text-xs sm:col-span-1">
-            Input step
-            <select
-              className={controlClass}
-              value={source}
-              onChange={(event) => {
-                const stepId = event.target.value;
-                const isAutomatic =
-                  !editedAliases.current.has(alias) &&
-                  (alias === source || automaticAliases.current.has(alias));
-                if (!isAutomatic) {
-                  commit({ ...inputs, [alias]: stepId });
-                  return;
-                }
-                const nextAlias = uniqueAlias(stepId, alias);
-                automaticAliases.current.delete(alias);
-                automaticAliases.current.add(nextAlias);
-                commit(rename(alias, nextAlias, stepId));
-              }}
-            >
-              {earlier.map((step) => (
-                <option key={step.id} value={step.id}>
-                  {step.id}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span
-            className="col-span-2 text-xs font-medium text-muted-foreground sm:col-span-1 sm:flex sm:h-9 sm:items-center"
-            aria-hidden="true"
-          >
-            AS
-          </span>
-          <label className="grid min-w-0 gap-1 text-xs">
-            SQL alias
-            <Input
-              defaultValue={alias}
-              onChange={() => editedAliases.current.add(alias)}
-              onBlur={(event) => {
-                const nextAlias = event.target.value.trim();
-                const duplicate = Object.keys(inputs).some(
-                  (key) => key !== alias && key.toLowerCase() === nextAlias.toLowerCase()
-                );
-                if (!nextAlias || nextAlias === alias || duplicate) {
-                  event.target.value = alias;
-                  return;
-                }
-                editedAliases.current.delete(alias);
-                editedAliases.current.add(nextAlias);
-                automaticAliases.current.delete(alias);
-                commit(rename(alias, nextAlias, source));
-              }}
-            />
-          </label>
-          <Button
-            variant="destructiveOutline"
-            size="icon-sm"
-            aria-label={`Remove input table ${alias}`}
-            title={`Remove input table ${alias}`}
-            onClick={() => {
-              const next = { ...inputs };
-              delete next[alias];
-              editedAliases.current.delete(alias);
-              automaticAliases.current.delete(alias);
-              commit(next);
-            }}
-          >
-            <RiDeleteBinLine aria-hidden="true" />
-          </Button>
-        </div>
-      ))}
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={!earlier.length}
-        onClick={() => {
-          const stepId = earlier[0].id;
-          const alias = uniqueAlias(stepId);
-          editedAliases.current.delete(alias);
-          automaticAliases.current.add(alias);
-          commit({ ...inputs, [alias]: stepId });
-        }}
-      >
-        <RiAddLine aria-hidden="true" />
-        Add input step
-      </Button>
-      <JsonEditorDetails
-        summary="Edit input mapping as JSON"
-        label="SQL input aliases to earlier step IDs (JSON)"
-        value={value}
-        onChange={onChange}
-        requireObject
-      />
-    </div>
-  );
+function sourceFingerprint(draft, stepId) {
+  const index = draft.steps.findIndex((step) => step.id === stepId);
+  return JSON.stringify([draft.parameterText, draft.steps.slice(0, index + 1)]);
 }
 
 function StepParameters({ step, dataset, parameters, onChange }) {
@@ -392,6 +259,15 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [selectedStep, setSelectedStep] = useState(0);
   const [stepTab, setStepTab] = useState('settings');
   const [previewRequest, setPreviewRequest] = useState(null);
+  const [snapshotPreviewRequest, setSnapshotPreviewRequest] = useState(null);
+  const [aliasWarnings, setAliasWarnings] = useState({});
+  const [previewSchemas, setPreviewSchemas] = useState({});
+  const cachePreviewSchema = (stepId, result) => {
+    const fields = result.step?.preview?.fields;
+    if (result.status !== 'succeeded' || !Array.isArray(fields)) return;
+    const fingerprint = sourceFingerprint(draft, stepId);
+    setPreviewSchemas((current) => ({ ...current, [stepId]: { fingerprint, fields } }));
+  };
   const previewSequence = useRef(0);
   const [canvasExpanded, setCanvasExpanded] = useState(false);
   const outputsRef = useRef(null);
@@ -542,6 +418,25 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
           : current.outputs
       };
     });
+  const renameInputAlias = (index, previous, next) => {
+    const step = draft.steps[index];
+    const inputs = parseObject(step.inputText);
+    const renamed = Object.fromEntries(
+      Object.entries(inputs).map(([name, source]) => [name === previous ? next : name, source])
+    );
+    updateStep(index, { inputText: pretty(renamed) });
+    if (step.query?.trim()) {
+      setAliasWarnings((current) => ({ ...current, [step.id]: previous }));
+    }
+  };
+  const clearAliasWarning = (stepId) => {
+    setAliasWarnings((current) => {
+      if (!current[stepId]) return current;
+      const next = { ...current };
+      delete next[stepId];
+      return next;
+    });
+  };
   const connectSteps = (source, target) => {
     const sourceId = draft.steps[source]?.id;
     const step = draft.steps[target];
@@ -554,14 +449,25 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       setError('Fix the SQL input mapping before adding a connection.');
       return false;
     }
+    if (Object.keys(inputs).length >= 32) {
+      setError('A SQL step can have at most 32 input tables.');
+      return false;
+    }
     if (Object.values(inputs).includes(sourceId)) {
       setError('This step already uses that input.');
       return false;
     }
-    const base = sourceId.replace(/[^a-zA-Z0-9_]/g, '_').replace(/^(?=\d)/, '_') || 'input';
+    const normalized = sourceId.replace(/[^a-zA-Z0-9_]/g, '_').replace(/^(?=\d)/, '_');
+    const base = /^(sqlite_|operation_metadata$|snapshot_data$)/i.test(normalized)
+      ? 'input'
+      : normalized.slice(0, 64) || 'input';
+    const taken = new Set(Object.keys(inputs).map((name) => name.toLowerCase()));
     let alias = base;
     let suffix = 2;
-    while (Object.hasOwn(inputs, alias)) alias = base + '_' + suffix++;
+    while (taken.has(alias.toLowerCase())) {
+      const ending = '_' + suffix++;
+      alias = base.slice(0, 64 - ending.length) + ending;
+    }
     setError('');
     updateStep(target, { inputText: pretty({ ...inputs, [alias]: sourceId }) });
     setSelectedStep(target);
@@ -885,12 +791,19 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                   setSelectedStep(index);
                 }}
                 onPreview={previewStep}
+                onPreviewSnapshot={() => {
+                  setCanvasExpanded(false);
+                  setSelectedStep(-1);
+                  setSnapshotPreviewRequest(++previewSequence.current);
+                  outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+                }}
                 onEditOutputs={() =>
                   outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
                 }
                 onAddSQL={() => addStep('sql')}
                 onAddDataset={() => addStep('dataset')}
                 onConnect={connectSteps}
+                aliasWarnings={aliasWarnings}
                 onSqlInputsChange={(index, inputs) => {
                   updateStep(index, { inputText: pretty(inputs) });
                 }}
@@ -1013,11 +926,6 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                               </div>
                             ) : (
                               <>
-                                <StepInputs
-                                  value={step.inputText}
-                                  earlier={draft.steps.slice(0, index)}
-                                  onChange={(inputText) => updateStep(index, { inputText })}
-                                />
                                 <section
                                   aria-label="SQL transformation query"
                                   className="space-y-3 border-t border-border pt-4"
@@ -1030,8 +938,32 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                                   </div>
                                   <SqlQueryEditor
                                     value={step.query || ''}
-                                    onChange={(query) => updateStep(index, { query })}
+                                    onChange={(query) => {
+                                      clearAliasWarning(step.id);
+                                      updateStep(index, { query });
+                                    }}
                                     onRun={() => previewStep(index)}
+                                    inputMapping={{
+                                      inputs: parseObject(step.inputText),
+                                      earlier: draft.steps.slice(0, index),
+                                      warning: aliasWarnings[step.id],
+                                      onRename: (previous, next) =>
+                                        renameInputAlias(index, previous, next),
+                                      onAdd: (sourceId) =>
+                                        connectSteps(
+                                          draft.steps.findIndex((entry) => entry.id === sourceId),
+                                          index
+                                        ),
+                                      advanced: (
+                                        <JsonEditorDetails
+                                          summary="Edit input mapping as JSON"
+                                          label="SQL input aliases to earlier step IDs (JSON)"
+                                          value={step.inputText}
+                                          onChange={(inputText) => updateStep(index, { inputText })}
+                                          requireObject
+                                        />
+                                      )
+                                    }}
                                     tables={Object.entries(parseObject(step.inputText)).map(
                                       ([name, id]) => {
                                         const source = draft.steps.find((entry) => entry.id === id);
@@ -1041,7 +973,13 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                                                 (entry) => entry.id === source.dataset_id
                                               )
                                             : null;
-                                        return { name, stepId: id, fields: dataset?.fields || [] };
+                                        const cached = previewSchemas[id];
+                                        const fields = dataset?.fields?.length
+                                          ? dataset.fields
+                                          : cached?.fingerprint === sourceFingerprint(draft, id)
+                                            ? cached.fields
+                                            : [];
+                                        return { name, stepId: id, fields };
                                       }
                                     )}
                                   />
@@ -1080,6 +1018,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                               stepId={step.id}
                               definitions={parseObject(draft.parameterText)}
                               draft={draft}
+                              onPreviewResult={cachePreviewSchema}
                               autoRunKey={
                                 previewRequest?.stepId === step.id ? previewRequest.sequence : null
                               }
@@ -1103,11 +1042,14 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
               <PipelineOutputs
                 outputs={draft.outputs}
                 steps={draft.steps}
-                renderPreview={(stepId, outputName) => (
+                previewRequest={snapshotPreviewRequest}
+                renderPreview={(stepId, outputName, previewOptions) => (
                   <PipelineStepPreview
                     client={client}
                     stepId={stepId}
                     outputName={outputName}
+                    onPreviewResult={cachePreviewSchema}
+                    {...previewOptions}
                     definitions={parseObject(draft.parameterText)}
                     draft={draft}
                     makeRequest={() => toRequest(draft)}

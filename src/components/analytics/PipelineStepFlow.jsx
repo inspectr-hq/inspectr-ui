@@ -16,6 +16,7 @@ import {
   RiCheckLine
 } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../ui/select.jsx';
 
 const NODE_WIDTH = 208;
 const NODE_HEIGHT = 100;
@@ -51,6 +52,23 @@ const CONNECTION_COLORS = {
     activeLabel: 'border-violet-500/70 text-violet-700 dark:text-violet-400'
   }
 };
+
+function PipelineStepSelect({ value, steps, label, placeholder, onChange }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label={label} className="font-mono text-xs">
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {steps.map((step) => (
+          <SelectItem key={step.id} value={step.id} className="font-mono text-xs">
+            {step.id}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 function inputsFor(step) {
   if (step.type !== 'sql') return {};
@@ -134,10 +152,12 @@ export default function PipelineStepFlow({
   initialPositions,
   onSelect,
   onPreview,
+  onPreviewSnapshot,
   onAddSQL,
   onAddDataset,
   onConnect,
   onSqlInputsChange,
+  aliasWarnings,
   onSnapshotInputChange,
   onLayoutChange,
   onEditOutputs,
@@ -166,6 +186,10 @@ export default function PipelineStepFlow({
   const [snapshotInputsOpen, setSnapshotInputsOpen] = useState(false);
   const [pendingSnapshotSource, setPendingSnapshotSource] = useState(null);
   const [inputTarget, setInputTarget] = useState(null);
+  const [addingInput, setAddingInput] = useState(false);
+  useEffect(() => {
+    setAddingInput(false);
+  }, [inputTarget]);
   const selectStep = (index) => {
     setSnapshotInputsOpen(false);
     setPendingSnapshotSource(null);
@@ -748,6 +772,23 @@ export default function PipelineStepFlow({
                   {published.length} published {published.length === 1 ? 'output' : 'outputs'}
                 </span>
               </button>
+              {onPreviewSnapshot && (
+                <button
+                  type="button"
+                  aria-label="Preview snapshot outputs"
+                  title="Preview snapshot outputs"
+                  disabled={!published.length}
+                  onClick={() => {
+                    setInputTarget(null);
+                    setSnapshotInputsOpen(false);
+                    setPendingSnapshotSource(null);
+                    onPreviewSnapshot();
+                  }}
+                  className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:border-emerald-500/50 hover:bg-muted hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-default disabled:opacity-40"
+                >
+                  <RiPlayLine className="size-4" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 data-snapshot-input
@@ -807,7 +848,7 @@ export default function PipelineStepFlow({
           <aside
             aria-label="Connection inputs"
             className={
-              'space-y-3 overflow-y-auto border-t border-border bg-card p-4 md:w-64 md:shrink-0 md:border-l md:border-t-0 lg:w-72 ' +
+              'space-y-3 overflow-y-auto border-t border-border bg-card p-4 md:w-[36%] md:max-w-[360px] md:shrink-0 md:border-l md:border-t-0 ' +
               (expanded ? 'max-h-[min(65vh,680px)]' : 'max-h-[430px]')
             }
           >
@@ -834,11 +875,19 @@ export default function PipelineStepFlow({
                 <RiCloseLine aria-hidden="true" />
               </Button>
             </div>
+            {inputTarget && (
+              <p className="text-xs text-muted-foreground">
+                Configure incoming canvas connections and SQL aliases.
+              </p>
+            )}
             {inputTarget &&
               steps.some((step) => step.id === inputTarget && step.type === 'sql') &&
               (() => {
                 const index = steps.findIndex((step) => step.id === inputTarget);
                 const inputs = inputsFor(steps[index]);
+                const availableSteps = steps
+                  .slice(0, index)
+                  .filter((step) => !Object.values(inputs).includes(step.id));
                 const updateInput = (alias, source) => {
                   const next = { ...inputs };
                   if (source) next[alias] = source;
@@ -848,36 +897,68 @@ export default function PipelineStepFlow({
                 return (
                   <div className="space-y-3">
                     {Object.entries(inputs).map(([alias, source]) => (
-                      <div key={alias} className="grid gap-1">
-                        <span className="text-sm">{alias}</span>
-                        <div className="flex items-center gap-1">
-                          <select
-                            aria-label={alias}
-                            className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm"
-                            value={source}
-                            onChange={(event) => updateInput(alias, event.target.value)}
-                          >
-                            {steps.slice(0, index).map((step) => (
-                              <option key={step.id} value={step.id}>
-                                {step.id}
-                              </option>
-                            ))}
-                          </select>
+                      <div
+                        key={alias}
+                        className={
+                          'grid items-start gap-2 ' +
+                          (alias !== source ? 'grid-cols-[minmax(0,1fr)_auto_2rem]' : 'grid-cols-[minmax(0,1fr)_2rem]')
+                        }
+                      >
+                        <PipelineStepSelect
+                          label={`Input step for ${alias}`}
+                          value={source}
+                          steps={steps.slice(0, index)}
+                          onChange={(stepId) => updateInput(alias, stepId)}
+                        />
+                        {alias !== source && (
+                          <span className="self-center truncate font-mono text-xs" title={`SQL alias: ${alias}`}>
+                            AS {alias}
+                          </span>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="self-center text-muted-foreground hover:text-destructive"
+                          aria-label={`Disconnect ${alias}`}
+                          title={`Disconnect ${alias}`}
+                          onClick={() => updateInput(alias, null)}
+                        >
+                          <RiCloseLine aria-hidden="true" />
+                        </Button>
+                      </div>
+                    ))}
+                    {aliasWarnings?.[inputTarget] && (
+                      <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
+                        Review the SQL query for references to the previous alias{' '}
+                        {aliasWarnings[inputTarget]}.
+                      </p>
+                    )}
+                    {!!availableSteps.length && Object.keys(inputs).length < 32 && (
+                      <div className="space-y-2 border-t border-border pt-3">
+                        {addingInput ? (
+                          <label className="grid gap-1 text-xs text-muted-foreground">
+                            Connect another step
+                            <PipelineStepSelect
+                              label="Connect another step"
+                              value=""
+                              placeholder="Select a step"
+                              steps={availableSteps}
+                              onChange={(stepId) => {
+                                const sourceIndex = steps.findIndex((step) => step.id === stepId);
+                                if (onConnect?.(sourceIndex, index) !== false) setAddingInput(false);
+                              }}
+                            />
+                          </label>
+                        ) : (
                           <Button
                             variant="ghost"
                             size="sm"
-                            aria-label={`Disconnect ${alias}`}
-                            onClick={() => updateInput(alias, null)}
+                            onClick={() => setAddingInput(true)}
                           >
-                            Disconnect
+                            <RiAddCircleLine aria-hidden="true" /> Connect another step
                           </Button>
-                        </div>
+                        )}
                       </div>
-                    ))}
-                    {!Object.keys(inputs).length && (
-                      <p className="text-sm text-muted-foreground">
-                        Connect an earlier step using its output port.
-                      </p>
                     )}
                   </div>
                 );

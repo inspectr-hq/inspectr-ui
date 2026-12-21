@@ -1,12 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { RiAddLine, RiDeleteBinLine, RiStackLine, RiEyeLine } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import { Badge } from '../ui/badge.jsx';
 import { SectionHeading, controlClass } from './AnalyticsWorkspace.jsx';
 
-export default function PipelineOutputs({ outputs, steps, onChange, renderPreview }) {
+export default function PipelineOutputs({
+  outputs,
+  steps,
+  onChange,
+  renderPreview,
+  previewRequest
+}) {
   const [openPreviews, setOpenPreviews] = useState([]);
+  const [previewQueue, setPreviewQueue] = useState(null);
+
+  useEffect(() => {
+    if (previewRequest == null) return;
+    const valid = outputs.flatMap((output, index) =>
+      steps.some((step) => step.id === output.step) ? [index] : []
+    );
+    setOpenPreviews(valid);
+    setPreviewQueue(valid.length ? { request: previewRequest, remaining: valid } : null);
+  }, [previewRequest]);
+
+  const finishPreview = (index, request) => {
+    setPreviewQueue((queue) => {
+      if (!queue || queue.request !== request || queue.remaining[0] !== index) return queue;
+      const remaining = queue.remaining.slice(1);
+      return remaining.length ? { ...queue, remaining } : null;
+    });
+  };
   const update = (index, patch) =>
     onChange(outputs.map((output, i) => (i === index ? { ...output, ...patch } : output)));
 
@@ -39,6 +63,14 @@ export default function PipelineOutputs({ outputs, steps, onChange, renderPrevie
               output={output}
               steps={steps}
               renderPreview={renderPreview}
+              previewOptions={
+                previewQueue?.remaining[0] === index
+                  ? {
+                      autoRunKey: previewQueue.request,
+                      onAutoRunComplete: () => finishPreview(index, previewQueue.request)
+                    }
+                  : undefined
+              }
               open={openPreviews.includes(index)}
               setOpen={(open) =>
                 setOpenPreviews((current) =>
@@ -62,7 +94,17 @@ export default function PipelineOutputs({ outputs, steps, onChange, renderPrevie
   );
 }
 
-function OutputCard({ index, output, steps, renderPreview, update, remove, open, setOpen }) {
+function OutputCard({
+  index,
+  output,
+  steps,
+  renderPreview,
+  previewOptions,
+  update,
+  remove,
+  open,
+  setOpen
+}) {
   const step = steps.find((item) => item.id === output.step);
   return (
     <section
@@ -134,7 +176,7 @@ function OutputCard({ index, output, steps, renderPreview, update, remove, open,
       </div>
       {open && renderPreview && step && (
         <div className="rounded-md border border-border bg-background p-3">
-          {renderPreview(output.step, output.name || output.step)}
+          {renderPreview(output.step, output.name || output.step, previewOptions)}
         </div>
       )}
     </section>

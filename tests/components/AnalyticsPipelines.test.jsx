@@ -378,8 +378,9 @@ describe('Analytics pipelines', () => {
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     await screen.findByDisplayValue('Usage');
     fireEvent.click(screen.getByRole('button', { name: 'Add SQL step' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add input step' }));
-    const alias = screen.getByLabelText('SQL alias');
+    fireEvent.change(screen.getByLabelText('Add input step'), { target: { value: 'usage' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for usage' }));
+    const alias = screen.getByLabelText('SQL alias for usage');
     fireEvent.change(alias, { target: { value: 'usage_data' } });
     fireEvent.blur(alias);
     fireEvent.click(
@@ -391,6 +392,49 @@ describe('Analytics pipelines', () => {
     expect(analytics.validatePipeline.mock.calls[0][0].steps[1].inputs).toEqual({
       usage_data: 'usage'
     });
+  });
+
+  it('previews every snapshot output from the canvas without publishing', async () => {
+    const linked = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'totals', type: 'sql', inputs: { usage: 'usage' }, query: 'SELECT * FROM usage' }
+      ],
+      outputs: [
+        { step: 'usage', name: 'usage' },
+        { step: 'totals', name: 'totals' }
+      ]
+    };
+    const analytics = {
+      listPipelines: async () => [linked],
+      list: async () => [],
+      getPipeline: async () => linked,
+      listRuns: async () => [],
+      previewPipeline: vi.fn().mockResolvedValue({
+        status: 'succeeded',
+        row_count: 1,
+        step: { preview: { fields: [{ name: 'requests', type: 'number' }], rows: [[42]] } }
+      }),
+      runPipeline: vi.fn(),
+      updatePipeline: vi.fn()
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Preview snapshot outputs' }));
+    await waitFor(() => expect(analytics.previewPipeline).toHaveBeenCalledTimes(2));
+    expect(analytics.previewPipeline.mock.calls.map((call) => call[1])).toEqual([
+      'usage',
+      'totals'
+    ]);
+    expect(
+      within(screen.getByRole('region', { name: 'Snapshot table 1' })).getByText('1 row shown')
+    ).toBeVisible();
+    expect(
+      within(screen.getByRole('region', { name: 'Snapshot table 2' })).getByText('1 row shown')
+    ).toBeVisible();
+    expect(analytics.runPipeline).not.toHaveBeenCalled();
+    expect(analytics.updatePipeline).not.toHaveBeenCalled();
   });
 
   it('previews a published output without running or saving the pipeline', async () => {
@@ -433,13 +477,13 @@ describe('Analytics pipelines', () => {
     expect(analytics.runPipeline).not.toHaveBeenCalled();
   });
 
-  it('defaults input aliases to the selected step and preserves edited aliases', async () => {
+  it('edits aliases beside available tables and flags SQL for review', async () => {
     const linked = {
       ...pipeline,
       steps: [
         ...pipeline.steps,
         { id: 'errors', type: 'dataset', dataset_id: 'd1' },
-        { id: 'totals', type: 'sql', inputs: {}, query: 'SELECT 1' }
+        { id: 'totals', type: 'sql', inputs: {}, query: 'SELECT * FROM usage' }
       ]
     };
     const analytics = {
@@ -450,20 +494,79 @@ describe('Analytics pipelines', () => {
     };
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Step 3: totals' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add input step' }));
-    const source = screen.getByLabelText('Input step');
-    const aliasInput = screen.getByLabelText('SQL alias');
-    expect(
-      source.compareDocumentPosition(aliasInput) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-    expect(aliasInput.value).toBe('usage');
-    fireEvent.change(screen.getByLabelText('Input step'), { target: { value: 'errors' } });
-    expect(screen.getByLabelText('SQL alias').value).toBe('errors');
-    const alias = screen.getByLabelText('SQL alias');
+    fireEvent.change(screen.getByLabelText('Add input step'), { target: { value: 'usage' } });
+    expect(screen.queryByLabelText('SQL alias for usage')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for usage' }));
+    const alias = screen.getByLabelText('SQL alias for usage');
+    expect(alias.value).toBe('usage');
     fireEvent.change(alias, { target: { value: 'custom' } });
     fireEvent.blur(alias);
-    fireEvent.change(screen.getByLabelText('Input step'), { target: { value: 'usage' } });
-    expect(screen.getByLabelText('SQL alias').value).toBe('custom');
+    expect(screen.getByText('AS custom')).toBeVisible();
+    expect(screen.getByText(/Review the SQL query/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Edit connection custom to totals' })).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Add input step'), { target: { value: 'errors' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for errors' }));
+    const secondAlias = screen.getByLabelText('SQL alias for errors');
+    fireEvent.change(secondAlias, { target: { value: 'custom' } });
+    fireEvent.blur(secondAlias);
+    expect(screen.getByText('This alias is already in use.')).toBeVisible();
+    expect(secondAlias.value).toBe('errors');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit connection custom to totals' }));
+    const panel = within(screen.getByRole('complementary', { name: 'Connection inputs' }));
+    expect(panel.queryByRole('button', { name: /Edit SQL alias/ })).toBeNull();
+    expect(panel.getByText('AS custom')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for usage' }));
+    const editorAlias = screen.getByLabelText('SQL alias for usage');
+    fireEvent.change(editorAlias, { target: { value: 'usage_table' } });
+    fireEvent.blur(editorAlias);
+    expect(screen.getAllByText('AS usage_table').length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('button', { name: 'Edit connection usage_table to totals' })
+    ).toBeVisible();
+    expect(
+      within(screen.getByRole('complementary', { name: 'Connection inputs' })).getByText(
+        /Review the SQL query for references to the previous alias custom/
+      )
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect errors' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Connect another step' }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('combobox', { name: 'Connect another step' }));
+    await user.click(await screen.findByRole('option', { name: 'errors' }));
+    expect(panel.getByRole('combobox', { name: 'Input step for errors' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Connect another step' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect errors' }));
+    expect(screen.getByRole('button', { name: 'Connect another step' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Close connection inputs' }));
+    expect(screen.getByText('AS usage_table')).toBeVisible();
+  });
+
+  it('shows a previously previewed SQL step schema in available tables', async () => {
+    const linked = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'totals', type: 'sql', inputs: { usage: 'usage' }, query: 'SELECT * FROM usage' },
+        { id: 'report', type: 'sql', inputs: { totals: 'totals' }, query: 'SELECT * FROM totals' }
+      ]
+    };
+    const analytics = {
+      listPipelines: async () => [linked],
+      list: async () => [],
+      getPipeline: async () => linked,
+      listRuns: async () => [],
+      previewPipeline: async () => ({
+        status: 'succeeded',
+        step: { preview: { fields: [{ name: 'requests', type: 'number' }], rows: [[42]] } }
+      })
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Preview step totals' }));
+    await screen.findByText('1 row shown');
+    await user.click(screen.getByRole('button', { name: 'Step 3: report' }));
+    await user.click(screen.getByRole('tab', { name: 'Settings' }));
+    expect(screen.getByRole('button', { name: 'Insert column name requests' })).toBeVisible();
   });
 
   it('selects nodes and updates their dependencies and outputs when renamed', async () => {
@@ -492,7 +595,9 @@ describe('Analytics pipelines', () => {
     fireEvent.change(id, { target: { value: 'requests' } });
     fireEvent.blur(id);
     fireEvent.click(screen.getByRole('button', { name: 'Step 2: totals' }));
-    expect(screen.getByLabelText('Input step').value).toBe('requests');
+    expect(screen.getByText('Input step: requests')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for requests' }));
+    expect(screen.getByLabelText('SQL alias for requests').value).toBe('source');
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
         name: 'Validate'
@@ -573,7 +678,7 @@ describe('Analytics pipelines', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Connect output of usage' }));
     fireEvent.click(screen.getByRole('button', { name: 'Connect input of step_1' }));
-    expect(screen.getByLabelText('Input step').value).toBe('usage');
+    expect(screen.getByRole('button', { name: 'Edit connection usage to step_1' })).toBeVisible();
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
         name: 'Validate'
@@ -602,7 +707,9 @@ describe('Analytics pipelines', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Edit connection usage to totals' }));
     const panel = screen.getByRole('complementary', { name: 'Connection inputs' });
     expect(within(panel).getByRole('heading', { name: 'Inputs for totals' })).toBeVisible();
-    expect(within(panel).getByLabelText('usage')).toHaveValue('usage');
+    expect(within(panel).getByRole('combobox', { name: 'Input step for usage' })).toHaveTextContent(
+      'usage'
+    );
     fireEvent.click(within(panel).getByRole('button', { name: 'Close connection inputs' }));
     expect(screen.queryByRole('complementary', { name: 'Connection inputs' })).toBeNull();
   });
@@ -697,7 +804,7 @@ describe('Analytics pipelines', () => {
       document.elementFromPoint = vi.fn().mockReturnValue(input);
       fireEvent.pointerDown(output, { button: 0, clientX: 10, clientY: 10 });
       fireEvent.pointerUp(output, { button: 0, clientX: 100, clientY: 100 });
-      expect(screen.getByLabelText('Input step').value).toBe('usage');
+      expect(screen.getByRole('button', { name: 'Edit connection usage to step_1' })).toBeVisible();
       fireEvent.click(
         within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
           name: 'Validate'

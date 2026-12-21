@@ -197,7 +197,7 @@ export const SqlVirtualTables = {
     docs: {
       description: {
         story:
-          'Step 3 uses the SQL aliases usage and errors for the earlier dataset steps. The aliases can be edited in Input tables.'
+          'Step 3 uses the SQL aliases usage and errors for the earlier dataset steps. The aliases can be edited in Available tables beside the SQL editor.'
       }
     }
   },
@@ -354,5 +354,29 @@ export const PublishedOutputPreview = {
     await userEvent.click(outputCanvas.getByRole('button', { name: 'Run preview' }));
     await outputCanvas.findByText('2 rows shown');
     output.scrollIntoView?.({ block: 'start' });
+  }
+};
+
+export const SnapshotNodePreview = {
+  args: Editor.args,
+  render: Editor.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Preview snapshot outputs' }));
+    const output = within(await canvas.findByRole('region', { name: 'Snapshot table 1' }));
+    await output.findByText('2 rows shown');
+    output.getByRole('region', { name: 'Preview results' }).scrollIntoView?.({ block: 'center' });
+  }
+};
+
+export const ConnectionInputsReadOnlyAliases = {
+  ...Editor,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Edit connection usage to totals' })
+    );
+    const panel = within(await canvas.findByRole('complementary', { name: 'Connection inputs' }));
+    panel.getByRole('combobox', { name: 'Input step for usage' }).scrollIntoView?.({ block: 'center' });
   }
 };

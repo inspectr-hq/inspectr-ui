@@ -15,7 +15,9 @@ export default function PipelineStepPreview({
   draft,
   makeRequest,
   outputName,
-  autoRunKey
+  autoRunKey,
+  onAutoRunComplete,
+  onPreviewResult
 }) {
   const [parameters, setParameters] = useState('{}');
   const [execution, setExecution] = useState({ status: 'idle' });
@@ -44,6 +46,7 @@ export default function PipelineStepPreview({
       });
       if (!current.signal.aborted) {
         if (result.status === 'failed') setView('messages');
+        if (result.status === 'succeeded') onPreviewResult?.(stepId, result);
         setExecution({
           status: result.status,
           result,
@@ -76,6 +79,7 @@ export default function PipelineStepPreview({
       }
     } finally {
       if (controller.current === current) controller.current = null;
+      onAutoRunComplete?.();
     }
   };
 
