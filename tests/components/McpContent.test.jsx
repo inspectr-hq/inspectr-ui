@@ -187,6 +187,11 @@ describe('MCP output migration contract', () => {
     expect(screen.getByRole('tab', { name: 'Tools (1)' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('table', { name: 'lookup input schema' })).toBeVisible();
     expect(screen.getByText('Product code')).toBeVisible();
+    const search = screen.getByRole('textbox', { name: 'Search tools' });
+    await user.type(search, 'missing');
+    expect(screen.getByText('No tools match your search.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clear tool search' }));
+    expect(screen.getByText('1 of 1 tool')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Output schema' }));
     expect(screen.getByRole('table', { name: 'lookup output schema' })).toBeVisible();
   });

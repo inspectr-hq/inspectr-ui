@@ -5,6 +5,7 @@ import { DetailSection } from '../ui/inspection-details.jsx';
 import { CodeSurface } from '../mcp/McpInspection.jsx';
 import McpBadge from '../mcp/McpBadge.jsx';
 import { McpCatalog, McpResult } from '../mcp/McpResult.jsx';
+import McpToolCatalog from '../mcp/McpToolCatalog.jsx';
 import McpContentItems from '../mcp/McpContentItems.jsx';
 import ResourceOutput from '../mcp/ResourceOutput.jsx';
 import {
@@ -47,6 +48,7 @@ function TypedMcp({ operation, request, response, method, view, knownTools }) {
   const catalogKind = { toolsList: 'tools', resourcesList: 'resources', promptsList: 'prompts' }[
     view.type
   ];
+  if (catalogKind === 'tools') return <McpToolCatalog tools={view.tools} />;
   if (catalogKind) return <McpCatalog items={view[catalogKind]} kind={catalogKind} />;
   const result = response?.result;
   if (method === 'initialize')

@@ -13,6 +13,7 @@ import {
   McpOutputToolbar
 } from './McpInspection.jsx';
 import { McpToolDefinition } from './McpToolDefinition.jsx';
+import McpToolCatalog from './McpToolCatalog.jsx';
 import McpContentItems from './McpContentItems.jsx';
 import PayloadViewer from '../payload/PayloadViewer.jsx';
 import { deriveMcpView } from '../../utils/mcp.js';
@@ -272,7 +273,11 @@ export function McpResult({ response, method, eventFrames }) {
       </McpOutputToolbar>
       {catalog && (
         <TabsContent value="catalog">
-          <McpCatalog items={catalog} kind={catalogKind} />
+          {catalogKind === 'tools' ? (
+            <McpToolCatalog tools={catalog} />
+          ) : (
+            <McpCatalog items={catalog} kind={catalogKind} />
+          )}
         </TabsContent>
       )}
       {hasStructured && (

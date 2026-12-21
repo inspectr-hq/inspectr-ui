@@ -209,6 +209,42 @@ describe('Trace inspection contracts', () => {
     expect(screen.getByRole('button', { name: 'Request headers (0)' })).toBeVisible();
   });
 
+  it('filters the trace tool list by name, title and description', async () => {
+    render(
+      <TraceOperationMcpDetail
+        operation={{
+          ...mcp,
+          id: 'tool-search',
+          request: { body: { method: 'tools/list' } },
+          raw: { meta: { mcp: { method: 'tools/list' } } },
+          response: {
+            body: {
+              result: {
+                tools: [
+                  { name: 'lookup', title: 'Find item', description: 'Search inventory' },
+                  { name: 'delete_item', description: 'Remove an item' }
+                ]
+              }
+            }
+          }
+        }}
+      />
+    );
+    const user = userEvent.setup();
+    const search = screen.getByRole('textbox', { name: 'Search tools' });
+    await user.type(search, 'INVENTORY');
+    expect(screen.getByText('1 of 2 tools')).toBeVisible();
+    expect(screen.queryByText('delete_item')).toBeNull();
+    await user.clear(search);
+    await user.type(search, 'Find item');
+    expect(screen.getByText('1 of 2 tools')).toBeVisible();
+    await user.clear(search);
+    await user.type(search, 'missing');
+    expect(screen.getByText('No tools match your search.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clear tool search' }));
+    expect(screen.getByText('2 of 2 tools')).toBeVisible();
+  });
+
   it('keeps discovered tool schemas available for validation when navigating to a tool call', async () => {
     const { rerender } = render(
       <TraceOperationMcpDetail

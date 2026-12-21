@@ -1,4 +1,6 @@
 import React from 'react';
+import { within } from '@testing-library/dom';
+import { userEvent } from 'storybook/test';
 import McpContent from '../src/components/operations/McpContent.jsx';
 
 export default {
@@ -483,6 +485,14 @@ export const ToolsListOperation = () => (
     <McpContent operation={toolsListOperation} />
   </div>
 );
+
+export const FilteredToolsListOperation = {
+  render: ToolsListOperation,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Search tools' }), 'operation');
+  }
+};
 
 export const ImportedToolsListOperation = () => (
   <div className="max-w-4xl p-4">

@@ -1,4 +1,6 @@
 import React from 'react';
+import { within } from '@testing-library/dom';
+import { userEvent } from 'storybook/test';
 import TraceOperationMcpDetail from '../src/components/tracing/TraceOperationMcpDetail.jsx';
 
 export default {
@@ -91,6 +93,14 @@ const importedToolsListOperation = {
 };
 
 export const ImportedToolsList = () => <TraceOperationMcpDetail operation={importedToolsListOperation} />;
+
+export const FilteredToolsList = {
+  render: ImportedToolsList,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Search tools' }), 'delete');
+  }
+};
 
 const importedToolsCallOperation = {
   id: 'trace-mcp-call-op',
