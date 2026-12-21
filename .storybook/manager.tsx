@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { addons, types, useStorybookState } from 'storybook/manager-api';
 
 function CameraIcon() {
@@ -14,12 +15,14 @@ function CameraIcon() {
 function CaptureTool() {
   const { storyId, viewMode } = useStorybookState();
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, left: 0 });
   const [scope, setScope] = useState<'full' | 'viewport'>('full');
   const [theme, setTheme] = useState<'light' | 'dark' | 'both'>('light');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [downloads, setDownloads] = useState<Array<{ name: string; url: string }>>([]);
   const container = useRef<HTMLDivElement>(null);
+  const popover = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const urls = useRef<string[]>([]);
 
@@ -35,8 +38,17 @@ function CaptureTool() {
 
   useEffect(() => {
     if (!open) return;
+    function positionPopover() {
+      const rect = trigger.current?.getBoundingClientRect();
+      if (!rect) return;
+      setPosition({
+        top: rect.bottom + 6,
+        left: Math.max(8, Math.min(rect.right - 260, window.innerWidth - 268))
+      });
+    }
     function outside(event: MouseEvent) {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!container.current?.contains(target) && !popover.current?.contains(target)) setOpen(false);
     }
     function escape(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -44,11 +56,14 @@ function CaptureTool() {
         trigger.current?.focus();
       }
     }
+    positionPopover();
+    window.addEventListener('resize', positionPopover);
     document.addEventListener('mousedown', outside);
     document.addEventListener('keydown', escape);
     return () => {
       document.removeEventListener('mousedown', outside);
       document.removeEventListener('keydown', escape);
+      window.removeEventListener('resize', positionPopover);
     };
   }, [open]);
 
@@ -95,7 +110,7 @@ function CaptureTool() {
         .inspectr-capture-trigger { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
         .inspectr-capture-trigger:hover, .inspectr-capture-trigger[aria-expanded=true] { background: rgba(100,116,139,.16); }
         .inspectr-capture-trigger:focus-visible, .inspectr-capture-pop button:focus-visible, .inspectr-capture-pop select:focus-visible, .inspectr-capture-pop a:focus-visible { outline: 2px solid #3478f6; outline-offset: 2px; }
-        .inspectr-capture-pop { position: absolute; z-index: 10000; right: 0; top: 36px; width: 260px; box-sizing: border-box; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #17212f; box-shadow: 0 8px 24px #0002; font: 13px/1.45 system-ui, sans-serif; display: grid; gap: 10px; }
+        .inspectr-capture-pop { position: fixed; z-index: 10000; width: 260px; box-sizing: border-box; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #17212f; box-shadow: 0 8px 24px #0002; font: 13px/1.45 system-ui, sans-serif; display: grid; gap: 10px; }
         .inspectr-capture-pop label { display: grid; gap: 4px; font-weight: 500; }
         .inspectr-capture-pop select { width: 100%; padding: 6px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #17212f; }
         .inspectr-capture-pop button { padding: 7px 10px; border: 0; border-radius: 5px; background: #245df5; color: white; cursor: pointer; }
@@ -107,8 +122,8 @@ function CaptureTool() {
         aria-label="Capture story screenshot" aria-expanded={open} onClick={() => setOpen(!open)}>
         <CameraIcon />
       </button>
-      {open && (
-        <div className="inspectr-capture-pop" role="region" aria-label="Story screenshot">
+      {open && createPortal(
+        <div ref={popover} className="inspectr-capture-pop" style={position} role="region" aria-label="Story screenshot">
           <strong>Capture story</strong>
           <label>Area
             <select value={scope} onChange={(event) => setScope(event.target.value as typeof scope)}>
@@ -129,7 +144,8 @@ function CaptureTool() {
           <div aria-live="polite">
             {downloads.map(({ name, url }) => <div key={name}><a href={url} download={name}>Download {name}</a></div>)}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
