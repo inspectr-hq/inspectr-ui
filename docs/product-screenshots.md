@@ -61,3 +61,11 @@ The generated PNGs are full-page captures of each selected story. The browser cl
 3. Run `npm run build-storybook` or the screenshot command. The command checks set IDs against the Storybook index before capture.
 
 This is an on-demand asset workflow. It does not run visual comparisons or a continuous screenshot job.
+
+## Capture from the Storybook toolbar
+
+In the local development Storybook, select a story and open the camera button in the preview toolbar. Choose Full story or Story viewport, then select Light, Dark or Light and dark. Capture PNG produces a download link for each image.
+
+The capture uses the preview dimensions and story arguments. It opens a fresh render, so transient interactions and browser-local state may differ from the visible preview. Full story expands the workspace and settings panes where possible. Editors and other scrollable widgets retain their own viewport.
+
+The local server requires Playwright Chromium. Install it with `npx playwright install chromium` if needed. The toolbar is available in development Storybook only. Use the existing screenshot command for batch exports and static Storybook builds.
