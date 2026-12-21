@@ -5,7 +5,15 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs.jsx';
 import { ParameterValues, ResultTable } from './AnalyticsWorkspace.jsx';
 import FieldTypeBadge from './FieldTypeBadge.jsx';
 
-export default function PipelineStepPreview({ client, stepId, definitions, draft, makeRequest }) {
+export default function PipelineStepPreview({
+  client,
+  stepId,
+  definitions,
+  draft,
+  makeRequest,
+  outputName,
+  autoRunKey
+}) {
   const [parameters, setParameters] = useState('{}');
   const [execution, setExecution] = useState({ status: 'idle' });
   const [view, setView] = useState('results');
@@ -17,6 +25,7 @@ export default function PipelineStepPreview({ client, stepId, definitions, draft
   useEffect(() => () => controller.current?.abort(), []);
 
   const run = async () => {
+    controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
     setExecution({ status: 'running', fingerprint });
@@ -37,13 +46,26 @@ export default function PipelineStepPreview({ client, stepId, definitions, draft
     }
   };
 
+  useEffect(() => {
+    if (autoRunKey == null) return undefined;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void run();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [autoRunKey]);
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h4 className="font-semibold">Step preview</h4>
+          <h4 className="font-semibold">{outputName ? 'Output preview' : 'Step preview'}</h4>
           <p className="text-sm text-muted-foreground">
-            Execute this draft step and its dependencies without publishing a snapshot.
+            {outputName
+              ? `Execute the draft step for ${outputName} and its dependencies without publishing a snapshot.`
+              : 'Execute this draft step and its dependencies without publishing a snapshot.'}
           </p>
         </div>
         {execution.status === 'running' ? (

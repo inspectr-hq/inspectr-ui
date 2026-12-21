@@ -26,7 +26,22 @@ function useQuerySources(analytics) {
   return discovery;
 }
 
-function QuerySources({ analytics, discovery }) {
+function IdentifierButton({ name, onInsert, ready, table = false }) {
+  return (
+    <button
+      type="button"
+      className="min-w-0 flex-1 cursor-pointer truncate rounded text-left font-mono text-xs text-foreground hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
+      aria-label={`Insert ${table ? 'table' : 'column'} name ${name}`}
+      title={`Insert ${name} into SQL`}
+      disabled={!ready}
+      onClick={() => onInsert(name)}
+    >
+      {name}
+    </button>
+  );
+}
+
+function QuerySources({ analytics, discovery, onInsert, ready }) {
   if (!analytics?.discover) return null;
   const fields = discovery.data?.operation_metadata;
   return (
@@ -46,7 +61,7 @@ function QuerySources({ analytics, discovery }) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 border-b border-border pb-2">
               <RiTableLine className="size-4 text-muted-foreground" aria-hidden="true" />
-              <code className="min-w-0 flex-1 text-xs font-medium">operation_metadata</code>
+              <IdentifierButton name="operation_metadata" table onInsert={onInsert} ready={ready} />
               <InspectionCopyButton
                 value="operation_metadata"
                 label="Copy table name operation_metadata"
@@ -56,7 +71,7 @@ function QuerySources({ analytics, discovery }) {
             <ul className="space-y-1.5">
               {fields.map((field) => (
                 <li key={field.name} className="flex items-center justify-between gap-2">
-                  <code className="min-w-0 flex-1 text-xs text-foreground">{field.name}</code>
+                  <IdentifierButton name={field.name} onInsert={onInsert} ready={ready} />
                   <FieldTypeBadge type={field.type} />
                   <InspectionCopyButton
                     value={field.name}
@@ -75,41 +90,110 @@ function QuerySources({ analytics, discovery }) {
   );
 }
 
+function InputTables({ tables, onInsert, ready }) {
+  return (
+    <aside className="space-y-3 rounded-lg border border-border bg-muted/20 p-3 lg:w-64 lg:shrink-0">
+      <div className="flex items-center gap-2 text-sm font-medium">
+        <RiDatabase2Line className="size-4 text-primary" aria-hidden="true" />
+        Available tables
+      </div>
+      {!tables.length && (
+        <p className="text-xs text-muted-foreground">Add an input table to use an earlier step.</p>
+      )}
+      {tables.map((table) => (
+        <div key={table.name} className="space-y-2">
+          <div className="flex items-center gap-2 border-b border-border pb-2">
+            <RiTableLine className="size-4 text-muted-foreground" aria-hidden="true" />
+            <IdentifierButton name={table.name} table onInsert={onInsert} ready={ready} />
+            <InspectionCopyButton
+              value={table.name}
+              label={`Copy table name ${table.name}`}
+              className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">Step: {table.stepId}</p>
+          {table.fields?.map((field) => (
+            <div key={field.name} className="flex items-center justify-between gap-2">
+              <IdentifierButton name={field.name} onInsert={onInsert} ready={ready} />
+              <FieldTypeBadge type={field.type} />
+              <InspectionCopyButton
+                value={field.name}
+                label={`Copy column name ${field.name}`}
+                className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+              />
+            </div>
+          ))}
+          {!table.fields?.length && (
+            <p className="text-xs text-muted-foreground">Schema available after preview.</p>
+          )}
+        </div>
+      ))}
+    </aside>
+  );
+}
+
 export default function SqlQueryEditor({
   value,
   onChange,
   onRun,
   running = false,
   analytics,
-  showRunButton = true
+  showRunButton = true,
+  tables
 }) {
   const discovery = useQuerySources(analytics);
   const fieldsRef = useRef([]);
   fieldsRef.current = Array.isArray(discovery.data?.operation_metadata)
     ? discovery.data.operation_metadata.filter((field) => typeof field?.name === 'string')
     : [];
+  const editorRef = useRef(null);
+  const [editorReady, setEditorReady] = useState(false);
+  const insertIdentifier = (name) => {
+    const editor = editorRef.current;
+    const selection = editor?.getSelection();
+    if (!selection) return;
+    editor.pushUndoStop();
+    editor.executeEdits('insert-sql-identifier', [
+      { range: selection, text: name, forceMoveMarkers: true }
+    ]);
+    editor.pushUndoStop();
+    editor.focus();
+  };
+  const tablesRef = useRef(tables);
+  tablesRef.current = tables;
   const runRef = useRef(null);
   runRef.current = () => {
-    if (!running && value?.trim()) onRun();
+    if (!running && value?.trim()) onRun?.();
   };
 
-  const handleMount = useCallback((editor, monaco) => {
-    const completions = monaco.languages.registerCompletionItemProvider(
-      'sql',
-      createSqlCompletions(
-        monaco,
-        () => editor.getModel(),
-        () => fieldsRef.current
-      )
-    );
-    editor.onDidDispose(() => completions.dispose());
-    editor.addAction({
-      id: 'inspectr.runSqlQuery',
-      label: 'Run query',
-      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
-      run: () => runRef.current()
-    });
-  }, []);
+  const hasRun = Boolean(onRun);
+  const handleMount = useCallback(
+    (editor, monaco) => {
+      editorRef.current = editor;
+      setEditorReady(true);
+      const completions = monaco.languages.registerCompletionItemProvider(
+        'sql',
+        createSqlCompletions(
+          monaco,
+          () => editor.getModel(),
+          () => fieldsRef.current,
+          () => tablesRef.current
+        )
+      );
+      editor.onDidDispose(() => {
+        completions.dispose();
+        if (editorRef.current === editor) editorRef.current = null;
+      });
+      if (hasRun)
+        editor.addAction({
+          id: 'inspectr.runSqlQuery',
+          label: 'Run query',
+          keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+          run: () => runRef.current()
+        });
+    },
+    [hasRun]
+  );
 
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
@@ -121,9 +205,6 @@ export default function SqlQueryEditor({
           <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2 text-sm font-medium">
             <RiCodeSSlashLine className="size-4 text-primary" aria-hidden="true" />
             SQL
-            <span className="ml-auto rounded bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
-              SQLite
-            </span>
           </div>
           <MonacoViewer
             profile="editor"
@@ -146,8 +227,9 @@ export default function SqlQueryEditor({
             }}
           />
           <div className="flex flex-wrap items-center gap-3 border-t border-border bg-muted/30 px-3 py-2">
-            <span className="text-xs text-muted-foreground">Ctrl / Cmd + Enter</span>
-            {showRunButton && (
+            {onRun && <span className="text-xs text-muted-foreground">Ctrl / Cmd + Enter</span>}
+            {!onRun && <span className="text-xs text-muted-foreground">SQL transformation</span>}
+            {showRunButton && onRun && (
               <Button
                 className="ml-auto"
                 type="button"
@@ -161,7 +243,16 @@ export default function SqlQueryEditor({
           </div>
         </section>
       </div>
-      <QuerySources analytics={analytics} discovery={discovery} />
+      {tables ? (
+        <InputTables tables={tables} onInsert={insertIdentifier} ready={editorReady} />
+      ) : (
+        <QuerySources
+          analytics={analytics}
+          discovery={discovery}
+          onInsert={insertIdentifier}
+          ready={editorReady}
+        />
+      )}
     </div>
   );
 }

@@ -99,6 +99,15 @@ function InteractivePipeline({ selectedId: initialId, ...args }) {
   return <AnalyticsPipelines {...args} selectedId={selectedId} onSelect={setSelectedId} />;
 }
 
+export const CanvasNodePreview = {
+  ...Editor,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Preview step totals' }));
+    await canvas.findByText('Preview run preview-42');
+  }
+};
+
 export const Library = {
   args: { ...Editor.args, selectedId: undefined },
   render: (args) => <InteractivePipeline {...args} />
@@ -148,6 +157,46 @@ export const StepOnePreview = {
     const canvas = await openFirstStepTab(canvasElement, 'Preview');
     await userEvent.click(await canvas.findByRole('button', { name: 'Run preview' }));
     await canvas.findByText(/Preview run preview-42/);
+  }
+};
+
+export const SqlVirtualTables = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Step 3 uses the SQL aliases usage and errors for the earlier dataset steps. The aliases can be edited in Input tables.'
+      }
+    }
+  },
+  args: {
+    ...Editor.args,
+    client: {
+      analytics: {
+        ...Editor.args.client.analytics,
+        getPipeline: async () => ({
+          ...pipeline,
+          steps: pipeline.steps.map((step) =>
+            step.id === 'totals'
+              ? {
+                  ...step,
+                  query:
+                    'SELECT usage.path,\n       usage.requests,\n       COALESCE(errors.errors, 0) AS errors\nFROM usage\nLEFT JOIN errors ON usage.path = errors.path'
+                }
+              : step
+          )
+        })
+      }
+    }
+  },
+  render: Editor.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Step 3: totals' }));
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Settings' }));
+    await canvas.findByLabelText('SQL query');
+    const selectedStep = await canvas.findByText('Selected step');
+    selectedStep.scrollIntoView?.({ block: 'start' });
   }
 };
 
@@ -223,5 +272,19 @@ export const RunHistory = {
     await userEvent.click(await canvas.findByRole('button', { name: /may-001/ }));
     await canvas.findByText('Execution steps');
     heading.scrollIntoView?.({ block: 'start' });
+  }
+};
+
+export const PublishedOutputPreview = {
+  args: Editor.args,
+  render: Editor.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const output = await canvas.findByRole('region', { name: 'Snapshot table 1' });
+    const outputCanvas = within(output);
+    await userEvent.click(outputCanvas.getByRole('button', { name: 'Preview output' }));
+    await userEvent.click(outputCanvas.getByRole('button', { name: 'Run preview' }));
+    await outputCanvas.findByText(/Preview run preview-42/);
+    output.scrollIntoView?.({ block: 'start' });
   }
 };

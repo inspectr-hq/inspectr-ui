@@ -51,4 +51,29 @@ describe('SQL schema completions', () => {
       range: { startColumn: 10, endColumn: 12 }
     });
   });
+  it('suggests pipeline input aliases and their own columns', () => {
+    const table = makeModel('FROM us', 8, 'us');
+    const column = makeModel('SELECT usage.re', 16, 're');
+    let active = table;
+    const provider = createSqlCompletions(
+      monaco,
+      () => active,
+      () => [],
+      () => [
+        { name: 'usage', stepId: 'usage_step', fields: [{ name: 'requests', type: 'number' }] },
+        { name: 'errors', stepId: 'error_step', fields: [{ name: 'failures', type: 'number' }] }
+      ]
+    );
+    expect(
+      provider
+        .provideCompletionItems(table, { lineNumber: 1, column: 8 })
+        .suggestions.map((item) => item.label)
+    ).toEqual(['usage', 'errors']);
+    active = column;
+    expect(
+      provider
+        .provideCompletionItems(column, { lineNumber: 1, column: 16 })
+        .suggestions.map((item) => item.label)
+    ).toEqual(['requests']);
+  });
 });

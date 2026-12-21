@@ -1,11 +1,34 @@
-import React from 'react';
-import { RiAddLine, RiArrowRightLine, RiDeleteBinLine, RiStackLine } from '@remixicon/react';
+import React, { useState } from 'react';
+import {
+  RiAddLine,
+  RiArrowRightLine,
+  RiDeleteBinLine,
+  RiStackLine,
+  RiEyeLine
+} from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import { Badge } from '../ui/badge.jsx';
 import { SectionHeading, controlClass } from './AnalyticsWorkspace.jsx';
 
-export default function PipelineOutputs({ outputs, steps, onChange }) {
+function OutputPreview({ output, renderPreview }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-3">
+      <Button variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <RiEyeLine aria-hidden="true" />
+        {open ? 'Hide output preview' : 'Preview output'}
+      </Button>
+      {open && (
+        <div className="rounded-md border border-border bg-background p-3">
+          {renderPreview(output.step, output.name || output.step)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function PipelineOutputs({ outputs, steps, onChange, renderPreview }) {
   const update = (index, patch) =>
     onChange(outputs.map((output, i) => (i === index ? { ...output, ...patch } : output)));
 
@@ -90,6 +113,9 @@ export default function PipelineOutputs({ outputs, steps, onChange }) {
                   />
                 </label>
               </div>
+              {renderPreview && step && (
+                <OutputPreview key={output.step} output={output} renderPreview={renderPreview} />
+              )}
             </section>
           );
         })}

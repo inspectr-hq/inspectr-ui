@@ -23,6 +23,7 @@ import {
 import { Button } from '../ui/button.jsx';
 import PipelineStepFlow, { savePipelineLayout } from './PipelineStepFlow.jsx';
 import PipelineStepPreview from './PipelineStepPreview.jsx';
+import SqlQueryEditor from './SqlQueryEditor.jsx';
 import PipelineOutputs from './PipelineOutputs.jsx';
 import PipelineRunHistory from './PipelineRunHistory.jsx';
 import DatasetPicker from './DatasetPicker.jsx';
@@ -109,7 +110,31 @@ function StepIdInput({ value, onChange }) {
 
 function StepInputs({ value, earlier, onChange }) {
   const inputs = parseObject(value);
+  const editedAliases = useRef(new Set());
+  const automaticAliases = useRef(new Set());
   const commit = (next) => onChange(JSON.stringify(next, null, 2));
+  const uniqueAlias = (base, current) => {
+    const safeBase = /^(sqlite_|operation_metadata$|snapshot_data$)/i.test(base) ? 'input' : base;
+    const taken = new Set(
+      Object.keys(inputs)
+        .filter((key) => key !== current)
+        .map((key) => key.toLowerCase())
+    );
+    let candidate = safeBase;
+    let suffix = 2;
+    while (taken.has(candidate.toLowerCase())) {
+      const ending = `_${suffix++}`;
+      candidate = safeBase.slice(0, 64 - ending.length) + ending;
+    }
+    return candidate;
+  };
+  const rename = (oldAlias, nextAlias, stepId) =>
+    Object.fromEntries(
+      Object.entries(inputs).map(([key, source]) => [
+        key === oldAlias ? nextAlias : key,
+        key === oldAlias ? stepId : source
+      ])
+    );
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">Input tables</p>
@@ -120,19 +145,20 @@ function StepInputs({ value, earlier, onChange }) {
             SQL alias
             <Input
               defaultValue={alias}
+              onChange={() => editedAliases.current.add(alias)}
               onBlur={(event) => {
                 const nextAlias = event.target.value.trim();
-                if (!nextAlias || nextAlias === alias || inputs[nextAlias]) {
+                const duplicate = Object.keys(inputs).some(
+                  (key) => key !== alias && key.toLowerCase() === nextAlias.toLowerCase()
+                );
+                if (!nextAlias || nextAlias === alias || duplicate) {
                   event.target.value = alias;
                   return;
                 }
-                const next = Object.fromEntries(
-                  Object.entries(inputs).map(([key, entry]) => [
-                    key === alias ? nextAlias : key,
-                    entry
-                  ])
-                );
-                commit(next);
+                editedAliases.current.delete(alias);
+                editedAliases.current.add(nextAlias);
+                automaticAliases.current.delete(alias);
+                commit(rename(alias, nextAlias, source));
               }}
             />
           </label>
@@ -141,7 +167,20 @@ function StepInputs({ value, earlier, onChange }) {
             <select
               className={controlClass}
               value={source}
-              onChange={(event) => commit({ ...inputs, [alias]: event.target.value })}
+              onChange={(event) => {
+                const stepId = event.target.value;
+                const isAutomatic =
+                  !editedAliases.current.has(alias) &&
+                  (alias === source || automaticAliases.current.has(alias));
+                if (!isAutomatic) {
+                  commit({ ...inputs, [alias]: stepId });
+                  return;
+                }
+                const nextAlias = uniqueAlias(stepId, alias);
+                automaticAliases.current.delete(alias);
+                automaticAliases.current.add(nextAlias);
+                commit(rename(alias, nextAlias, stepId));
+              }}
             >
               {earlier.map((step) => (
                 <option key={step.id} value={step.id}>
@@ -156,6 +195,8 @@ function StepInputs({ value, earlier, onChange }) {
             onClick={() => {
               const next = { ...inputs };
               delete next[alias];
+              editedAliases.current.delete(alias);
+              automaticAliases.current.delete(alias);
               commit(next);
             }}
           >
@@ -168,9 +209,11 @@ function StepInputs({ value, earlier, onChange }) {
         size="sm"
         disabled={!earlier.length}
         onClick={() => {
-          let index = 1;
-          while (inputs['input_' + index]) index += 1;
-          commit({ ...inputs, ['input_' + index]: earlier[0].id });
+          const stepId = earlier[0].id;
+          const alias = uniqueAlias(stepId);
+          editedAliases.current.delete(alias);
+          automaticAliases.current.add(alias);
+          commit({ ...inputs, [alias]: stepId });
         }}
       >
         <RiAddLine aria-hidden="true" />
@@ -331,6 +374,8 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [creating, setCreating] = useState(false);
   const [selectedStep, setSelectedStep] = useState(0);
   const [stepTab, setStepTab] = useState('settings');
+  const [previewRequest, setPreviewRequest] = useState(null);
+  const previewSequence = useRef(0);
   const [canvasExpanded, setCanvasExpanded] = useState(false);
   const outputsRef = useRef(null);
   const canvasLayout = useRef(null);
@@ -776,7 +821,18 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                 canRun={!creating && !!selectedId}
                 busy={busy}
                 validation={validation?.draft === draft ? validation : null}
-                onSelect={setSelectedStep}
+                onSelect={(index) => {
+                  setPreviewRequest(null);
+                  setSelectedStep(index);
+                }}
+                onPreview={(index) => {
+                  setSelectedStep(index);
+                  setStepTab('preview');
+                  setPreviewRequest({
+                    stepId: draft.steps[index].id,
+                    sequence: ++previewSequence.current
+                  });
+                }}
                 onEditOutputs={() =>
                   outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
                 }
@@ -809,14 +865,27 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                                 ) : (
                                   <RiCodeSSlashLine className="size-3.5" aria-hidden="true" />
                                 )}
-                                {step.type === 'dataset'
-                                  ? 'Saved dataset'
-                                  : 'SQLite transformation'}
+                                {step.type === 'dataset' ? 'Saved dataset' : 'SQL transformation'}
                               </p>
                             </div>
                           </div>
+                          {stepTab !== 'preview' && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setStepTab('preview')}
+                            >
+                              Preview step
+                            </Button>
+                          )}
                         </div>
-                        <Tabs value={stepTab} onValueChange={setStepTab}>
+                        <Tabs
+                          value={stepTab}
+                          onValueChange={(tab) => {
+                            if (tab === 'settings') setPreviewRequest(null);
+                            setStepTab(tab);
+                          }}
+                        >
                           <TabsList aria-label="Selected step views">
                             <TabsTrigger value="settings">Settings</TabsTrigger>
                             <TabsTrigger value="preview">Preview</TabsTrigger>
@@ -872,16 +941,34 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                                   earlier={draft.steps.slice(0, index)}
                                   onChange={(inputText) => updateStep(index, { inputText })}
                                 />
-                                <label className="grid gap-1 text-sm">
-                                  SQL query
-                                  <textarea
-                                    className="min-h-24 rounded border border-input bg-background p-2 font-mono"
+                                <section
+                                  aria-label="SQL transformation query"
+                                  className="space-y-3 border-t border-border pt-4"
+                                >
+                                  <div>
+                                    <h4 className="text-sm font-semibold">SQL query</h4>
+                                    <p className="text-xs text-muted-foreground">
+                                      Transform the input tables using SQL.
+                                    </p>
+                                  </div>
+                                  <SqlQueryEditor
                                     value={step.query || ''}
-                                    onChange={(event) =>
-                                      updateStep(index, { query: event.target.value })
-                                    }
+                                    onChange={(query) => updateStep(index, { query })}
+                                    showRunButton={false}
+                                    tables={Object.entries(parseObject(step.inputText)).map(
+                                      ([name, id]) => {
+                                        const source = draft.steps.find((entry) => entry.id === id);
+                                        const dataset =
+                                          source?.type === 'dataset'
+                                            ? datasets.find(
+                                                (entry) => entry.id === source.dataset_id
+                                              )
+                                            : null;
+                                        return { name, stepId: id, fields: dataset?.fields || [] };
+                                      }
+                                    )}
                                   />
-                                </label>
+                                </section>
                               </>
                             )}
                             <StepParameters
@@ -918,6 +1005,9 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                               stepId={step.id}
                               definitions={parseObject(draft.parameterText)}
                               draft={draft}
+                              autoRunKey={
+                                previewRequest?.stepId === step.id ? previewRequest.sequence : null
+                              }
                               makeRequest={() => toRequest(draft)}
                             />
                           </TabsContent>
@@ -938,6 +1028,16 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
               <PipelineOutputs
                 outputs={draft.outputs}
                 steps={draft.steps}
+                renderPreview={(stepId, outputName) => (
+                  <PipelineStepPreview
+                    client={client}
+                    stepId={stepId}
+                    outputName={outputName}
+                    definitions={parseObject(draft.parameterText)}
+                    draft={draft}
+                    makeRequest={() => toRequest(draft)}
+                  />
+                )}
                 onChange={(outputs) => setDraft((current) => ({ ...current, outputs }))}
               />
             </section>

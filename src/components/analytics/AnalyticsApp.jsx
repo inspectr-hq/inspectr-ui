@@ -363,7 +363,7 @@ export function AnalyticsDatasets({ client }) {
           return {
             description:
               item.definition?.kind === 'sql'
-                ? 'SQLite query'
+                ? 'SQL query'
                 : providers[item.definition?.provider] || 'Built-in statistics',
             tags: [`Revision ${item.revision}`, `${count} ${count === 1 ? 'field' : 'fields'}`]
           };
@@ -515,7 +515,7 @@ export function AnalyticsDatasets({ client }) {
             <CardHeader>
               <CardTitle>Query configuration</CardTitle>
               <CardDescription>
-                Choose a statistics source or write a read-only SQLite query.
+                Choose a statistics source or write a read-only SQL query.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

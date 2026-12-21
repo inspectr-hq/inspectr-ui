@@ -94,6 +94,36 @@ describe('Analytics pipelines', () => {
     expect(screen.getByRole('dialog', { name: 'Run pipeline' })).toBeTruthy();
   });
 
+  it('runs a draft preview from a canvas node and opens its preview tab', async () => {
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [{ id: 'd1', name: 'Usage dataset' }],
+      getPipeline: async () => pipeline,
+      listRuns: async () => [],
+      previewPipeline: vi.fn().mockResolvedValue({
+        run_id: 'preview-1',
+        status: 'succeeded',
+        row_count: 1,
+        step: { preview: { fields: [{ name: 'requests', type: 'number' }], rows: [[42]] } }
+      }),
+      runPipeline: vi.fn()
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    const canvas = within(await screen.findByRole('region', { name: 'Pipeline canvas' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Preview step usage' }));
+    expect(await screen.findByText('Preview run preview-1')).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('data-state', 'active');
+    expect(analytics.previewPipeline).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Usage' }),
+      'usage',
+      {},
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
+    expect(analytics.runPipeline).not.toHaveBeenCalled();
+    fireEvent.click(canvas.getByRole('button', { name: 'Preview step usage' }));
+    await waitFor(() => expect(analytics.previewPipeline).toHaveBeenCalledTimes(2));
+  });
+
   it('previews the selected draft step and shows its results and schema', async () => {
     const analytics = {
       listPipelines: async () => [pipeline],
@@ -220,6 +250,74 @@ describe('Analytics pipelines', () => {
     expect(analytics.validatePipeline.mock.calls[0][0].steps[1].inputs).toEqual({
       usage_data: 'usage'
     });
+  });
+
+  it('previews a published output without running or saving the pipeline', async () => {
+    const linked = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'totals', type: 'sql', inputs: { usage: 'usage' }, query: 'SELECT * FROM usage' }
+      ],
+      outputs: [{ step: 'totals', name: 'monthly_totals' }]
+    };
+    const analytics = {
+      listPipelines: async () => [linked],
+      list: async () => [],
+      getPipeline: async () => linked,
+      listRuns: async () => [],
+      previewPipeline: vi.fn().mockResolvedValue({
+        run_id: 'preview-1',
+        status: 'succeeded',
+        row_count: 2,
+        step: {
+          id: 'totals',
+          preview: { fields: [{ name: 'requests', type: 'number' }], rows: [[42], [58]] }
+        }
+      }),
+      runPipeline: vi.fn()
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    const output = within(await screen.findByRole('region', { name: 'Snapshot table 1' }));
+    fireEvent.click(output.getByRole('button', { name: 'Preview output' }));
+    fireEvent.click(output.getByRole('button', { name: 'Run preview' }));
+    expect(await output.findByText('Preview run preview-1')).toBeVisible();
+    expect(output.getByRole('cell', { name: '42' })).toBeVisible();
+    expect(analytics.previewPipeline).toHaveBeenCalledWith(
+      expect.objectContaining({ outputs: [{ step: 'totals', name: 'monthly_totals' }] }),
+      'totals',
+      {},
+      expect.anything()
+    );
+    expect(analytics.runPipeline).not.toHaveBeenCalled();
+  });
+
+  it('defaults input aliases to the selected step and preserves edited aliases', async () => {
+    const linked = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'errors', type: 'dataset', dataset_id: 'd1' },
+        { id: 'totals', type: 'sql', inputs: {}, query: 'SELECT 1' }
+      ]
+    };
+    const analytics = {
+      listPipelines: async () => [linked],
+      list: async () => [],
+      getPipeline: async () => linked,
+      listRuns: async () => []
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Step 3: totals' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add input table' }));
+    expect(screen.getByLabelText('SQL alias').value).toBe('usage');
+    fireEvent.change(screen.getByLabelText('Earlier step'), { target: { value: 'errors' } });
+    expect(screen.getByLabelText('SQL alias').value).toBe('errors');
+    const alias = screen.getByLabelText('SQL alias');
+    fireEvent.change(alias, { target: { value: 'custom' } });
+    fireEvent.blur(alias);
+    fireEvent.change(screen.getByLabelText('Earlier step'), { target: { value: 'usage' } });
+    expect(screen.getByLabelText('SQL alias').value).toBe('custom');
   });
 
   it('selects nodes and updates their dependencies and outputs when renamed', async () => {

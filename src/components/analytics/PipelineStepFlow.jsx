@@ -11,7 +11,8 @@ import {
   RiFullscreenLine,
   RiFullscreenExitLine,
   RiPlayLine,
-  RiCheckLine
+  RiCheckLine,
+  RiEyeLine
 } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 
@@ -82,6 +83,7 @@ export default function PipelineStepFlow({
   selected,
   pipelineId,
   onSelect,
+  onPreview,
   onAddSQL,
   onAddDataset,
   onConnect,
@@ -483,7 +485,7 @@ export default function PipelineStepFlow({
                   type="button"
                   aria-label={`Step ${index + 1}: ${step.id || 'Unnamed'}`}
                   aria-pressed={active}
-                  className="flex size-full cursor-grab flex-col items-start justify-center gap-1 rounded-xl px-4 text-left active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex size-full cursor-grab flex-col items-start justify-center gap-1 rounded-xl px-4 pr-9 text-left active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onPointerDown={(event) => start(event, 'node', step.id)}
                   onClick={() => onSelect(index)}
                   onKeyDown={(event) => moveWithKeyboard(event, step.id)}
@@ -500,9 +502,20 @@ export default function PipelineStepFlow({
                     {step.id || 'Unnamed step'}
                   </span>
                   <span className="max-w-full truncate text-xs text-muted-foreground">
-                    {isSQL ? 'SQLite transformation' : dataset?.name || 'Select a dataset'}
+                    {isSQL ? 'SQL transformation' : dataset?.name || 'Select a dataset'}
                   </span>
                 </button>
+                {onPreview && (
+                  <button
+                    type="button"
+                    aria-label={`Preview step ${step.id || index + 1}`}
+                    title="Run step preview"
+                    onClick={() => onPreview(index)}
+                    className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <RiEyeLine className="size-4" aria-hidden="true" />
+                  </button>
+                )}
                 {isSQL && (
                   <button
                     type="button"
