@@ -3,12 +3,12 @@ import { RiPencilLine } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import PipelineAliasInput from './PipelineAliasInput.jsx';
 
-export default function PipelineAliasControl({ name, source, inputs, onRename }) {
+export default function PipelineAliasControl({ name, source, inputs, onRename, children }) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
     return (
-      <div className="w-28 min-w-0">
+      <div className={children ? 'min-w-0 flex-1' : 'w-28 min-w-0'}>
         <PipelineAliasInput
           name={name}
           inputs={inputs}
@@ -22,12 +22,12 @@ export default function PipelineAliasControl({ name, source, inputs, onRename })
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-1">
-      {name !== source && (
+    <div className={'flex min-w-0 items-center gap-1 ' + (children ? 'flex-1' : '')}>
+      {children || (name !== source && (
         <span className="min-w-0 truncate font-mono text-xs" title={`SQL alias: ${name}`}>
           AS {name}
         </span>
-      )}
+      ))}
       <Button
         variant="ghost"
         size="icon-sm"

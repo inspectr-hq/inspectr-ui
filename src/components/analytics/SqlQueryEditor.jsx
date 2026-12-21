@@ -92,10 +92,8 @@ function QuerySources({ analytics, discovery, onInsert, ready }) {
 }
 
 function InputTables({ tables, onInsert, ready, mapping, onRename }) {
-  const available =
-    mapping?.earlier.filter((step) => !Object.values(mapping.inputs).includes(step.id)) || [];
   return (
-    <aside className="space-y-3 rounded-lg border border-border bg-muted/20 p-3 lg:w-64 lg:shrink-0">
+    <aside className="space-y-3 rounded-lg border border-border bg-muted/20 p-3 lg:w-[340px] lg:shrink-0">
       <div className="flex items-center gap-2 text-sm font-medium">
         <RiDatabase2Line className="size-4 text-primary" aria-hidden="true" />
         Available tables
@@ -107,30 +105,22 @@ function InputTables({ tables, onInsert, ready, mapping, onRename }) {
       )}
       {tables.map((table) => (
         <div key={table.name} className="space-y-2">
-          {mapping && (
-            <div className="flex items-center justify-between gap-2">
-              <p className="break-words text-xs text-muted-foreground">
-                Input step: {table.stepId}
-              </p>
+          <div className="flex items-center gap-2 border-b border-border pb-2">
+            <RiTableLine className="size-4 text-muted-foreground" aria-hidden="true" />
+            {mapping ? (
               <PipelineAliasControl
-                key={table.name}
                 name={table.name}
                 source={table.stepId}
                 inputs={mapping.inputs}
                 onRename={onRename}
-              />
-            </div>
-          )}
-          <div className="flex items-center gap-2 border-b border-border pb-2">
-            <RiTableLine className="size-4 text-muted-foreground" aria-hidden="true" />
-            <IdentifierButton name={table.name} table onInsert={onInsert} ready={ready} />
-            <InspectionCopyButton
-              value={table.name}
-              label={`Copy table name ${table.name}`}
-              className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
-            />
+              >
+                <IdentifierButton name={table.name} table onInsert={onInsert} ready={ready} />
+              </PipelineAliasControl>
+            ) : (
+              <IdentifierButton name={table.name} table onInsert={onInsert} ready={ready} />
+            )}
           </div>
-          {!mapping && <p className="text-xs text-muted-foreground">Step: {table.stepId}</p>}
+          <p className="text-xs text-muted-foreground">Input step: {table.stepId}</p>
           {table.fields?.map((field) => (
             <div key={field.name} className="flex items-center justify-between gap-2">
               <IdentifierButton name={field.name} onInsert={onInsert} ready={ready} />
@@ -147,27 +137,6 @@ function InputTables({ tables, onInsert, ready, mapping, onRename }) {
           )}
         </div>
       ))}
-      {mapping && (
-        <>
-          <label className="grid gap-1 text-xs font-medium">
-            Add input step
-            <select
-              className="w-full rounded-md border border-input bg-background px-2 py-2 text-sm"
-              value=""
-              disabled={!available.length}
-              onChange={(event) => mapping.onAdd(event.target.value)}
-            >
-              <option value="">Select a step</option>
-              {available.map((step) => (
-                <option key={step.id} value={step.id}>
-                  {step.id}
-                </option>
-              ))}
-            </select>
-          </label>
-          {mapping.advanced}
-        </>
-      )}
     </aside>
   );
 }

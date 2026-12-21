@@ -26,6 +26,11 @@ const pipeline = {
   outputs: [{ step: 'usage', name: 'result' }]
 };
 
+function connectCanvasInput(source, target) {
+  fireEvent.click(screen.getByRole('button', { name: `Connect output of ${source}` }));
+  fireEvent.click(screen.getByRole('button', { name: `Connect input of ${target}` }));
+}
+
 describe('Analytics pipelines', () => {
   it('runs the SQL step from the editor and opens its preview', async () => {
     const definition = {
@@ -337,19 +342,13 @@ describe('Analytics pipelines', () => {
     fireEvent.change(screen.getByLabelText('SQL query'), {
       target: { value: 'SELECT * FROM source' }
     });
-    fireEvent.click(screen.getByText('Edit input mapping as JSON'));
-    fireEvent.change(
-      await screen.findByRole('textbox', { name: 'SQL input aliases to earlier step IDs (JSON)' }),
-      {
-        target: { value: '{"source":"usage"}' }
-      }
-    );
-    const user = userEvent.setup();
-    const write = vi.spyOn(navigator.clipboard, 'writeText');
-    await user.click(
-      screen.getByRole('button', { name: 'Copy SQL input aliases to earlier step IDs (JSON)' })
-    );
-    expect(write).toHaveBeenCalledWith('{"source":"usage"}');
+    expect(screen.queryByText('Edit input mapping as JSON')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect output of usage' }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect input of / }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for usage' }));
+    const alias = screen.getByLabelText('SQL alias for usage');
+    fireEvent.change(alias, { target: { value: 'source' } });
+    fireEvent.blur(alias);
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
         name: 'Validate'
@@ -378,7 +377,8 @@ describe('Analytics pipelines', () => {
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     await screen.findByDisplayValue('Usage');
     fireEvent.click(screen.getByRole('button', { name: 'Add SQL step' }));
-    fireEvent.change(screen.getByLabelText('Add input step'), { target: { value: 'usage' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect output of usage' }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect input of / }));
     fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for usage' }));
     const alias = screen.getByLabelText('SQL alias for usage');
     fireEvent.change(alias, { target: { value: 'usage_data' } });
@@ -494,17 +494,17 @@ describe('Analytics pipelines', () => {
     };
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Step 3: totals' }));
-    fireEvent.change(screen.getByLabelText('Add input step'), { target: { value: 'usage' } });
+    connectCanvasInput('usage', 'totals');
     expect(screen.queryByLabelText('SQL alias for usage')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for usage' }));
     const alias = screen.getByLabelText('SQL alias for usage');
     expect(alias.value).toBe('usage');
     fireEvent.change(alias, { target: { value: 'custom' } });
     fireEvent.blur(alias);
-    expect(screen.getByText('AS custom')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Insert table name custom' })).toBeVisible();
     expect(screen.getByText(/Review the SQL query/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Edit connection custom to totals' })).toBeVisible();
-    fireEvent.change(screen.getByLabelText('Add input step'), { target: { value: 'errors' } });
+    connectCanvasInput('errors', 'totals');
     fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for errors' }));
     const secondAlias = screen.getByLabelText('SQL alias for errors');
     fireEvent.change(secondAlias, { target: { value: 'custom' } });
@@ -519,7 +519,7 @@ describe('Analytics pipelines', () => {
     const editorAlias = screen.getByLabelText('SQL alias for usage');
     fireEvent.change(editorAlias, { target: { value: 'usage_table' } });
     fireEvent.blur(editorAlias);
-    expect(screen.getAllByText('AS usage_table').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Insert table name usage_table' })).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Edit connection usage_table to totals' })
     ).toBeVisible();
@@ -538,7 +538,9 @@ describe('Analytics pipelines', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect errors' }));
     expect(screen.getByRole('button', { name: 'Connect another step' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Close connection inputs' }));
-    expect(screen.getByText('AS usage_table')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Insert table name usage_table' })).toBeVisible();
+    expect(screen.queryByLabelText('Add input step')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy table name usage_table' })).toBeNull();
   });
 
   it('shows a previously previewed SQL step schema in available tables', async () => {

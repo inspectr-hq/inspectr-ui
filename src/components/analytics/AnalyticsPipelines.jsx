@@ -945,24 +945,9 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                                     onRun={() => previewStep(index)}
                                     inputMapping={{
                                       inputs: parseObject(step.inputText),
-                                      earlier: draft.steps.slice(0, index),
                                       warning: aliasWarnings[step.id],
                                       onRename: (previous, next) =>
-                                        renameInputAlias(index, previous, next),
-                                      onAdd: (sourceId) =>
-                                        connectSteps(
-                                          draft.steps.findIndex((entry) => entry.id === sourceId),
-                                          index
-                                        ),
-                                      advanced: (
-                                        <JsonEditorDetails
-                                          summary="Edit input mapping as JSON"
-                                          label="SQL input aliases to earlier step IDs (JSON)"
-                                          value={step.inputText}
-                                          onChange={(inputText) => updateStep(index, { inputText })}
-                                          requireObject
-                                        />
-                                      )
+                                        renameInputAlias(index, previous, next)
                                     }}
                                     tables={Object.entries(parseObject(step.inputText)).map(
                                       ([name, id]) => {
