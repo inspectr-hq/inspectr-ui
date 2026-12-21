@@ -24,6 +24,33 @@ const pipeline = {
 };
 
 describe('Analytics pipelines', () => {
+  it('browses and previews saved datasets before changing a step', async () => {
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [
+        { id: 'd1', name: 'Usage dataset', fields: [{ name: 'requests', type: 'number' }] },
+        { id: 'd2', name: 'Errors dataset', fields: [{ name: 'errors', type: 'number' }] }
+      ],
+      getPipeline: async () => pipeline,
+      listRuns: async () => [],
+      previewSaved: vi.fn().mockResolvedValue({
+        result: { fields: [{ name: 'errors', type: 'number' }], rows: [[12]] }
+      })
+    };
+    const user = userEvent.setup();
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    await screen.findByDisplayValue('Usage');
+    await user.click(screen.getByRole('button', { name: 'Dataset' }));
+    await user.type(screen.getByRole('textbox', { name: 'Search datasets' }), 'errors');
+    await user.click(screen.getByRole('button', { name: /Errors dataset/ }));
+    await user.click(screen.getByRole('button', { name: 'Preview data' }));
+    expect(await screen.findByRole('cell', { name: '12' })).toBeVisible();
+    expect(analytics.previewSaved).toHaveBeenCalledWith('d2', {});
+    await user.click(screen.getByRole('button', { name: 'Use dataset' }));
+    expect(screen.queryByRole('dialog', { name: 'Choose a dataset' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dataset' })).toHaveTextContent('Errors dataset');
+  });
+
   it('runs and validates from the workflow canvas', async () => {
     const analytics = {
       listPipelines: async () => [pipeline],
@@ -45,7 +72,10 @@ describe('Analytics pipelines', () => {
   it('previews the selected draft step and shows its results and schema', async () => {
     const analytics = {
       listPipelines: async () => [pipeline],
-      list: async () => [{ id: 'd1', name: 'Usage dataset' }],
+      list: async () => [
+        { id: 'd1', name: 'Usage dataset' },
+        { id: 'd2', name: 'Errors dataset' }
+      ],
       getPipeline: async () => pipeline,
       listRuns: async () => [],
       previewPipeline: vi.fn().mockResolvedValue({
@@ -74,9 +104,9 @@ describe('Analytics pipelines', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Schema' }));
     expect(screen.getByRole('columnheader', { name: 'Type' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
-    fireEvent.change(screen.getByLabelText('Dataset', { selector: 'select' }), {
-      target: { value: '' }
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Dataset' }));
+    fireEvent.click(screen.getByRole('button', { name: /Errors dataset/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use dataset' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
     expect(screen.getByText('Draft changed since preview')).toBeTruthy();
   });

@@ -38,9 +38,37 @@ export const Editor = {
       analytics: {
         listPipelines: async () => [pipeline],
         list: async () => [
-          { id: 'usage', name: 'API usage' },
-          { id: 'errors', name: 'HTTP errors' }
+          {
+            id: 'usage',
+            name: 'API usage',
+            definition: { kind: 'sql' },
+            fields: [
+              { name: 'path', type: 'string' },
+              { name: 'requests', type: 'number', unit: 'requests' }
+            ]
+          },
+          {
+            id: 'errors',
+            name: 'HTTP errors',
+            definition: { kind: 'sql' },
+            fields: [
+              { name: 'path', type: 'string' },
+              { name: 'errors', type: 'number', unit: 'requests' }
+            ]
+          }
         ],
+        previewSaved: async (id) => ({
+          result: {
+            fields: [
+              { name: 'path', type: 'string' },
+              { name: id === 'usage' ? 'requests' : 'errors', type: 'number' }
+            ],
+            rows: [
+              ['/orders', id === 'usage' ? 420 : 8],
+              ['/checkout', id === 'usage' ? 140 : 12]
+            ]
+          }
+        }),
         getPipeline: async () => pipeline,
         listRuns: async () => [run],
         getRun: async () => run,

@@ -24,6 +24,7 @@ import {
 import { Button } from '../ui/button.jsx';
 import PipelineStepFlow, { savePipelineLayout } from './PipelineStepFlow.jsx';
 import PipelineStepPreview from './PipelineStepPreview.jsx';
+import DatasetPicker from './DatasetPicker.jsx';
 import { JsonEditorDetails } from './JsonEditor.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs.jsx';
 import { Input } from '../ui/input.jsx';
@@ -38,6 +39,37 @@ const blank = () => ({
   steps: [{ id: 'step_1', type: 'dataset', dataset_id: '', parameters: {} }],
   outputs: [{ step: 'step_1', name: 'result' }]
 });
+
+function PipelineDatasetPicker({ datasets, value, client, onChange }) {
+  const options = datasets.map((dataset) => ({
+    key: dataset.id,
+    label: dataset.name,
+    source: { type: 'dataset' },
+    fields: dataset.fields || [],
+    description:
+      dataset.definition?.kind === 'sql'
+        ? 'Saved custom SQL query.'
+        : dataset.definition?.provider
+          ? `Saved statistics source: ${dataset.definition.provider}.`
+          : 'Saved dataset query.'
+  }));
+  const preview = client?.analytics?.previewSaved
+    ? async (option) => {
+        const response = await client.analytics.previewSaved(option.key, {});
+        return response.result;
+      }
+    : undefined;
+  return (
+    <DatasetPicker
+      options={options}
+      value={value}
+      onChange={onChange}
+      onPreview={preview}
+      description="Inspect a saved dataset before using it as a pipeline step. Changing it clears the step parameter mappings."
+      previewHint="Preview with default parameters. Use the step Preview tab to test mapped run parameters."
+    />
+  );
+}
 
 function parseObject(text) {
   try {
@@ -812,23 +844,17 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                               </label>
                             </div>
                             {step.type === 'dataset' ? (
-                              <label className="grid gap-1 text-sm">
-                                Dataset
-                                <select
-                                  className={controlClass}
+                              <div className="grid gap-1 text-sm">
+                                <span className="font-medium">Dataset</span>
+                                <PipelineDatasetPicker
+                                  datasets={datasets}
                                   value={step.dataset_id || ''}
-                                  onChange={(event) =>
-                                    updateStep(index, { dataset_id: event.target.value })
+                                  client={client}
+                                  onChange={(dataset_id) =>
+                                    updateStep(index, { dataset_id, parameterText: '{}' })
                                   }
-                                >
-                                  <option value="">Select a dataset</option>
-                                  {datasets.map((dataset) => (
-                                    <option key={dataset.id} value={dataset.id}>
-                                      {dataset.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
+                                />
+                              </div>
                             ) : (
                               <>
                                 <StepInputs
