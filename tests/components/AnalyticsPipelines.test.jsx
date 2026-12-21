@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import AnalyticsPipelines from '../../src/components/analytics/AnalyticsPipelines.jsx';
+import PipelineOutputs from '../../src/components/analytics/PipelineOutputs.jsx';
 
 vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
   default: ({ value, onChange, options }) => (
@@ -24,6 +25,31 @@ const pipeline = {
 };
 
 describe('Analytics pipelines', () => {
+  it('edits published table mappings and removes outputs', async () => {
+    function OutputsEditor() {
+      const [outputs, setOutputs] = React.useState([{ step: 'usage', name: 'usage' }]);
+      return (
+        <PipelineOutputs
+          outputs={outputs}
+          steps={[
+            { id: 'usage', type: 'dataset' },
+            { id: 'totals', type: 'sql' }
+          ]}
+          onChange={setOutputs}
+        />
+      );
+    }
+    const user = userEvent.setup();
+    render(<OutputsEditor />);
+    await user.click(screen.getByRole('button', { name: 'Add output' }));
+    const second = within(screen.getByRole('region', { name: 'Snapshot table 2' }));
+    await user.selectOptions(second.getByLabelText('Output step'), 'totals');
+    await user.type(second.getByLabelText('Output name'), 'monthly_totals');
+    expect(second.getByText('SQL')).toBeVisible();
+    await user.click(second.getByRole('button', { name: 'Remove output monthly_totals' }));
+    expect(screen.queryByRole('region', { name: 'Snapshot table 2' })).not.toBeInTheDocument();
+  });
+
   it('browses and previews saved datasets before changing a step', async () => {
     const analytics = {
       listPipelines: async () => [pipeline],

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { within } from '@testing-library/dom';
+import { userEvent } from 'storybook/test';
 import AnalyticsPipelines from '../src/components/analytics/AnalyticsPipelines.jsx';
 
 const pipeline = {
@@ -100,4 +102,126 @@ function InteractivePipeline({ selectedId: initialId, ...args }) {
 export const Library = {
   args: { ...Editor.args, selectedId: undefined },
   render: (args) => <InteractivePipeline {...args} />
+};
+
+export const MultipleOutputs = {
+  ...Editor,
+  args: {
+    ...Editor.args,
+    client: {
+      analytics: {
+        ...Editor.args.client.analytics,
+        getPipeline: async () => ({
+          ...pipeline,
+          outputs: [
+            { step: 'totals', name: 'totals' },
+            { step: 'errors', name: 'http_errors' }
+          ]
+        })
+      }
+    }
+  }
+};
+
+async function openFirstStepTab(canvasElement, tabName) {
+  const canvas = within(canvasElement);
+  const step = await canvas.findByRole('button', { name: 'Step 1: usage' });
+  await userEvent.click(step);
+  const tab = await canvas.findByRole('tab', { name: tabName });
+  await userEvent.click(tab);
+  return canvas;
+}
+
+export const StepOneSettings = {
+  args: Editor.args,
+  render: Editor.render,
+  play: async ({ canvasElement }) => {
+    const canvas = await openFirstStepTab(canvasElement, 'Settings');
+    await canvas.findByLabelText('Step ID');
+  }
+};
+
+export const StepOnePreview = {
+  args: Editor.args,
+  render: Editor.render,
+  play: async ({ canvasElement }) => {
+    const canvas = await openFirstStepTab(canvasElement, 'Preview');
+    await userEvent.click(await canvas.findByRole('button', { name: 'Run preview' }));
+    await canvas.findByText(/Preview run preview-42/);
+  }
+};
+
+const historyRuns = [
+  {
+    ...run,
+    id: 'may-001',
+    context: { started_at: '2026-12-21T10:28:14Z' },
+    finished_at: '2026-12-21T10:28:14.142Z',
+    trigger: 'Manual',
+    definition: { pipeline },
+    steps: [
+      {
+        id: 'usage',
+        status: 'succeeded',
+        preview: {
+          fields: [
+            { name: 'path', type: 'string' },
+            { name: 'requests', type: 'number' }
+          ],
+          rows: [
+            ['/orders', 42],
+            ['/users', 18]
+          ]
+        }
+      },
+      {
+        id: 'errors',
+        status: 'succeeded',
+        preview: { fields: [{ name: 'errors', type: 'number' }], rows: [[2]] }
+      },
+      {
+        id: 'totals',
+        status: 'succeeded',
+        preview: { fields: [{ name: 'requests', type: 'number' }], rows: [[42], [18]] }
+      }
+    ]
+  },
+  {
+    id: 'may-002',
+    status: 'failed',
+    context: { started_at: '2026-12-21T10:15:00Z' },
+    finished_at: '2026-12-21T10:15:00.231Z',
+    definition: { pipeline },
+    error: 'Dataset unavailable.',
+    steps: [
+      { id: 'usage', status: 'succeeded' },
+      { id: 'errors', status: 'failed', error: 'Dataset unavailable.' }
+    ]
+  },
+  { id: 'apr-001', status: 'cancelled', steps: [] }
+];
+
+export const RunHistory = {
+  args: {
+    ...Editor.args,
+    client: {
+      analytics: {
+        ...Editor.args.client.analytics,
+        listRuns: async () => historyRuns,
+        getRun: async (id) => historyRuns.find((item) => item.id === id),
+        getSnapshot: async () => ({
+          name: 'Monthly API usage snapshot',
+          tables: { totals: { row_count: 2 } }
+        })
+      }
+    }
+  },
+  render: Editor.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heading = await canvas.findByText('Run history');
+    await userEvent.click(await canvas.findByRole('button', { name: /may-001/ }));
+    await canvas.findByText('Execution steps');
+    heading.scrollIntoView?.({ block: 'start' });
+  }
 };

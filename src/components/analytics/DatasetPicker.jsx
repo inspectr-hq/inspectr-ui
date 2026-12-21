@@ -214,7 +214,11 @@ function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
             )}
           </div>
         </div>
-        {previewHint && <p>{previewHint}</p>}
+        {option.source.type === 'snapshot' ? (
+          <p>Snapshot rows are fixed and ignore dashboard filters.</p>
+        ) : (
+          previewHint && <p>{previewHint}</p>
+        )}
         {preview.status === 'loading' && <p role="status">Loading preview…</p>}
         {preview.status === 'unavailable' && <p>Preview unavailable.</p>}
         {preview.status === 'ready' &&

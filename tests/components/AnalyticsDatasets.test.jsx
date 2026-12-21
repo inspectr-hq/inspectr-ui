@@ -36,9 +36,13 @@ describe('Analytics datasets', () => {
     expect(analytics.previewSaved).toHaveBeenCalledWith('usage', {});
     fireEvent.click(screen.getByRole('button', { name: /requests/ }));
     expect(screen.getAllByRole('row')[1]).toHaveTextContent('3');
-    fireEvent.click(screen.getByRole('button', { name: 'Edit dataset' }));
+    expect(screen.getByRole('button', { name: 'Take snapshot now' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit definition' }));
     expect(screen.getByText('Query configuration')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'View saved results' }));
+    expect(screen.getByRole('button', { name: 'Run preview' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save definition' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Take snapshot now' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(await screen.findByRole('table', { name: 'Result spreadsheet' })).toBeVisible();
   });
 
@@ -105,10 +109,10 @@ describe('Analytics datasets', () => {
     fireEvent.change(screen.getByLabelText('Dimension'), { target: { value: 'method' } });
     fireEvent.change(screen.getByLabelText(/Result limit/), { target: { value: '201' } });
     expect(screen.getByRole('button', { name: 'Run preview' }).disabled).toBe(true);
-    expect(screen.getByRole('button', { name: 'Save dataset' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Save definition' }).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/Result limit/), { target: { value: '10' } });
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Methods' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save dataset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save definition' }));
     await waitFor(() =>
       expect(analytics.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -205,7 +209,7 @@ describe('Analytics datasets', () => {
     });
     expect(screen.queryByRole('button', { name: 'Usage' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Latency' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Edit dataset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit definition' }));
     fireEvent.click(screen.getByRole('radio', { name: /Built-in statistics/ }));
     expect(screen.getByRole('group', { name: 'Statistics source' })).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: /Requests over time/ }));
@@ -233,7 +237,7 @@ describe('Analytics datasets', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
     const sql = screen.getByRole('textbox', { name: 'SQL query' });
     fireEvent.change(sql, { target: { value: 'SELECT 42 AS requests' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Run query' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run preview' }));
     await screen.findByText('42');
     expect(analytics.preview).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -242,7 +246,7 @@ describe('Analytics datasets', () => {
       {}
     );
     fireEvent.change(sql, { target: { value: '' } });
-    expect(screen.getByRole('button', { name: 'Run query' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Run preview' }).disabled).toBe(true);
     expect(screen.queryByText('42')).toBeNull();
     expect(screen.getByText(/Run the preview again/)).toBeVisible();
   });
@@ -255,7 +259,7 @@ describe('Analytics datasets', () => {
     render(<AnalyticsDatasets client={{ analytics }} />);
     fireEvent.click(screen.getByRole('button', { name: 'New dataset' }));
     fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Run query' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run preview' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid SQL');
     expect(screen.getByRole('tab', { name: 'Messages' }).getAttribute('aria-selected')).toBe(
       'true'
@@ -321,9 +325,15 @@ describe('Analytics datasets', () => {
     expect(dashboard.firstElementChild.tagName.toLowerCase()).toBe('svg');
     expect(pipeline.firstElementChild.tagName.toLowerCase()).toBe('svg');
     expect(screen.getByRole('button', { name: 'Delete Dataset' }).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Edit dataset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit definition' }));
     const sidebar = within(screen.getByRole('complementary', { name: 'Dataset settings' }));
-    expect(sidebar.getByRole('link', { name: /Monthly dashboard/ })).toHaveAttribute('href', '#dashboards/d');
-    expect(sidebar.getByRole('link', { name: /Usage pipeline/ })).toHaveAttribute('href', '#analytics/pipelines/p');
+    expect(sidebar.getByRole('link', { name: /Monthly dashboard/ })).toHaveAttribute(
+      'href',
+      '#dashboards/d'
+    );
+    expect(sidebar.getByRole('link', { name: /Usage pipeline/ })).toHaveAttribute(
+      'href',
+      '#analytics/pipelines/p'
+    );
   });
 });

@@ -18,12 +18,13 @@ import {
   SectionHeading,
   ParameterDefinitions,
   ParameterValues,
-  ResultTable,
   controlClass
 } from './AnalyticsWorkspace.jsx';
 import { Button } from '../ui/button.jsx';
 import PipelineStepFlow, { savePipelineLayout } from './PipelineStepFlow.jsx';
 import PipelineStepPreview from './PipelineStepPreview.jsx';
+import PipelineOutputs from './PipelineOutputs.jsx';
+import PipelineRunHistory from './PipelineRunHistory.jsx';
 import DatasetPicker from './DatasetPicker.jsx';
 import { JsonEditorDetails } from './JsonEditor.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs.jsx';
@@ -335,6 +336,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const canvasLayout = useRef(null);
   const [runs, setRuns] = useState([]);
   const [activeRun, setActiveRun] = useState(null);
+  const [expandedRunId, setExpandedRunId] = useState(null);
   const [runParameters, setRunParameters] = useState('{}');
   const [savedParameters, setSavedParameters] = useState({});
   const [runDialogOpen, setRunDialogOpen] = useState(false);
@@ -366,6 +368,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     let live = true;
     setError('');
     setActiveRun(null);
+    setExpandedRunId(null);
     setRuns([]);
     setRequestKey(newId());
     setRunParameters('{}');
@@ -550,6 +553,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         idempotency_key: requestKey
       });
       setActiveRun(result);
+      setExpandedRunId(result.id);
       setRequestKey(newId());
       setRefresh((n) => n + 1);
       setRunDialogOpen(false);
@@ -926,68 +930,17 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                 )}
               </div>
             </div>
-            <div ref={outputsRef} className="scroll-mt-4 border-t border-border pt-5">
-              <SectionHeading
-                title="Published outputs"
-                description="Choose which step results become named snapshot tables."
-              />
-            </div>
-            {draft.outputs.map((output, index) => (
-              <div key={index} className="flex gap-2">
-                <label className="grid flex-1 gap-1 text-sm">
-                  Output name
-                  <Input
-                    value={output.name}
-                    onChange={(event) =>
-                      setDraft({
-                        ...draft,
-                        outputs: draft.outputs.map((o, i) =>
-                          i === index ? { ...o, name: event.target.value } : o
-                        )
-                      })
-                    }
-                  />
-                </label>
-                <label className="grid flex-1 gap-1 text-sm">
-                  Output step
-                  <select
-                    className={controlClass}
-                    value={output.step}
-                    onChange={(event) =>
-                      setDraft({
-                        ...draft,
-                        outputs: draft.outputs.map((o, i) =>
-                          i === index ? { ...o, step: event.target.value } : o
-                        )
-                      })
-                    }
-                  >
-                    {draft.steps.map((step) => (
-                      <option key={step.id}>{step.id}</option>
-                    ))}
-                  </select>
-                </label>
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setDraft({ ...draft, outputs: draft.outputs.filter((_, i) => i !== index) })
-                  }
-                >
-                  Remove
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              onClick={() =>
-                setDraft({
-                  ...draft,
-                  outputs: [...draft.outputs, { step: draft.steps[0]?.id || '', name: '' }]
-                })
-              }
+            <section
+              ref={outputsRef}
+              className="scroll-mt-4 border-t border-border pt-5"
+              aria-label="Published outputs"
             >
-              Add output
-            </Button>
+              <PipelineOutputs
+                outputs={draft.outputs}
+                steps={draft.steps}
+                onChange={(outputs) => setDraft((current) => ({ ...current, outputs }))}
+              />
+            </section>
           </CardContent>
         </Card>
         {!creating && selectedId && (
@@ -999,52 +952,27 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
               <p className="text-sm text-muted-foreground">
                 Inspect execution status and published snapshots.
               </p>
-              {!runs.length && <p className="text-sm text-muted-foreground">No runs yet.</p>}
-              {runs.map((item) => (
-                <Button
-                  key={item.id}
-                  variant="outline"
-                  className="w-full justify-start"
-                  disabled={busy}
-                  onClick={() =>
-                    action(async () => setActiveRun(await client.analytics.getRun(item.id)))
+              <PipelineRunHistory
+                runs={runs}
+                activeRun={activeRun}
+                expandedId={expandedRunId}
+                analytics={client.analytics}
+                busy={busy}
+                onToggle={(id, expanded) => {
+                  if (expanded) {
+                    setExpandedRunId(null);
+                    return;
                   }
-                >
-                  {item.status} · {item.id.slice(0, 8)}
-                </Button>
-              ))}
-              {activeRun && (
-                <section className="space-y-2">
-                  <p role="status">{activeRun.status}</p>
-                  {activeRun.error && <p role="alert">{activeRun.error}</p>}
-                  {activeRun.steps?.map((step) => (
-                    <details key={step.id}>
-                      <summary>
-                        {step.id} · {step.status}
-                      </summary>
-                      {step.error && <p>{step.error}</p>}
-                      {step.preview && <ResultTable result={step.preview} />}
-                    </details>
-                  ))}
-                  {activeRun.snapshot_id && (
-                    <a className="underline" href={`#analytics/snapshots/${activeRun.snapshot_id}`}>
-                      Open snapshot
-                    </a>
-                  )}
-                  {['queued', 'running'].includes(activeRun.status) && (
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        action(async () =>
-                          setActiveRun(await client.analytics.cancelRun(activeRun.id))
-                        )
-                      }
-                    >
-                      Cancel run
-                    </Button>
-                  )}
-                </section>
-              )}
+                  action(async () => {
+                    const run = await client.analytics.getRun(id);
+                    setActiveRun(run);
+                    setExpandedRunId(id);
+                  });
+                }}
+                onCancel={() =>
+                  action(async () => setActiveRun(await client.analytics.cancelRun(activeRun.id)))
+                }
+              />
             </CardContent>
           </Card>
         )}

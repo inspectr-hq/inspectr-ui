@@ -19,6 +19,7 @@ import { Button } from '../../ui/button.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs.jsx';
 import DashboardTilePicker, { suggestedTiles, TileTypeIcon } from './DashboardTilePicker.jsx';
 import DashboardDatasetPicker from './DashboardDatasetPicker.jsx';
+import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
 import { getTileResult, useDashboardData } from './useDashboardData.js';
 import { useDashboardHistory } from './useDashboardHistory.js';
@@ -610,6 +611,11 @@ function TileSettings({
                         });
                       }}
                     />
+                    <SnapshotBindingBadge
+                      source={datasets[tile.dataset]?.source}
+                      snapshots={catalog.savedSnapshots}
+                      explain
+                    />
                   </div>
                   {Object.entries(catalog.tiles[tile.type] || {}).map(([key, kind]) => {
                     const plural = kind.endsWith('s');
@@ -754,29 +760,39 @@ function TileSettings({
                 options={sections.map((item) => [item.id, item.title || 'Untitled section'])}
                 onChange={(id) => onMove(id)}
               />
-              <div className="dashboard-override">
-                <div>
-                  <FieldLabel htmlFor="tile-filter-override">Override dashboard filters</FieldLabel>
-                  <small>Use this tile’s filters instead of the top bar.</small>
-                </div>
-                <Switch
-                  id="tile-filter-override"
-                  checked={Boolean(tile.filters)}
-                  onCheckedChange={(checked) => {
-                    if (checked) onChange({ ...tile, filters: { ...dashboardFilters } });
-                    else {
-                      const { filters, ...rest } = tile;
-                      onChange(rest);
-                    }
-                  }}
-                />
-              </div>
-              {tile.filters && (
-                <FilterControls
-                  filters={tile.filters}
-                  tags={tags}
-                  onChange={(filters) => onChange({ ...tile, filters })}
-                />
+              {datasets[tile.dataset]?.source.type === 'snapshot' ? (
+                <p className="text-sm text-muted-foreground">
+                  Snapshot data is fixed. Dashboard and tile time filters do not change it.
+                </p>
+              ) : (
+                <>
+                  <div className="dashboard-override">
+                    <div>
+                      <FieldLabel htmlFor="tile-filter-override">
+                        Override dashboard filters
+                      </FieldLabel>
+                      <small>Use this tile’s filters instead of the top bar.</small>
+                    </div>
+                    <Switch
+                      id="tile-filter-override"
+                      checked={Boolean(tile.filters)}
+                      onCheckedChange={(checked) => {
+                        if (checked) onChange({ ...tile, filters: { ...dashboardFilters } });
+                        else {
+                          const { filters, ...rest } = tile;
+                          onChange(rest);
+                        }
+                      }}
+                    />
+                  </div>
+                  {tile.filters && (
+                    <FilterControls
+                      filters={tile.filters}
+                      tags={tags}
+                      onChange={(filters) => onChange({ ...tile, filters })}
+                    />
+                  )}
+                </>
               )}
               <div className="dashboard-actions">
                 <Button
@@ -1323,6 +1339,10 @@ export default function DashboardEditor({
                               </Button>
                             </div>
                           </div>
+                          <SnapshotBindingBadge
+                            source={definition.datasets[tile.dataset]?.source}
+                            snapshots={catalog.savedSnapshots}
+                          />
                           <div className="dashboard-tile-visual" inert>
                             {client || ['text', 'html', 'markdown'].includes(tile.type) ? (
                               <TileContent

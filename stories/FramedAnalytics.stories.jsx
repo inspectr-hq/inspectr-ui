@@ -37,7 +37,7 @@ export const DatasetLibrary = story('analytics/datasets', (canvas) =>
 export const DatasetView = story('analytics/datasets', openDataset);
 export const DatasetBuilder = story('analytics/datasets', async (canvas) => {
   await openDataset(canvas);
-  (await canvas.findByRole('button', { name: 'Edit dataset' })).click();
+  (await canvas.findByRole('button', { name: 'Edit definition' })).click();
   await canvas.findByText('Query configuration');
 });
 export const SnapshotLibrary = story('analytics/snapshots', (canvas) =>

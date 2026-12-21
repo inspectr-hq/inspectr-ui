@@ -75,7 +75,14 @@ function QuerySources({ analytics, discovery }) {
   );
 }
 
-export default function SqlQueryEditor({ value, onChange, onRun, running = false, analytics }) {
+export default function SqlQueryEditor({
+  value,
+  onChange,
+  onRun,
+  running = false,
+  analytics,
+  showRunButton = true
+}) {
   const discovery = useQuerySources(analytics);
   const fieldsRef = useRef([]);
   fieldsRef.current = Array.isArray(discovery.data?.operation_metadata)
@@ -140,15 +147,17 @@ export default function SqlQueryEditor({ value, onChange, onRun, running = false
           />
           <div className="flex flex-wrap items-center gap-3 border-t border-border bg-muted/30 px-3 py-2">
             <span className="text-xs text-muted-foreground">Ctrl / Cmd + Enter</span>
-            <Button
-              className="ml-auto"
-              type="button"
-              disabled={running || !value?.trim()}
-              onClick={() => runRef.current()}
-            >
-              <RiPlayLine aria-hidden="true" />
-              {running ? 'Running...' : 'Run query'}
-            </Button>
+            {showRunButton && (
+              <Button
+                className="ml-auto"
+                type="button"
+                disabled={running || !value?.trim()}
+                onClick={() => runRef.current()}
+              >
+                <RiPlayLine aria-hidden="true" />
+                {running ? 'Running...' : 'Run query'}
+              </Button>
+            )}
           </div>
         </section>
       </div>

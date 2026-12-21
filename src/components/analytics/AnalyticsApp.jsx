@@ -11,7 +11,6 @@ import {
   RiArrowRightSLine,
   RiArrowLeftLine,
   RiPencilLine,
-  RiEyeLine,
   RiLineChartLine,
   RiBarChartLine
 } from '@remixicon/react';
@@ -385,40 +384,26 @@ export function AnalyticsDatasets({ client }) {
   const actions = (
     <>
       {selected && (
-        <Button
-          variant="outline"
-          disabled={busy}
-          onClick={() => {
-            setValues('{}');
-            setMode('view');
-          }}
-        >
-          <RiEyeLine aria-hidden="true" /> View saved results
+        <Button variant="ghost" disabled={busy} onClick={() => open(selected)}>
+          Cancel
         </Button>
       )}
+      <Button
+        variant="outline"
+        disabled={
+          busy ||
+          invalidSourceLimit ||
+          (draft.definition.kind === 'sql' && !draft.definition.sql?.trim())
+        }
+        onClick={() => perform('preview')}
+      >
+        <RiPlayLine aria-hidden="true" />
+        {busy ? 'Running...' : 'Run preview'}
+      </Button>
       <Button disabled={busy || invalidSourceLimit} onClick={() => perform('save')}>
         <RiSaveLine aria-hidden="true" />
-        Save dataset
+        Save definition
       </Button>
-      {selected && (
-        <Button variant="outline" disabled={busy} onClick={openSnapshot}>
-          <RiStackLine aria-hidden="true" />
-          Save snapshot
-        </Button>
-      )}
-      {selected && (
-        <Button
-          variant="destructiveOutline"
-          disabled={busy || usage.length > 0}
-          title={usage.length ? 'Referenced datasets cannot be deleted' : 'Delete dataset'}
-          onClick={() => {
-            if (window.confirm('Delete this dataset permanently?')) perform('delete');
-          }}
-        >
-          <RiDeleteBinLine aria-hidden="true" />
-          Delete Dataset
-        </Button>
-      )}
     </>
   );
 
@@ -436,11 +421,11 @@ export function AnalyticsDatasets({ client }) {
           icon={RiDatabase2Line}
           description="Live results from the saved dataset"
         >
-          <Button variant="outline" onClick={openSnapshot}>
-            <RiStackLine aria-hidden="true" /> Save snapshot
+          <Button variant="outline" onClick={() => setMode('edit')}>
+            <RiPencilLine aria-hidden="true" /> Edit definition
           </Button>
-          <Button onClick={() => setMode('edit')}>
-            <RiPencilLine aria-hidden="true" /> Edit dataset
+          <Button disabled={busy} onClick={openSnapshot}>
+            <RiStackLine aria-hidden="true" /> Take snapshot now
           </Button>
           <Button
             variant="destructiveOutline"
@@ -666,6 +651,7 @@ export function AnalyticsDatasets({ client }) {
                   onChange={(sql) => updateDefinition({ ...draft.definition, sql })}
                   onRun={() => perform('preview')}
                   running={busy}
+                  showRunButton={false}
                 />
               )}
               <JsonEditorDetails
@@ -677,18 +663,6 @@ export function AnalyticsDatasets({ client }) {
                   markPreviewStale();
                 }}
               />
-              {draft.definition.kind !== 'sql' && (
-                <div className="flex justify-end border-t border-border pt-3">
-                  <Button
-                    type="button"
-                    disabled={busy || invalidSourceLimit}
-                    onClick={() => perform('preview')}
-                  >
-                    <RiPlayLine aria-hidden="true" />
-                    {busy ? 'Running...' : 'Run preview'}
-                  </Button>
-                </div>
-              )}
             </CardContent>
           </Card>
         </div>

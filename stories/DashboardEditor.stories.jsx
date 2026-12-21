@@ -206,3 +206,52 @@ export const DatasetBrowser = {
     );
   }
 };
+
+export const SnapshotBinding = {
+  render: () => {
+    const [draft, setDraft] = useState(() => {
+      const next = structuredClone(definition);
+      next.datasets.endpoints.source = {
+        type: 'snapshot',
+        parameters: { snapshot_id: 'monthly-close', output: 'usage' }
+      };
+      return next;
+    });
+    const client = React.useMemo(
+      () => ({
+        ...createDashboardClient(),
+        analytics: {
+          list: async () => [],
+          listSnapshots: async () => [
+            {
+              id: 'monthly-close',
+              name: 'November Monthly Close',
+              created_at: '2026-12-03T12:00:00Z',
+              tables: {
+                usage: {
+                  window: { from: '2026-11-01T00:00:00Z', to: '2026-12-01T00:00:00Z' },
+                  fields: [
+                    { name: 'path', type: 'category' },
+                    { name: 'count', type: 'number' },
+                    { name: 'avg_ms', type: 'number', unit: 'ms' }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }),
+      []
+    );
+    return (
+      <DashboardEditor
+        definition={draft}
+        client={client}
+        catalog={catalog}
+        onChange={setDraft}
+        onSave={() => {}}
+        onCancel={() => setDraft(structuredClone(definition))}
+      />
+    );
+  }
+};
