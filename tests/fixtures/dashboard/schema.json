@@ -942,6 +942,9 @@
         "show_legend": {
           "type": "boolean"
         },
+        "show_tile_filter": {
+          "type": "boolean"
+        },
         "compact_numbers": {
           "type": "boolean"
         },

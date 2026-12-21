@@ -40,6 +40,33 @@ const datasets = {
 
 export const MonthlyUsage = { args: { definition, datasets, filters: definition.filters } };
 
+export const TileFilters = {
+  args: {
+    definition: {
+      ...definition,
+      sections: [
+        {
+          id: 'tile-filters',
+          title: 'What gets called',
+          columns: 2,
+          tiles: definition.sections
+            .flatMap((section) => section.tiles)
+            .filter((tile) => ['bar_list', 'donut'].includes(tile.type))
+            .map((tile) => ({ ...tile, display: { ...tile.display, show_tile_filter: true } }))
+        }
+      ]
+    },
+    datasets: {
+      ...datasets,
+      endpoints: {
+        ...datasets.endpoints,
+        window: { from: '2026-11-01T00:00:00Z', to: '2026-12-01T00:00:00Z' }
+      }
+    },
+    filters: definition.filters
+  }
+};
+
 const snapshotDefinition = {
   ...definition,
   datasets: {

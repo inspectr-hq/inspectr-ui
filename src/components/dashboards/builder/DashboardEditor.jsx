@@ -90,6 +90,7 @@ const bindingLabels = {
   x: 'Horizontal axis',
   series: 'Series',
   category: 'Category',
+  detail: 'Secondary count',
   columns: 'Columns'
 };
 const fieldLabel = (field) =>
@@ -191,6 +192,7 @@ function defaultBindings(type, dataset, catalog) {
   catalog = scopedCatalog(dataset, catalog);
   const bindings = {};
   for (const [key, kind] of Object.entries(catalog.tiles[type] || {})) {
+    if (type === 'bar_list' && key === 'detail') continue;
     const plural = kind.endsWith('s');
     const expected = plural ? kind.slice(0, -1) : kind;
     const choices = fields.filter((field) => matchesTile(field, expected, type, catalog));
@@ -294,6 +296,14 @@ function DisplayOptions({ tile, sourceType, onChange }) {
   if (['text', 'operation_list', 'html', 'markdown'].includes(tile.type)) return null;
   return (
     <div className="dashboard-display-options">
+      {['bar_list', 'donut', 'table'].includes(tile.type) && (
+        <DisplayToggle
+          label="Show tile filter"
+          description="Filter this tile by a category from its heading."
+          checked={Boolean(display.show_tile_filter)}
+          onChange={(value) => update({ show_tile_filter: value || undefined })}
+        />
+      )}
       {metric && sourceType === 'statistics.overview' && (
         <DisplayToggle
           label="Show trend"
@@ -348,6 +358,23 @@ function DisplayOptions({ tile, sourceType, onChange }) {
             update({ bar_orientation: value === 'vertical' ? undefined : value })
           }
         />
+      )}
+      {tile.type === 'bar_list' && (
+        <>
+          <Choice
+            label="List style"
+            value={display.bar_list_style || 'inline'}
+            options={[['inline', 'Inline bars'], ['track', 'Bars below labels']]}
+            onChange={(value) => update({ bar_list_style: value === 'inline' ? undefined : value })}
+          />
+          {display.bar_list_style === 'track' && (
+            <DisplayToggle
+              label="Show bar track"
+              checked={display.show_track !== false}
+              onChange={(value) => update({ show_track: value ? undefined : false })}
+            />
+          )}
+        </>
       )}
       {['bar', 'bar_list'].includes(tile.type) && (
         <DisplayToggle
@@ -622,6 +649,26 @@ function TileSettings({
                     />
                   </div>
                   {Object.entries(catalog.tiles[tile.type] || {}).map(([key, kind]) => {
+                    if (tile.type === 'bar_list' && key === 'detail') {
+                      return (
+                        <Choice
+                          key={key}
+                          label="Secondary count"
+                          value={tile.bindings?.detail || '__none'}
+                          options={[
+                            ['__none', 'None'],
+                            ...fields.filter((field) => matchesTile(field, 'number', tile.type, bindingCatalog))
+                              .map((field) => [field, fieldLabel(field)])
+                          ]}
+                          onChange={(field) => {
+                            const bindings = { ...tile.bindings };
+                            if (field === '__none') delete bindings.detail;
+                            else bindings.detail = field;
+                            onChange({ ...tile, bindings });
+                          }}
+                        />
+                      );
+                    }
                     const plural = kind.endsWith('s');
                     const expected = plural ? kind.slice(0, -1) : kind;
                     const choices = fields.filter((field) =>
@@ -669,32 +716,6 @@ function TileSettings({
                       />
                     );
                   })}
-                  {catalog.interactions?.drill_down?.tiles.includes(tile.type) &&
-                    datasets[tile.dataset]?.source.type === 'statistics.aggregate' && (
-                      <Field>
-                        <FieldLabel className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(tile.interactions?.drill_down)}
-                            onChange={(event) =>
-                              onChange({
-                                ...tile,
-                                interactions: event.target.checked
-                                  ? {
-                                      drill_down: {
-                                        field:
-                                          datasets[tile.dataset].source.parameters?.dimension ||
-                                          'path'
-                                      }
-                                    }
-                                  : undefined
-                              })
-                            }
-                          />
-                          Enable operation drill-down
-                        </FieldLabel>
-                      </Field>
-                    )}
                 </>
               )}
             </FieldGroup>
@@ -713,6 +734,34 @@ function TileSettings({
                 sourceType={datasets[tile.dataset]?.source.type}
                 onChange={onChange}
               />
+              {tile.display?.show_tile_filter &&
+                catalog.interactions?.drill_down?.tiles.includes(tile.type) &&
+                datasets[tile.dataset]?.source.type === 'statistics.aggregate' && (
+                  <Field>
+                    <FieldLabel className="flex items-center justify-between gap-3">
+                      View matching operations
+                      <Switch
+                        checked={Boolean(tile.interactions?.drill_down)}
+                        onCheckedChange={(enabled) =>
+                          onChange({
+                            ...tile,
+                            interactions: enabled
+                              ? {
+                                  ...tile.interactions,
+                                  drill_down: {
+                                    field: datasets[tile.dataset].source.parameters?.dimension || 'path'
+                                  }
+                                }
+                              : undefined
+                          })
+                        }
+                      />
+                    </FieldLabel>
+                    <small className="text-muted-foreground">
+                      Offer an operations link for the selected tile filter.
+                    </small>
+                  </Field>
+                )}
               <Field>
                 <FieldLabel>Visualization</FieldLabel>
                 <div className="dashboard-visualization-options">

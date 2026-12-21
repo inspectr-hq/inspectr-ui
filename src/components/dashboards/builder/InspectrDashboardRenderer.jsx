@@ -1,4 +1,12 @@
 import React, { useState } from 'react';
+import { RiArrowRightUpLine, RiArrowDownSLine, RiCheckLine, RiFilter3Line } from '@remixicon/react';
+import { Button } from '../../ui/button.jsx';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem
+} from '../../ui/dropdown-menu.jsx';
 import { BarChart, LineChart } from '../../ui/cartesian-chart.jsx';
 import { DonutChart } from '../../ui/donut-chart.jsx';
 import { chartColors, createChartConfig } from '../../ui/chart-adapters.jsx';
@@ -157,6 +165,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
       .map((row) => ({
         name: String(row[bindings.category]),
         value: Number(row[bindings.value]),
+        description: bindings.detail ? row[bindings.detail] : undefined,
         ...(display.series_color && { color: display.series_color })
       }));
     const format = (value) =>
@@ -174,7 +183,13 @@ export function TileContent({ tile, result, filters, compact = false }) {
           )
         : {};
     return tile.type === 'bar_list' ? (
-      <BarList data={data} valueFormatter={format} showValues={display.show_values !== false} />
+      <BarList
+        data={data}
+        valueFormatter={format}
+        showValues={display.show_values !== false}
+        styleVariant={display.bar_list_style || 'inline'}
+        showTrack={display.show_track !== false}
+      />
     ) : (
       <div className="dashboard-donut">
         <DonutChart
@@ -252,34 +267,49 @@ export function TileContent({ tile, result, filters, compact = false }) {
   return <p>Unsupported tile type</p>;
 }
 
-function DrillDown({ tile, result, onDrillDown }) {
-  const [selected, setSelected] = useState('');
-  const field = tile.interactions?.drill_down?.field;
-  if (!field || !onDrillDown || !result?.rows?.length || !result.window) return null;
-  const values = result.rows.map((row) => String(row[field] ?? '')).filter(Boolean);
+function tileFilterField(tile, result) {
+  if (['bar_list', 'donut'].includes(tile.type)) return tile.bindings?.category;
+  if (tile.type === 'table') {
+    return tile.bindings?.columns?.find((field) =>
+      ['category', 'string'].includes(result?.columns?.[field]?.type)
+    );
+  }
+  return undefined;
+}
+
+function TileFilter({ tile, result, selected, onChange, onDrillDown }) {
+  const field = tileFilterField(tile, result);
+  if (!tile.display?.show_tile_filter || !field) return null;
+  const values = [...new Set((result?.rows || []).map((row) => String(row[field] ?? '')).filter(Boolean))];
+  const label = field.replaceAll('_', ' ');
+  const allLabel = `All ${label}${label.endsWith('s') ? '' : 's'}`;
+  const canViewOperations = selected && tile.interactions?.drill_down?.field === field &&
+    onDrillDown && result?.window;
   return (
-    <div className="dashboard-actions">
-      <label>
-        Matching {field}{' '}
-        <select
-          value={values.includes(selected) ? selected : ''}
-          onChange={(event) => setSelected(event.target.value)}
-        >
-          <option value="">Select a value</option>
-          {values.map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        disabled={!values.includes(selected)}
-        onClick={() => onDrillDown({ field, value: selected, window: result.window })}
-      >
-        View operations
-      </button>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" disabled={!values.length} aria-label={`Filter ${tile.title} by ${label}`}>
+          <RiFilter3Line aria-hidden="true" /> {selected || allLabel} <RiArrowDownSLine aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-64 max-w-72 overflow-y-auto">
+        <DropdownMenuItem onSelect={() => onChange('')}>
+          <span className="min-w-0 flex-1">{allLabel}</span>
+          {!selected && <RiCheckLine aria-hidden="true" />}
+        </DropdownMenuItem>
+        {values.map((value) => (
+          <DropdownMenuItem key={value} onSelect={() => onChange(value)}>
+            <span className="min-w-0 flex-1 truncate">{value}</span>
+            {selected === value && <RiCheckLine aria-hidden="true" />}
+          </DropdownMenuItem>
+        ))}
+        {canViewOperations && (
+          <DropdownMenuItem onSelect={() => onDrillDown({ field, value: selected, window: result.window })}>
+            View matching operations <RiArrowRightUpLine aria-hidden="true" />
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -291,6 +321,7 @@ export default function InspectrDashboardRenderer({
   filters,
   onDrillDown
 }) {
+  const [tileFilters, setTileFilters] = useState({});
   if (definition?.schema_version !== 1) return <p role="alert">Unsupported dashboard version.</p>;
   return (
     <div className="dashboard-renderer">
@@ -300,6 +331,14 @@ export default function InspectrDashboardRenderer({
           <div className="dashboard-grid" data-columns={section.columns}>
             {section.tiles.map((tile) => {
               const result = getTileResult(datasets, tile, tileDatasets);
+              const field = tileFilterField(tile, result);
+              const requested = tileFilters[tile.id];
+              const selected = tile.display?.show_tile_filter && field && requested && result?.rows?.some(
+                (row) => String(row[field] ?? '') === requested
+              ) ? requested : '';
+              const filteredResult = selected
+                ? { ...result, rows: result.rows.filter((row) => String(row[field] ?? '') === selected) }
+                : result;
               return (
                 <div
                   key={tile.id}
@@ -310,23 +349,33 @@ export default function InspectrDashboardRenderer({
                   <StatisticsPanel
                     title={tile.title}
                     controls={
-                      <SnapshotBindingBadge
-                        source={definition.datasets?.[tile.dataset]?.source}
-                        snapshots={snapshots}
-                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <SnapshotBindingBadge
+                          source={definition.datasets?.[tile.dataset]?.source}
+                          snapshots={snapshots}
+                        />
+                        <TileFilter
+                          tile={tile}
+                          result={result}
+                          selected={selected}
+                          onChange={(value) => setTileFilters((current) => ({ ...current, [tile.id]: value }))}
+                          onDrillDown={onDrillDown}
+                        />
+                      </div>
                     }
                   >
                     <TileContent
                       tile={tile}
-                      result={result}
+                      result={filteredResult}
                       filters={tile.filters || filters || definition.filters}
                     />
-                    <DrillDown tile={tile} result={result} onDrillDown={onDrillDown} />
-                    {result?.coverage === 'partial' && <p>Partial historical coverage</p>}
-                    {result?.coverage === 'unavailable' && <p>Historical data unavailable</p>}
-                    {result?.coverage === 'unknown' && (
-                      <small title="Capture history cannot establish full coverage">
-                        Coverage unknown
+                    {['partial', 'unavailable', 'unknown'].includes(result?.coverage) && (
+                      <small className="dashboard-tile-coverage" title="Coverage of captured history">
+                        {{
+                          partial: 'Partial historical coverage',
+                          unavailable: 'Historical data unavailable',
+                          unknown: 'Coverage unknown'
+                        }[result.coverage]}
                       </small>
                     )}
                   </StatisticsPanel>

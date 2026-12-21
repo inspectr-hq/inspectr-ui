@@ -9,6 +9,7 @@ import FilterControls, {
 import InspectrDashboardRenderer, {
   TileContent
 } from '../../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
+import OperationDrillDown from '../../src/components/dashboards/builder/OperationDrillDown.jsx';
 import catalog from '../fixtures/dashboard/catalog.json';
 import definition from '../fixtures/dashboard/monthly.json';
 import { createDashboardClient } from '../../stories/fixtures/dashboardFixtures.js';
@@ -445,7 +446,7 @@ describe('dashboard builder', () => {
     expect(within(destination).getByRole('button', { name: /^Requests/ })).toBeVisible();
   });
 
-  it('passes the selected dimension and resolved window to drill-down', async () => {
+  it('filters a tile by its category and restores all values', async () => {
     const user = userEvent.setup();
     const onDrillDown = vi.fn();
     const window = { from: '2026-11-01T00:00:00Z', to: '2026-12-01T00:00:00Z', tag: 'api' };
@@ -455,6 +456,7 @@ describe('dashboard builder', () => {
       title: 'Endpoints',
       dataset: 'endpoints',
       bindings: { category: 'path', value: 'count' },
+      display: { show_tile_filter: true },
       interactions: { drill_down: { field: 'path' } }
     };
     render(
@@ -464,13 +466,100 @@ describe('dashboard builder', () => {
           sections: [{ id: 's', title: 'Section', columns: 1, tiles: [tile] }]
         }}
         datasets={{
-          endpoints: { window, rows: [{ path: '/orders', count: 2 }], columns: catalog.fields }
+          endpoints: { window, rows: [{ path: '/orders', count: 2 }, { path: '/customers', count: 1 }], columns: catalog.fields }
         }}
         onDrillDown={onDrillDown}
       />
     );
-    await user.selectOptions(screen.getByLabelText('Matching path'), '/orders');
-    await user.click(screen.getByRole('button', { name: 'View operations' }));
-    expect(onDrillDown).toHaveBeenCalledWith({ field: 'path', value: '/orders', window });
+    await user.click(screen.getByRole('button', { name: 'Filter Endpoints by path' }));
+    await user.click(screen.getByRole('menuitem', { name: '/orders' }));
+    expect(screen.queryByText('/customers')).not.toBeInTheDocument();
+    expect(onDrillDown).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Filter Endpoints by path' }));
+    await user.click(screen.getByRole('menuitem', { name: 'All paths' }));
+    expect(screen.getByText('/customers')).toBeVisible();
+  });
+
+  it('lets authors opt into tile filters in display settings', async () => {
+    const user = userEvent.setup();
+    function Editor() {
+      const [draft, setDraft] = useState(definition);
+      return (
+        <DashboardEditor
+          definition={draft}
+          catalog={catalog}
+          onChange={setDraft}
+          onSave={() => {}}
+          onCancel={() => {}}
+        />
+      );
+    }
+    render(<Editor />);
+    await user.click(screen.getByRole('button', { name: /^Top endpoints$/ }));
+    const settings = screen.getByRole('complementary', { name: 'Selected tile settings' });
+    await user.click(within(settings).getByRole('tab', { name: 'Display' }));
+    const toggle = within(settings).getByRole('switch', { name: 'Show tile filter' });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    expect(toggle).not.toBeChecked();
+  });
+
+  it('hides tile filters by default', () => {
+    const tile = {
+      id: 'ranked', type: 'bar_list', title: 'Endpoints', dataset: 'endpoints',
+      bindings: { category: 'path', value: 'count' }
+    };
+    render(
+      <InspectrDashboardRenderer
+        definition={{ ...definition, sections: [{ id: 's', title: 'Section', tiles: [tile] }] }}
+        datasets={{ endpoints: { rows: [{ path: '/orders', count: 2 }], columns: catalog.fields } }}
+      />
+    );
+    expect(screen.queryByRole('button', { name: /Filter Endpoints/ })).not.toBeInTheDocument();
+  });
+
+  it('opens matching operations in a dialog using the selected time window', async () => {
+    const user = userEvent.setup();
+    const window = { from: '2026-11-01T00:00:00Z', to: '2026-12-01T00:00:00Z', tag: 'api' };
+    const listCompact = vi.fn().mockResolvedValue({
+      operations: [{ operation_id: 'op-1', method: 'GET', path: '/orders', status: 200 }]
+    });
+    const client = { operations: { listCompact } };
+    const tile = {
+      id: 'ranked',
+      type: 'bar_list',
+      title: 'Endpoints',
+      dataset: 'endpoints',
+      bindings: { category: 'path', value: 'count' },
+      display: { show_tile_filter: true },
+      interactions: { drill_down: { field: 'path' } }
+    };
+    function View() {
+      const [selection, setSelection] = useState(null);
+      return (
+        <>
+          <InspectrDashboardRenderer
+            definition={{ ...definition, sections: [{ id: 's', title: 'Section', tiles: [tile] }] }}
+            datasets={{ endpoints: { window, rows: [{ path: '/orders', count: 2 }], columns: catalog.fields } }}
+            onDrillDown={setSelection}
+          />
+          {selection && (
+            <OperationDrillDown client={client} selection={selection} onClose={() => setSelection(null)} />
+          )}
+        </>
+      );
+    }
+    render(<View />);
+    await user.click(screen.getByRole('button', { name: 'Filter Endpoints by path' }));
+    await user.click(screen.getByRole('menuitem', { name: '/orders' }));
+    await user.click(screen.getByRole('button', { name: 'Filter Endpoints by path' }));
+    await user.click(screen.getByRole('menuitem', { name: 'View matching operations' }));
+    const dialog = screen.getByRole('dialog', { name: 'Operations matching /orders' });
+    expect(await within(dialog).findByRole('link', { name: /GET \/orders/ })).toBeVisible();
+    expect(listCompact).toHaveBeenCalledWith(expect.objectContaining({
+      path: '/orders', since: window.from, until: window.to, tag: 'api'
+    }));
   });
 });

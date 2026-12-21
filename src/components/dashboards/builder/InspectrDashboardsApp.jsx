@@ -17,6 +17,7 @@ import DashboardEditor from './DashboardEditor.jsx';
 import SaveSnapshotDialog from '../../analytics/SaveSnapshotDialog.jsx';
 import FilterControls, { DashboardDataPeriod } from './FilterControls.jsx';
 import InspectrDashboardRenderer from './InspectrDashboardRenderer.jsx';
+import OperationDrillDown from './OperationDrillDown.jsx';
 import { isDashboardLoading, useDashboardData } from './useDashboardData.js';
 import { useDashboardSnapshots } from './useDashboardSnapshots.js';
 import { newDashboard, supportedDocument } from './model.js';
@@ -75,58 +76,6 @@ function Preview({ client, definition }) {
       snapshots={snapshots}
       filters={definition.filters}
     />
-  );
-}
-
-function OperationDrillDown({ client, selection, onClose }) {
-  const [operations, setOperations] = useState(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    let active = true;
-    setOperations(null);
-    setError('');
-    const { field, value, window } = selection;
-    client.operations
-      .listCompact({
-        [field]: value,
-        since: window.from,
-        until: window.to,
-        tag: window.tag,
-        limit: 50,
-        sortField: 'timestamp',
-        sortDirection: 'desc'
-      })
-      .then((response) => {
-        if (active) setOperations(response.operations || []);
-      })
-      .catch((failure) => {
-        if (active) setError(failure.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [client, selection]);
-  return (
-    <section className="dashboard-builder" aria-label="Matching operations">
-      <div className="dashboard-actions">
-        <h2>Operations matching {selection.value}</h2>
-        <Button variant="outline" onClick={onClose}>
-          Close
-        </Button>
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {!operations && !error && <p role="status">Loading operations…</p>}
-      {operations?.length === 0 && <p>No matching captured operations.</p>}
-      <ul>
-        {operations?.map((operation) => (
-          <li key={operation.operation_id}>
-            <a href={`#inspectr/${encodeURIComponent(operation.operation_id)}`}>
-              {operation.method} {operation.path} · {operation.status}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
