@@ -30,6 +30,12 @@ describe('Saved dashboards', () => {
     );
     await screen.findByRole('heading', { name: 'Monthly API Usage' });
     expect(await screen.findByRole('button', { name: 'Updating…' })).toBeDisabled();
+    const filters = screen.getByRole('region', { name: 'Dashboard filters' });
+    expect(within(filters).getByRole('button', { name: 'Updating…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete dashboard' })).toHaveAttribute(
+      'title',
+      'Delete dashboard'
+    );
     await act(async () => finishQuery({ data: [] }));
     const refresh = await screen.findByRole('button', { name: 'Refresh' });
     const calls = client.dashboards.query.mock.calls.length;

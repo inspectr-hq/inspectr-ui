@@ -5,6 +5,7 @@ import { Button } from '../../ui/button.jsx';
 import { Input } from '../../ui/input.jsx';
 import ConfigurationDialog from '../../ui/configuration-dialog.jsx';
 import { resolvedWindows } from './model.js';
+import { getTimeRangePresets } from '../../../utils/timeRange.js';
 
 const ranges = [
   { value: 'last_7_days', label: '7D', tooltip: 'Last 7 complete UTC days' },
@@ -12,12 +13,34 @@ const ranges = [
   { value: 'last_calendar_month', label: 'Last month', tooltip: 'Previous UTC calendar month' }
 ];
 
-export default function FilterControls({ filters, onChange, tags = [] }) {
+export function DashboardDataPeriod({ filters }) {
+  if (!filters) return null;
+  const { from, to } = resolvedWindows(filters);
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+  const formatUTC = (value) => {
+    const iso = new Date(value).toISOString();
+    return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso.slice(0, 16).replace('T', ' ');
+  };
+  return <p className="dashboard-data-period">{formatUTC(from)} → {formatUTC(to)} UTC</p>;
+}
+
+export default function FilterControls({ filters, onChange, tags = [], statisticsPresets = false }) {
   const id = useId();
   const customButtonRef = useRef(null);
   const [customOpen, setCustomOpen] = useState(false);
   const [dates, setDates] = useState({ from: '', to: '' });
   const [error, setError] = useState('');
+  const [selectedExtra, setSelectedExtra] = useState(null);
+  const extraPresets = statisticsPresets
+    ? getTimeRangePresets()
+        .filter((preset) => ['Today', '3M', '6M'].includes(preset.label))
+        .map((preset) => ({ ...preset, value: preset.label }))
+    : [];
+  const presets = statisticsPresets
+    ? [extraPresets[0], ...ranges.slice(0, 2), ...extraPresets.slice(1), ranges[2]]
+    : ranges;
+  const extraActive = selectedExtra && filters.range === 'custom' &&
+    selectedExtra?.from === filters.from && selectedExtra?.to === filters.to;
   const update = (patch) => onChange({ ...filters, ...patch });
   const closeCustom = () => {
     setCustomOpen(false);
@@ -44,6 +67,7 @@ export default function FilterControls({ filters, onChange, tags = [] }) {
       setError('Choose a valid UTC range of up to 366 days.');
       return;
     }
+    setSelectedExtra(null);
     update({ range: 'custom', from: from.toISOString(), to: to.toISOString() });
     closeCustom();
   };
@@ -53,14 +77,24 @@ export default function FilterControls({ filters, onChange, tags = [] }) {
       <div className="dashboard-range-control" title="Presets use complete UTC days">
         <span className="dashboard-control-label">Time range</span>
         <RangePresetButtons
-          presets={ranges}
-          selectedRange={filters.range}
+          presets={presets}
+          selectedRange={extraActive ? selectedExtra.label : filters.range}
           customValue="custom"
           customButtonRef={customButtonRef}
-          onSelect={(preset) => update({ range: preset.value })}
+          onSelect={(preset) => {
+            if (preset.start) {
+              const from = preset.start;
+              const to = new Date(Date.parse(preset.end) + 1).toISOString();
+              setSelectedExtra({ label: preset.label, from, to });
+              update({ range: 'custom', from, to });
+            } else {
+              setSelectedExtra(null);
+              update({ range: preset.value });
+            }
+          }}
           onCustomClick={openCustom}
         />
-        {filters.range === 'custom' && (
+        {filters.range === 'custom' && !extraActive && !statisticsPresets && (
           <small>
             {filters.from?.slice(0, 16).replace('T', ' ')} to{' '}
             {filters.to?.slice(0, 16).replace('T', ' ')} UTC

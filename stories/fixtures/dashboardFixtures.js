@@ -141,6 +141,7 @@ export const createDashboardClient = ({
       }
     },
     analytics: {
+      list: () => wait(mode === 'empty' ? [] : structuredClone(analyticsStoryDatasets)),
       listSnapshots: () => wait([snapshot]),
       getSnapshot: (id) => wait(id === snapshot.id ? snapshot : null)
     },

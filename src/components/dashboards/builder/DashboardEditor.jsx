@@ -61,6 +61,10 @@ const tileLabels = {
   text: 'Text insight'
 };
 const tileName = (type) => tileLabels[type] || type.replaceAll('_', ' ');
+const usedDatasets = (datasets, sections) => {
+  const referenced = new Set(sections.flatMap((section) => section.tiles.map((tile) => tile.dataset)));
+  return Object.fromEntries(Object.entries(datasets).filter(([id]) => referenced.has(id)));
+};
 const sourceDefaults = (type) =>
   type === 'statistics.buckets'
     ? { interval: 'day' }
@@ -848,7 +852,7 @@ export default function DashboardEditor({
     savedSnapshots: Object.fromEntries(savedSnapshots.map((item) => [item.id, item]))
   };
   useEffect(() => {
-    if (!client?.analytics) return undefined;
+    if (!client?.analytics?.list) return undefined;
     let active = true;
     client.analytics
       .list()
@@ -916,7 +920,11 @@ export default function DashboardEditor({
     if (focusRequest)
       settingsRef.current?.querySelector('[role="tab"][data-state="active"]')?.focus();
   }, [focusRequest]);
-  const update = (patch) => history.change({ ...definition, ...patch });
+  const update = (patch) => {
+    const next = { ...definition, ...patch };
+    if (patch.sections || patch.datasets) next.datasets = usedDatasets(next.datasets, next.sections);
+    history.change(next);
+  };
   const selectedSection = definition.sections.find((section) =>
     section.tiles.some((tile) => tile.id === selectedId)
   );
@@ -953,7 +961,7 @@ export default function DashboardEditor({
       )
     });
   const prepareTile = (preset) => {
-    let nextDatasets = definition.datasets;
+    let nextDatasets = usedDatasets(definition.datasets, definition.sections);
     const source = preset.source || preferredSource(preset.type);
     let datasetId = Object.keys(nextDatasets).find((id) => {
       const current = nextDatasets[id].source;
@@ -964,7 +972,7 @@ export default function DashboardEditor({
     });
     if (source && !datasetId) {
       if (Object.keys(nextDatasets).length >= 16) {
-        setNotice('The dashboard has reached the dataset limit. Remove an unused dataset first.');
+        setNotice('The dashboard has reached the limit of 16 sources in use.');
         return null;
       }
       const id = newId();
@@ -1047,13 +1055,6 @@ export default function DashboardEditor({
     const index = selectedSection.tiles.findIndex((tile) => tile.id === selectedId);
     const target = selectedSection.tiles[index + offset];
     if (target) move(selectedId, destination, target.id, offset > 0);
-  };
-  const updateDataset = (id, source) =>
-    update({ datasets: { ...definition.datasets, [id]: { source } } });
-  const removeDataset = (id) => {
-    const datasets = { ...definition.datasets };
-    delete datasets[id];
-    update({ datasets });
   };
   return (
     <div className="dashboard-editor" onBlurCapture={history.endTyping}>
@@ -1454,158 +1455,6 @@ export default function DashboardEditor({
             </aside>
           </div>
           {notice && <p role="alert">{notice}</p>}
-          <details className="dashboard-editor-datasets">
-            <summary>Datasets ({Object.keys(definition.datasets).length})</summary>
-            <FieldGroup className="dashboard-dataset-fields">
-              {Object.entries(definition.datasets).map(([id, dataset], index) => (
-                <Card key={id}>
-                  <CardHeader>
-                    <CardTitle>{datasetLabel(dataset, index, catalog)}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <FieldGroup>
-                      <Choice
-                        label="Source"
-                        value={
-                          dataset.source.type === 'dataset'
-                            ? `saved:${dataset.source.parameters.dataset_id}`
-                            : dataset.source.type === 'snapshot'
-                              ? snapshotOption(
-                                  dataset.source.parameters.snapshot_id,
-                                  dataset.source.parameters.output
-                                )
-                              : dataset.source.type
-                        }
-                        options={[
-                          ...Object.keys(catalog.providers).map((type) => [
-                            type,
-                            providerLabels[type] || type
-                          ]),
-                          ...savedDatasets.map((item) => [`saved:${item.id}`, item.name]),
-                          ...snapshotOptions(catalog).map((item) => [item.key, item.label])
-                        ]}
-                        onChange={(type) => {
-                          if (type.startsWith('snapshot:')) {
-                            const option = snapshotOptions(catalog).find(
-                              (item) => item.key === type
-                            );
-                            if (option)
-                              updateDataset(id, {
-                                type: 'snapshot',
-                                parameters: { snapshot_id: option.id, output: option.output }
-                              });
-                          } else if (type.startsWith('saved:')) {
-                            updateDataset(id, {
-                              type: 'dataset',
-                              parameters: { dataset_id: type.slice(6), values: {} }
-                            });
-                          } else {
-                            updateDataset(id, { type, parameters: sourceDefaults(type) });
-                          }
-                        }}
-                      />
-                      {dataset.source.type === 'dataset' && (
-                        <div className="space-y-2">
-                          {Object.entries(
-                            catalog.savedDatasets?.[dataset.source.parameters.dataset_id]
-                              ?.parameters || {}
-                          ).map(([name, parameter]) => (
-                            <label key={name} className="grid gap-1 text-sm">
-                              {name}
-                              {parameter.required ? ' (required)' : ''}
-                              <Input
-                                type={
-                                  parameter.type === 'number'
-                                    ? 'number'
-                                    : parameter.type === 'month'
-                                      ? 'month'
-                                      : 'text'
-                                }
-                                value={String(dataset.source.parameters.values?.[name] ?? '')}
-                                onChange={(event) => {
-                                  const values = { ...dataset.source.parameters.values };
-                                  const value = event.target.value;
-                                  if (value === '') delete values[name];
-                                  else
-                                    values[name] =
-                                      parameter.type === 'number'
-                                        ? Number(value)
-                                        : parameter.type === 'boolean'
-                                          ? value === 'true'
-                                          : value;
-                                  updateDataset(id, {
-                                    ...dataset.source,
-                                    parameters: { ...dataset.source.parameters, values }
-                                  });
-                                }}
-                              />
-                            </label>
-                          ))}
-                        </div>
-                      )}
-                      {dataset.source.type === 'statistics.buckets' && (
-                        <Choice
-                          label="Interval"
-                          value={dataset.source.parameters?.interval || 'day'}
-                          options={['hour', 'day', 'week', 'month'].map((v) => [v, v])}
-                          onChange={(interval) =>
-                            updateDataset(id, { ...dataset.source, parameters: { interval } })
-                          }
-                        />
-                      )}
-                      {dataset.source.type === 'statistics.aggregate' && (
-                        <>
-                          <Choice
-                            label="Dimension"
-                            value={dataset.source.parameters?.dimension || 'path'}
-                            options={['path', 'method'].map((v) => [v, v])}
-                            onChange={(dimension) =>
-                              updateDataset(id, {
-                                ...dataset.source,
-                                parameters: { ...dataset.source.parameters, dimension }
-                              })
-                            }
-                          />
-                          <TextField
-                            label="Limit"
-                            type="number"
-                            min="1"
-                            max="200"
-                            value={dataset.source.parameters?.limit ?? 20}
-                            onChange={(limit) =>
-                              updateDataset(id, {
-                                ...dataset.source,
-                                parameters: { ...dataset.source.parameters, limit: Number(limit) }
-                              })
-                            }
-                          />
-                        </>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={definition.sections.some((section) =>
-                          section.tiles.some((tile) => tile.dataset === id)
-                        )}
-                        onClick={() => removeDataset(id)}
-                      >
-                        Remove dataset
-                      </Button>
-                    </FieldGroup>
-                  </CardContent>
-                </Card>
-              ))}
-              <Button
-                variant="outline"
-                disabled={Object.keys(definition.datasets).length >= 16}
-                onClick={() =>
-                  updateDataset(newId(), { type: 'statistics.overview', parameters: {} })
-                }
-              >
-                Add dataset
-              </Button>
-            </FieldGroup>
-          </details>
         </>
       )}
     </div>

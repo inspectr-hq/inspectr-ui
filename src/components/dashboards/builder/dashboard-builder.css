@@ -291,10 +291,6 @@
   color: var(--color-muted-foreground, hsl(var(--muted-foreground)));
   font-size: 0.8125rem;
 }
-.dashboard-editor-datasets summary {
-  cursor: pointer;
-  width: fit-content;
-}
 .dashboard-filter-bar {
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-border, hsl(var(--border)));
@@ -304,6 +300,33 @@
 .dashboard-filter-bar .dashboard-controls {
   gap: 0.75rem 1.25rem;
   align-items: start;
+}
+.dashboard-view-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.dashboard-view-filters .dashboard-controls {
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.dashboard-view-filters .insights-range-presets {
+  flex-wrap: wrap;
+}
+.dashboard-view-filters .insights-range-presets [data-slot='button'] {
+  min-height: 2rem;
+}
+.dashboard-filter-refresh {
+  display: flex;
+  align-items: center;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--color-border, hsl(var(--border)));
 }
 .dashboard-range-control,
 .dashboard-tag-input,
@@ -334,7 +357,27 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem 2rem;
+}
+.dashboard-view-header,
+.dashboard-view-actions {
+  margin-inline: 1rem;
+}
+.dashboard-view-actions {
+  justify-content: flex-end;
+}
+@media (max-width: 720px) {
+  .dashboard-view-filters {
+    width: 100%;
+  }
+  .dashboard-view-actions {
+    justify-content: flex-start;
+  }
+}
+.dashboard-data-period {
+  margin-top: 0.25rem;
+  color: var(--color-muted-foreground, hsl(var(--muted-foreground)));
+  font-size: 0.8125rem;
 }
 .dashboard-inspector .dashboard-controls .statistics-tag-select,
 .dashboard-inspector .dashboard-tag-input {
@@ -647,13 +690,6 @@
   flex-direction: column;
   white-space: normal;
   padding: 0.5rem;
-}
-.dashboard-editor-datasets {
-  border-top: 1px solid var(--color-border, hsl(var(--border)));
-  padding-top: 0.75rem;
-}
-.dashboard-dataset-fields {
-  margin-top: 1rem;
 }
 .configuration-dialog-panel.dashboard-picker-dialog {
   width: min(680px, 100%);

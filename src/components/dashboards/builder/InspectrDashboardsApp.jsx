@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   RiAddLine,
   RiArrowRightSLine,
+  RiDashboardLine,
   RiDeleteBinLine,
   RiDownloadLine,
   RiEditLine,
@@ -14,7 +15,7 @@ import { Button } from '../../ui/button.jsx';
 import { Card, CardHeader, CardTitle, CardDescription } from '../../ui/card.jsx';
 import DashboardEditor from './DashboardEditor.jsx';
 import SaveSnapshotDialog from '../../analytics/SaveSnapshotDialog.jsx';
-import FilterControls from './FilterControls.jsx';
+import FilterControls, { DashboardDataPeriod } from './FilterControls.jsx';
 import InspectrDashboardRenderer from './InspectrDashboardRenderer.jsx';
 import { isDashboardLoading, useDashboardData } from './useDashboardData.js';
 import { useDashboardSnapshots } from './useDashboardSnapshots.js';
@@ -235,52 +236,74 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
     );
   return (
     <div className="dashboard-builder">
-      <header className="dashboard-view-header">
-        <h1>{record.definition.name}</h1>
-        <div className="dashboard-actions">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setDraft(structuredClone(record.definition));
-              setError('');
-            }}
-          >
-            <RiEditLine aria-hidden="true" /> Edit
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={refreshing}
-            onClick={() => setRefresh((value) => value + 1)}
-          >
-            <RiRestartLine data-icon="inline-start" aria-hidden="true" />
-            {refreshing ? 'Updating…' : 'Refresh'}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setSnapshotOpen(true)}>
-            Save snapshot
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => exportDashboard(record.definition)}>
-            <RiDownloadLine aria-hidden="true" /> Export JSON
-          </Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            aria-label="Delete dashboard"
-            title="Delete dashboard"
-            onClick={async () => {
-              if (!window.confirm('Delete this dashboard?')) return;
-              try {
-                await client.dashboards.delete(record.id, record.revision);
-                window.location.hash = 'dashboards';
-              } catch (failure) {
-                setError(failure.message);
-              }
-            }}
-          >
-            <RiDeleteBinLine aria-hidden="true" />
-          </Button>
+      <div className="dashboard-actions dashboard-view-actions">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setDraft(structuredClone(record.definition));
+                setError('');
+              }}
+            >
+              <RiEditLine aria-hidden="true" /> Edit
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setSnapshotOpen(true)}>
+              Save snapshot
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => exportDashboard(record.definition)}>
+              <RiDownloadLine aria-hidden="true" /> Export JSON
+            </Button>
+            <Button
+              variant="destructiveOutline"
+              size="icon"
+              aria-label="Delete dashboard"
+              title="Delete dashboard"
+              onClick={async () => {
+                if (!window.confirm('Delete this dashboard?')) return;
+                try {
+                  await client.dashboards.delete(record.id, record.revision);
+                  window.location.hash = 'dashboards';
+                } catch (failure) {
+                  setError(failure.message);
+                }
+              }}
+            >
+              <RiDeleteBinLine aria-hidden="true" />
+            </Button>
+      </div>
+      <header className="dashboard-view-header rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-6">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+            <RiDashboardLine className="size-6" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="break-words text-3xl font-semibold tracking-tight">{record.definition.name}</h1>
+            <DashboardDataPeriod filters={filters || record.definition.filters} />
+          </div>
         </div>
+          {filters && (
+            <section className="dashboard-filter-bar dashboard-view-filters" aria-label="Dashboard filters">
+              <FilterControls
+                filters={filters}
+                statisticsPresets
+                onChange={(next) => {
+                  setSelection(null);
+                  setFilters(next);
+                }}
+                tags={tags}
+              />
+              <div className="dashboard-filter-refresh">
+                <Button
+                  variant="outline"
+                  disabled={refreshing}
+                  onClick={() => setRefresh((value) => value + 1)}
+                >
+                  <RiRestartLine className={refreshing ? 'animate-spin' : undefined} aria-hidden="true" />
+                  {refreshing ? 'Updating…' : 'Refresh'}
+                </Button>
+              </div>
+            </section>
+          )}
       </header>
       {error && <p role="alert">{error}</p>}
       {savedSnapshot && (
@@ -300,18 +323,6 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
           onClose={() => setSnapshotOpen(false)}
           onSaved={setSavedSnapshot}
         />
-      )}
-      {filters && (
-        <section className="dashboard-filter-bar" aria-label="Dashboard filters">
-          <FilterControls
-            filters={filters}
-            onChange={(next) => {
-              setSelection(null);
-              setFilters(next);
-            }}
-            tags={tags}
-          />
-        </section>
       )}
       <InspectrDashboardRenderer
         definition={record.definition}

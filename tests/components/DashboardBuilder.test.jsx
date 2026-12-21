@@ -3,12 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DashboardEditor from '../../src/components/dashboards/builder/DashboardEditor.jsx';
-import FilterControls from '../../src/components/dashboards/builder/FilterControls.jsx';
+import FilterControls, {
+  DashboardDataPeriod
+} from '../../src/components/dashboards/builder/FilterControls.jsx';
 import InspectrDashboardRenderer, {
   TileContent
 } from '../../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
 import catalog from '../fixtures/dashboard/catalog.json';
 import definition from '../fixtures/dashboard/monthly.json';
+import { createDashboardClient } from '../../stories/fixtures/dashboardFixtures.js';
 
 vi.mock('../../src/components/ui/cartesian-chart.jsx', () => ({
   BarChart: () => <div>Bar chart</div>,
@@ -72,6 +75,41 @@ describe('dashboard builder', () => {
       from: '2026-01-02T00:00:00.000Z',
       to: '2026-01-03T00:00:00.000Z'
     });
+  });
+
+  it('offers statistics presets in dashboard view without changing saved range options', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    function ViewFilters() {
+      const [filters, setFilters] = useState({ range: 'last_30_days' });
+      return (
+        <FilterControls
+          filters={filters}
+          statisticsPresets
+          onChange={(next) => {
+            onChange(next);
+            setFilters(next);
+          }}
+        />
+      );
+    }
+    render(<ViewFilters />);
+    await user.click(screen.getByRole('button', { name: '3M' }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ range: 'custom', from: expect.any(String), to: expect.any(String) })
+    );
+    expect(screen.getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: '7D' }));
+    expect(screen.getByRole('button', { name: '7D' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows the resolved data period in dashboard view', () => {
+    render(
+      <DashboardDataPeriod
+        filters={{ range: 'custom', from: '2026-11-01T00:00:00Z', to: '2026-12-01T00:00:00Z' }}
+      />
+    );
+    expect(screen.getByText('2026-11-01 → 2026-12-01 UTC')).toBeVisible();
   });
 
   it('updates section columns using the visual selector', async () => {
@@ -208,8 +246,7 @@ describe('dashboard builder', () => {
     expect(screen.queryByRole('button', { name: 'Requests copy' })).not.toBeInTheDocument();
   });
 
-  it('keeps dataset configuration available from the editor', async () => {
-    const user = userEvent.setup();
+  it('configures sources in tile settings without a separate datasets section', () => {
     render(
       <DashboardEditor
         definition={definition}
@@ -220,11 +257,45 @@ describe('dashboard builder', () => {
       />
     );
     expect(screen.getByRole('heading', { name: 'Monthly API Usage' })).toBeVisible();
-    const datasets = screen.getByText('Datasets (3)');
-    expect(datasets.closest('details')).not.toHaveAttribute('open');
-    await user.click(datasets);
-    expect(datasets.closest('details')).toHaveAttribute('open');
-    expect(screen.getAllByRole('combobox', { name: 'Source' })).toHaveLength(3);
+    expect(screen.queryByText('Datasets (3)')).not.toBeInTheDocument();
+    const settings = screen.getByRole('complementary', { name: 'Selected tile settings' });
+    expect(within(settings).getByRole('button', { name: 'Dataset' })).toBeVisible();
+  });
+
+  it('loads saved datasets from the dashboard Storybook client', async () => {
+    const user = userEvent.setup();
+    render(
+      <DashboardEditor
+        definition={definition}
+        catalog={catalog}
+        client={createDashboardClient()}
+        onChange={() => {}}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Dataset' }));
+    const dialog = screen.getByRole('dialog', { name: 'Choose a dataset' });
+    expect(await within(dialog).findByRole('button', { name: /^Endpoint performance/ })).toBeVisible();
+  });
+
+  it('cleans up unused source bindings while retaining shared ones', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = structuredClone(definition);
+    draft.sections[0].tiles = draft.sections[0].tiles.slice(0, 2);
+    render(
+      <DashboardEditor
+        definition={draft}
+        catalog={catalog}
+        onChange={onChange}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    const tile = screen.getByRole('button', { name: /^Requests$/ }).closest('.dashboard-tile-wrap');
+    await user.click(within(tile).getByRole('button', { name: 'Delete tile' }));
+    expect(onChange.mock.lastCall[0].datasets).toEqual({ overview: draft.datasets.overview });
   });
 
   it('renders shared datasets and all tile types', () => {
