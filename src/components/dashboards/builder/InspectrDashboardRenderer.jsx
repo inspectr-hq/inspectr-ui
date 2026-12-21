@@ -9,6 +9,7 @@ import { formatField, comparisonDelta, resolvedWindows, tileSpan } from './model
 import { getTileResult } from './useDashboardData.js';
 import HtmlReportTile from './HtmlReportTile.jsx';
 import MarkdownReportTile from './MarkdownReportTile.jsx';
+import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
 import './dashboard-builder.css';
 
 function Metric({ field, result, display = {} }) {
@@ -286,6 +287,7 @@ export default function InspectrDashboardRenderer({
   definition,
   datasets = {},
   tileDatasets = {},
+  snapshots = {},
   filters,
   onDrillDown
 }) {
@@ -305,7 +307,15 @@ export default function InspectrDashboardRenderer({
                   data-height={tile.layout?.height || 'regular'}
                   style={{ '--tile-span': tileSpan(tile, section.columns) }}
                 >
-                  <StatisticsPanel title={tile.title}>
+                  <StatisticsPanel
+                    title={tile.title}
+                    controls={
+                      <SnapshotBindingBadge
+                        source={definition.datasets?.[tile.dataset]?.source}
+                        snapshots={snapshots}
+                      />
+                    }
+                  >
                     <TileContent
                       tile={tile}
                       result={result}

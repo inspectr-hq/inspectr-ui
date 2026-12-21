@@ -39,3 +39,29 @@ const datasets = {
 };
 
 export const MonthlyUsage = { args: { definition, datasets, filters: definition.filters } };
+
+const snapshotDefinition = {
+  ...definition,
+  datasets: {
+    ...definition.datasets,
+    overview: {
+      source: { type: 'snapshot', parameters: { snapshot_id: 'monthly-close', output: 'overview' } }
+    }
+  }
+};
+
+export const SnapshotBindings = {
+  args: {
+    definition: snapshotDefinition,
+    datasets,
+    filters: definition.filters,
+    snapshots: {
+      'monthly-close': {
+        name: 'Monthly close',
+        tables: {
+          overview: { window: { from: '2026-11-01T00:00:00Z', to: '2026-12-01T00:00:00Z' } }
+        }
+      }
+    }
+  }
+};

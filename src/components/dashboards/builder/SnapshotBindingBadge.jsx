@@ -42,14 +42,21 @@ export default function SnapshotBindingBadge({ source, snapshots, explain = fals
   const snapshot = snapshots?.[source.parameters?.snapshot_id];
   const table = snapshot?.tables?.[source.parameters?.output];
   const period = snapshotPeriod(table?.window);
-  const label = period || snapshot?.name;
+  const label = period || 'Snapshot';
   const explanation = 'Dashboard time filters do not change this snapshot.';
   return (
     <div className="dashboard-snapshot-binding">
-      <Badge variant="outline" size="xs" className="dashboard-snapshot-badge" title={explanation}>
+      <Badge
+        variant="outline"
+        size="xs"
+        className="dashboard-snapshot-badge"
+        title={explanation}
+        aria-label={`Snapshot locked: ${label}`}
+      >
         <RiLockLine aria-hidden="true" />
         <span className="dashboard-snapshot-binding-label">
-          Locked to snapshot{label ? `: ${label}` : ''}
+          {period && <span>Locked to snapshot: </span>}
+          <span>{label}</span>
         </span>
       </Badge>
       {explain && (

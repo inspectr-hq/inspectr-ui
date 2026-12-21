@@ -17,6 +17,7 @@ import SaveSnapshotDialog from '../../analytics/SaveSnapshotDialog.jsx';
 import FilterControls from './FilterControls.jsx';
 import InspectrDashboardRenderer from './InspectrDashboardRenderer.jsx';
 import { isDashboardLoading, useDashboardData } from './useDashboardData.js';
+import { useDashboardSnapshots } from './useDashboardSnapshots.js';
 import { newDashboard, supportedDocument } from './model.js';
 import './dashboard-builder.css';
 
@@ -65,10 +66,12 @@ function exportDashboard(definition) {
 
 function Preview({ client, definition }) {
   const results = useDashboardData(client, definition, definition.filters);
+  const snapshots = useDashboardSnapshots(client, definition);
   return (
     <InspectrDashboardRenderer
       definition={definition}
       datasets={results}
+      snapshots={snapshots}
       filters={definition.filters}
     />
   );
@@ -169,6 +172,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
     return () => controller.abort();
   }, [client, dashboardId]);
   const results = useDashboardData(client, record?.definition, filters, refresh);
+  const snapshots = useDashboardSnapshots(client, record?.definition);
   const refreshing = isDashboardLoading(results);
   const save = async () => {
     setSaving(true);
@@ -312,6 +316,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
       <InspectrDashboardRenderer
         definition={record.definition}
         datasets={results}
+        snapshots={snapshots}
         filters={filters}
         onDrillDown={setSelection}
       />

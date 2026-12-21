@@ -1308,6 +1308,10 @@ export default function DashboardEditor({
                               <RiDraggable aria-hidden="true" />
                               <span>{tile.title || tileName(tile.type)}</span>
                             </button>
+                            <SnapshotBindingBadge
+                              source={definition.datasets[tile.dataset]?.source}
+                              snapshots={catalog.savedSnapshots}
+                            />
                             <div className="dashboard-tile-toolbar" aria-label="Tile actions">
                               <Button
                                 size="icon-sm"
@@ -1339,10 +1343,6 @@ export default function DashboardEditor({
                               </Button>
                             </div>
                           </div>
-                          <SnapshotBindingBadge
-                            source={definition.datasets[tile.dataset]?.source}
-                            snapshots={catalog.savedSnapshots}
-                          />
                           <div className="dashboard-tile-visual" inert>
                             {client || ['text', 'html', 'markdown'].includes(tile.type) ? (
                               <TileContent

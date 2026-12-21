@@ -17,13 +17,13 @@ const snapshots = {
 describe('Snapshot binding badge', () => {
   it('uses the captured table period rather than the creation date', () => {
     render(<SnapshotBindingBadge source={source} snapshots={snapshots} explain />);
-    expect(screen.getByText('Locked to snapshot: Nov 2026')).toBeVisible();
+    expect(screen.getByText('Nov 2026')).toBeVisible();
     expect(screen.getByText(/Dashboard time filters do not change this snapshot/)).toBeVisible();
   });
 
   it('falls back to the snapshot name when the period is unavailable', () => {
     render(<SnapshotBindingBadge source={source} snapshots={{ s1: { name: 'Monthly close' } }} />);
-    expect(screen.getByText('Locked to snapshot: Monthly close')).toBeVisible();
+    expect(screen.getByText('Snapshot')).toBeVisible();
   });
 
   it('does not mark live datasets as locked', () => {

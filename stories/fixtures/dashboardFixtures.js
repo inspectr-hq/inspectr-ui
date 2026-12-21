@@ -54,7 +54,8 @@ const rowsFor = (source) => {
 export const createDashboardClient = ({
   mode = 'populated',
   delay = 0,
-  analytics = false
+  analytics = false,
+  snapshotBindings = false
 } = {}) => {
   const framedDefinition = structuredClone(definition);
   const savedCatalog = structuredClone(catalog);
@@ -67,20 +68,27 @@ export const createDashboardClient = ({
       type: 'dataset',
       parameters: { dataset_id: 'endpoint-performance', values: {} }
     };
+    savedCatalog.savedDatasets = Object.fromEntries(
+      analyticsStoryDatasets.map((item) => [item.id, item])
+    );
+  }
+  const snapshot = {
+    id: 'monthly-usage',
+    name: 'Monthly API usage',
+    created_at: '2026-12-01T10:00:00Z',
+    tables: {
+      usage: {
+        window: { from: '2026-11-01T00:00:00Z', to: '2026-12-01T00:00:00Z' },
+        fields: analyticsStoryDatasets[1].fields
+      }
+    }
+  };
+  if (analytics || snapshotBindings) {
     framedDefinition.datasets.closed_month = {
       source: { type: 'snapshot', parameters: { snapshot_id: 'monthly-usage', output: 'usage' } }
     };
     framedDefinition.sections[0].tiles.find((tile) => tile.id === 'table').dataset = 'closed_month';
-    savedCatalog.savedDatasets = Object.fromEntries(
-      analyticsStoryDatasets.map((item) => [item.id, item])
-    );
-    savedCatalog.savedSnapshots = {
-      'monthly-usage': {
-        id: 'monthly-usage',
-        name: 'Monthly API usage',
-        tables: { usage: { fields: analyticsStoryDatasets[1].fields } }
-      }
-    };
+    savedCatalog.savedSnapshots = { [snapshot.id]: snapshot };
   }
   const wait = async (value) => {
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -91,7 +99,7 @@ export const createDashboardClient = ({
     id: 'monthly',
     revision: 1,
     link: '#dashboards/monthly',
-    definition: analytics ? framedDefinition : definition
+    definition: analytics || snapshotBindings ? framedDefinition : definition
   };
   const trafficRecord = {
     ...record,
@@ -128,8 +136,13 @@ export const createDashboardClient = ({
             : ['dataset', 'snapshot'].includes(source.type)
               ? rowsFor({ type: 'statistics.aggregate' })
               : rowsFor(source);
-        return wait({ columns: catalog.fields, rows, window: resolvedWindows(filters) });
+        const window = source.type === 'snapshot' ? snapshot.tables.usage.window : resolvedWindows(filters);
+        return wait({ columns: catalog.fields, rows, window });
       }
+    },
+    analytics: {
+      listSnapshots: () => wait([snapshot]),
+      getSnapshot: (id) => wait(id === snapshot.id ? snapshot : null)
     },
     operations: {
       listTags: async () => ({ tags: ['checkout', 'orders'] }),

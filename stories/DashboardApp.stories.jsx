@@ -13,7 +13,10 @@ export default {
 };
 
 const DashboardStory = ({ route = {}, ...options }) => {
-  const client = React.useMemo(() => createDashboardClient(options), [options.mode, options.delay]);
+  const client = React.useMemo(
+    () => createDashboardClient(options),
+    [options.mode, options.delay, options.snapshotBindings]
+  );
   return (
     <InspectrContext.Provider value={{ client }}>
       <div className="min-h-screen bg-background">
@@ -26,7 +29,9 @@ const DashboardStory = ({ route = {}, ...options }) => {
 export const List = () => <DashboardStory mode="populated" />;
 export const Empty = () => <DashboardStory mode="empty" />;
 export const Error = () => <DashboardStory mode="error" />;
-export const Detail = () => <DashboardStory mode="populated" route={{ operationId: 'monthly' }} />;
+export const Detail = () => (
+  <DashboardStory mode="populated" snapshotBindings route={{ operationId: 'monthly' }} />
+);
 export const DetailLoading = () => (
   <DashboardStory mode="populated" delay={30000} route={{ operationId: 'monthly' }} />
 );
