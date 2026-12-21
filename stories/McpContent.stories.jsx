@@ -524,6 +524,20 @@ export const ResourcesListOperation = () => (
   </div>
 );
 
+export const FilteredPromptsList = {
+  render: PromptsListOperation,
+  play: async ({ canvasElement }) => {
+    await userEvent.type(within(canvasElement).getByRole('textbox', { name: 'Search prompts' }), 'reorder');
+  }
+};
+
+export const FilteredResourcesList = {
+  render: ResourcesListOperation,
+  play: async ({ canvasElement }) => {
+    await userEvent.type(within(canvasElement).getByRole('textbox', { name: 'Search resources' }), 'inventory');
+  }
+};
+
 export const ToolsCallStructuredOutput = () => (
   <div className="max-w-4xl p-4">
     <McpContent operation={toolsCallOperation} />

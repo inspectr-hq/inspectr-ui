@@ -14,6 +14,7 @@ import {
 } from './McpInspection.jsx';
 import { McpToolDefinition } from './McpToolDefinition.jsx';
 import McpToolCatalog from './McpToolCatalog.jsx';
+import McpCatalogSearch from './McpCatalogSearch.jsx';
 import McpContentItems from './McpContentItems.jsx';
 import PayloadViewer from '../payload/PayloadViewer.jsx';
 import { deriveMcpView } from '../../utils/mcp.js';
@@ -174,6 +175,15 @@ export function McpArguments({ args = {}, label = 'MCP arguments' }) {
   );
 }
 export function McpCatalog({ items, kind }) {
+  if (kind === 'tools') return <McpToolCatalog tools={items} />;
+  return (
+    <McpCatalogSearch key={kind} items={items} kind={kind}>
+      {(filtered) => <CatalogItems items={filtered} kind={kind} />}
+    </McpCatalogSearch>
+  );
+}
+
+function CatalogItems({ items, kind }) {
   return (
     <div className="mcp-catalog">
       {items.map((item, index) =>

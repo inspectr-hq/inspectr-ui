@@ -236,6 +236,16 @@ describe('MCP output migration contract', () => {
       screen.getByRole('tab', { name: `${kind[0].toUpperCase() + kind.slice(1)} (1)` })
     ).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(detail)).toBeVisible();
+    const search = screen.getByRole('textbox', { name: `Search ${kind}` });
+    await user.type(search, kind === 'resources' ? 'inventory://stock' : 'reorder');
+    expect(screen.getByText(`1 of 1 ${kind === 'resources' ? 'resource' : 'prompt'}`)).toBeVisible();
+    await user.clear(search);
+    await user.type(search, 'no matching entry');
+    expect(screen.getByText(`No ${kind} match your search.`)).toBeVisible();
+    await user.click(
+      screen.getByRole('button', { name: `Clear ${kind === 'resources' ? 'resource' : 'prompt'} search` })
+    );
+    expect(screen.getByText(detail)).toBeVisible();
     expect(screen.getByText('next-page')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Copy MCP input' }));
     expect(await navigator.clipboard.readText()).toBe(
