@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import DashboardDatasetPicker from '../../src/components/dashboards/builder/DashboardDatasetPicker.jsx';
@@ -20,6 +20,38 @@ const options = [
 ];
 
 describe('Dashboard dataset picker', () => {
+  it('cancels the previous preview when switching datasets', async () => {
+    let finishFirst;
+    const query = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finishFirst = resolve;
+          })
+      )
+      .mockResolvedValueOnce({ rows: [{ requests: 42 }] });
+    const user = userEvent.setup();
+    render(
+      <DashboardDatasetPicker
+        options={options}
+        value="overview"
+        onChange={() => {}}
+        client={{ dashboards: { query } }}
+        filters={{ range: 'last_7_days' }}
+      />
+    );
+    expect(query).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Dataset' }));
+    await waitFor(() => expect(query).toHaveBeenCalledTimes(1));
+    const signal = query.mock.calls[0][3];
+    await user.click(screen.getByRole('button', { name: /November \/ usage/ }));
+    expect(signal.aborted).toBe(true);
+    expect(await screen.findByRole('cell', { name: '42' })).toBeVisible();
+    await act(async () => finishFirst({ rows: [{ requests: 99 }] }));
+    expect(screen.queryByRole('cell', { name: '99' })).not.toBeInTheDocument();
+  });
+
   it('previews the candidate with tile filters and leaves the binding unchanged on cancel', async () => {
     const query = vi.fn(async () => ({ rows: [{ requests: 42 }] }));
     const onChange = vi.fn();
@@ -37,7 +69,6 @@ describe('Dashboard dataset picker', () => {
     await user.click(screen.getByRole('button', { name: 'Dataset' }));
     await user.type(screen.getByRole('textbox', { name: 'Search datasets' }), 'November');
     await user.click(screen.getByRole('button', { name: /November \/ usage/ }));
-    await user.click(screen.getByRole('button', { name: 'Preview data' }));
     expect(await screen.findByRole('cell', { name: '42' })).toBeVisible();
     expect(query).toHaveBeenCalledWith(
       options[1].source,
@@ -50,7 +81,7 @@ describe('Dashboard dataset picker', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('shows preview failures and allows retrying', async () => {
+  it('keeps unavailable and empty previews quiet and allows retrying', async () => {
     const query = vi
       .fn()
       .mockRejectedValueOnce(new Error('Unavailable'))
@@ -66,11 +97,10 @@ describe('Dashboard dataset picker', () => {
       />
     );
     await user.click(screen.getByRole('button', { name: 'Dataset' }));
-    await user.click(screen.getByRole('button', { name: 'Preview data' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Unavailable');
-    await user.click(screen.getByRole('button', { name: 'Preview data' }));
-    await waitFor(() =>
-      expect(screen.getByText('No rows match the current filters.')).toBeVisible()
-    );
+    expect(await screen.findByText('Preview unavailable.')).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Refresh preview' }));
+    await waitFor(() => expect(screen.getByText('No sample rows available.')).toBeVisible());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

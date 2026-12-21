@@ -13,5 +13,5 @@ export default function DashboardDatasetPicker({ client, filters, ...props }) {
             new Date().toISOString()
           )
       : undefined;
-  return <DatasetPicker {...props} onPreview={onPreview} />;
+  return <DatasetPicker {...props} onPreview={onPreview} previewKey={JSON.stringify(filters)} />;
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RiArrowDownSLine, RiDatabase2Line, RiEyeLine, RiSearchLine } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
@@ -36,23 +36,33 @@ function sourceSettings(source) {
   return null;
 }
 
-function DatasetDetails({ option, onPreview, previewHint }) {
+function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
   const [preview, setPreview] = useState({ status: 'idle' });
   const request = useRef(null);
-  useEffect(() => () => request.current?.abort(), []);
+  const previewInputs = useRef({ option, onPreview });
+  previewInputs.current = { option, onPreview };
+  const canPreview = Boolean(onPreview);
 
-  const runPreview = async () => {
+  const runPreview = useCallback(async () => {
+    const { option: currentOption, onPreview: currentPreview } = previewInputs.current;
+    if (!currentPreview) return;
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
     setPreview({ status: 'loading' });
     try {
-      const result = await onPreview(option, controller.signal);
+      const result = await currentPreview(currentOption, controller.signal);
       if (!controller.signal.aborted) setPreview({ status: 'ready', result });
-    } catch (error) {
-      if (!controller.signal.aborted) setPreview({ status: 'error', message: error.message });
+    } catch {
+      if (!controller.signal.aborted) setPreview({ status: 'unavailable' });
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (canPreview) void runPreview();
+    else setPreview({ status: 'unavailable' });
+    return () => request.current?.abort();
+  }, [canPreview, previewKey, runPreview]);
 
   const rows = preview.result?.rows || [];
   const columns = option.fields.length
@@ -89,25 +99,27 @@ function DatasetDetails({ option, onPreview, previewHint }) {
             ))}
           </div>
         ) : (
-          <p>Run a preview to inspect the fields.</p>
+          <p>No field information available.</p>
         )}
       </section>
       <section>
         <div className="dataset-picker-preview-heading">
           <h4>Data preview</h4>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={runPreview}
-            disabled={!onPreview || preview.status === 'loading'}
-          >
-            <RiEyeLine /> {preview.status === 'ready' ? 'Refresh preview' : 'Preview data'}
-          </Button>
+          {['ready', 'unavailable'].includes(preview.status) && canPreview && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={runPreview}
+              disabled={!onPreview || preview.status === 'loading'}
+            >
+              <RiEyeLine /> Refresh preview
+            </Button>
+          )}
         </div>
-        {preview.status === 'idle' && <p>{previewHint}</p>}
+        {previewHint && <p>{previewHint}</p>}
         {preview.status === 'loading' && <p role="status">Loading preview…</p>}
-        {preview.status === 'error' && <p role="alert">Preview failed: {preview.message}</p>}
+        {preview.status === 'unavailable' && <p>Preview unavailable.</p>}
         {preview.status === 'ready' &&
           (rows.length ? (
             <div className="dataset-picker-sample">
@@ -136,7 +148,7 @@ function DatasetDetails({ option, onPreview, previewHint }) {
               </p>
             </div>
           ) : (
-            <p>No rows match the current filters.</p>
+            <p>No sample rows available.</p>
           ))}
       </section>
     </div>
@@ -148,6 +160,7 @@ export default function DatasetPicker({
   value,
   onChange,
   onPreview,
+  previewKey,
   description = 'Inspect fields and preview data before linking a dataset to this tile.',
   previewHint = 'Preview sample rows using the current tile filters.'
 }) {
@@ -252,6 +265,7 @@ export default function DatasetPicker({
             option={active}
             onPreview={onPreview}
             previewHint={previewHint}
+            previewKey={previewKey}
           />
         ) : (
           <p>Select a dataset to inspect it.</p>

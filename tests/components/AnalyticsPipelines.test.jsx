@@ -43,7 +43,6 @@ describe('Analytics pipelines', () => {
     await user.click(screen.getByRole('button', { name: 'Dataset' }));
     await user.type(screen.getByRole('textbox', { name: 'Search datasets' }), 'errors');
     await user.click(screen.getByRole('button', { name: /Errors dataset/ }));
-    await user.click(screen.getByRole('button', { name: 'Preview data' }));
     expect(await screen.findByRole('cell', { name: '12' })).toBeVisible();
     expect(analytics.previewSaved).toHaveBeenCalledWith('d2', {});
     await user.click(screen.getByRole('button', { name: 'Use dataset' }));
