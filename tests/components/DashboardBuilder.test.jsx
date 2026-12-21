@@ -277,7 +277,9 @@ describe('dashboard builder', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Dataset' }));
     const dialog = screen.getByRole('dialog', { name: 'Choose a dataset' });
-    expect(await within(dialog).findByRole('button', { name: /^Endpoint performance/ })).toBeVisible();
+    expect(
+      await within(dialog).findByRole('button', { name: /^Endpoint performance/ })
+    ).toBeVisible();
   });
 
   it('cleans up unused source bindings while retaining shared ones', async () => {
@@ -466,7 +468,14 @@ describe('dashboard builder', () => {
           sections: [{ id: 's', title: 'Section', columns: 1, tiles: [tile] }]
         }}
         datasets={{
-          endpoints: { window, rows: [{ path: '/orders', count: 2 }, { path: '/customers', count: 1 }], columns: catalog.fields }
+          endpoints: {
+            window,
+            rows: [
+              { path: '/orders', count: 2 },
+              { path: '/customers', count: 1 }
+            ],
+            columns: catalog.fields
+          }
         }}
         onDrillDown={onDrillDown}
       />
@@ -506,9 +515,27 @@ describe('dashboard builder', () => {
     expect(toggle).not.toBeChecked();
   });
 
+  it('renders ranked tracks with a secondary count and formatted values', () => {
+    render(
+      <TileContent
+        tile={{
+          type: 'bar_list',
+          bindings: { category: 'method', value: 'tokens', detail: 'calls' },
+          display: { bar_list_style: 'track', series_color: 'purple' }
+        }}
+        result={{ rows: [{ method: 'tools/list', tokens: 136315, calls: 5 }] }}
+      />
+    );
+    expect(screen.getByText('tools/list')).toHaveTextContent('tools/list (5)');
+    expect(screen.getByText('136,315')).toBeInTheDocument();
+  });
+
   it('hides tile filters by default', () => {
     const tile = {
-      id: 'ranked', type: 'bar_list', title: 'Endpoints', dataset: 'endpoints',
+      id: 'ranked',
+      type: 'bar_list',
+      title: 'Endpoints',
+      dataset: 'endpoints',
       bindings: { category: 'path', value: 'count' }
     };
     render(
@@ -542,11 +569,17 @@ describe('dashboard builder', () => {
         <>
           <InspectrDashboardRenderer
             definition={{ ...definition, sections: [{ id: 's', title: 'Section', tiles: [tile] }] }}
-            datasets={{ endpoints: { window, rows: [{ path: '/orders', count: 2 }], columns: catalog.fields } }}
+            datasets={{
+              endpoints: { window, rows: [{ path: '/orders', count: 2 }], columns: catalog.fields }
+            }}
             onDrillDown={setSelection}
           />
           {selection && (
-            <OperationDrillDown client={client} selection={selection} onClose={() => setSelection(null)} />
+            <OperationDrillDown
+              client={client}
+              selection={selection}
+              onClose={() => setSelection(null)}
+            />
           )}
         </>
       );
@@ -558,8 +591,13 @@ describe('dashboard builder', () => {
     await user.click(screen.getByRole('menuitem', { name: 'View matching operations' }));
     const dialog = screen.getByRole('dialog', { name: 'Operations matching /orders' });
     expect(await within(dialog).findByRole('link', { name: /GET \/orders/ })).toBeVisible();
-    expect(listCompact).toHaveBeenCalledWith(expect.objectContaining({
-      path: '/orders', since: window.from, until: window.to, tag: 'api'
-    }));
+    expect(listCompact).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/orders',
+        since: window.from,
+        until: window.to,
+        tag: 'api'
+      })
+    );
   });
 });

@@ -47,7 +47,7 @@ function PipelineDatasetPicker({ datasets, value, client, onChange }) {
   const options = datasets.map((dataset) => ({
     key: dataset.id,
     label: dataset.name,
-    source: { type: 'dataset' },
+    source: { type: 'dataset', parameters: { dataset_id: dataset.id } },
     fields: dataset.fields || [],
     detailLabel:
       dataset.definition?.kind === 'sql'

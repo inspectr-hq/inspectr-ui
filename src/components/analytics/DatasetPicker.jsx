@@ -4,6 +4,8 @@ import {
   RiDatabase2Line,
   RiExpandLeftRightLine,
   RiEyeLine,
+  RiExternalLinkLine,
+  RiStackLine,
   RiSearchLine
 } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
@@ -119,6 +121,17 @@ function sourceSettings(source) {
   return null;
 }
 
+function sourceLink(source) {
+  const { type, parameters = {} } = source;
+  const id = type === 'dataset' ? parameters.dataset_id : type === 'snapshot' ? parameters.snapshot_id : null;
+  if (!id) return null;
+  return {
+    href: `#analytics/${type === 'dataset' ? 'datasets' : 'snapshots'}/${encodeURIComponent(id)}`,
+    label: type === 'dataset' ? 'Open dataset' : 'Open snapshot',
+    Icon: type === 'dataset' ? RiDatabase2Line : RiStackLine
+  };
+}
+
 function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
   const [preview, setPreview] = useState({ status: 'idle' });
   const [expanded, setExpanded] = useState(false);
@@ -126,6 +139,7 @@ function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
   const previewInputs = useRef({ option, onPreview });
   previewInputs.current = { option, onPreview };
   const canPreview = Boolean(onPreview);
+  const link = sourceLink(option.source);
 
   const runPreview = useCallback(async () => {
     const { option: currentOption, onPreview: currentPreview } = previewInputs.current;
@@ -158,7 +172,8 @@ function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
     : Object.keys(rows[0] || {});
   return (
     <div className="dataset-picker-detail" data-expanded={expanded || undefined}>
-      <div>
+      <div className="dataset-picker-source-heading">
+        <div>
         <p className="dataset-picker-eyebrow">{sourceLabels[option.source.type] || 'Dataset'}</p>
         <h3>{option.label}</h3>
         <p>
@@ -167,6 +182,15 @@ function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
             'Data available for this selection.'}
         </p>
         {sourceSettings(option.source) && <p>{sourceSettings(option.source)}</p>}
+        </div>
+        {link && (
+          <Button asChild variant="outline" size="sm">
+            <a href={link.href} target="_blank" rel="noopener noreferrer" title="Open in a new tab">
+              <link.Icon aria-hidden="true" /> {link.label} <RiExternalLinkLine aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </Button>
+        )}
       </div>
       <section>
         <h4>Available fields</h4>

@@ -165,7 +165,10 @@ export function TileContent({ tile, result, filters, compact = false }) {
       .map((row) => ({
         name: String(row[bindings.category]),
         value: Number(row[bindings.value]),
-        description: bindings.detail ? row[bindings.detail] : undefined,
+        description:
+          bindings.detail && row[bindings.detail] != null
+            ? formatField(row[bindings.detail], result.columns?.[bindings.detail], false, 0)
+            : undefined,
         ...(display.series_color && { color: display.series_color })
       }));
     const format = (value) =>
@@ -189,6 +192,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
         showValues={display.show_values !== false}
         styleVariant={display.bar_list_style || 'inline'}
         showTrack={display.show_track !== false}
+        density={display.row_density || 'comfortable'}
       />
     ) : (
       <div className="dashboard-donut">
@@ -280,16 +284,24 @@ function tileFilterField(tile, result) {
 function TileFilter({ tile, result, selected, onChange, onDrillDown }) {
   const field = tileFilterField(tile, result);
   if (!tile.display?.show_tile_filter || !field) return null;
-  const values = [...new Set((result?.rows || []).map((row) => String(row[field] ?? '')).filter(Boolean))];
+  const values = [
+    ...new Set((result?.rows || []).map((row) => String(row[field] ?? '')).filter(Boolean))
+  ];
   const label = field.replaceAll('_', ' ');
   const allLabel = `All ${label}${label.endsWith('s') ? '' : 's'}`;
-  const canViewOperations = selected && tile.interactions?.drill_down?.field === field &&
-    onDrillDown && result?.window;
+  const canViewOperations =
+    selected && tile.interactions?.drill_down?.field === field && onDrillDown && result?.window;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={!values.length} aria-label={`Filter ${tile.title} by ${label}`}>
-          <RiFilter3Line aria-hidden="true" /> {selected || allLabel} <RiArrowDownSLine aria-hidden="true" />
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!values.length}
+          aria-label={`Filter ${tile.title} by ${label}`}
+        >
+          <RiFilter3Line aria-hidden="true" /> {selected || allLabel}{' '}
+          <RiArrowDownSLine aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-64 max-w-72 overflow-y-auto">
@@ -304,7 +316,9 @@ function TileFilter({ tile, result, selected, onChange, onDrillDown }) {
           </DropdownMenuItem>
         ))}
         {canViewOperations && (
-          <DropdownMenuItem onSelect={() => onDrillDown({ field, value: selected, window: result.window })}>
+          <DropdownMenuItem
+            onSelect={() => onDrillDown({ field, value: selected, window: result.window })}
+          >
             View matching operations <RiArrowRightUpLine aria-hidden="true" />
           </DropdownMenuItem>
         )}
@@ -333,11 +347,18 @@ export default function InspectrDashboardRenderer({
               const result = getTileResult(datasets, tile, tileDatasets);
               const field = tileFilterField(tile, result);
               const requested = tileFilters[tile.id];
-              const selected = tile.display?.show_tile_filter && field && requested && result?.rows?.some(
-                (row) => String(row[field] ?? '') === requested
-              ) ? requested : '';
+              const selected =
+                tile.display?.show_tile_filter &&
+                field &&
+                requested &&
+                result?.rows?.some((row) => String(row[field] ?? '') === requested)
+                  ? requested
+                  : '';
               const filteredResult = selected
-                ? { ...result, rows: result.rows.filter((row) => String(row[field] ?? '') === selected) }
+                ? {
+                    ...result,
+                    rows: result.rows.filter((row) => String(row[field] ?? '') === selected)
+                  }
                 : result;
               return (
                 <div
@@ -358,7 +379,9 @@ export default function InspectrDashboardRenderer({
                           tile={tile}
                           result={result}
                           selected={selected}
-                          onChange={(value) => setTileFilters((current) => ({ ...current, [tile.id]: value }))}
+                          onChange={(value) =>
+                            setTileFilters((current) => ({ ...current, [tile.id]: value }))
+                          }
                           onDrillDown={onDrillDown}
                         />
                       </div>
@@ -370,12 +393,17 @@ export default function InspectrDashboardRenderer({
                       filters={tile.filters || filters || definition.filters}
                     />
                     {['partial', 'unavailable', 'unknown'].includes(result?.coverage) && (
-                      <small className="dashboard-tile-coverage" title="Coverage of captured history">
-                        {{
-                          partial: 'Partial historical coverage',
-                          unavailable: 'Historical data unavailable',
-                          unknown: 'Coverage unknown'
-                        }[result.coverage]}
+                      <small
+                        className="dashboard-tile-coverage"
+                        title="Coverage of captured history"
+                      >
+                        {
+                          {
+                            partial: 'Partial historical coverage',
+                            unavailable: 'Historical data unavailable',
+                            unknown: 'Coverage unknown'
+                          }[result.coverage]
+                        }
                       </small>
                     )}
                   </StatisticsPanel>

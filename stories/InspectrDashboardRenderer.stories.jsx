@@ -1,5 +1,7 @@
 import React from 'react';
-import InspectrDashboardRenderer from '../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
+import InspectrDashboardRenderer, {
+  TileContent
+} from '../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
 import definition from '../tests/fixtures/dashboard/monthly.json';
 import catalog from '../tests/fixtures/dashboard/catalog.json';
 
@@ -91,4 +93,27 @@ export const SnapshotBindings = {
       }
     }
   }
+};
+
+export const RankedListTracks = {
+  render: () => (
+    <div style={{ maxWidth: 560 }}>
+      <TileContent
+        tile={{
+          type: 'bar_list',
+          bindings: { category: 'method', value: 'tokens', detail: 'calls' },
+          display: { bar_list_style: 'track', series_color: 'purple' }
+        }}
+        result={{
+          rows: [
+            { method: 'tools/list', tokens: 136315, calls: 5 },
+            { method: 'tools/call', tokens: 66873, calls: 38 },
+            { method: 'initialize', tokens: 65554, calls: 10 },
+            { method: 'prompts/list', tokens: 4880, calls: 5 },
+            { method: 'resources/list', tokens: 2239, calls: 5 }
+          ]
+        }}
+      />
+    </div>
+  )
 };

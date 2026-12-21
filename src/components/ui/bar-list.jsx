@@ -11,6 +11,9 @@ const BarList = React.forwardRef(
       sort = true,
       size = 'sm',
       showValues = true,
+      styleVariant = 'inline',
+      showTrack = true,
+      density = 'comfortable',
       className,
       ...props
     },
@@ -22,6 +25,60 @@ const BarList = React.forwardRef(
     const rowHeight = compact ? 'h-6' : 'h-8';
     const labelSize = compact ? 'text-xs' : 'text-sm';
     const rowGap = compact ? 'gap-1' : 'gap-1.5';
+    if (styleVariant === 'track') {
+      return (
+        <div
+          ref={ref}
+          className={cn(
+            'flex flex-col font-normal',
+            density === 'compact' ? 'gap-1.5' : 'gap-3',
+            className
+          )}
+          {...props}
+        >
+          {ranked.map((item, index) => (
+            <div key={item.key ?? index} className="flex min-w-0 flex-col gap-1">
+              <div className="flex min-w-0 items-baseline justify-between gap-3">
+                <span className={cn('min-w-0 truncate text-foreground', labelSize)}>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      target={item.target ?? '_blank'}
+                      rel="noreferrer"
+                      className="hover:underline"
+                    >
+                      {item.name}
+                    </a>
+                  ) : (
+                    item.name
+                  )}
+                  {item.description != null && (
+                    <span className="text-muted-foreground"> ({item.description})</span>
+                  )}
+                </span>
+                {showValues && (
+                  <span className={cn('shrink-0 font-medium tabular-nums', labelSize)}>
+                    {valueFormatter(item.value)}
+                  </span>
+                )}
+              </div>
+              <div
+                className={cn('h-2 overflow-hidden rounded-full', showTrack && 'bg-muted')}
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${maximum > 0 && item.value > 0 ? Math.min(100, (item.value / maximum) * 100) : 0}%`,
+                    backgroundColor: `rgb(${badgeTones[item.color || 'blue']?.['--badge-rgb'] || '59 130 246'} / 0.9)`
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
     return (
       <div ref={ref} className={cn('flex justify-between gap-6 font-normal', className)} {...props}>
         <div className={cn('relative flex w-full flex-col', rowGap)}>

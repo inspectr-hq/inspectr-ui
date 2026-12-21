@@ -180,7 +180,7 @@ function DatasetReferences({ usage }) {
   );
 }
 
-export function AnalyticsDatasets({ client }) {
+export function AnalyticsDatasets({ client, selectedId, onSelect }) {
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -244,6 +244,40 @@ export function AnalyticsDatasets({ client }) {
       }
     }
   };
+
+  const close = () => {
+    setDraft(null);
+    setSelected(null);
+    setError('');
+    onSelect?.(null);
+  };
+
+  const routedId = useRef(selectedId);
+  useEffect(() => {
+    const previousId = routedId.current;
+    routedId.current = selectedId;
+    if (!selectedId) {
+      if (previousId) {
+        setDraft(null);
+        setSelected(null);
+        setError('');
+      }
+      return undefined;
+    }
+    if (!client?.analytics) return undefined;
+    setDraft(null);
+    setSelected(null);
+    setError('');
+    const controller = new AbortController();
+    client.analytics.get(selectedId, { signal: controller.signal })
+      .then((item) => {
+        if (!controller.signal.aborted) void open(item);
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, [selectedId, client]);
 
   const duplicate = () => {
     const base = `${draft.name || 'Dataset'} copy`;
@@ -332,8 +366,7 @@ export function AnalyticsDatasets({ client }) {
       } else if (action === 'delete') {
         await client.analytics.delete(selected.id, selected.revision);
         setItems((current) => current.filter((item) => item.id !== selected.id));
-        setSelected(null);
-        setDraft(null);
+        close();
       } else {
         const request = makeRequest();
         const saved = selected
@@ -341,6 +374,7 @@ export function AnalyticsDatasets({ client }) {
           : await client.analytics.create(request);
         setItems((current) => [...current.filter((item) => item.id !== saved.id), saved]);
         setSelected(saved);
+        if (onSelect && saved.id !== selectedId) onSelect(saved.id);
         setCopying(false);
         setMode('view');
         setDraft(asDraft(saved));
@@ -391,7 +425,7 @@ export function AnalyticsDatasets({ client }) {
             tags: [`Revision ${item.revision}`, `${count} ${count === 1 ? 'field' : 'fields'}`]
           };
         }}
-        onOpen={open}
+        onOpen={(item) => onSelect ? onSelect(item.id) : open(item)}
       />
     );
 
@@ -440,11 +474,7 @@ export function AnalyticsDatasets({ client }) {
       <main className={analyticsPageClass}>
         <WorkspaceHeader
           backLabel="All datasets"
-          onBack={() => {
-            setDraft(null);
-            setSelected(null);
-            setError('');
-          }}
+          onBack={close}
           title={selected.name}
           icon={RiDatabase2Line}
           description="Live results from the saved dataset"
@@ -514,11 +544,7 @@ export function AnalyticsDatasets({ client }) {
             variant="outline"
             size="icon"
             aria-label="All datasets"
-            onClick={() => {
-              setDraft(null);
-              setSelected(null);
-              setError('');
-            }}
+            onClick={close}
           >
             <RiArrowLeftLine aria-hidden="true" />
           </Button>
@@ -850,7 +876,13 @@ export default function AnalyticsApp({ route }) {
           }}
         />
       ) : (
-        <AnalyticsDatasets client={client} />
+        <AnalyticsDatasets
+          client={client}
+          selectedId={route?.subTab}
+          onSelect={(id) => {
+            window.location.hash = id ? `analytics/datasets/${encodeURIComponent(id)}` : 'analytics/datasets';
+          }}
+        />
       )}
     </div>
   );

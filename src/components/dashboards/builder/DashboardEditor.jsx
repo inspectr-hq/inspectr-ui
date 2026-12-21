@@ -62,7 +62,9 @@ const tileLabels = {
 };
 const tileName = (type) => tileLabels[type] || type.replaceAll('_', ' ');
 const usedDatasets = (datasets, sections) => {
-  const referenced = new Set(sections.flatMap((section) => section.tiles.map((tile) => tile.dataset)));
+  const referenced = new Set(
+    sections.flatMap((section) => section.tiles.map((tile) => tile.dataset))
+  );
   return Object.fromEntries(Object.entries(datasets).filter(([id]) => referenced.has(id)));
 };
 const sourceDefaults = (type) =>
@@ -364,15 +366,31 @@ function DisplayOptions({ tile, sourceType, onChange }) {
           <Choice
             label="List style"
             value={display.bar_list_style || 'inline'}
-            options={[['inline', 'Inline bars'], ['track', 'Bars below labels']]}
+            options={[
+              ['inline', 'Inline bars'],
+              ['track', 'Bars below labels']
+            ]}
             onChange={(value) => update({ bar_list_style: value === 'inline' ? undefined : value })}
           />
           {display.bar_list_style === 'track' && (
-            <DisplayToggle
-              label="Show bar track"
-              checked={display.show_track !== false}
-              onChange={(value) => update({ show_track: value ? undefined : false })}
-            />
+            <>
+              <DisplayToggle
+                label="Show bar track"
+                checked={display.show_track !== false}
+                onChange={(value) => update({ show_track: value ? undefined : false })}
+              />
+              <Choice
+                label="Row spacing"
+                value={display.row_density || 'comfortable'}
+                options={[
+                  ['comfortable', 'Comfortable'],
+                  ['compact', 'Compact']
+                ]}
+                onChange={(value) =>
+                  update({ row_density: value === 'comfortable' ? undefined : value })
+                }
+              />
+            </>
           )}
         </>
       )}
@@ -657,7 +675,10 @@ function TileSettings({
                           value={tile.bindings?.detail || '__none'}
                           options={[
                             ['__none', 'None'],
-                            ...fields.filter((field) => matchesTile(field, 'number', tile.type, bindingCatalog))
+                            ...fields
+                              .filter((field) =>
+                                matchesTile(field, 'number', tile.type, bindingCatalog)
+                              )
                               .map((field) => [field, fieldLabel(field)])
                           ]}
                           onChange={(field) => {
@@ -749,7 +770,8 @@ function TileSettings({
                               ? {
                                   ...tile.interactions,
                                   drill_down: {
-                                    field: datasets[tile.dataset].source.parameters?.dimension || 'path'
+                                    field:
+                                      datasets[tile.dataset].source.parameters?.dimension || 'path'
                                   }
                                 }
                               : undefined
@@ -971,7 +993,8 @@ export default function DashboardEditor({
   }, [focusRequest]);
   const update = (patch) => {
     const next = { ...definition, ...patch };
-    if (patch.sections || patch.datasets) next.datasets = usedDatasets(next.datasets, next.sections);
+    if (patch.sections || patch.datasets)
+      next.datasets = usedDatasets(next.datasets, next.sections);
     history.change(next);
   };
   const selectedSection = definition.sections.find((section) =>

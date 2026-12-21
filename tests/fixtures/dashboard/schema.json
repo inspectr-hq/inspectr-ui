@@ -555,6 +555,9 @@
                 },
                 "value": {
                   "type": "string"
+                },
+                "detail": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -976,6 +979,12 @@
           ]
         },
         "show_points": {
+          "type": "boolean"
+        },
+        "bar_list_style": {
+          "enum": ["inline", "track"]
+        },
+        "show_track": {
           "type": "boolean"
         },
         "bar_orientation": {

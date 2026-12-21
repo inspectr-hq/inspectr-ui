@@ -176,7 +176,8 @@
     },
     "bar_list": {
       "category": "category",
-      "value": "number"
+      "value": "number",
+      "detail": "number"
     },
     "table": {
       "columns": "fields"
