@@ -176,6 +176,7 @@ export const DatasetBrowser = {
             {
               id: 'api-usage',
               name: 'API usage',
+              definition: { kind: 'sql' },
               fields: [
                 { name: 'total_requests', type: 'number', unit: 'requests' },
                 { name: 'error_rate', type: 'number', unit: 'fraction' }
@@ -186,6 +187,7 @@ export const DatasetBrowser = {
             {
               id: 'monthly-usage',
               name: 'Monthly API usage',
+              created_at: '2026-11-30T12:00:00Z',
               tables: { usage: { fields: [{ name: 'requests', type: 'number' }] } }
             }
           ]

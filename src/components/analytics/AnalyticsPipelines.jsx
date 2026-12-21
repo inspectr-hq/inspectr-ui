@@ -46,6 +46,12 @@ function PipelineDatasetPicker({ datasets, value, client, onChange }) {
     label: dataset.name,
     source: { type: 'dataset' },
     fields: dataset.fields || [],
+    detailLabel:
+      dataset.definition?.kind === 'sql'
+        ? 'Custom query'
+        : dataset.definition?.provider
+          ? 'Built-in statistics'
+          : undefined,
     description:
       dataset.definition?.kind === 'sql'
         ? 'Saved custom SQL query.'

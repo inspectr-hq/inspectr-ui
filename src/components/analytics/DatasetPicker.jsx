@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RiArrowDownSLine, RiDatabase2Line, RiEyeLine, RiSearchLine } from '@remixicon/react';
+import {
+  RiArrowDownSLine,
+  RiDatabase2Line,
+  RiExpandLeftRightLine,
+  RiEyeLine,
+  RiSearchLine
+} from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import ConfigurationDialog from '../ui/configuration-dialog.jsx';
@@ -21,9 +27,86 @@ const sourceDescriptions = {
   snapshot: 'Fixed rows captured when the snapshot was created.'
 };
 
+const sourceGroups = [
+  { id: 'telemetry', label: 'Live Telemetry' },
+  { id: 'datasets', label: 'Saved Datasets' },
+  { id: 'snapshots', label: 'Historical Snapshots' },
+  { id: 'other', label: 'Other sources' }
+];
+
+function sourceGroup(source) {
+  if (source?.type?.startsWith('statistics.')) return 'telemetry';
+  if (source?.type === 'dataset') return 'datasets';
+  if (source?.type === 'snapshot') return 'snapshots';
+  return 'other';
+}
+
+function optionSummary(option) {
+  if (option.detailLabel) return option.detailLabel;
+  const { type, parameters = {} } = option.source;
+  if (type === 'statistics.buckets') return `Interval: ${parameters.interval || 'day'}`;
+  if (type === 'statistics.aggregate') return `Grouped by ${parameters.dimension || 'path'}`;
+  return fieldCount(option.fields.length);
+}
+
 const fieldCount = (count) => `${count} ${count === 1 ? 'field' : 'fields'}`;
 const displayValue = (value) =>
   value == null ? 'NULL' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+
+function SampleTable({ rows, names }) {
+  const scroller = useRef(null);
+  const [overflow, setOverflow] = useState(false);
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return undefined;
+    const measure = () => setOverflow(element.scrollWidth > element.clientWidth + 1);
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(element);
+    if (element.firstElementChild) observer?.observe(element.firstElementChild);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  return (
+    <div className="dataset-picker-sample">
+      <div
+        ref={scroller}
+        className="dataset-picker-table-scroll"
+        role="region"
+        aria-label="Sample data"
+        tabIndex={0}
+      >
+        <table>
+          <thead>
+            <tr>
+              {names.map((name) => (
+                <th key={name}>{name}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, 5).map((row, index) => (
+              <tr key={index}>
+                {names.map((name, columnIndex) => (
+                  <td key={name}>
+                    {displayValue(Array.isArray(row) ? row[columnIndex] : row[name])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Showing {Math.min(rows.length, 5)} sample {rows.length === 1 ? 'row' : 'rows'}.
+        {overflow && ' Scroll horizontally to see more columns.'}
+      </p>
+    </div>
+  );
+}
 
 function sourceSettings(source) {
   const parameters = source?.parameters || {};
@@ -38,6 +121,7 @@ function sourceSettings(source) {
 
 function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
   const [preview, setPreview] = useState({ status: 'idle' });
+  const [expanded, setExpanded] = useState(false);
   const request = useRef(null);
   const previewInputs = useRef({ option, onPreview });
   previewInputs.current = { option, onPreview };
@@ -73,7 +157,7 @@ function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
     ? (preview.result?.fields || columns).map((field) => field.name)
     : Object.keys(rows[0] || {});
   return (
-    <div className="dataset-picker-detail">
+    <div className="dataset-picker-detail" data-expanded={expanded || undefined}>
       <div>
         <p className="dataset-picker-eyebrow">{sourceLabels[option.source.type] || 'Dataset'}</p>
         <h3>{option.label}</h3>
@@ -105,48 +189,37 @@ function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
       <section>
         <div className="dataset-picker-preview-heading">
           <h4>Data preview</h4>
-          {['ready', 'unavailable'].includes(preview.status) && canPreview && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={runPreview}
-              disabled={!onPreview || preview.status === 'loading'}
-            >
-              <RiEyeLine /> Refresh preview
-            </Button>
-          )}
+          <div className="dataset-picker-preview-actions">
+            {(rows.length > 0 || expanded) && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setExpanded(!expanded)}
+                aria-pressed={expanded}
+              >
+                <RiExpandLeftRightLine /> {expanded ? 'Restore view' : 'Expand preview'}
+              </Button>
+            )}
+            {['ready', 'unavailable'].includes(preview.status) && canPreview && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={runPreview}
+                disabled={!onPreview || preview.status === 'loading'}
+              >
+                <RiEyeLine /> Refresh preview
+              </Button>
+            )}
+          </div>
         </div>
         {previewHint && <p>{previewHint}</p>}
         {preview.status === 'loading' && <p role="status">Loading preview…</p>}
         {preview.status === 'unavailable' && <p>Preview unavailable.</p>}
         {preview.status === 'ready' &&
           (rows.length ? (
-            <div className="dataset-picker-sample">
-              <table>
-                <thead>
-                  <tr>
-                    {sampleNames.map((name) => (
-                      <th key={name}>{name}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.slice(0, 5).map((row, index) => (
-                    <tr key={index}>
-                      {sampleNames.map((name, columnIndex) => (
-                        <td key={name}>
-                          {displayValue(Array.isArray(row) ? row[columnIndex] : row[name])}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p>
-                Showing {Math.min(rows.length, 5)} sample {rows.length === 1 ? 'row' : 'rows'}.
-              </p>
-            </div>
+            <SampleTable rows={rows} names={sampleNames} />
           ) : (
             <p>No sample rows available.</p>
           ))}
@@ -170,7 +243,13 @@ export default function DatasetPicker({
   const selected = options.find((option) => option.key === value);
   const active = options.find((option) => option.key === candidate);
   const matches = options.filter((option) =>
-    [option.label, sourceLabels[option.source.type], ...option.fields.map((field) => field.name)]
+    [
+      option.label,
+      sourceLabels[option.source.type],
+      optionSummary(option),
+      sourceGroups.find((group) => group.id === sourceGroup(option.source))?.label,
+      ...option.fields.map((field) => field.name)
+    ]
       .join(' ')
       .toLowerCase()
       .includes(search.trim().toLowerCase())
@@ -239,23 +318,29 @@ export default function DatasetPicker({
             />
           </div>
           <div className="dataset-picker-options">
-            {matches.map((option) => (
-              <button
-                type="button"
-                key={option.key}
-                aria-pressed={candidate === option.key}
-                onClick={() => setCandidate(option.key)}
-              >
-                <RiDatabase2Line />
-                <span>
-                  <strong>{option.label}</strong>
-                  <small>
-                    {sourceLabels[option.source.type] || 'Dataset'} ·{' '}
-                    {fieldCount(option.fields.length)}
-                  </small>
-                </span>
-              </button>
-            ))}
+            {sourceGroups.map((group) => {
+              const items = matches.filter((option) => sourceGroup(option.source) === group.id);
+              if (!items.length) return null;
+              return (
+                <section key={group.id} aria-label={group.label}>
+                  <h3>{group.label}</h3>
+                  {items.map((option) => (
+                    <button
+                      type="button"
+                      key={option.key}
+                      aria-pressed={candidate === option.key}
+                      onClick={() => setCandidate(option.key)}
+                    >
+                      <RiDatabase2Line />
+                      <span>
+                        <strong>{option.label}</strong>
+                        <small>{optionSummary(option)}</small>
+                      </span>
+                    </button>
+                  ))}
+                </section>
+              );
+            })}
             {!matches.length && <p>No matching datasets.</p>}
           </div>
         </div>

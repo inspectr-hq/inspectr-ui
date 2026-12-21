@@ -472,8 +472,26 @@ function TileSettings({
     .map((option) => {
       const dataset = { source: option.source };
       const sourceCatalog = scopedCatalog(dataset, catalog);
+      const { type, parameters = {} } = option.source;
+      const saved = catalog.savedDatasets?.[parameters.dataset_id];
+      const snapshot = catalog.savedSnapshots?.[parameters.snapshot_id];
+      const created = snapshot?.created_at ? new Date(snapshot.created_at) : null;
+      const detailLabel =
+        type === 'dataset' && saved?.definition
+          ? saved.definition.kind === 'sql'
+            ? 'Custom query'
+            : 'Built-in statistics'
+          : type === 'snapshot' && created && !Number.isNaN(created.getTime())
+            ? `Created ${created.toLocaleDateString()}`
+            : undefined;
       return {
         ...option,
+        label:
+          providerLabels[type] ||
+          (type === 'snapshot' && snapshot
+            ? `${snapshot.name} / ${parameters.output}`
+            : option.label),
+        detailLabel,
         fields: availableFields(dataset, catalog).map((name) => ({
           ...sourceCatalog.fields[name],
           name
