@@ -22,9 +22,14 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', async () => {
             executeEdits: mocks.executeEdits,
             pushUndoStop: mocks.pushUndoStop,
             focus: mocks.focus,
+            addAction: () => {},
             onDidDispose: () => {}
           },
-          { languages: { registerCompletionItemProvider: () => ({ dispose: () => {} }) } }
+          {
+            KeyMod: { CtrlCmd: 1 },
+            KeyCode: { Enter: 2 },
+            languages: { registerCompletionItemProvider: () => ({ dispose: () => {} }) }
+          }
         );
       }, [onMount]);
       return <div aria-label="SQL editor" />;
@@ -33,6 +38,20 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', async () => {
 });
 
 describe('SQL identifier insertion', () => {
+  it('runs the query from the editor header', () => {
+    const onRun = vi.fn();
+    const { rerender } = render(
+      <SqlQueryEditor value="SELECT 1" onChange={() => {}} onRun={onRun} tables={[]} />
+    );
+    const run = screen.getByRole('button', { name: 'Run query' });
+    expect(run).toHaveTextContent('Run');
+    fireEvent.click(run);
+    expect(onRun).toHaveBeenCalledOnce();
+    rerender(
+      <SqlQueryEditor value="SELECT 1" onChange={() => {}} onRun={onRun} running tables={[]} />
+    );
+    expect(screen.getByRole('button', { name: 'Run query' })).toBeDisabled();
+  });
   it('inserts table and column names at the selection with undo stops', () => {
     render(
       <SqlQueryEditor

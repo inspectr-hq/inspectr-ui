@@ -4,6 +4,7 @@ import {
   RiPlayLine,
   RiSaveLine,
   RiDeleteBinLine,
+  RiFileCopyLine,
   RiGitBranchLine,
   RiStackLine,
   RiCodeSSlashLine,
@@ -184,6 +185,7 @@ export function AnalyticsDatasets({ client }) {
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState(null);
   const [mode, setMode] = useState('view');
+  const [copying, setCopying] = useState(false);
   const [parameters, setParameters] = useState('{}');
   const [values, setValues] = useState('{}');
   const [parameterMode, setParameterMode] = useState('form');
@@ -218,6 +220,7 @@ export function AnalyticsDatasets({ client }) {
   }, [client]);
 
   const open = async (item) => {
+    setCopying(false);
     inputRevision.current += 1;
     setError('');
     setSavedSnapshot('');
@@ -240,6 +243,25 @@ export function AnalyticsDatasets({ client }) {
         setError(failure.message);
       }
     }
+  };
+
+  const duplicate = () => {
+    const base = `${draft.name || 'Dataset'} copy`;
+    const names = new Set(items.map((item) => item.name.toLowerCase()));
+    let name = base;
+    let suffix = 2;
+    while (names.has(name.toLowerCase())) name = `${base} ${suffix++}`;
+    inputRevision.current += 1;
+    setDraft({ ...draft, name });
+    setSelected(null);
+    setCopying(true);
+    setMode('edit');
+    setPreview(null);
+    setExecution(null);
+    setUsage([]);
+    setValues('{}');
+    setError('');
+    setSavedSnapshot('');
   };
 
   const markPreviewStale = () => {
@@ -319,6 +341,7 @@ export function AnalyticsDatasets({ client }) {
           : await client.analytics.create(request);
         setItems((current) => [...current.filter((item) => item.id !== saved.id), saved]);
         setSelected(saved);
+        setCopying(false);
         setMode('view');
         setDraft(asDraft(saved));
         setFields(JSON.stringify(saved.fields, null, 2));
@@ -384,6 +407,11 @@ export function AnalyticsDatasets({ client }) {
   const actions = (
     <>
       {selected && (
+        <Button variant="outline" disabled={busy} onClick={duplicate}>
+          <RiFileCopyLine aria-hidden="true" /> Duplicate dataset
+        </Button>
+      )}
+      {selected && (
         <Button variant="ghost" disabled={busy} onClick={() => open(selected)}>
           Cancel
         </Button>
@@ -421,6 +449,9 @@ export function AnalyticsDatasets({ client }) {
           icon={RiDatabase2Line}
           description="Live results from the saved dataset"
         >
+          <Button variant="outline" disabled={busy} onClick={duplicate}>
+            <RiFileCopyLine aria-hidden="true" /> Duplicate dataset
+          </Button>
           <Button variant="outline" onClick={() => setMode('edit')}>
             <RiPencilLine aria-hidden="true" /> Edit definition
           </Button>
@@ -493,7 +524,14 @@ export function AnalyticsDatasets({ client }) {
           </Button>
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Analytics / Datasets</p>
-            <h1 className="break-words text-xl font-semibold">{selected?.name || 'New dataset'}</h1>
+            <h1 className="break-words text-xl font-semibold">
+              {selected?.name || (copying ? draft.name || 'Dataset copy' : 'New dataset')}
+            </h1>
+            {copying && (
+              <p className="text-xs text-muted-foreground">
+                Dataset copy · Save to create a new dataset
+              </p>
+            )}
             {selected && (
               <p className="text-xs text-muted-foreground">Revision {selected.revision}</p>
             )}
@@ -651,7 +689,6 @@ export function AnalyticsDatasets({ client }) {
                   onChange={(sql) => updateDefinition({ ...draft.definition, sql })}
                   onRun={() => perform('preview')}
                   running={busy}
-                  showRunButton={false}
                 />
               )}
               <JsonEditorDetails

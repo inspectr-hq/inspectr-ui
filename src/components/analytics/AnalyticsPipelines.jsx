@@ -4,9 +4,12 @@ import {
   RiDatabase2Line,
   RiCodeSSlashLine,
   RiPlayLine,
+  RiEyeLine,
   RiSaveLine,
   RiCheckLine,
   RiDeleteBinLine,
+  RiFileCopyLine,
+  RiArrowRightBoxLine,
   RiArrowUpLine,
   RiArrowDownLine,
   RiAddLine
@@ -21,7 +24,7 @@ import {
   controlClass
 } from './AnalyticsWorkspace.jsx';
 import { Button } from '../ui/button.jsx';
-import PipelineStepFlow, { savePipelineLayout } from './PipelineStepFlow.jsx';
+import PipelineStepFlow, { readPipelineLayout, savePipelineLayout } from './PipelineStepFlow.jsx';
 import PipelineStepPreview from './PipelineStepPreview.jsx';
 import SqlQueryEditor from './SqlQueryEditor.jsx';
 import PipelineOutputs from './PipelineOutputs.jsx';
@@ -137,33 +140,18 @@ function StepInputs({ value, earlier, onChange }) {
     );
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium">Input tables</p>
+      <h4 className="flex items-center gap-2 text-sm font-medium">
+        <RiArrowRightBoxLine className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        Input tables
+      </h4>
       <p className="text-xs text-muted-foreground">Give earlier results an alias to use in SQL.</p>
       {Object.entries(inputs).map(([alias, source]) => (
-        <div key={alias} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <label className="grid gap-1 text-xs">
-            SQL alias
-            <Input
-              defaultValue={alias}
-              onChange={() => editedAliases.current.add(alias)}
-              onBlur={(event) => {
-                const nextAlias = event.target.value.trim();
-                const duplicate = Object.keys(inputs).some(
-                  (key) => key !== alias && key.toLowerCase() === nextAlias.toLowerCase()
-                );
-                if (!nextAlias || nextAlias === alias || duplicate) {
-                  event.target.value = alias;
-                  return;
-                }
-                editedAliases.current.delete(alias);
-                editedAliases.current.add(nextAlias);
-                automaticAliases.current.delete(alias);
-                commit(rename(alias, nextAlias, source));
-              }}
-            />
-          </label>
-          <label className="grid gap-1 text-xs">
-            Earlier step
+        <div
+          key={alias}
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]"
+        >
+          <label className="col-span-2 grid min-w-0 gap-1 text-xs sm:col-span-1">
+            Input step
             <select
               className={controlClass}
               value={source}
@@ -189,9 +177,38 @@ function StepInputs({ value, earlier, onChange }) {
               ))}
             </select>
           </label>
+          <span
+            className="col-span-2 text-xs font-medium text-muted-foreground sm:col-span-1 sm:flex sm:h-9 sm:items-center"
+            aria-hidden="true"
+          >
+            AS
+          </span>
+          <label className="grid min-w-0 gap-1 text-xs">
+            SQL alias
+            <Input
+              defaultValue={alias}
+              onChange={() => editedAliases.current.add(alias)}
+              onBlur={(event) => {
+                const nextAlias = event.target.value.trim();
+                const duplicate = Object.keys(inputs).some(
+                  (key) => key !== alias && key.toLowerCase() === nextAlias.toLowerCase()
+                );
+                if (!nextAlias || nextAlias === alias || duplicate) {
+                  event.target.value = alias;
+                  return;
+                }
+                editedAliases.current.delete(alias);
+                editedAliases.current.add(nextAlias);
+                automaticAliases.current.delete(alias);
+                commit(rename(alias, nextAlias, source));
+              }}
+            />
+          </label>
           <Button
-            variant="ghost"
-            size="sm"
+            variant="destructiveOutline"
+            size="icon-sm"
+            aria-label={`Remove input table ${alias}`}
+            title={`Remove input table ${alias}`}
             onClick={() => {
               const next = { ...inputs };
               delete next[alias];
@@ -200,7 +217,7 @@ function StepInputs({ value, earlier, onChange }) {
               commit(next);
             }}
           >
-            Remove
+            <RiDeleteBinLine aria-hidden="true" />
           </Button>
         </div>
       ))}
@@ -217,7 +234,7 @@ function StepInputs({ value, earlier, onChange }) {
         }}
       >
         <RiAddLine aria-hidden="true" />
-        Add input table
+        Add input step
       </Button>
       <JsonEditorDetails
         summary="Edit input mapping as JSON"
@@ -379,6 +396,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [canvasExpanded, setCanvasExpanded] = useState(false);
   const outputsRef = useRef(null);
   const canvasLayout = useRef(null);
+  const [draftLayout, setDraftLayout] = useState(null);
   const [runs, setRuns] = useState([]);
   const [activeRun, setActiveRun] = useState(null);
   const [expandedRunId, setExpandedRunId] = useState(null);
@@ -434,6 +452,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         if (live) {
           setDraft(toDraft(pipeline));
           canvasLayout.current = null;
+          setDraftLayout(null);
           setSelectedStep(0);
           setRevision(pipeline.revision);
           setSavedParameters(pipeline.parameters || {});
@@ -613,9 +632,28 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     setCreating(true);
     setDraft(toDraft(blank()));
     canvasLayout.current = null;
+    setDraftLayout(null);
     setSelectedStep(0);
     setRevision(0);
     setError('');
+  };
+  const duplicate = () => {
+    const base = `${draft.name || 'Pipeline'} copy`;
+    const names = new Set(items.map((item) => item.name.toLowerCase()));
+    let name = base;
+    let suffix = 2;
+    while (names.has(name.toLowerCase())) name = `${base} ${suffix++}`;
+    const layout = canvasLayout.current || readPipelineLayout(selectedId);
+    canvasLayout.current = layout;
+    setDraftLayout(layout);
+    setDraft({ ...draft, name });
+    setCreating(true);
+    setRevision(0);
+    setSelectedStep(0);
+    setStepTab('settings');
+    setValidation(null);
+    setError('');
+    onSelect(null);
   };
   const addStep = (type) => {
     setSelectedStep(draft.steps.length);
@@ -653,6 +691,14 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const openRun = () => {
     setRunError('');
     setRunDialogOpen(true);
+  };
+  const previewStep = (index) => {
+    setSelectedStep(index);
+    setStepTab('preview');
+    setPreviewRequest({
+      stepId: draft.steps[index].id,
+      sequence: ++previewSequence.current
+    });
   };
   const remove = () => {
     if (window.confirm('Delete this pipeline permanently?'))
@@ -699,8 +745,20 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         }}
         title={draft.name || 'New pipeline'}
         icon={RiGitBranchLine}
-        description={creating ? 'Create a reusable workflow' : `Pipeline · Revision ${revision}`}
+        description={
+          creating
+            ? draftLayout
+              ? 'Pipeline copy · Save to create a new pipeline'
+              : 'Create a reusable workflow'
+            : `Pipeline · Revision ${revision}`
+        }
       >
+        {!creating && selectedId && (
+          <Button variant="outline" disabled={busy} onClick={duplicate}>
+            <RiFileCopyLine aria-hidden="true" />
+            Duplicate pipeline
+          </Button>
+        )}
         {!creating && selectedId && (
           <Button variant="outline" disabled={busy} onClick={openRun}>
             <RiPlayLine aria-hidden="true" />
@@ -810,6 +868,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
               <PipelineStepFlow
                 key={creating ? 'draft' : selectedId}
                 pipelineId={creating ? null : selectedId}
+                initialPositions={creating ? draftLayout : null}
                 steps={draft.steps}
                 outputs={draft.outputs}
                 datasets={datasets}
@@ -825,26 +884,47 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                   setPreviewRequest(null);
                   setSelectedStep(index);
                 }}
-                onPreview={(index) => {
-                  setSelectedStep(index);
-                  setStepTab('preview');
-                  setPreviewRequest({
-                    stepId: draft.steps[index].id,
-                    sequence: ++previewSequence.current
-                  });
-                }}
+                onPreview={previewStep}
                 onEditOutputs={() =>
                   outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
                 }
                 onAddSQL={() => addStep('sql')}
                 onAddDataset={() => addStep('dataset')}
                 onConnect={connectSteps}
+                onSqlInputsChange={(index, inputs) => {
+                  updateStep(index, { inputText: pretty(inputs) });
+                }}
+                onSnapshotInputChange={(index, stepId) => {
+                  setDraft((current) => {
+                    if (!current || !current.steps.some((step) => step.id === stepId))
+                      return current;
+                    const outputs = [...current.outputs];
+                    if (index < outputs.length) {
+                      outputs[index] = { ...outputs[index], step: stepId };
+                    } else if (outputs.length < 32) {
+                      const base = stepId || 'output';
+                      let name = base;
+                      let suffix = 2;
+                      while (outputs.some((output) => output.name === name))
+                        name = base + '_' + suffix++;
+                      outputs.push({ step: stepId, name });
+                    }
+                    return { ...current, outputs };
+                  });
+                }}
                 onLayoutChange={(layout) => {
                   canvasLayout.current = layout;
                 }}
               />
               <div className="space-y-3">
-                <h3 className="font-semibold">Selected step</h3>
+                <h3 className="font-semibold">
+                  {selectedStep === -1 ? 'Selected snapshot' : 'Selected step'}
+                </h3>
+                {selectedStep === -1 && (
+                  <p className="text-sm text-muted-foreground">
+                    Configure the snapshot tables in Published outputs below.
+                  </p>
+                )}
                 {draft.steps.map(
                   (step, index) =>
                     index === selectedStep && (
@@ -869,15 +949,27 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                               </p>
                             </div>
                           </div>
-                          {stepTab !== 'preview' && (
+                          <div className="flex items-center gap-2">
+                            {stepTab !== 'preview' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setStepTab('preview')}
+                              >
+                                <RiEyeLine aria-hidden="true" />
+                                Preview step
+                              </Button>
+                            )}
                             <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setStepTab('preview')}
+                              variant="destructiveOutline"
+                              size="icon-sm"
+                              aria-label={`Remove step ${step.id}`}
+                              title="Remove step"
+                              onClick={() => removeStep(index)}
                             >
-                              Preview step
+                              <RiDeleteBinLine aria-hidden="true" />
                             </Button>
-                          )}
+                          </div>
                         </div>
                         <Tabs
                           value={stepTab}
@@ -891,37 +983,22 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                             <TabsTrigger value="preview">Preview</TabsTrigger>
                           </TabsList>
                           <TabsContent value="settings" className="space-y-4">
-                            <div className="grid gap-3 sm:grid-cols-2">
-                              <label className="grid gap-1 text-sm">
-                                Step ID
-                                <StepIdInput
-                                  value={step.id}
-                                  onChange={(id) => {
-                                    if (
-                                      draft.steps.some((other, i) => i !== index && other.id === id)
-                                    ) {
-                                      setError('Step IDs must be unique.');
-                                      return false;
-                                    }
-                                    updateStep(index, { id });
-                                    return true;
-                                  }}
-                                />
-                              </label>
-                              <label className="grid gap-1 text-sm">
-                                Step type
-                                <select
-                                  className={controlClass}
-                                  value={step.type}
-                                  onChange={(event) =>
-                                    updateStep(index, { type: event.target.value })
+                            <label className="grid gap-1 text-sm">
+                              Step ID
+                              <StepIdInput
+                                value={step.id}
+                                onChange={(id) => {
+                                  if (
+                                    draft.steps.some((other, i) => i !== index && other.id === id)
+                                  ) {
+                                    setError('Step IDs must be unique.');
+                                    return false;
                                   }
-                                >
-                                  <option value="dataset">Dataset</option>
-                                  <option value="sql">SQL</option>
-                                </select>
-                              </label>
-                            </div>
+                                  updateStep(index, { id });
+                                  return true;
+                                }}
+                              />
+                            </label>
                             {step.type === 'dataset' ? (
                               <div className="grid gap-1 text-sm">
                                 <span className="font-medium">Dataset</span>
@@ -954,7 +1031,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                                   <SqlQueryEditor
                                     value={step.query || ''}
                                     onChange={(query) => updateStep(index, { query })}
-                                    showRunButton={false}
+                                    onRun={() => previewStep(index)}
                                     tables={Object.entries(parseObject(step.inputText)).map(
                                       ([name, id]) => {
                                         const source = draft.steps.find((entry) => entry.id === id);
@@ -988,13 +1065,11 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                               </Button>
                               <Button
                                 variant="outline"
+                                size="sm"
                                 disabled={index === draft.steps.length - 1}
                                 onClick={() => moveStep(index, 1)}
                               >
                                 Move down
-                              </Button>
-                              <Button variant="outline" onClick={() => removeStep(index)}>
-                                Remove step
                               </Button>
                             </div>
                           </TabsContent>

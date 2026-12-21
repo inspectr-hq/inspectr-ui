@@ -104,13 +104,33 @@ export const CanvasNodePreview = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Preview step totals' }));
-    await canvas.findByText('Preview run preview-42');
+    await canvas.findByText('2 rows shown');
   }
 };
 
 export const Library = {
   args: { ...Editor.args, selectedId: undefined },
   render: (args) => <InteractivePipeline {...args} />
+};
+
+export const DuplicatePipeline = {
+  ...Editor,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Duplicate pipeline' }));
+    await canvas.findByText('Pipeline copy · Save to create a new pipeline');
+  }
+};
+
+export const ConnectionInputs = {
+  ...Editor,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Edit connection usage to totals' })
+    );
+    await canvas.findByRole('complementary', { name: 'Connection inputs' });
+  }
 };
 
 export const MultipleOutputs = {
@@ -156,7 +176,19 @@ export const StepOnePreview = {
   play: async ({ canvasElement }) => {
     const canvas = await openFirstStepTab(canvasElement, 'Preview');
     await userEvent.click(await canvas.findByRole('button', { name: 'Run preview' }));
-    await canvas.findByText(/Preview run preview-42/);
+    await canvas.findByText('2 rows shown');
+  }
+};
+
+export const InputStepPreviewMessages = {
+  args: Editor.args,
+  render: Editor.render,
+  play: async ({ canvasElement }) => {
+    const canvas = await openFirstStepTab(canvasElement, 'Preview');
+    await userEvent.click(await canvas.findByRole('button', { name: 'Run preview' }));
+    await canvas.findByText('2 rows shown');
+    await userEvent.click(canvas.getByRole('tab', { name: 'Messages' }));
+    await canvas.findByText('Preview completed');
   }
 };
 
@@ -197,6 +229,42 @@ export const SqlVirtualTables = {
     await canvas.findByLabelText('SQL query');
     const selectedStep = await canvas.findByText('Selected step');
     selectedStep.scrollIntoView?.({ block: 'start' });
+  }
+};
+
+export const RunSqlStep = {
+  ...SqlVirtualTables,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Step 3: totals' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Run query' }));
+    await canvas.findByText('2 rows shown');
+  }
+};
+
+export const SqlChain = {
+  render: Editor.render,
+  args: {
+    ...Editor.args,
+    client: {
+      analytics: {
+        ...Editor.args.client.analytics,
+        getPipeline: async () => ({
+          ...pipeline,
+          steps: [
+            ...pipeline.steps,
+            {
+              id: 'rates',
+              type: 'sql',
+              dialect: 'sqlite',
+              inputs: { totals: 'totals' },
+              query: 'SELECT requests, errors FROM totals'
+            }
+          ],
+          outputs: [{ step: 'rates', name: 'rates' }]
+        })
+      }
+    }
   }
 };
 
@@ -284,7 +352,7 @@ export const PublishedOutputPreview = {
     const outputCanvas = within(output);
     await userEvent.click(outputCanvas.getByRole('button', { name: 'Preview output' }));
     await userEvent.click(outputCanvas.getByRole('button', { name: 'Run preview' }));
-    await outputCanvas.findByText(/Preview run preview-42/);
+    await outputCanvas.findByText('2 rows shown');
     output.scrollIntoView?.({ block: 'start' });
   }
 };

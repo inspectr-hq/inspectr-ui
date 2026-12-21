@@ -205,6 +205,19 @@ export default function SqlQueryEditor({
           <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2 text-sm font-medium">
             <RiCodeSSlashLine className="size-4 text-primary" aria-hidden="true" />
             SQL
+            {showRunButton && onRun && (
+              <Button
+                className="ml-auto"
+                type="button"
+                size="sm"
+                aria-label="Run query"
+                disabled={running || !value?.trim()}
+                onClick={() => runRef.current()}
+              >
+                <RiPlayLine aria-hidden="true" />
+                {running ? 'Running...' : 'Run'}
+              </Button>
+            )}
           </div>
           <MonacoViewer
             profile="editor"
@@ -229,17 +242,6 @@ export default function SqlQueryEditor({
           <div className="flex flex-wrap items-center gap-3 border-t border-border bg-muted/30 px-3 py-2">
             {onRun && <span className="text-xs text-muted-foreground">Ctrl / Cmd + Enter</span>}
             {!onRun && <span className="text-xs text-muted-foreground">SQL transformation</span>}
-            {showRunButton && onRun && (
-              <Button
-                className="ml-auto"
-                type="button"
-                disabled={running || !value?.trim()}
-                onClick={() => runRef.current()}
-              >
-                <RiPlayLine aria-hidden="true" />
-                {running ? 'Running...' : 'Run query'}
-              </Button>
-            )}
           </div>
         </section>
       </div>

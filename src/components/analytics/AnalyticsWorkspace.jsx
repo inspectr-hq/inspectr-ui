@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { RiArrowLeftLine, RiArrowRightSLine, RiSearchLine, RiAddLine } from '@remixicon/react';
+import {
+  RiArrowLeftLine,
+  RiArrowRightSLine,
+  RiSearchLine,
+  RiAddLine,
+  RiDeleteBinLine
+} from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import JsonEditor, { JsonEditorDetails, isParameterDefinitions } from './JsonEditor.jsx';
@@ -282,102 +288,136 @@ export function ParameterDefinitions({ value, onChange, label = 'Parameter defin
   }
   return (
     <div className="space-y-3">
-      {Object.entries(definitions).map(([name, definition]) => (
-        <div
-          key={name}
-          className="grid gap-3 rounded-md border border-border bg-muted/30 p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
-        >
-          <label className="grid gap-1 text-xs font-medium">
-            Parameter name
-            <Input
-              defaultValue={name}
-              onBlur={(event) => {
-                const nextName = event.target.value.trim();
-                if (!nextName || nextName === name || definitions[nextName]) {
-                  event.target.value = name;
-                  return;
-                }
-                const next = Object.fromEntries(
-                  Object.entries(definitions).map(([key, entry]) => [
-                    key === name ? nextName : key,
-                    entry
-                  ])
-                );
-                commit(next);
-              }}
-            />
-          </label>
-          <label className="grid gap-1 text-xs font-medium">
-            Type
-            <select
-              className={controlClass}
-              value={definition.type || 'string'}
-              onChange={(event) => patch(name, { type: event.target.value, default: undefined })}
-            >
-              {['string', 'month', 'number', 'boolean'].map((type) => (
-                <option key={type}>{type}</option>
+      {Object.keys(definitions).length > 0 && (
+        <div className="overflow-x-auto rounded-md border border-border">
+          <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+            <thead className="bg-muted/60 text-xs text-muted-foreground">
+              <tr>
+                <th scope="col" className="w-[28%] px-3 py-2 font-medium">
+                  Name
+                </th>
+                <th scope="col" className="w-[20%] px-3 py-2 font-medium">
+                  Type
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Default
+                </th>
+                <th scope="col" className="px-3 py-2 text-center font-medium">
+                  Required
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(definitions).map(([name, definition]) => (
+                <tr key={name} className="border-t border-border">
+                  <td className="px-3 py-2">
+                    <Input
+                      aria-label="Parameter name"
+                      defaultValue={name}
+                      onBlur={(event) => {
+                        const nextName = event.target.value.trim();
+                        if (!nextName || nextName === name || definitions[nextName]) {
+                          event.target.value = name;
+                          return;
+                        }
+                        const next = Object.fromEntries(
+                          Object.entries(definitions).map(([key, entry]) => [
+                            key === name ? nextName : key,
+                            entry
+                          ])
+                        );
+                        commit(next);
+                      }}
+                    />
+                  </td>
+                  <td className="px-3 py-2">
+                    <select
+                      aria-label="Type"
+                      className={controlClass}
+                      value={definition.type || 'string'}
+                      onChange={(event) =>
+                        patch(name, { type: event.target.value, default: undefined })
+                      }
+                    >
+                      {['string', 'month', 'number', 'boolean'].map((type) => (
+                        <option key={type}>{type}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-3 py-2">
+                    {definition.type === 'boolean' ? (
+                      <select
+                        aria-label="Default"
+                        className={controlClass}
+                        value={definition.default === undefined ? '' : String(definition.default)}
+                        onChange={(event) =>
+                          patch(name, {
+                            default:
+                              event.target.value === '' ? undefined : event.target.value === 'true'
+                          })
+                        }
+                      >
+                        <option value="">Optional</option>
+                        <option value="true">True</option>
+                        <option value="false">False</option>
+                      </select>
+                    ) : (
+                      <Input
+                        aria-label="Default"
+                        type={definition.type === 'number' ? 'number' : 'text'}
+                        value={definition.default ?? ''}
+                        placeholder={
+                          definition.type === 'month' ? 'last_calendar_month' : 'Optional'
+                        }
+                        onChange={(event) => {
+                          const text = event.target.value;
+                          const next =
+                            text === ''
+                              ? undefined
+                              : definition.type === 'number'
+                                ? Number(text)
+                                : definition.type === 'boolean'
+                                  ? text === 'true'
+                                  : text;
+                          patch(name, { default: next });
+                        }}
+                      />
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-center">
+                    <label className="inline-flex items-center">
+                      <input
+                        type="checkbox"
+                        aria-label="Required"
+                        checked={!!definition.required}
+                        onChange={(event) => patch(name, { required: event.target.checked })}
+                      />
+                    </label>
+                  </td>
+                  <td className="px-3 py-2">
+                    <Button
+                      variant="destructiveOutline"
+                      size="icon-sm"
+                      aria-label={`Remove parameter ${name}`}
+                      title={`Remove parameter ${name}`}
+                      onClick={() => {
+                        const next = { ...definitions };
+                        delete next[name];
+                        commit(next);
+                      }}
+                    >
+                      <RiDeleteBinLine aria-hidden="true" />
+                    </Button>
+                  </td>
+                </tr>
               ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-xs font-medium">
-            Default
-            {definition.type === 'boolean' ? (
-              <select
-                className={controlClass}
-                value={definition.default === undefined ? '' : String(definition.default)}
-                onChange={(event) =>
-                  patch(name, {
-                    default: event.target.value === '' ? undefined : event.target.value === 'true'
-                  })
-                }
-              >
-                <option value="">Optional</option>
-                <option value="true">True</option>
-                <option value="false">False</option>
-              </select>
-            ) : (
-              <Input
-                type={definition.type === 'number' ? 'number' : 'text'}
-                value={definition.default ?? ''}
-                placeholder={definition.type === 'month' ? 'last_calendar_month' : 'Optional'}
-                onChange={(event) => {
-                  const text = event.target.value;
-                  const next =
-                    text === ''
-                      ? undefined
-                      : definition.type === 'number'
-                        ? Number(text)
-                        : definition.type === 'boolean'
-                          ? text === 'true'
-                          : text;
-                  patch(name, { default: next });
-                }}
-              />
-            )}
-          </label>
-          <div className="flex items-end gap-3">
-            <label className="flex items-center gap-1.5 pb-2 text-xs">
-              <input
-                type="checkbox"
-                checked={!!definition.required}
-                onChange={(event) => patch(name, { required: event.target.checked })}
-              />
-              Required
-            </label>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                const next = { ...definitions };
-                delete next[name];
-                commit(next);
-              }}
-            >
-              Remove
-            </Button>
-          </div>
+            </tbody>
+          </table>
         </div>
-      ))}
+      )}
       {!Object.keys(definitions).length && (
         <p className="text-sm text-muted-foreground">
           Add parameters to make this reusable with different inputs.

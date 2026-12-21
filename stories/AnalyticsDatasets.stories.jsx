@@ -85,6 +85,16 @@ export const Saved = {
   }
 };
 
+export const DuplicateDataset = {
+  args: Saved.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole('button', { name: 'Endpoint performance' }).click();
+    (await canvas.findByRole('button', { name: 'Duplicate dataset' })).click();
+    await canvas.findByText('Dataset copy · Save to create a new dataset');
+  }
+};
+
 export const SourceSettings = {
   args: Saved.args,
   play: async ({ canvasElement }) => {

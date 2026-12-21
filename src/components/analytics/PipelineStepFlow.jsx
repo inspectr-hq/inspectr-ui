@@ -11,8 +11,9 @@ import {
   RiFullscreenLine,
   RiFullscreenExitLine,
   RiPlayLine,
-  RiCheckLine,
-  RiEyeLine
+  RiCloseLine,
+  RiArrowRightBoxLine,
+  RiCheckLine
 } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 
@@ -20,7 +21,36 @@ const NODE_WIDTH = 208;
 const NODE_HEIGHT = 100;
 const SNAPSHOT_WIDTH = 184;
 const SNAPSHOT_HEIGHT = 88;
+const COLUMN_SPACING = 336;
+const SNAPSHOT_GAP = 128;
+const SNAPSHOT_POSITION = '$snapshot';
 const STORAGE_PREFIX = 'inspectr.pipeline.canvas.v1.';
+
+const PORT_COLORS = {
+  dataset: 'border-blue-600 bg-card focus-visible:ring-blue-500 dark:border-blue-400',
+  sql: 'border-violet-600 bg-card focus-visible:ring-violet-500 dark:border-violet-400',
+  snapshot: 'border-emerald-600 bg-card focus-visible:ring-emerald-500 dark:border-emerald-400'
+};
+
+const ACTIVE_PORT_COLORS = {
+  dataset: 'border-blue-600 bg-blue-500 dark:border-blue-400',
+  sql: 'border-violet-600 bg-violet-500 dark:border-violet-400'
+};
+
+const CONNECTION_COLORS = {
+  dataset: {
+    line: 'text-blue-500/70',
+    activeLine: 'text-blue-600 dark:text-blue-400',
+    label: 'border-blue-500/40 text-blue-600 dark:text-blue-400',
+    activeLabel: 'border-blue-500/70 text-blue-700 dark:text-blue-400'
+  },
+  sql: {
+    line: 'text-violet-500/70',
+    activeLine: 'text-violet-600 dark:text-violet-400',
+    label: 'border-violet-500/40 text-violet-600 dark:text-violet-400',
+    activeLabel: 'border-violet-500/70 text-violet-700 dark:text-violet-400'
+  }
+};
 
 function inputsFor(step) {
   if (step.type !== 'sql') return {};
@@ -42,6 +72,10 @@ function readLayout(id) {
   }
 }
 
+export function readPipelineLayout(id) {
+  return readLayout(id);
+}
+
 export function savePipelineLayout(id, layout) {
   if (!id || !layout) return;
   try {
@@ -51,7 +85,7 @@ export function savePipelineLayout(id, layout) {
   }
 }
 
-function autoLayout(steps) {
+function autoLayout(steps, columnSpacing = COLUMN_SPACING) {
   const positions = {};
   const depths = new Map();
   const lanes = new Map();
@@ -59,11 +93,23 @@ function autoLayout(steps) {
     const sources = Object.values(inputsFor(step));
     const depth = sources.reduce((max, id) => Math.max(max, (depths.get(id) ?? -1) + 1), 0);
     const lane = lanes.get(depth) || 0;
-    positions[step.id] = { x: 48 + depth * 280, y: 48 + lane * 144 };
+    positions[step.id] = { x: 48 + depth * columnSpacing, y: 48 + lane * 144 };
     depths.set(step.id, depth);
     lanes.set(depth, lane + 1);
   });
   return positions;
+}
+
+function initialLayout(steps, id) {
+  const saved = readLayout(id);
+  const previous = autoLayout(steps, 280);
+  const isPreviousAutomaticLayout =
+    Object.keys(saved).length === steps.length &&
+    steps.every(
+      ({ id: stepId }) =>
+        saved[stepId]?.x === previous[stepId].x && saved[stepId]?.y === previous[stepId].y
+    );
+  return isPreviousAutomaticLayout ? autoLayout(steps) : { ...autoLayout(steps), ...saved };
 }
 
 function positionFor(layout, fallback, id) {
@@ -71,9 +117,12 @@ function positionFor(layout, fallback, id) {
   return point && Number.isFinite(point.x) && Number.isFinite(point.y) ? point : fallback[id];
 }
 
-function curve(from, to) {
+export function bezierRoute(from, to) {
   const bend = Math.max(48, Math.abs(to.x - from.x) * 0.5);
-  return `M${from.x} ${from.y} C${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`;
+  return {
+    path: `M${from.x} ${from.y} C${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`,
+    label: { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+  };
 }
 
 export default function PipelineStepFlow({
@@ -82,11 +131,14 @@ export default function PipelineStepFlow({
   datasets,
   selected,
   pipelineId,
+  initialPositions,
   onSelect,
   onPreview,
   onAddSQL,
   onAddDataset,
   onConnect,
+  onSqlInputsChange,
+  onSnapshotInputChange,
   onLayoutChange,
   onEditOutputs,
   expanded,
@@ -99,29 +151,46 @@ export default function PipelineStepFlow({
 }) {
   const viewport = useRef(null);
   const gesture = useRef(null);
+  const snapshotDragged = useRef(false);
   const layoutRef = useRef(null);
   const fitRef = useRef(null);
   const previousIds = useRef(steps.map((step) => step.id));
-  const [layout, setLayout] = useState(() => ({ ...autoLayout(steps), ...readLayout(pipelineId) }));
+  const [layout, setLayout] = useState(() => ({
+    ...initialLayout(steps, pipelineId),
+    ...initialPositions
+  }));
   const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
   const [connecting, setConnecting] = useState(null);
   const [wire, setWire] = useState(null);
   const [notice, setNotice] = useState('');
+  const [snapshotInputsOpen, setSnapshotInputsOpen] = useState(false);
+  const [pendingSnapshotSource, setPendingSnapshotSource] = useState(null);
+  const [inputTarget, setInputTarget] = useState(null);
+  const selectStep = (index) => {
+    setSnapshotInputsOpen(false);
+    setPendingSnapshotSource(null);
+    setInputTarget(null);
+    onSelect(index);
+  };
   const fallback = autoLayout(steps);
   const positions = Object.fromEntries(
     steps.map((step) => [step.id, positionFor(layout, fallback, step.id)])
   );
-  layoutRef.current = positions;
   const published = outputs.filter((output) => positions[output.step]);
   const right = Math.max(48, ...Object.values(positions).map((point) => point.x + NODE_WIDTH));
   const sourcePoints = published.map((output) => positions[output.step]);
-  const snapshot = {
-    x: right + 72,
+  const automaticSnapshot = {
+    x: right + SNAPSHOT_GAP,
     y: sourcePoints.length
       ? sourcePoints.reduce((sum, point) => sum + point.y + NODE_HEIGHT / 2, 0) /
           sourcePoints.length -
         SNAPSHOT_HEIGHT / 2
       : 48
+  };
+  const snapshot = layout[SNAPSHOT_POSITION] || automaticSnapshot;
+  layoutRef.current = {
+    ...positions,
+    ...(layout[SNAPSHOT_POSITION] ? { [SNAPSHOT_POSITION]: layout[SNAPSHOT_POSITION] } : {})
   };
 
   const persist = (next) => {
@@ -206,17 +275,22 @@ export default function PipelineStepFlow({
     event.stopPropagation();
     if (kind === 'node') {
       event.currentTarget.focus({ preventScroll: true });
-      onSelect(steps.findIndex((step) => step.id === id));
+      selectStep(steps.findIndex((step) => step.id === id));
     }
     gesture.current = {
       kind,
       id,
       startX: event.clientX,
       startY: event.clientY,
-      origin: kind === 'node' ? positions[id] : view,
+      origin: kind === 'node' ? positions[id] : kind === 'snapshot' ? snapshot : view,
       zoom: view.zoom
     };
-    viewport.current?.setPointerCapture?.(event.pointerId);
+    if (kind === 'snapshot') {
+      snapshotDragged.current = false;
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } else {
+      viewport.current?.setPointerCapture?.(event.pointerId);
+    }
   };
 
   const startConnection = (event, id) => {
@@ -247,12 +321,13 @@ export default function PipelineStepFlow({
     }
     const dx = event.clientX - active.startX;
     const dy = event.clientY - active.startY;
+    if (active.kind === 'snapshot' && Math.hypot(dx, dy) > 3) snapshotDragged.current = true;
     if (active.kind === 'pan') {
       setView((current) => ({ ...current, x: active.origin.x + dx, y: active.origin.y + dy }));
     } else {
       const next = {
         ...layoutRef.current,
-        [active.id]: {
+        [active.kind === 'snapshot' ? SNAPSHOT_POSITION : active.id]: {
           x: active.origin.x + dx / active.zoom,
           y: active.origin.y + dy / active.zoom
         }
@@ -264,15 +339,39 @@ export default function PipelineStepFlow({
 
   const end = (event) => {
     const active = gesture.current;
-    if (active?.kind === 'node') persist(layoutRef.current);
+    if (active?.kind === 'node' || active?.kind === 'snapshot') persist(layoutRef.current);
     if (active?.kind === 'connect') {
       const target = document
         .elementFromPoint?.(event.clientX, event.clientY)
         ?.closest('[data-input-index]');
       if (target) connect(Number(target.dataset.inputIndex), active.id);
+      else if (
+        document.elementFromPoint?.(event.clientX, event.clientY)?.closest('[data-snapshot-input]')
+      ) {
+        connectSnapshot(active.id);
+      }
       setWire(null);
     }
     gesture.current = null;
+  };
+
+  const connectSnapshot = (sourceId = connecting) => {
+    setInputTarget(null);
+    if (!sourceId) {
+      setSnapshotInputsOpen(true);
+      return;
+    }
+    if (!steps.some((step) => step.id === sourceId)) return;
+    setSnapshotInputsOpen(true);
+    if (outputs.length === 1) {
+      onSnapshotInputChange?.(0, sourceId);
+      setPendingSnapshotSource(null);
+      setNotice('Snapshot input updated.');
+    } else {
+      setPendingSnapshotSource(sourceId);
+      setNotice('Choose an output to replace or add a new output.');
+    }
+    setConnecting(null);
   };
 
   const cancelGesture = () => {
@@ -295,9 +394,9 @@ export default function PipelineStepFlow({
     if (!direction) return;
     event.preventDefault();
     const distance = event.shiftKey ? 24 : 8;
-    const point = positions[id];
+    const point = id === SNAPSHOT_POSITION ? snapshot : positions[id];
     persist({
-      ...positions,
+      ...layoutRef.current,
       [id]: { x: point.x + direction[0] * distance, y: point.y + direction[1] * distance }
     });
   };
@@ -307,7 +406,7 @@ export default function PipelineStepFlow({
     const edge = Math.max(48, ...Object.values(fallback).map((point) => point.x + NODE_WIDTH));
     const sources = published.map((output) => fallback[output.step]).filter(Boolean);
     fit(fallback, {
-      x: edge + 72,
+      x: edge + SNAPSHOT_GAP,
       y: sources.length
         ? sources.reduce((sum, point) => sum + point.y + NODE_HEIGHT / 2, 0) / sources.length -
           SNAPSHOT_HEIGHT / 2
@@ -317,7 +416,9 @@ export default function PipelineStepFlow({
 
   const connect = (target, sourceId = connecting) => {
     if (!sourceId) {
-      setNotice('Select an output port first, then a SQL input port.');
+      setInputTarget(steps[target].id);
+      setSnapshotInputsOpen(false);
+      setNotice('Edit the SQL input connections in the panel.');
       return;
     }
     const source = steps.findIndex((step) => step.id === sourceId);
@@ -330,19 +431,25 @@ export default function PipelineStepFlow({
       return;
     }
     setConnecting(null);
+    setInputTarget(null);
     setNotice('Input connection added.');
   };
 
   const edges = [];
   steps.forEach((step, target) => {
     Object.entries(inputsFor(step)).forEach(([alias, sourceId]) => {
-      if (positions[sourceId] && target > steps.findIndex((item) => item.id === sourceId)) {
+      const sourceIndex = steps.findIndex((item) => item.id === sourceId);
+      if (sourceIndex >= 0 && positions[sourceId] && target > sourceIndex) {
         const source = positions[sourceId];
         const dest = positions[step.id];
         edges.push({
           key: `${step.id}:${alias}`,
           label: alias,
-          active: selected === target || steps[selected]?.id === sourceId,
+          targetId: step.id,
+          sourceType: steps[sourceIndex].type,
+          active:
+            !snapshotInputsOpen &&
+            (inputTarget === step.id || selected === target || steps[selected]?.id === sourceId),
           from: { x: source.x + NODE_WIDTH, y: source.y + NODE_HEIGHT / 2 },
           to: { x: dest.x, y: dest.y + NODE_HEIGHT / 2 }
         });
@@ -353,8 +460,13 @@ export default function PipelineStepFlow({
     const source = positions[id];
     edges.push({
       key: 'output:' + id,
-      label: 'Snapshot output',
-      active: false,
+      label: published
+        .filter((output) => output.step === id)
+        .map((output) => output.name || id)
+        .join(', '),
+      snapshot: true,
+      sourceType: steps.find((step) => step.id === id)?.type,
+      active: snapshotInputsOpen,
       from: { x: source.x + NODE_WIDTH, y: source.y + NODE_HEIGHT / 2 },
       to: { x: snapshot.x, y: snapshot.y + SNAPSHOT_HEIGHT / 2 }
     });
@@ -366,7 +478,7 @@ export default function PipelineStepFlow({
         <div>
           <h3 className="font-semibold">Workflow canvas</h3>
           <p className="text-xs text-muted-foreground">
-            Drag nodes to arrange the flow. Select a node to edit it.
+            Drag nodes to arrange the flow. Select a connection label to edit its inputs.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -410,205 +522,425 @@ export default function PipelineStepFlow({
           {validation.message}
         </p>
       )}
-      <div
-        ref={viewport}
-        className={
-          'relative touch-none overflow-hidden rounded-xl border border-border bg-muted/30 ' +
-          (expanded ? 'h-[min(65vh,680px)]' : 'h-[430px]')
-        }
-        style={{
-          backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)',
-          backgroundSize: '20px 20px'
-        }}
-        onPointerDown={(event) => {
-          if (event.target === event.currentTarget) start(event, 'pan');
-        }}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={cancelGesture}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            setConnecting(null);
-            setWire(null);
-            gesture.current = null;
-            setNotice('');
-          }
-        }}
-      >
+      <div className="flex flex-col overflow-hidden rounded-xl border border-border md:flex-row">
         <div
-          className="pointer-events-none absolute left-0 top-0 origin-top-left"
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}
+          ref={viewport}
+          className={
+            'relative min-w-0 shrink-0 touch-none overflow-hidden bg-muted/30 md:flex-1 ' +
+            (expanded ? 'h-[min(65vh,680px)]' : 'h-[430px]')
+          }
+          style={{
+            backgroundImage: 'radial-gradient(hsl(var(--border)) 1px, transparent 1px)',
+            backgroundSize: '20px 20px'
+          }}
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) start(event, 'pan');
+          }}
+          onPointerMove={move}
+          onPointerUp={end}
+          onPointerCancel={cancelGesture}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setConnecting(null);
+              setWire(null);
+              gesture.current = null;
+              setNotice('');
+            }
+          }}
         >
-          <svg
-            className="absolute left-0 top-0 overflow-visible"
-            width="1"
-            height="1"
-            aria-hidden="true"
+          <div
+            className="pointer-events-none absolute left-0 top-0 origin-top-left"
+            style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}
           >
-            {wire && (
-              <path
-                d={curve(wire.from, wire.to)}
-                fill="none"
-                stroke="hsl(var(--primary))"
-                strokeWidth="2"
-                strokeDasharray="5 4"
-              />
-            )}
-            {edges.map((edge) => (
-              <path
-                key={edge.key}
-                d={curve(edge.from, edge.to)}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={edge.active ? 2.5 : 1.8}
-                className={edge.active ? 'text-primary' : 'text-muted-foreground/60'}
-              />
-            ))}
-          </svg>
-          {steps.map((step, index) => {
-            const point = positions[step.id];
-            const dataset = datasets.find((item) => item.id === step.dataset_id);
-            const isSQL = step.type === 'sql';
-            const Icon = isSQL ? RiCodeSSlashLine : RiDatabase2Line;
-            const active = index === selected;
-            const source = connecting === step.id;
-            return (
-              <div
-                key={step.id}
-                className={
-                  'pointer-events-auto absolute rounded-xl border bg-card ' +
-                  (active ? 'border-primary shadow-md' : 'border-border shadow-sm')
-                }
-                style={{ left: point.x, top: point.y, width: NODE_WIDTH, height: NODE_HEIGHT }}
-              >
-                <button
-                  type="button"
-                  aria-label={`Step ${index + 1}: ${step.id || 'Unnamed'}`}
-                  aria-pressed={active}
-                  className="flex size-full cursor-grab flex-col items-start justify-center gap-1 rounded-xl px-4 pr-9 text-left active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  onPointerDown={(event) => start(event, 'node', step.id)}
-                  onClick={() => onSelect(index)}
-                  onKeyDown={(event) => moveWithKeyboard(event, step.id)}
-                >
-                  <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span
-                      className={isSQL ? 'text-violet-600 dark:text-violet-400' : 'text-primary'}
-                    >
-                      <Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    {isSQL ? 'SQL' : 'Dataset'} · Step {index + 1}
-                  </span>
-                  <span className="max-w-full truncate text-sm font-semibold">
-                    {step.id || 'Unnamed step'}
-                  </span>
-                  <span className="max-w-full truncate text-xs text-muted-foreground">
-                    {isSQL ? 'SQL transformation' : dataset?.name || 'Select a dataset'}
-                  </span>
-                </button>
-                {onPreview && (
-                  <button
-                    type="button"
-                    aria-label={`Preview step ${step.id || index + 1}`}
-                    title="Run step preview"
-                    onClick={() => onPreview(index)}
-                    className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <RiEyeLine className="size-4" aria-hidden="true" />
-                  </button>
-                )}
-                {isSQL && (
-                  <button
-                    type="button"
-                    aria-label={`Connect input of ${step.id}`}
-                    title="Connect input"
-                    data-input-index={index}
-                    onClick={() => connect(index)}
-                    className={
-                      'absolute -left-2 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 focus-visible:ring-2 focus-visible:ring-ring ' +
-                      (connecting
-                        ? 'border-primary bg-primary/30'
-                        : 'border-muted-foreground bg-card')
-                    }
-                  />
-                )}
-                <button
-                  type="button"
-                  aria-label={`Connect output of ${step.id}`}
-                  title="Drag to connect output"
-                  onPointerDown={(event) => startConnection(event, step.id)}
-                  onClick={() => {
-                    setConnecting(step.id);
-                    setNotice('Choose the input port on a later SQL step.');
-                  }}
+            <svg
+              className="absolute left-0 top-0 overflow-visible"
+              width="1"
+              height="1"
+              aria-hidden="true"
+            >
+              {wire && (
+                <path
+                  d={bezierRoute(wire.from, wire.to).path}
+                  fill="none"
+                  stroke="currentColor"
                   className={
-                    'absolute -right-2 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 focus-visible:ring-2 focus-visible:ring-ring ' +
-                    (source ? 'border-primary bg-primary' : 'border-primary bg-card')
+                    CONNECTION_COLORS[steps.find((step) => step.id === connecting)?.type]
+                      ?.activeLine || 'text-primary'
+                  }
+                  strokeWidth="2"
+                  strokeDasharray="5 4"
+                />
+              )}
+              {edges.map((edge) => (
+                <path
+                  key={edge.key}
+                  d={bezierRoute(edge.from, edge.to).path}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={edge.active ? 2.5 : 1.8}
+                  className={
+                    CONNECTION_COLORS[edge.sourceType]?.[edge.active ? 'activeLine' : 'line'] ||
+                    'text-muted-foreground'
                   }
                 />
+              ))}
+            </svg>
+            {edges.map((edge) => (
+              <button
+                key={edge.key}
+                type="button"
+                aria-label={`Edit connection ${edge.label} to ${edge.snapshot ? 'snapshot' : edge.targetId}`}
+                title="Edit connection"
+                className={
+                  'pointer-events-auto absolute max-w-24 -translate-x-1/2 -translate-y-1/2 truncate rounded-full border bg-card px-2 py-0.5 text-[10px] font-medium shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
+                  (CONNECTION_COLORS[edge.sourceType]?.[edge.active ? 'activeLabel' : 'label'] ||
+                    'border-border text-muted-foreground')
+                }
+                style={{
+                  left: bezierRoute(edge.from, edge.to).label.x,
+                  top: bezierRoute(edge.from, edge.to).label.y
+                }}
+                onClick={() => {
+                  setConnecting(null);
+                  setPendingSnapshotSource(null);
+                  setInputTarget(edge.snapshot ? null : edge.targetId);
+                  setSnapshotInputsOpen(!!edge.snapshot);
+                }}
+              >
+                {edge.label}
+              </button>
+            ))}
+            {steps.map((step, index) => {
+              const point = positions[step.id];
+              const dataset = datasets.find((item) => item.id === step.dataset_id);
+              const isSQL = step.type === 'sql';
+              const Icon = isSQL ? RiCodeSSlashLine : RiDatabase2Line;
+              const active = index === selected && !snapshotInputsOpen;
+              const source = connecting === step.id;
+              return (
+                <div
+                  key={step.id}
+                  className={
+                    'pointer-events-auto absolute rounded-xl border bg-card ' +
+                    (isSQL
+                      ? active
+                        ? 'border-violet-600 shadow-md ring-2 ring-violet-500/30 dark:border-violet-400'
+                        : 'border-violet-500/40 shadow-sm'
+                      : active
+                        ? 'border-primary shadow-md'
+                        : 'border-border shadow-sm')
+                  }
+                  style={{ left: point.x, top: point.y, width: NODE_WIDTH, height: NODE_HEIGHT }}
+                >
+                  <button
+                    type="button"
+                    aria-label={`Step ${index + 1}: ${step.id || 'Unnamed'}`}
+                    aria-pressed={active}
+                    className={
+                      'flex size-full cursor-grab flex-col items-start justify-center gap-1 rounded-xl px-4 pr-9 text-left active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 ' +
+                      (isSQL ? 'focus-visible:ring-violet-500' : 'focus-visible:ring-ring')
+                    }
+                    onPointerDown={(event) => start(event, 'node', step.id)}
+                    onClick={() => selectStep(index)}
+                    onKeyDown={(event) => moveWithKeyboard(event, step.id)}
+                  >
+                    <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <span
+                        className={isSQL ? 'text-violet-600 dark:text-violet-400' : 'text-primary'}
+                      >
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      {isSQL ? 'SQL' : 'Dataset'} · Step {index + 1}
+                    </span>
+                    <span className="max-w-full truncate text-sm font-semibold">
+                      {step.id || 'Unnamed step'}
+                    </span>
+                    <span className="max-w-full truncate text-xs text-muted-foreground">
+                      {isSQL ? 'SQL transformation' : dataset?.name || 'Select a dataset'}
+                    </span>
+                  </button>
+                  {onPreview && (
+                    <button
+                      type="button"
+                      aria-label={`Preview step ${step.id || index + 1}`}
+                      title="Run step preview"
+                      onClick={() => {
+                        setSnapshotInputsOpen(false);
+                        setPendingSnapshotSource(null);
+                        setInputTarget(null);
+                        onPreview(index);
+                      }}
+                      className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:border-primary/50 hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <RiPlayLine className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
+                  {isSQL && (
+                    <button
+                      type="button"
+                      aria-label={`Connect input of ${step.id}`}
+                      title="Connect input"
+                      data-input-index={index}
+                      onClick={() => connect(index)}
+                      className={
+                        'absolute -left-2 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 focus-visible:ring-2 ' +
+                        (connecting
+                          ? ACTIVE_PORT_COLORS.sql + ' focus-visible:ring-violet-500'
+                          : PORT_COLORS.sql)
+                      }
+                    />
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Connect output of ${step.id}`}
+                    title="Drag to connect output"
+                    onPointerDown={(event) => startConnection(event, step.id)}
+                    onClick={() => {
+                      setConnecting(step.id);
+                      setNotice('Choose a SQL or snapshot input port.');
+                    }}
+                    className={
+                      'absolute -right-2 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 focus-visible:ring-2 ' +
+                      (source
+                        ? ACTIVE_PORT_COLORS[isSQL ? 'sql' : 'dataset']
+                        : PORT_COLORS[isSQL ? 'sql' : 'dataset'])
+                    }
+                  />
+                </div>
+              );
+            })}
+            <div
+              className="pointer-events-auto absolute"
+              style={{
+                left: snapshot.x,
+                top: snapshot.y,
+                width: SNAPSHOT_WIDTH,
+                height: SNAPSHOT_HEIGHT
+              }}
+            >
+              <button
+                type="button"
+                onPointerDown={(event) => start(event, 'snapshot', SNAPSHOT_POSITION)}
+                onKeyDown={(event) => moveWithKeyboard(event, SNAPSHOT_POSITION)}
+                onClick={() => {
+                  if (snapshotDragged.current) {
+                    snapshotDragged.current = false;
+                    return;
+                  }
+                  setInputTarget(null);
+                  setPendingSnapshotSource(null);
+                  setSnapshotInputsOpen(false);
+                  onSelect(-1);
+                }}
+                aria-label="Select snapshot"
+                aria-pressed={selected === -1}
+                className={
+                  'flex size-full cursor-grab flex-col justify-center gap-1 rounded-xl border bg-card px-4 text-left active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-emerald-500 ' +
+                  (selected === -1 || snapshotInputsOpen
+                    ? 'border-emerald-600 shadow-md ring-2 ring-emerald-500/30 dark:border-emerald-400'
+                    : 'border-emerald-500/40 shadow-sm')
+                }
+              >
+                <span className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <RiStackLine className="size-4" aria-hidden="true" /> Snapshot
+                </span>
+                <span className="text-sm font-semibold">
+                  {published.length} published {published.length === 1 ? 'output' : 'outputs'}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-snapshot-input
+                aria-label="Connect snapshot input"
+                title="Connect snapshot input"
+                onClick={() => connectSnapshot()}
+                className={
+                  'absolute -left-2 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 focus-visible:ring-2 ' +
+                  PORT_COLORS.snapshot
+                }
+              />
+            </div>
+          </div>
+          <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg border border-border bg-card p-1 shadow-sm">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              title="Zoom out"
+              aria-label="Zoom out"
+              onClick={() => zoomBy(0.8)}
+            >
+              <RiSubtractLine />
+            </Button>
+            <span className="min-w-10 text-center text-xs tabular-nums text-muted-foreground">
+              {Math.round(view.zoom * 100)}%
+            </span>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              title="Zoom in"
+              aria-label="Zoom in"
+              onClick={() => zoomBy(1.25)}
+            >
+              <RiAddCircleLine />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              title="Fit canvas"
+              aria-label="Fit canvas"
+              onClick={() => fit()}
+            >
+              <RiFocus3Line />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              title="Auto arrange nodes"
+              aria-label="Auto arrange nodes"
+              onClick={arrange}
+            >
+              <RiLayoutMasonryLine />
+            </Button>
+          </div>
+        </div>
+        {(inputTarget || snapshotInputsOpen) && (
+          <aside
+            aria-label="Connection inputs"
+            className={
+              'space-y-3 overflow-y-auto border-t border-border bg-card p-4 md:w-64 md:shrink-0 md:border-l md:border-t-0 lg:w-72 ' +
+              (expanded ? 'max-h-[min(65vh,680px)]' : 'max-h-[430px]')
+            }
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h4 className="flex min-w-0 items-center gap-2 break-words font-semibold">
+                <RiArrowRightBoxLine
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                {snapshotInputsOpen ? 'Snapshot inputs' : `Inputs for ${inputTarget}`}
+              </h4>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0"
+                aria-label="Close connection inputs"
+                title="Close connection inputs"
+                onClick={() => {
+                  setInputTarget(null);
+                  setSnapshotInputsOpen(false);
+                  setPendingSnapshotSource(null);
+                }}
+              >
+                <RiCloseLine aria-hidden="true" />
+              </Button>
+            </div>
+            {inputTarget &&
+              steps.some((step) => step.id === inputTarget && step.type === 'sql') &&
+              (() => {
+                const index = steps.findIndex((step) => step.id === inputTarget);
+                const inputs = inputsFor(steps[index]);
+                const updateInput = (alias, source) => {
+                  const next = { ...inputs };
+                  if (source) next[alias] = source;
+                  else delete next[alias];
+                  onSqlInputsChange?.(index, next);
+                };
+                return (
+                  <div className="space-y-3">
+                    {Object.entries(inputs).map(([alias, source]) => (
+                      <div key={alias} className="grid gap-1">
+                        <span className="text-sm">{alias}</span>
+                        <div className="flex items-center gap-1">
+                          <select
+                            aria-label={alias}
+                            className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm"
+                            value={source}
+                            onChange={(event) => updateInput(alias, event.target.value)}
+                          >
+                            {steps.slice(0, index).map((step) => (
+                              <option key={step.id} value={step.id}>
+                                {step.id}
+                              </option>
+                            ))}
+                          </select>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Disconnect ${alias}`}
+                            onClick={() => updateInput(alias, null)}
+                          >
+                            Disconnect
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                    {!Object.keys(inputs).length && (
+                      <p className="text-sm text-muted-foreground">
+                        Connect an earlier step using its output port.
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
+            {snapshotInputsOpen && (
+              <div className="space-y-3">
+                <Button variant="outline" size="sm" onClick={onEditOutputs}>
+                  Edit published outputs
+                </Button>
+                {pendingSnapshotSource && (
+                  <p className="text-sm text-muted-foreground">
+                    Choose where to connect {pendingSnapshotSource}.
+                  </p>
+                )}
+                {outputs.map((output, index) => (
+                  <div key={index} className="flex flex-wrap items-end gap-2">
+                    <label className="grid min-w-40 flex-1 gap-1 text-sm">
+                      {output.name || `Output ${index + 1}`}
+                      <select
+                        className="rounded-md border border-border bg-background px-3 py-2"
+                        value={output.step}
+                        onChange={(event) => {
+                          onSnapshotInputChange?.(index, event.target.value);
+                          setPendingSnapshotSource(null);
+                        }}
+                      >
+                        {steps.map((step) => (
+                          <option key={step.id} value={step.id}>
+                            {step.id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {pendingSnapshotSource && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          onSnapshotInputChange?.(index, pendingSnapshotSource);
+                          setPendingSnapshotSource(null);
+                        }}
+                      >
+                        Replace input
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                {pendingSnapshotSource && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      onSnapshotInputChange?.(outputs.length, pendingSnapshotSource);
+                      setPendingSnapshotSource(null);
+                    }}
+                  >
+                    Add output
+                  </Button>
+                )}
               </div>
-            );
-          })}
-          <button
-            type="button"
-            onClick={onEditOutputs}
-            aria-label="Edit published outputs"
-            className="pointer-events-auto absolute flex flex-col justify-center gap-1 rounded-xl border border-emerald-500/40 bg-card px-4 text-left shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
-            style={{
-              left: snapshot.x,
-              top: snapshot.y,
-              width: SNAPSHOT_WIDTH,
-              height: SNAPSHOT_HEIGHT
-            }}
-          >
-            <span className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              <RiStackLine className="size-4" aria-hidden="true" /> Snapshot
-            </span>
-            <span className="text-sm font-semibold">
-              {published.length} published {published.length === 1 ? 'output' : 'outputs'}
-            </span>
-          </button>
-        </div>
-        <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg border border-border bg-card p-1 shadow-sm">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Zoom out"
-            aria-label="Zoom out"
-            onClick={() => zoomBy(0.8)}
-          >
-            <RiSubtractLine />
-          </Button>
-          <span className="min-w-10 text-center text-xs tabular-nums text-muted-foreground">
-            {Math.round(view.zoom * 100)}%
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Zoom in"
-            aria-label="Zoom in"
-            onClick={() => zoomBy(1.25)}
-          >
-            <RiAddCircleLine />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Fit canvas"
-            aria-label="Fit canvas"
-            onClick={() => fit()}
-          >
-            <RiFocus3Line />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Auto arrange nodes"
-            aria-label="Auto arrange nodes"
-            onClick={arrange}
-          >
-            <RiLayoutMasonryLine />
-          </Button>
-        </div>
+            )}
+          </aside>
+        )}
       </div>
       <div
         className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"

@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import AnalyticsPipelines from '../../src/components/analytics/AnalyticsPipelines.jsx';
 import PipelineOutputs from '../../src/components/analytics/PipelineOutputs.jsx';
+import { bezierRoute } from '../../src/components/analytics/PipelineStepFlow.jsx';
+import { ParameterDefinitions } from '../../src/components/analytics/AnalyticsWorkspace.jsx';
 
 vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
   default: ({ value, onChange, options }) => (
@@ -25,6 +27,122 @@ const pipeline = {
 };
 
 describe('Analytics pipelines', () => {
+  it('runs the SQL step from the editor and opens its preview', async () => {
+    const definition = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'totals', type: 'sql', inputs: { usage: 'usage' }, query: 'SELECT * FROM usage' }
+      ],
+      outputs: [{ step: 'totals', name: 'result' }]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => [],
+      previewPipeline: vi.fn().mockResolvedValue({
+        status: 'succeeded',
+        row_count: 1,
+        step: { preview: { fields: [{ name: 'requests', type: 'number' }], rows: [[42]] } }
+      })
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Step 2: totals' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run query' }));
+    expect(await screen.findByText('1 row shown')).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('data-state', 'active');
+    expect(analytics.previewPipeline).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Usage' }),
+      'totals',
+      {},
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
+  });
+  it('duplicates the current definition as a new editable pipeline', async () => {
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [],
+      getPipeline: async () => pipeline,
+      listRuns: async () => [],
+      createPipeline: vi.fn().mockResolvedValue({ ...pipeline, id: 'p2', revision: 1 }),
+      updatePipeline: vi.fn()
+    };
+    const onSelect = vi.fn();
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={onSelect} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Duplicate pipeline' }));
+    expect(onSelect).toHaveBeenCalledWith(null);
+    expect(screen.getByLabelText('Name').value).toBe('Usage copy');
+    expect(analytics.createPipeline).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Usage revised' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save pipeline' }));
+    await waitFor(() => expect(analytics.createPipeline).toHaveBeenCalled());
+    expect(analytics.createPipeline.mock.calls[0][0]).toMatchObject({
+      name: 'Usage revised',
+      steps: [{ id: 'usage', type: 'dataset', dataset_id: 'd1' }],
+      outputs: pipeline.outputs
+    });
+    expect(analytics.updatePipeline).not.toHaveBeenCalled();
+  });
+  it('removes a parameter using its named delete action', () => {
+    const onChange = vi.fn();
+    render(<ParameterDefinitions value='{"month":{"type":"month"}}' onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove parameter month' }));
+    expect(JSON.parse(onChange.mock.calls[0][0])).toEqual({});
+  });
+
+  it('renders parameter definitions in one table with shared column headers', () => {
+    render(
+      <ParameterDefinitions
+        value='{"month":{"type":"month"},"endpoint":{"type":"string"}}'
+        onChange={() => {}}
+      />
+    );
+    expect(screen.getAllByRole('table')).toHaveLength(1);
+    expect(screen.getByRole('columnheader', { name: 'Required' })).toBeVisible();
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Parameter name')).toHaveLength(2);
+  });
+  it('routes connections with cubic Bezier curves', () => {
+    const route = bezierRoute({ x: 0, y: 0 }, { x: 120, y: 80 });
+    expect(route.path).toBe('M0 0 C60 0, 60 80, 120 80');
+    expect(route.label).toEqual({ x: 60, y: 40 });
+  });
+
+  it('styles SQL-to-SQL connection labels in purple', async () => {
+    const definition = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'totals', type: 'sql', inputs: { usage: 'usage' }, query: 'SELECT * FROM usage' },
+        { id: 'rates', type: 'sql', inputs: { totals: 'totals' }, query: 'SELECT * FROM totals' }
+      ],
+      outputs: [
+        { step: 'rates', name: 'result' },
+        { step: 'usage', name: 'usage' }
+      ]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => []
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    const connection = await screen.findByRole('button', {
+      name: 'Edit connection totals to rates'
+    });
+    expect(connection).toHaveClass('border-violet-500/40');
+    expect(screen.getByRole('button', { name: 'Edit connection result to snapshot' })).toHaveClass(
+      'border-violet-500/40'
+    );
+    expect(screen.getByRole('button', { name: 'Edit connection usage to snapshot' })).toHaveClass(
+      'border-blue-500/40'
+    );
+    expect(screen.getByRole('button', { name: 'Edit connection usage to totals' })).toHaveClass(
+      'border-blue-500/70'
+    );
+  });
   it('edits published table mappings and removes outputs', async () => {
     function OutputsEditor() {
       const [outputs, setOutputs] = React.useState([{ step: 'usage', name: 'usage' }]);
@@ -44,7 +162,7 @@ describe('Analytics pipelines', () => {
     await user.click(screen.getByRole('button', { name: 'Add output' }));
     const second = within(screen.getByRole('region', { name: 'Snapshot table 2' }));
     await user.selectOptions(second.getByLabelText('Output step'), 'totals');
-    await user.type(second.getByLabelText('Output name'), 'monthly_totals');
+    await user.type(second.getByLabelText('Snapshot table'), 'monthly_totals');
     expect(second.getByText('SQL')).toBeVisible();
     await user.click(second.getByRole('button', { name: 'Remove output monthly_totals' }));
     expect(screen.queryByRole('region', { name: 'Snapshot table 2' })).not.toBeInTheDocument();
@@ -111,7 +229,7 @@ describe('Analytics pipelines', () => {
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     const canvas = within(await screen.findByRole('region', { name: 'Pipeline canvas' }));
     fireEvent.click(canvas.getByRole('button', { name: 'Preview step usage' }));
-    expect(await screen.findByText('Preview run preview-1')).toBeVisible();
+    expect(await screen.findByText('1 row shown')).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('data-state', 'active');
     expect(analytics.previewPipeline).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Usage' }),
@@ -122,6 +240,22 @@ describe('Analytics pipelines', () => {
     expect(analytics.runPipeline).not.toHaveBeenCalled();
     fireEvent.click(canvas.getByRole('button', { name: 'Preview step usage' }));
     await waitFor(() => expect(analytics.previewPipeline).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows the step type in the header without an editable type selector', async () => {
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [],
+      getPipeline: async () => pipeline,
+      listRuns: async () => []
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    await screen.findByDisplayValue('Usage');
+    expect(screen.queryByRole('combobox', { name: 'Step type' })).not.toBeInTheDocument();
+    expect(screen.getByText('Saved dataset')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Add SQL step' }));
+    expect(screen.getByText('SQL transformation', { selector: 'p' })).toBeVisible();
+    expect(screen.queryByRole('combobox', { name: 'Step type' })).not.toBeInTheDocument();
   });
 
   it('previews the selected draft step and shows its results and schema', async () => {
@@ -147,15 +281,22 @@ describe('Analytics pipelines', () => {
     await screen.findByDisplayValue('Usage');
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
     fireEvent.click(screen.getByRole('button', { name: 'Run preview' }));
-    await screen.findByText('150 total rows');
+    await screen.findByText('1 row shown');
     expect(analytics.previewPipeline).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Usage', steps: [expect.objectContaining({ id: 'usage' })] }),
       'usage',
       {},
       expect.objectContaining({ signal: expect.any(AbortSignal) })
     );
-    expect(screen.getByText('Preview run preview-1')).toBeTruthy();
     expect(screen.getByText('1 row shown')).toBeTruthy();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Messages' }), { button: 0 });
+    expect(screen.getByText('Preview completed')).toBeVisible();
+    expect(screen.getByText('Preview completed with a limited result sample.')).toBeVisible();
+    expect(screen.getByText('Started')).toBeVisible();
+    expect(screen.getByText('Elapsed')).toBeVisible();
+    expect(screen.getByText('Rows shown')).toBeVisible();
+    expect(screen.getByText('Fields')).toBeVisible();
+    expect(screen.getByText(/Total rows: 150/)).toBeVisible();
     fireEvent.click(screen.getByRole('tab', { name: 'Schema' }));
     expect(screen.getByRole('columnheader', { name: 'Type' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
@@ -237,7 +378,7 @@ describe('Analytics pipelines', () => {
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     await screen.findByDisplayValue('Usage');
     fireEvent.click(screen.getByRole('button', { name: 'Add SQL step' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add input table' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add input step' }));
     const alias = screen.getByLabelText('SQL alias');
     fireEvent.change(alias, { target: { value: 'usage_data' } });
     fireEvent.blur(alias);
@@ -281,7 +422,7 @@ describe('Analytics pipelines', () => {
     const output = within(await screen.findByRole('region', { name: 'Snapshot table 1' }));
     fireEvent.click(output.getByRole('button', { name: 'Preview output' }));
     fireEvent.click(output.getByRole('button', { name: 'Run preview' }));
-    expect(await output.findByText('Preview run preview-1')).toBeVisible();
+    expect(await output.findByText('2 rows shown')).toBeVisible();
     expect(output.getByRole('cell', { name: '42' })).toBeVisible();
     expect(analytics.previewPipeline).toHaveBeenCalledWith(
       expect.objectContaining({ outputs: [{ step: 'totals', name: 'monthly_totals' }] }),
@@ -309,14 +450,19 @@ describe('Analytics pipelines', () => {
     };
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Step 3: totals' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add input table' }));
-    expect(screen.getByLabelText('SQL alias').value).toBe('usage');
-    fireEvent.change(screen.getByLabelText('Earlier step'), { target: { value: 'errors' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add input step' }));
+    const source = screen.getByLabelText('Input step');
+    const aliasInput = screen.getByLabelText('SQL alias');
+    expect(
+      source.compareDocumentPosition(aliasInput) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(aliasInput.value).toBe('usage');
+    fireEvent.change(screen.getByLabelText('Input step'), { target: { value: 'errors' } });
     expect(screen.getByLabelText('SQL alias').value).toBe('errors');
     const alias = screen.getByLabelText('SQL alias');
     fireEvent.change(alias, { target: { value: 'custom' } });
     fireEvent.blur(alias);
-    fireEvent.change(screen.getByLabelText('Earlier step'), { target: { value: 'usage' } });
+    fireEvent.change(screen.getByLabelText('Input step'), { target: { value: 'usage' } });
     expect(screen.getByLabelText('SQL alias').value).toBe('custom');
   });
 
@@ -346,7 +492,7 @@ describe('Analytics pipelines', () => {
     fireEvent.change(id, { target: { value: 'requests' } });
     fireEvent.blur(id);
     fireEvent.click(screen.getByRole('button', { name: 'Step 2: totals' }));
-    expect(screen.getByLabelText('Earlier step').value).toBe('requests');
+    expect(screen.getByLabelText('Input step').value).toBe('requests');
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
         name: 'Validate'
@@ -416,9 +562,18 @@ describe('Analytics pipelines', () => {
     );
     await screen.findByRole('button', { name: 'Step 1: usage' });
     fireEvent.click(screen.getByRole('button', { name: 'Add SQL step' }));
+    expect(screen.getByRole('button', { name: 'Connect output of usage' }).className).toContain(
+      'border-blue-600'
+    );
+    expect(screen.getByRole('button', { name: 'Connect input of step_1' }).className).toContain(
+      'border-violet-600'
+    );
+    expect(screen.getByRole('button', { name: 'Connect snapshot input' }).className).toContain(
+      'border-emerald-600'
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Connect output of usage' }));
     fireEvent.click(screen.getByRole('button', { name: 'Connect input of step_1' }));
-    expect(screen.getByLabelText('Earlier step').value).toBe('usage');
+    expect(screen.getByLabelText('Input step').value).toBe('usage');
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
         name: 'Validate'
@@ -426,6 +581,98 @@ describe('Analytics pipelines', () => {
     );
     await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
     expect(analytics.validatePipeline.mock.calls[0][0].steps[1].inputs).toEqual({ usage: 'usage' });
+  });
+
+  it('shows connection inputs alongside the canvas and closes the panel', async () => {
+    const definition = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'totals', type: 'sql', inputs: { usage: 'usage' }, query: 'SELECT * FROM usage' }
+      ],
+      outputs: [{ step: 'totals', name: 'result' }]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => []
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit connection usage to totals' }));
+    const panel = screen.getByRole('complementary', { name: 'Connection inputs' });
+    expect(within(panel).getByRole('heading', { name: 'Inputs for totals' })).toBeVisible();
+    expect(within(panel).getByLabelText('usage')).toHaveValue('usage');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Close connection inputs' }));
+    expect(screen.queryByRole('complementary', { name: 'Connection inputs' })).toBeNull();
+  });
+
+  it('changes the snapshot input from the canvas without changing its output name', async () => {
+    const definition = {
+      ...pipeline,
+      steps: [...pipeline.steps, { id: 'errors', type: 'dataset', dataset_id: 'd2' }]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => [],
+      validatePipeline: vi.fn().mockResolvedValue({ valid: true })
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    await screen.findByRole('button', { name: 'Connect output of errors' });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect output of errors' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Connect snapshot input' }));
+    expect(screen.getByRole('combobox', { name: 'result' })).toHaveValue('errors');
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
+        name: 'Validate'
+      })
+    );
+    await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
+    expect(analytics.validatePipeline.mock.calls[0][0].outputs).toEqual([
+      { step: 'errors', name: 'result' }
+    ]);
+  });
+
+  it('opens connection settings from the canvas label', async () => {
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [],
+      getPipeline: async () => pipeline,
+      listRuns: async () => []
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Edit connection result to snapshot' })
+    );
+    expect(screen.getByRole('heading', { name: 'Snapshot inputs' })).toBeVisible();
+    expect(screen.getByRole('combobox', { name: 'result' })).toHaveValue('usage');
+  });
+
+  it('highlights the selected snapshot and restores step selection', async () => {
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [],
+      getPipeline: async () => pipeline,
+      listRuns: async () => []
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    const snapshot = await screen.findByRole('button', { name: 'Select snapshot' });
+    const step = screen.getByRole('button', { name: 'Step 1: usage' });
+    fireEvent.click(snapshot);
+    expect(snapshot).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('complementary', { name: 'Connection inputs' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Selected snapshot' })).toBeVisible();
+    expect(step).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(step);
+    expect(snapshot).toHaveAttribute('aria-pressed', 'false');
+    expect(step).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Connect snapshot input' }));
+    expect(screen.getByRole('complementary', { name: 'Connection inputs' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Close connection inputs' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit connection result to snapshot' }));
+    expect(screen.getByRole('heading', { name: 'Snapshot inputs' })).toBeVisible();
   });
 
   it('connects SQL inputs by dragging between canvas ports', async () => {
@@ -450,7 +697,7 @@ describe('Analytics pipelines', () => {
       document.elementFromPoint = vi.fn().mockReturnValue(input);
       fireEvent.pointerDown(output, { button: 0, clientX: 10, clientY: 10 });
       fireEvent.pointerUp(output, { button: 0, clientX: 100, clientY: 100 });
-      expect(screen.getByLabelText('Earlier step').value).toBe('usage');
+      expect(screen.getByLabelText('Input step').value).toBe('usage');
       fireEvent.click(
         within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
           name: 'Validate'
@@ -490,6 +737,69 @@ describe('Analytics pipelines', () => {
     await screen.findByRole('button', { name: 'Step 1: usage' });
     fireEvent.keyDown(screen.getByRole('button', { name: 'Step 1: usage' }), { key: 'ArrowRight' });
     expect(JSON.parse(localStorage.getItem(storageKey)).usage.x).toBe(64);
+    localStorage.removeItem(storageKey);
+  });
+
+  it('moves and restores the snapshot node independently of step positions', async () => {
+    const storageKey = 'inspectr.pipeline.canvas.v1.snapshot-layout';
+    localStorage.removeItem(storageKey);
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [],
+      getPipeline: async () => pipeline,
+      listRuns: async () => []
+    };
+    const { unmount } = render(
+      <AnalyticsPipelines client={{ analytics }} selectedId="snapshot-layout" onSelect={() => {}} />
+    );
+    const snapshot = await screen.findByRole('button', { name: 'Select snapshot' });
+    fireEvent.keyDown(snapshot, { key: 'ArrowDown' });
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    expect(saved.$snapshot.y).toBe(62);
+    expect(saved.usage).toEqual({ x: 48, y: 48 });
+    unmount();
+    render(
+      <AnalyticsPipelines client={{ analytics }} selectedId="snapshot-layout" onSelect={() => {}} />
+    );
+    const restored = await screen.findByRole('button', { name: 'Select snapshot' });
+    fireEvent.keyDown(restored, { key: 'ArrowDown' });
+    expect(JSON.parse(localStorage.getItem(storageKey)).$snapshot.y).toBe(70);
+    fireEvent.click(screen.getByRole('button', { name: 'Auto arrange nodes' }));
+    expect(JSON.parse(localStorage.getItem(storageKey)).$snapshot).toBeUndefined();
+    localStorage.removeItem(storageKey);
+  });
+
+  it('updates spacing for an untouched automatic canvas layout', async () => {
+    const storageKey = 'inspectr.pipeline.canvas.v1.spacing-layout';
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        usage: { x: 48, y: 48 },
+        totals: { x: 328, y: 48 }
+      })
+    );
+    const definition = {
+      ...pipeline,
+      steps: [
+        ...pipeline.steps,
+        { id: 'totals', type: 'sql', inputs: { usage: 'usage' }, query: 'SELECT * FROM usage' }
+      ],
+      outputs: [{ step: 'totals', name: 'result' }]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => []
+    };
+    render(
+      <AnalyticsPipelines client={{ analytics }} selectedId="spacing-layout" onSelect={() => {}} />
+    );
+    const snapshot = await screen.findByRole('button', { name: 'Select snapshot' });
+    fireEvent.keyDown(snapshot, { key: 'ArrowDown' });
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    expect(saved.totals.x - saved.usage.x).toBe(336);
+    expect(saved.$snapshot.x - saved.totals.x).toBe(208 + 128);
     localStorage.removeItem(storageKey);
   });
 

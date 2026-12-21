@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RiPlayLine, RiTableLine, RiListSettingsLine } from '@remixicon/react';
+import { RiPlayLine, RiTableLine, RiListSettingsLine, RiMessage3Line } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
+import PreviewStatusBadge from './PreviewStatusBadge.jsx';
+import ExecutionMessages from './ExecutionMessages.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs.jsx';
-import { ParameterValues, ResultTable } from './AnalyticsWorkspace.jsx';
-import FieldTypeBadge from './FieldTypeBadge.jsx';
+import { ParameterValues } from './AnalyticsWorkspace.jsx';
+import SpreadsheetResults from './SpreadsheetResults.jsx';
+import AnalyticsSchemaTable from './AnalyticsSchemaTable.jsx';
 
 export default function PipelineStepPreview({
   client,
@@ -28,7 +31,9 @@ export default function PipelineStepPreview({
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
-    setExecution({ status: 'running', fingerprint });
+    const started = performance.now();
+    const startedAt = new Date().toISOString();
+    setExecution({ status: 'running', fingerprint, startedAt });
     try {
       const values = JSON.parse(parameters || '{}');
       if (!values || typeof values !== 'object' || Array.isArray(values)) {
@@ -37,10 +42,38 @@ export default function PipelineStepPreview({
       const result = await client.analytics.previewPipeline(makeRequest(), stepId, values, {
         signal: current.signal
       });
-      if (!current.signal.aborted) setExecution({ status: result.status, result, fingerprint });
+      if (!current.signal.aborted) {
+        if (result.status === 'failed') setView('messages');
+        setExecution({
+          status: result.status,
+          result,
+          fingerprint,
+          startedAt,
+          rowCount: result.step?.preview?.rows?.length ?? 0,
+          fieldCount: result.step?.preview?.fields?.length ?? 0,
+          totalRows: result.row_count,
+          truncated: result.step?.truncated,
+          message:
+            result.status === 'failed'
+              ? result.error || 'Preview failed.'
+              : result.step?.truncated
+                ? 'Preview completed with a limited result sample.'
+                : 'Preview completed successfully.',
+          elapsedMs: Math.round(performance.now() - started)
+        });
+      }
     } catch (error) {
-      if (!current.signal.aborted)
-        setExecution({ status: 'failed', error: error.message, fingerprint });
+      if (!current.signal.aborted) {
+        setView('messages');
+        setExecution({
+          status: 'failed',
+          error: error.message,
+          message: error.message,
+          startedAt,
+          fingerprint,
+          elapsedMs: Math.round(performance.now() - started)
+        });
+      }
     } finally {
       if (controller.current === current) controller.current = null;
     }
@@ -93,85 +126,74 @@ export default function PipelineStepPreview({
           onChange={setParameters}
         />
       )}
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground" role="status">
-        <span className="font-medium text-foreground">
-          {stale
-            ? 'Draft changed since preview'
-            : {
-                idle: 'Not run',
-                running: 'Running',
-                succeeded: 'Succeeded',
-                failed: 'Failed',
-                cancelled: 'Cancelled'
-              }[execution.status] || execution.status}
-        </span>
-        {execution.result?.run_id && <span>Preview run {execution.result.run_id}</span>}
-        {execution.result && (
-          <span>
-            {execution.result.row_count} total {execution.result.row_count === 1 ? 'row' : 'rows'}
-          </span>
-        )}
-        {result && (
-          <span>
-            {result.rows?.length || 0} {result.rows?.length === 1 ? 'row' : 'rows'} shown
-          </span>
-        )}
-        {execution.result?.step?.truncated && <span>Preview limited</span>}
-      </div>
-      {execution.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {execution.error}
-        </p>
-      )}
-      <Tabs value={view} onValueChange={setView}>
-        <TabsList aria-label="Step preview views">
-          <TabsTrigger value="results">
-            <RiTableLine className="mr-1.5 inline size-4" aria-hidden="true" />
-            Results
-          </TabsTrigger>
-          <TabsTrigger value="schema">
-            <RiListSettingsLine className="mr-1.5 inline size-4" aria-hidden="true" />
-            Schema
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="results">
-          {result ? (
-            <ResultTable result={result} />
-          ) : (
-            <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-              Run a preview to display result rows.
-            </p>
+      <section aria-label="Preview results" className="space-y-4 border-t border-border pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 className="text-lg font-semibold">Preview results</h4>
+            <p className="text-sm text-muted-foreground">Results from the draft step.</p>
+          </div>
+          {execution.status !== 'idle' && (
+            <PreviewStatusBadge
+              status={execution.status}
+              stale={stale}
+              staleLabel="Draft changed since preview"
+            />
           )}
-        </TabsContent>
-        <TabsContent value="schema">
-          {result?.fields?.length ? (
-            <div className="overflow-auto rounded-md border border-border">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted/60">
-                  <tr>
-                    <th className="px-3 py-2">Field</th>
-                    <th className="px-3 py-2">Type</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.fields.map((field) => (
-                    <tr key={field.name} className="border-t border-border">
-                      <td className="px-3 py-2 font-medium">{field.name}</td>
-                      <td className="px-3 py-2">
-                        <FieldTypeBadge type={field.type} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-              Run a preview to infer the schema.
-            </p>
-          )}
-        </TabsContent>
-      </Tabs>
+        </div>
+        <Tabs value={view} onValueChange={setView}>
+          <TabsList aria-label="Step preview views">
+            <TabsTrigger value="results">
+              <RiTableLine className="mr-1.5 inline size-4" aria-hidden="true" />
+              Results
+            </TabsTrigger>
+            <TabsTrigger value="schema">
+              <RiListSettingsLine className="mr-1.5 inline size-4" aria-hidden="true" />
+              Schema
+            </TabsTrigger>
+            <TabsTrigger value="messages">
+              <RiMessage3Line className="mr-1.5 inline size-4" aria-hidden="true" />
+              Messages
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="results" className="space-y-3">
+            {result ? (
+              <>
+                <div className="flex flex-wrap gap-3 text-xs text-muted-foreground" role="status">
+                  <span>
+                    {result.rows?.length || 0} {result.rows?.length === 1 ? 'row' : 'rows'} shown
+                  </span>
+                  {execution.elapsedMs != null && <span>{execution.elapsedMs} ms elapsed</span>}
+                  {execution.result?.step?.truncated && <span>Preview limited</span>}
+                </div>
+                <SpreadsheetResults result={result} />
+              </>
+            ) : (
+              <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+                Run a preview to display result rows.
+              </p>
+            )}
+          </TabsContent>
+          <TabsContent value="messages" hidden={view !== 'messages'} className="space-y-3">
+            <ExecutionMessages
+              execution={
+                execution.status === 'idle' || execution.status === 'cancelled'
+                  ? null
+                  : { ...execution, stale }
+              }
+              status={execution.status}
+            />
+          </TabsContent>
+          <TabsContent value="schema">
+            {result?.fields?.length ? (
+              <AnalyticsSchemaTable fields={result.fields} label="Preview schema fields" />
+            ) : (
+              <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+                Run a preview to infer the schema.
+              </p>
+            )}
+          </TabsContent>
+        </Tabs>
+      </section>
     </div>
   );
 }

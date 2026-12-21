@@ -15,6 +15,40 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
 }));
 
 describe('Analytics datasets', () => {
+  it('duplicates a dataset into an editable new definition', async () => {
+    const dataset = {
+      id: 'usage',
+      name: 'Usage',
+      revision: 2,
+      definition: { kind: 'sql', dialect: 'sqlite', sql: 'SELECT path FROM operation_metadata' },
+      parameters: { month: { type: 'month' } },
+      fields: [{ name: 'path', type: 'string' }]
+    };
+    const analytics = {
+      list: async () => [dataset],
+      usage: async () => [],
+      previewSaved: async () => ({ result: { fields: dataset.fields, rows: [] } }),
+      create: vi
+        .fn()
+        .mockImplementation(async (request) => ({ ...request, id: 'copy', revision: 1 })),
+      update: vi.fn()
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Usage' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate dataset' }));
+    expect(screen.getByLabelText('Name').value).toBe('Usage copy');
+    expect(analytics.create).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Usage revised' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save definition' }));
+    await waitFor(() => expect(analytics.create).toHaveBeenCalled());
+    expect(analytics.create.mock.calls[0][0]).toMatchObject({
+      name: 'Usage revised',
+      definition: dataset.definition,
+      parameters: dataset.parameters,
+      fields: dataset.fields
+    });
+    expect(analytics.update).not.toHaveBeenCalled();
+  });
   it('opens saved datasets in a sortable result view and switches to editing', async () => {
     const dataset = {
       id: 'usage',
