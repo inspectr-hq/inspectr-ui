@@ -15,6 +15,32 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
 }));
 
 describe('Analytics datasets', () => {
+  it('opens a dataset directly in its result view and returns to the library on route change', async () => {
+    const dataset = {
+      id: 'usage',
+      name: 'Usage',
+      revision: 1,
+      definition: { kind: 'statistics', provider: 'statistics.overview' },
+      parameters: {}
+    };
+    const analytics = {
+      list: async () => [dataset],
+      get: vi.fn().mockResolvedValue(dataset),
+      usage: async () => [],
+      previewSaved: async () => ({
+        result: { fields: [{ name: 'requests', type: 'number' }], rows: [[42]] }
+      })
+    };
+    const { rerender } = render(<AnalyticsDatasets client={{ analytics }} selectedId="usage" />);
+    expect(await screen.findByRole('table', { name: 'Result spreadsheet' })).toBeVisible();
+    expect(analytics.get).toHaveBeenCalledWith(
+      'usage',
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
+    rerender(<AnalyticsDatasets client={{ analytics }} />);
+    expect(await screen.findByRole('button', { name: 'Usage' })).toBeVisible();
+  });
+
   it('duplicates a dataset into an editable new definition', async () => {
     const dataset = {
       id: 'usage',

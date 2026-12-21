@@ -123,7 +123,12 @@ function sourceSettings(source) {
 
 function sourceLink(source) {
   const { type, parameters = {} } = source;
-  const id = type === 'dataset' ? parameters.dataset_id : type === 'snapshot' ? parameters.snapshot_id : null;
+  const id =
+    type === 'dataset'
+      ? parameters.dataset_id
+      : type === 'snapshot'
+        ? parameters.snapshot_id
+        : null;
   if (!id) return null;
   return {
     href: `#analytics/${type === 'dataset' ? 'datasets' : 'snapshots'}/${encodeURIComponent(id)}`,
@@ -174,19 +179,20 @@ function DatasetDetails({ option, onPreview, previewHint, previewKey }) {
     <div className="dataset-picker-detail" data-expanded={expanded || undefined}>
       <div className="dataset-picker-source-heading">
         <div>
-        <p className="dataset-picker-eyebrow">{sourceLabels[option.source.type] || 'Dataset'}</p>
-        <h3>{option.label}</h3>
-        <p>
-          {option.description ||
-            sourceDescriptions[option.source.type] ||
-            'Data available for this selection.'}
-        </p>
-        {sourceSettings(option.source) && <p>{sourceSettings(option.source)}</p>}
+          <p className="dataset-picker-eyebrow">{sourceLabels[option.source.type] || 'Dataset'}</p>
+          <h3>{option.label}</h3>
+          <p>
+            {option.description ||
+              sourceDescriptions[option.source.type] ||
+              'Data available for this selection.'}
+          </p>
+          {sourceSettings(option.source) && <p>{sourceSettings(option.source)}</p>}
         </div>
         {link && (
           <Button asChild variant="outline" size="sm">
             <a href={link.href} target="_blank" rel="noopener noreferrer" title="Open in a new tab">
-              <link.Icon aria-hidden="true" /> {link.label} <RiExternalLinkLine aria-hidden="true" />
+              <link.Icon aria-hidden="true" /> {link.label}{' '}
+              <RiExternalLinkLine aria-hidden="true" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </Button>

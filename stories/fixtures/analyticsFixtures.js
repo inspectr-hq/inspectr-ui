@@ -133,6 +133,11 @@ export function createAnalyticsStoryClient({ empty = false } = {}) {
   };
   return {
     list: async () => structuredClone(saved),
+    get: async (id) => {
+      const dataset = saved.find((item) => item.id === id);
+      if (!dataset) throw new Error('Dataset not found');
+      return structuredClone(dataset);
+    },
     discover: async () => ({
       sql_enabled: true,
       operation_metadata: [

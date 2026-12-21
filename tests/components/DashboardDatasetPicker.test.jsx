@@ -82,6 +82,34 @@ describe('Dashboard dataset picker', () => {
     expect(screen.queryByRole('region', { name: 'Live Telemetry' })).not.toBeInTheDocument();
   });
 
+  it('links saved sources to their read-only views without changing the selection', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const saved = {
+      key: 'local',
+      label: 'API usage',
+      source: { type: 'dataset', parameters: { dataset_id: 'usage/id' } },
+      fields: []
+    };
+    render(
+      <DashboardDatasetPicker options={[...options, saved]} value="overview" onChange={onChange} />
+    );
+    await user.click(screen.getByRole('button', { name: 'Dataset' }));
+    expect(
+      screen.queryByRole('link', { name: /Open dataset|Open snapshot/ })
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /API usage/ }));
+    const dataset = screen.getByRole('link', { name: /Open dataset/ });
+    expect(dataset).toHaveAttribute('href', '#analytics/datasets/usage%2Fid');
+    expect(dataset).toHaveAttribute('target', '_blank');
+    await user.click(screen.getByRole('button', { name: /November \/ usage/ }));
+    expect(screen.getByRole('link', { name: /Open snapshot/ })).toHaveAttribute(
+      'href',
+      '#analytics/snapshots/1'
+    );
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('cancels the previous preview when switching datasets', async () => {
     let finishFirst;
     const query = vi

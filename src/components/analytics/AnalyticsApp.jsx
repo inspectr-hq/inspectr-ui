@@ -269,7 +269,8 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
     setSelected(null);
     setError('');
     const controller = new AbortController();
-    client.analytics.get(selectedId, { signal: controller.signal })
+    client.analytics
+      .get(selectedId, { signal: controller.signal })
       .then((item) => {
         if (!controller.signal.aborted) void open(item);
       })
@@ -425,7 +426,7 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
             tags: [`Revision ${item.revision}`, `${count} ${count === 1 ? 'field' : 'fields'}`]
           };
         }}
-        onOpen={(item) => onSelect ? onSelect(item.id) : open(item)}
+        onOpen={(item) => (onSelect ? onSelect(item.id) : open(item))}
       />
     );
 
@@ -540,12 +541,7 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
     <main className={analyticsPageClass}>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex min-w-0 items-center gap-3">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="All datasets"
-            onClick={close}
-          >
+          <Button variant="outline" size="icon" aria-label="All datasets" onClick={close}>
             <RiArrowLeftLine aria-hidden="true" />
           </Button>
           <div className="min-w-0">
@@ -880,7 +876,9 @@ export default function AnalyticsApp({ route }) {
           client={client}
           selectedId={route?.subTab}
           onSelect={(id) => {
-            window.location.hash = id ? `analytics/datasets/${encodeURIComponent(id)}` : 'analytics/datasets';
+            window.location.hash = id
+              ? `analytics/datasets/${encodeURIComponent(id)}`
+              : 'analytics/datasets';
           }}
         />
       )}
