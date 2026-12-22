@@ -17,7 +17,11 @@ import {
 } from '@remixicon/react';
 import { Button } from '../../ui/button.jsx';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs.jsx';
-import DashboardTilePicker, { suggestedTiles, TileTypeIcon } from './DashboardTilePicker.jsx';
+import DashboardTilePicker, {
+  isAvailableTileType,
+  suggestedTiles,
+  TileTypeIcon
+} from './DashboardTilePicker.jsx';
 import DashboardDatasetPicker from './DashboardDatasetPicker.jsx';
 import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
@@ -52,6 +56,11 @@ const tileLabels = {
   line: 'Line chart',
   percentile: 'Percentile chart',
   bar: 'Bar chart',
+  stacked_bar: 'Stacked bar',
+  heatmap: 'Heatmap',
+  histogram: 'Histogram',
+  timeline: 'Timeline',
+  matrix: 'Matrix',
   bar_list: 'Ranked list',
   donut: 'Donut chart',
   table: 'Table',
@@ -81,7 +90,7 @@ const datasetLabel = (dataset, index, catalog) =>
 const preferredSource = (type) =>
   ['metric', 'metric_group'].includes(type)
     ? 'statistics.overview'
-    : ['line', 'percentile', 'bar'].includes(type)
+    : ['line', 'percentile', 'bar', 'stacked_bar'].includes(type)
       ? 'statistics.buckets'
       : ['donut', 'bar_list', 'table'].includes(type)
         ? 'statistics.aggregate'
@@ -92,6 +101,9 @@ const bindingLabels = {
   x: 'Horizontal axis',
   series: 'Series',
   category: 'Category',
+  y: 'Vertical category',
+  time: 'Event time',
+  label: 'Event label',
   detail: 'Secondary count',
   columns: 'Columns'
 };
@@ -178,7 +190,15 @@ function matchesTile(field, kind, type, catalog) {
 function defaultTile(type, definition, catalog) {
   const entries = Object.entries(definition.datasets);
   const preferred = preferredSource(type);
-  const entry = entries.find(([, dataset]) => dataset.source.type === preferred) || entries[0];
+  const compatible = ['heatmap', 'histogram', 'timeline', 'matrix'].includes(type)
+    ? entries.find(([, dataset]) =>
+        Object.values(defaultBindings(type, dataset, catalog)).every((value) =>
+          Array.isArray(value) ? value.length > 0 : Boolean(value)
+        )
+      )
+    : undefined;
+  const entry =
+    entries.find(([, dataset]) => dataset.source.type === preferred) || compatible || entries[0];
   const tile = { id: newId(), type, title: tileName(type) };
   if (type === 'text') return { ...tile, text: '' };
   if (type === 'markdown') return { ...tile, markdown: '## API report\n\nWrite your report here.' };
@@ -198,7 +218,15 @@ function defaultBindings(type, dataset, catalog) {
     const plural = kind.endsWith('s');
     const expected = plural ? kind.slice(0, -1) : kind;
     const choices = fields.filter((field) => matchesTile(field, expected, type, catalog));
-    bindings[key] = plural ? choices.slice(0, 3) : choices[0] || '';
+    let available =
+      ['heatmap', 'matrix'].includes(type) && key === 'y'
+        ? choices.filter((field) => field !== bindings.x)
+        : choices;
+    if (type === 'stacked_bar' && key === 'series' && available.length) {
+      const unit = catalog.fields[available[0]]?.unit;
+      available = available.filter((field) => catalog.fields[field]?.unit === unit);
+    }
+    bindings[key] = plural ? available.slice(0, 3) : available[0] || '';
   }
   return bindings;
 }
@@ -294,7 +322,7 @@ function DisplayOptions({ tile, sourceType, onChange }) {
     onChange({ ...tile, display: next });
   };
   const metric = ['metric', 'metric_group'].includes(tile.type);
-  const chart = ['line', 'bar', 'percentile', 'donut'].includes(tile.type);
+  const chart = ['line', 'bar', 'stacked_bar', 'percentile', 'donut'].includes(tile.type);
   if (['text', 'operation_list', 'html', 'markdown'].includes(tile.type)) return null;
   return (
     <div className="dashboard-display-options">
@@ -322,7 +350,7 @@ function DisplayOptions({ tile, sourceType, onChange }) {
           onChange={(show_legend) => update({ show_legend })}
         />
       )}
-      {['line', 'bar', 'percentile'].includes(tile.type) && (
+      {['line', 'bar', 'stacked_bar', 'percentile'].includes(tile.type) && (
         <DisplayToggle
           label="Show gridlines"
           checked={display.show_gridlines !== false}
@@ -348,7 +376,7 @@ function DisplayOptions({ tile, sourceType, onChange }) {
           />
         </>
       )}
-      {tile.type === 'bar' && (
+      {['bar', 'stacked_bar'].includes(tile.type) && (
         <Choice
           label="Bar orientation"
           value={display.bar_orientation || 'vertical'}
@@ -394,7 +422,7 @@ function DisplayOptions({ tile, sourceType, onChange }) {
           )}
         </>
       )}
-      {['bar', 'bar_list'].includes(tile.type) && (
+      {['bar', 'stacked_bar', 'bar_list'].includes(tile.type) && (
         <DisplayToggle
           label="Show values"
           checked={display.show_values ?? tile.type === 'bar_list'}
@@ -787,17 +815,19 @@ function TileSettings({
               <Field>
                 <FieldLabel>Visualization</FieldLabel>
                 <div className="dashboard-visualization-options">
-                  {Object.keys(catalog.tiles).map((type) => (
-                    <Button
-                      key={type}
-                      variant={tile.type === type ? 'secondary' : 'outline'}
-                      aria-pressed={tile.type === type}
-                      onClick={() => type !== tile.type && onTypeChange(type)}
-                    >
-                      <TileTypeIcon type={type} />
-                      {tileName(type)}
-                    </Button>
-                  ))}
+                  {Object.keys(catalog.tiles)
+                    .filter(isAvailableTileType)
+                    .map((type) => (
+                      <Button
+                        key={type}
+                        variant={tile.type === type ? 'secondary' : 'outline'}
+                        aria-pressed={tile.type === type}
+                        onClick={() => type !== tile.type && onTypeChange(type)}
+                      >
+                        <TileTypeIcon type={type} />
+                        {tileName(type)}
+                      </Button>
+                    ))}
                 </div>
               </Field>
             </FieldGroup>

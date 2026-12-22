@@ -18,6 +18,7 @@ import { getTileResult } from './useDashboardData.js';
 import HtmlReportTile from './HtmlReportTile.jsx';
 import MarkdownReportTile from './MarkdownReportTile.jsx';
 import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
+import AdvancedTileContent from './AdvancedTileContent.jsx';
 import './dashboard-builder.css';
 
 function Metric({ field, result, display = {} }) {
@@ -110,6 +111,8 @@ export function TileContent({ tile, result, filters, compact = false }) {
           : 'No matching rows · Coverage unknown'}
       </p>
     );
+  if (['heatmap', 'histogram', 'timeline', 'matrix'].includes(tile.type))
+    return <AdvancedTileContent tile={tile} result={result} compact={compact} />;
   const bindings = tile.bindings || {};
   if (tile.type === 'metric')
     return <Metric field={bindings.value} result={result} display={display} />;
@@ -222,8 +225,8 @@ export function TileContent({ tile, result, filters, compact = false }) {
       </div>
     );
   }
-  if (['line', 'bar', 'percentile'].includes(tile.type)) {
-    const Chart = tile.type === 'bar' ? BarChart : LineChart;
+  if (['line', 'bar', 'stacked_bar', 'percentile'].includes(tile.type)) {
+    const Chart = ['bar', 'stacked_bar'].includes(tile.type) ? BarChart : LineChart;
     return (
       <Chart
         className={compact ? 'dashboard-chart dashboard-preview-chart' : 'dashboard-chart'}
@@ -262,6 +265,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
         showGridLines={display.show_gridlines !== false}
         lineStyle={display.line_style || 'linear'}
         showPoints={Boolean(display.show_points)}
+        stack={tile.type === 'stacked_bar'}
         barOrientation={display.bar_orientation || 'vertical'}
         showValues={Boolean(display.show_values)}
         showTooltip={!compact}

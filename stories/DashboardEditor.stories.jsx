@@ -9,8 +9,7 @@ import '../src/components/dashboards/builder/dashboard-builder.css';
 
 export default { title: 'Dashboards/Builder/Editor', component: DashboardEditor };
 
-function StoryPreview({ definition: draft }) {
-  const client = React.useMemo(() => createDashboardClient(), []);
+function StoryPreview({ definition: draft, client }) {
   const datasets = useDashboardData(client, draft, draft.filters);
   return (
     <InspectrDashboardRenderer definition={draft} datasets={datasets} filters={draft.filters} />
@@ -28,7 +27,7 @@ export const MonthlyUsage = {
         client={client}
         catalog={catalog}
         onChange={setDraft}
-        preview={<StoryPreview definition={draft} />}
+        preview={<StoryPreview definition={draft} client={client} />}
         onSave={() => setMessage('Draft saved in this story.')}
         onCancel={() => {
           setDraft(structuredClone(definition));
@@ -40,10 +39,96 @@ export const MonthlyUsage = {
   }
 };
 
-// Each example uses the same validated definitions and data as Monthly Usage.
+const eventFields = [
+  { name: 'timestamp', type: 'time' },
+  { name: 'path', type: 'category' },
+  { name: 'method', type: 'category' },
+  { name: 'count', type: 'number', unit: 'requests' },
+  { name: 'success', type: 'number', unit: 'requests' },
+  { name: 'errors', type: 'number', unit: 'requests' },
+  { name: 'duration', type: 'number', unit: 'ms' }
+];
+const eventRows = [
+  {
+    timestamp: '2026-11-01T10:00:00Z',
+    path: '/orders',
+    method: 'GET',
+    count: 42,
+    success: 40,
+    errors: 2,
+    duration: 120
+  },
+  {
+    timestamp: '2026-11-02T10:00:00Z',
+    path: '/users',
+    method: 'POST',
+    count: 18,
+    success: 17,
+    errors: 1,
+    duration: 210
+  },
+  {
+    timestamp: '2026-11-03T10:00:00Z',
+    path: '/orders',
+    method: 'POST',
+    count: 12,
+    success: 10,
+    errors: 2,
+    duration: 340
+  },
+  {
+    timestamp: '2026-11-04T10:00:00Z',
+    path: '/checkout',
+    method: 'GET',
+    count: 25,
+    success: 24,
+    errors: 1,
+    duration: 180
+  }
+];
+const advancedExamples = {
+  stacked_bar: {
+    title: 'Request outcomes',
+    bindings: { x: 'timestamp', series: ['success', 'errors'] }
+  },
+  heatmap: { title: 'Traffic heatmap', bindings: { x: 'path', y: 'method', value: 'count' } }
+};
+
+function createTileStoryClient() {
+  const base = createDashboardClient();
+  const dataset = { id: 'story-events', name: 'Request events', fields: eventFields };
+  return {
+    ...base,
+    analytics: {
+      ...base.analytics,
+      list: async () => [dataset]
+    },
+    dashboards: {
+      ...base.dashboards,
+      query: (source, ...args) =>
+        source.type === 'dataset' && source.parameters?.dataset_id === dataset.id
+          ? Promise.resolve({
+              rows: eventRows,
+              columns: Object.fromEntries(eventFields.map((field) => [field.name, field])),
+              coverage: 'complete'
+            })
+          : base.dashboards.query(source, ...args)
+    }
+  };
+}
+
+// Each example opens the editor with one tile selected.
 function tileExampleDefinition(type) {
   const next = structuredClone(definition);
-  const tile = next.sections.flatMap((section) => section.tiles).find((item) => item.type === type);
+  const example = advancedExamples[type];
+  const tile = example
+    ? { id: 'tile', type, ...structuredClone(example), dataset: 'events' }
+    : next.sections.flatMap((section) => section.tiles).find((item) => item.type === type);
+  if (example) {
+    next.datasets = {
+      events: { source: { type: 'dataset', parameters: { dataset_id: 'story-events' } } }
+    };
+  }
   next.name = `${tile.title} example`;
   next.sections = [{ id: 'example', title: 'Tile example', columns: 1, tiles: [tile] }];
   return next;
@@ -52,14 +137,14 @@ function tileExampleDefinition(type) {
 function TileExample({ type }) {
   const [draft, setDraft] = useState(() => tileExampleDefinition(type));
   const [message, setMessage] = useState('');
-  const client = React.useMemo(() => createDashboardClient(), []);
+  const client = React.useMemo(() => createTileStoryClient(), []);
   return (
     <DashboardEditor
       definition={draft}
       client={client}
       catalog={catalog}
       onChange={setDraft}
-      preview={<StoryPreview definition={draft} />}
+      preview={<StoryPreview definition={draft} client={client} />}
       onSave={() => setMessage('Draft saved in this story.')}
       onCancel={() => {
         setDraft(tileExampleDefinition(type));
@@ -74,6 +159,8 @@ export const MetricTile = () => <TileExample type="metric" />;
 export const MetricGroupTile = () => <TileExample type="metric_group" />;
 export const LineTile = () => <TileExample type="line" />;
 export const BarTile = () => <TileExample type="bar" />;
+export const StackedBarTile = () => <TileExample type="stacked_bar" />;
+export const HeatmapTile = () => <TileExample type="heatmap" />;
 export const DonutTile = () => <TileExample type="donut" />;
 export const RankedListTile = () => <TileExample type="bar_list" />;
 export const TableTile = () => <TileExample type="table" />;

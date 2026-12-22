@@ -826,3 +826,48 @@
 .dashboard-tile-header > .dashboard-snapshot-binding {
   margin-left: auto;
 }
+
+.dashboard-visual-grid {
+  max-width: 100%;
+  overflow: auto;
+}
+.dashboard-visual-grid table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-visual-grid th,
+.dashboard-visual-grid td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-radius: 0.25rem;
+  white-space: nowrap;
+}
+.dashboard-visual-grid th {
+  color: var(--ui-muted-foreground);
+  font-weight: 500;
+}
+.dashboard-visual-grid td {
+  background-color: var(--ui-muted);
+}
+.dashboard-event-timeline {
+  display: grid;
+  gap: 0;
+  max-height: 24rem;
+  overflow: auto;
+}
+.dashboard-event-timeline li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  padding: 0.5rem 0.75rem;
+  border-left: 2px solid var(--ui-primary, #3868ff);
+}
+.dashboard-event-timeline time {
+  color: var(--ui-muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}

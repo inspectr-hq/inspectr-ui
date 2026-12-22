@@ -75,7 +75,9 @@
               "enum": [
                 "statistics.overview",
                 "statistics.buckets",
-                "statistics.aggregate"
+                "statistics.aggregate",
+                "dataset",
+                "snapshot"
               ]
             },
             "parameters": {
@@ -506,6 +508,123 @@
               },
               "required": [
                 "drill_down"
+              ],
+              "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "stacked_bar"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "x",
+                "series"
+              ],
+              "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "heatmap"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "y": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "value"
               ],
               "additionalProperties": false
             },

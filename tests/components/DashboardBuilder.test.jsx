@@ -23,6 +23,32 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('hides deferred visualization types even when an older catalog includes them', async () => {
+    const user = userEvent.setup();
+    const olderCatalog = {
+      ...catalog,
+      tiles: { ...catalog.tiles, histogram: {}, timeline: {}, matrix: {} }
+    };
+    render(
+      <DashboardEditor
+        definition={definition}
+        catalog={olderCatalog}
+        onChange={() => {}}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    await user.click(screen.getAllByRole('button', { name: 'Insert tile' })[0]);
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Visualization types' }));
+    for (const name of ['Histogram', 'Timeline', 'Matrix']) {
+      expect(
+        within(dialog).queryByRole('button', { name: new RegExp(name) })
+      ).not.toBeInTheDocument();
+    }
+    expect(within(dialog).getByRole('button', { name: /Heatmap/ })).toBeInTheDocument();
+  });
+
   it('undoes and redoes draft changes with buttons and keyboard shortcuts', async () => {
     const user = userEvent.setup();
     function Editor() {

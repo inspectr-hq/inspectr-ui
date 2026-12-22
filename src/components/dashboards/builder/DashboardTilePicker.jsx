@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import {
   RiAddLine,
   RiBarChartLine,
+  RiBarChartGroupedLine,
+  RiGridLine,
   RiDonutChartLine,
   RiCodeSSlashLine,
   RiMarkdownLine,
@@ -29,6 +31,8 @@ const icons = {
   line: RiLineChartLine,
   percentile: RiLineChartLine,
   bar: RiBarChartLine,
+  stacked_bar: RiBarChartGroupedLine,
+  heatmap: RiGridLine,
   bar_list: RiListCheck,
   donut: RiDonutChartLine,
   table: RiTableLine,
@@ -37,6 +41,10 @@ const icons = {
   markdown: RiMarkdownLine,
   text: RiText
 };
+
+// Keep unfinished visualizations out of the editor even with an older catalog.
+const deferredTypes = new Set(['histogram', 'timeline', 'matrix']);
+export const isAvailableTileType = (type) => !deferredTypes.has(type);
 
 const presets = [
   {
@@ -71,6 +79,13 @@ const presets = [
     title: 'Response outcomes',
     description: 'Successful and failed requests over time',
     type: 'bar',
+    source: 'statistics.buckets',
+    bindings: { x: 'timestamp', series: ['success', 'errors'] }
+  },
+  {
+    title: 'Response outcomes stacked',
+    description: 'Compare successful and failed requests within each time bucket',
+    type: 'stacked_bar',
     source: 'statistics.buckets',
     bindings: { x: 'timestamp', series: ['success', 'errors'] }
   },
@@ -132,25 +147,33 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
           (preset) =>
             catalog.tiles[preset.type] && (!preset.source || catalog.providers[preset.source])
         )
-      : Object.keys(catalog.tiles).map((type) => ({
-          type,
-          title:
-            {
-              metric: 'Metric',
-              metric_group: 'Metric group',
-              line: 'Line chart',
-              percentile: 'Percentile chart',
-              bar: 'Bar chart',
-              bar_list: 'Ranked list',
-              donut: 'Donut chart',
-              table: 'Table',
-              operation_list: 'Operation list',
-              html: 'HTML report',
-              markdown: 'Markdown report',
-              text: 'Text insight'
-            }[type] || type,
-          description: 'Configure this visualization'
-        }));
+      : Object.keys(catalog.tiles)
+          .filter(isAvailableTileType)
+          .map((type) => ({
+            type,
+            title:
+              {
+                metric: 'Metric',
+                metric_group: 'Metric group',
+                line: 'Line chart',
+                percentile: 'Percentile chart',
+                bar: 'Bar chart',
+                stacked_bar: 'Stacked bar',
+                heatmap: 'Heatmap',
+                bar_list: 'Ranked list',
+                donut: 'Donut chart',
+                table: 'Table',
+                operation_list: 'Operation list',
+                html: 'HTML report',
+                markdown: 'Markdown report',
+                text: 'Text insight'
+              }[type] || type,
+            description:
+              {
+                stacked_bar: 'Compare numeric series as stacked bars',
+                heatmap: 'Show values by color across two categories'
+              }[type] || 'Configure this visualization'
+          }));
   const filtered = choices.filter((item) =>
     (item.title + ' ' + item.description).toLowerCase().includes(search.toLowerCase().trim())
   );

@@ -117,3 +117,96 @@ export const RankedListTracks = {
     </div>
   )
 };
+
+export const AdvancedVisualizations = {
+  args: {
+    definition: {
+      schema_version: 1,
+      name: 'Traffic visualizations',
+      filters: { range: 'last_7_days' },
+      datasets: {
+        events: { source: { type: 'dataset', parameters: { dataset_id: 'traffic-events' } } }
+      },
+      sections: [
+        {
+          id: 'advanced',
+          title: 'Traffic visualizations',
+          columns: 2,
+          tiles: [
+            {
+              id: 'stack',
+              type: 'stacked_bar',
+              title: 'Outcomes',
+              dataset: 'events',
+              bindings: { x: 'path', series: ['success', 'errors'] }
+            },
+            {
+              id: 'heat',
+              type: 'heatmap',
+              title: 'Traffic heatmap',
+              dataset: 'events',
+              bindings: { x: 'path', y: 'method', value: 'count' }
+            },
+            {
+              id: 'hist',
+              type: 'histogram',
+              title: 'Duration distribution',
+              dataset: 'events',
+              bindings: { value: 'duration' }
+            },
+            {
+              id: 'time',
+              type: 'timeline',
+              title: 'Events',
+              dataset: 'events',
+              bindings: { time: 'timestamp', label: 'path' }
+            },
+            {
+              id: 'matrix',
+              type: 'matrix',
+              title: 'Traffic matrix',
+              dataset: 'events',
+              bindings: { x: 'path', y: 'method', value: 'count' }
+            }
+          ]
+        }
+      ]
+    },
+    datasets: {
+      events: {
+        coverage: 'complete',
+        columns: {},
+        rows: [
+          {
+            timestamp: '2026-11-01T10:00:00Z',
+            path: '/orders',
+            method: 'GET',
+            count: 42,
+            success: 40,
+            errors: 2,
+            duration: 120
+          },
+          {
+            timestamp: '2026-11-02T10:00:00Z',
+            path: '/users',
+            method: 'POST',
+            count: 18,
+            success: 17,
+            errors: 1,
+            duration: 210
+          },
+          {
+            timestamp: '2026-11-03T10:00:00Z',
+            path: '/orders',
+            method: 'POST',
+            count: 12,
+            success: 10,
+            errors: 2,
+            duration: 340
+          }
+        ]
+      }
+    },
+    filters: { range: 'last_7_days' }
+  }
+};
