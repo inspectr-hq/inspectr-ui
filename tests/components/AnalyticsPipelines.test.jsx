@@ -32,6 +32,44 @@ function connectCanvasInput(source, target) {
 }
 
 describe('Analytics pipelines', () => {
+  it('keeps the next step ID when removing the first step', async () => {
+    const definition = {
+      ...pipeline,
+      steps: [
+        { id: 'first', type: 'dataset', dataset_id: 'd1' },
+        { id: 'second', type: 'dataset', dataset_id: 'd2' }
+      ],
+      outputs: [{ step: 'second', name: 'result' }]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => [],
+      updatePipeline: vi.fn().mockResolvedValue(definition)
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove step first' }));
+    const input = screen.getByLabelText('Step ID');
+    expect(input).toHaveValue('second');
+    fireEvent.focus(input);
+    fireEvent.blur(input);
+    fireEvent.click(screen.getByRole('button', { name: 'Save pipeline' }));
+    await waitFor(() => expect(analytics.updatePipeline).toHaveBeenCalled());
+    expect(analytics.updatePipeline.mock.calls[0][2].steps[0].id).toBe('second');
+  });
+
+  it('shows pipeline list errors without the empty library message', async () => {
+    const analytics = {
+      listPipelines: async () => {
+        throw new Error('Pipeline list unavailable');
+      },
+      list: async () => []
+    };
+    render(<AnalyticsPipelines client={{ analytics }} onSelect={() => {}} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeline list unavailable');
+    expect(screen.queryByText('Nothing saved yet')).not.toBeInTheDocument();
+  });
   it('runs the SQL step from the editor and opens its preview', async () => {
     const definition = {
       ...pipeline,

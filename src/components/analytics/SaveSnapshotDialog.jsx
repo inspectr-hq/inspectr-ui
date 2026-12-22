@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { Button } from '../ui/button.jsx';
 import { newId } from '../dashboards/builder/model.js';
 import { Input } from '../ui/input.jsx';
@@ -16,6 +16,7 @@ export default function SaveSnapshotDialog({
   const formId = useId();
   const [name, setName] = useState(defaultName || '');
   const [key, setKey] = useState(() => newId());
+  const retrying = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -24,16 +25,26 @@ export default function SaveSnapshotDialog({
     setBusy(true);
     setError('');
     try {
-      let run = await client.analytics.createSnapshot({
+      const request = {
         name,
         source,
         parameters: parameters || {},
         filters,
         idempotency_key: key
-      });
+      };
+      let run = await client.analytics.createSnapshot(request);
+      if (retrying.current && (run.status === 'failed' || run.status === 'cancelled')) {
+        const nextKey = newId();
+        setKey(nextKey);
+        run = await client.analytics.createSnapshot({ ...request, idempotency_key: nextKey });
+      }
       for (let attempt = 0; run.status === 'running' && attempt < 60; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         run = await client.analytics.getRun(run.id);
+      }
+      if (run.status === 'failed' || run.status === 'cancelled') {
+        setKey(newId());
+        throw new Error(run.error || 'Snapshot creation failed. Retry to start a new run.');
       }
       if (run.status !== 'succeeded' || !run.snapshot_id) {
         throw new Error(run.error || 'Snapshot is still running. Retry to check its status.');
@@ -41,6 +52,7 @@ export default function SaveSnapshotDialog({
       onSaved(run.snapshot_id);
       onClose();
     } catch (failure) {
+      retrying.current = true;
       setError(failure.message);
     } finally {
       setBusy(false);
@@ -76,6 +88,7 @@ export default function SaveSnapshotDialog({
             onChange={(event) => {
               setName(event.target.value);
               setKey(newId());
+              retrying.current = false;
             }}
           />
         </label>

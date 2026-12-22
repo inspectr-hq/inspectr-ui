@@ -23,6 +23,7 @@ import DashboardTilePicker, {
   TileTypeIcon
 } from './DashboardTilePicker.jsx';
 import DashboardDatasetPicker from './DashboardDatasetPicker.jsx';
+import { ParameterValues } from '../../analytics/AnalyticsWorkspace.jsx';
 import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
 import { getTileResult, useDashboardData } from './useDashboardData.js';
@@ -508,7 +509,8 @@ function TileSettings({
   onTabChange,
   onRemove,
   onSelectSaved,
-  onSelectSnapshot
+  onSelectSnapshot,
+  onDatasetValuesChange
 }) {
   const fields = availableFields(datasets[tile.dataset], catalog);
   const bindingCatalog = scopedCatalog(datasets[tile.dataset], catalog);
@@ -694,6 +696,31 @@ function TileSettings({
                       explain
                     />
                   </div>
+                  {datasets[tile.dataset]?.source?.type === 'dataset' &&
+                    Object.keys(
+                      catalog.savedDatasets?.[datasets[tile.dataset].source.parameters?.dataset_id]
+                        ?.parameters || {}
+                    ).length > 0 && (
+                      <div className="space-y-2">
+                        <h3 className="text-sm font-semibold">Dataset parameters</h3>
+                        <p className="text-xs text-muted-foreground">
+                          An omitted month uses the dashboard time range. Other omitted values use
+                          the dataset defaults.
+                        </p>
+                        <ParameterValues
+                          mode="form"
+                          definitions={
+                            catalog.savedDatasets[
+                              datasets[tile.dataset].source.parameters.dataset_id
+                            ].parameters
+                          }
+                          value={JSON.stringify(
+                            datasets[tile.dataset].source.parameters.values || {}
+                          )}
+                          onChange={(value) => onDatasetValuesChange(tile, JSON.parse(value))}
+                        />
+                      </div>
+                    )}
                   {Object.entries(catalog.tiles[tile.type] || {}).map(([key, kind]) => {
                     if (tile.type === 'bar_list' && key === 'detail') {
                       return (
@@ -1026,6 +1053,26 @@ export default function DashboardEditor({
     if (patch.sections || patch.datasets)
       next.datasets = usedDatasets(next.datasets, next.sections);
     history.change(next);
+  };
+  const updateDatasetValues = (tile, values) => {
+    const dataset = definition.datasets[tile.dataset];
+    if (dataset?.source?.type !== 'dataset') return;
+    const references = definition.sections
+      .flatMap((section) => section.tiles)
+      .filter((item) => item.dataset === tile.dataset).length;
+    const id = references > 1 ? newId() : tile.dataset;
+    const updated = {
+      ...dataset,
+      source: {
+        ...dataset.source,
+        parameters: { ...dataset.source.parameters, values }
+      }
+    };
+    const sections = definition.sections.map((section) => ({
+      ...section,
+      tiles: section.tiles.map((item) => (item.id === tile.id ? { ...item, dataset: id } : item))
+    }));
+    update({ datasets: { ...definition.datasets, [id]: updated }, sections });
   };
   const selectedSection = definition.sections.find((section) =>
     section.tiles.some((tile) => tile.id === selectedId)
@@ -1509,6 +1556,7 @@ export default function DashboardEditor({
                   catalog={catalog}
                   client={client}
                   onChange={changeTile}
+                  onDatasetValuesChange={updateDatasetValues}
                   onSelectSnapshot={(snapshotId, output) => {
                     const id = newId();
                     const dataset = {

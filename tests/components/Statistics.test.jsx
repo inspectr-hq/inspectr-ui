@@ -171,6 +171,8 @@ describe('Statistics migration', () => {
     const dialog = screen.getByRole('dialog', { name: 'Custom date range' });
     await user.clear(within(dialog).getByLabelText('Start date'));
     await user.type(within(dialog).getByLabelText('Start date'), '2026-12-20');
+    await user.clear(within(dialog).getByLabelText('End date'));
+    await user.type(within(dialog).getByLabelText('End date'), '2026-12-19');
     await user.click(within(dialog).getByRole('button', { name: 'Apply range' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Start must be before end');
     expect(screen.getByRole('alert')).toHaveFocus();

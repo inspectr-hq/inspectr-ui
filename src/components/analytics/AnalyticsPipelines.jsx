@@ -91,6 +91,7 @@ function parseObject(text) {
 
 function StepIdInput({ value, onChange }) {
   const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
   return (
     <Input
       value={text}
@@ -623,6 +624,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         createLabel="New pipeline"
         onCreate={create}
         items={items}
+        error={error}
         renderIcon={RiGitBranchLine}
         searchLabel="Search pipelines"
         onOpen={(item) => {
@@ -647,6 +649,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         onBack={() => {
           setDraft(null);
           setCreating(false);
+          setError('');
           onSelect(null);
         }}
         title={draft.name || 'New pipeline'}
@@ -842,7 +845,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                   (step, index) =>
                     index === selectedStep && (
                       <section
-                        key={index}
+                        key={step.id}
                         className="space-y-4 rounded-lg border border-border bg-card p-4 shadow-sm"
                       >
                         <div className="flex items-center justify-between gap-3">

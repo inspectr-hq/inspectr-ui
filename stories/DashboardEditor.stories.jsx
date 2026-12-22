@@ -161,6 +161,59 @@ export const LineTile = () => <TileExample type="line" />;
 export const BarTile = () => <TileExample type="bar" />;
 export const StackedBarTile = () => <TileExample type="stacked_bar" />;
 export const HeatmapTile = () => <TileExample type="heatmap" />;
+
+export const DatasetParameters = {
+  render: () => {
+    const [draft, setDraft] = useState(() => {
+      const next = structuredClone(definition);
+      next.datasets.overview.source = {
+        type: 'dataset',
+        parameters: { dataset_id: 'usage-by-endpoint', values: {} }
+      };
+      next.sections = [
+        { id: 'usage', title: 'Usage', columns: 1, tiles: [next.sections[0].tiles[0]] }
+      ];
+      return next;
+    });
+    const client = React.useMemo(() => {
+      const base = createDashboardClient();
+      return {
+        ...base,
+        analytics: {
+          ...base.analytics,
+          list: async () => [
+            {
+              id: 'usage-by-endpoint',
+              name: 'Endpoint usage',
+              fields: [{ name: 'total_requests', type: 'number', unit: 'requests' }],
+              parameters: {
+                endpoint: { type: 'string', required: true },
+                month: { type: 'month' }
+              }
+            }
+          ]
+        },
+        dashboards: {
+          ...base.dashboards,
+          query: async (source, ...args) =>
+            source.type === 'dataset' && source.parameters?.dataset_id === 'usage-by-endpoint'
+              ? { rows: [{ total_requests: 420 }], columns: { total_requests: { type: 'number' } } }
+              : base.dashboards.query(source, ...args)
+        }
+      };
+    }, []);
+    return (
+      <DashboardEditor
+        definition={draft}
+        client={client}
+        catalog={catalog}
+        onChange={setDraft}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+  }
+};
 export const DonutTile = () => <TileExample type="donut" />;
 export const RankedListTile = () => <TileExample type="bar_list" />;
 export const TableTile = () => <TileExample type="table" />;

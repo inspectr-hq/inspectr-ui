@@ -408,6 +408,7 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
         createLabel="New dataset"
         onCreate={() => open(null)}
         items={items}
+        error={error}
         renderIcon={RiDatabase2Line}
         getIcon={(item) => (item.definition?.kind === 'sql' ? RiCodeSSlashLine : RiDatabase2Line)}
         searchLabel="Search datasets"

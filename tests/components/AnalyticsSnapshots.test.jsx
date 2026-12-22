@@ -15,6 +15,58 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
 }));
 
 describe('Snapshots', () => {
+  it('starts a new run after confirming that the previous snapshot run failed', async () => {
+    const analytics = {
+      createSnapshot: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('Query failed'))
+        .mockResolvedValueOnce({ status: 'failed', error: 'Query failed' })
+        .mockResolvedValueOnce({ status: 'succeeded', snapshot_id: 's2' })
+    };
+    const onSaved = vi.fn();
+    render(
+      <SaveSnapshotDialog
+        client={{ analytics }}
+        source={{ kind: 'dataset', id: 'd1' }}
+        defaultName="Usage"
+        onClose={() => {}}
+        onSaved={onSaved}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Query failed');
+    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('s2'));
+    const keys = analytics.createSnapshot.mock.calls.map(([request]) => request.idempotency_key);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+
+  it('reuses the key when a network error leaves the outcome unknown', async () => {
+    const analytics = {
+      createSnapshot: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('Connection lost'))
+        .mockResolvedValueOnce({ status: 'succeeded', snapshot_id: 's1' })
+    };
+    const onSaved = vi.fn();
+    render(
+      <SaveSnapshotDialog
+        client={{ analytics }}
+        source={{ kind: 'dataset', id: 'd1' }}
+        defaultName="Usage"
+        onClose={() => {}}
+        onSaved={onSaved}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Connection lost');
+    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('s1'));
+    expect(analytics.createSnapshot.mock.calls[1][0].idempotency_key).toBe(
+      analytics.createSnapshot.mock.calls[0][0].idempotency_key
+    );
+  });
   it('browses a fixed output and queries it', async () => {
     const snapshot = {
       id: 's1',

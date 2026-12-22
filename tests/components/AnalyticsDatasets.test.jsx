@@ -15,6 +15,16 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
 }));
 
 describe('Analytics datasets', () => {
+  it('shows dataset list errors without the empty library message', async () => {
+    const analytics = {
+      list: async () => {
+        throw new Error('Dataset list unavailable');
+      }
+    };
+    render(<AnalyticsDatasets client={{ analytics }} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dataset list unavailable');
+    expect(screen.queryByText('Nothing saved yet')).not.toBeInTheDocument();
+  });
   it('opens a dataset directly in its result view and returns to the library on route change', async () => {
     const dataset = {
       id: 'usage',
