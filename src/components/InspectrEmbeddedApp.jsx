@@ -64,12 +64,13 @@ export function InspectrDashboardsModule({ route }) {
   return <InspectrDashboardsApp route={route || { slug: 'dashboards' }} />;
 }
 
-export function InspectrAnalyticsModule({ route, onRouteChange }) {
+export function InspectrAnalyticsModule({ route, onRouteChange, onOpenDashboard }) {
   const [localRoute, setLocalRoute] = useState({ slug: 'analytics' });
   return (
     <AnalyticsApp
       route={route || localRoute}
       onRouteChange={onRouteChange || (route ? undefined : setLocalRoute)}
+      onOpenDashboard={onOpenDashboard}
     />
   );
 }
@@ -146,6 +147,7 @@ export default function InspectrEmbeddedApp({
     ? fallbackModule
     : visibleModules[0];
   const [internalModule, setInternalModule] = useState(() => initialModule);
+  const [dashboardRoute, setDashboardRoute] = useState(null);
 
   useEffect(() => {
     if (activeModule != null) return;
@@ -178,8 +180,9 @@ export default function InspectrEmbeddedApp({
   const ActiveModuleComponent =
     MODULE_COMPONENTS[selectedModule] || MODULE_COMPONENTS[initialModule];
 
-  const handleModuleChange = (nextModule) => {
+  const handleModuleChange = (nextModule, nextDashboardRoute = null) => {
     if (!nextModule || nextModule === selectedModule) return;
+    setDashboardRoute(nextDashboardRoute);
     if (activeModule == null) {
       setInternalModule(nextModule);
     }
@@ -212,7 +215,18 @@ export default function InspectrEmbeddedApp({
           ))}
         </div>
       ) : null}
-      <ActiveModuleComponent {...(moduleProps[selectedModule] || {})} />
+      <ActiveModuleComponent
+        {...(moduleProps[selectedModule] || {})}
+        {...(selectedModule === 'dashboards' && dashboardRoute && !moduleProps.dashboards?.route
+          ? { route: dashboardRoute }
+          : {})}
+        {...(selectedModule === 'analytics' && visibleModules.includes('dashboards')
+          ? {
+              onOpenDashboard: (id) =>
+                handleModuleChange('dashboards', { slug: 'dashboards', operationId: id || null })
+            }
+          : {})}
+      />
     </InspectrTheme>
   );
 }

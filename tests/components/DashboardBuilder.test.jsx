@@ -23,6 +23,27 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('converts an overview metric to a time chart with an axis and matching measure', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DashboardEditor
+        definition={definition}
+        catalog={catalog}
+        onChange={onChange}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    await user.click(screen.getByRole('button', { name: 'Line chart' }));
+    const next = onChange.mock.lastCall[0];
+    const tile = next.sections[0].tiles[0];
+    expect(tile.type).toBe('line');
+    expect(next.datasets[tile.dataset].source.type).toBe('statistics.buckets');
+    expect(tile.bindings.x).toBe('timestamp');
+    expect(tile.bindings.series).toEqual(['requests']);
+  });
   it('hides deferred visualization types even when an older catalog includes them', async () => {
     const user = userEvent.setup();
     const olderCatalog = {

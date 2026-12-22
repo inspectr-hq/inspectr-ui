@@ -73,5 +73,22 @@ export function pipelineRequest(draft) {
 
 export function sourceFingerprint(draft, stepId) {
   const index = draft.steps.findIndex((step) => step.id === stepId);
-  return JSON.stringify([draft.parameterText, draft.steps.slice(0, index + 1)]);
+  const normalize = (text) => {
+    try {
+      return requireObject(text);
+    } catch {
+      return text;
+    }
+  };
+  return JSON.stringify([
+    normalize(draft.parameterText),
+    draft.steps.slice(0, index + 1).map((step) => ({
+      id: step.id,
+      type: step.type,
+      ...(step.type === 'dataset'
+        ? { dataset_id: step.dataset_id }
+        : { query: step.query || '', inputs: normalize(step.inputText) }),
+      parameters: normalize(step.parameterText)
+    }))
+  ]);
 }

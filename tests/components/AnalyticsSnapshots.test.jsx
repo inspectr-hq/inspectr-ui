@@ -34,7 +34,7 @@ describe('Snapshots', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Query failed');
-    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry snapshot' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith('s2'));
     const keys = analytics.createSnapshot.mock.calls.map(([request]) => request.idempotency_key);
     expect(keys[1]).not.toBe(keys[0]);
@@ -86,15 +86,11 @@ describe('Snapshots', () => {
         onSaved={onSaved}
       />
     );
-    const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
-    save();
+    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
     expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toHaveTextContent(
       'Connection lost'
     );
-    save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Query failed');
-    expect(analytics.createSnapshot).toHaveBeenCalledTimes(1);
-    save();
+    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith('s2'));
     expect(analytics.createSnapshot.mock.calls[1][0].idempotency_key).not.toBe(
       analytics.createSnapshot.mock.calls[0][0].idempotency_key

@@ -19,22 +19,32 @@ export default function SaveSnapshotDialog({
   const pendingRun = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [retrying, setRetrying] = useState(false);
 
   const save = async (event) => {
     event.preventDefault();
     setBusy(true);
     setError('');
     try {
+      let requestKey = key;
+      let run;
+      if (pendingRun.current) {
+        run = await client.analytics.getRun(pendingRun.current);
+        if (run.status === 'failed' || run.status === 'cancelled') {
+          pendingRun.current = null;
+          requestKey = newId();
+          setKey(requestKey);
+          run = null;
+        }
+      }
       const request = {
         name,
         source,
         parameters: parameters || {},
         filters,
-        idempotency_key: key
+        idempotency_key: requestKey
       };
-      let run = pendingRun.current
-        ? await client.analytics.getRun(pendingRun.current)
-        : await client.analytics.createSnapshot(request);
+      if (!run) run = await client.analytics.createSnapshot(request);
       pendingRun.current = run.id || null;
       for (
         let attempt = 0;
@@ -47,6 +57,7 @@ export default function SaveSnapshotDialog({
       if (run.status === 'failed' || run.status === 'cancelled') {
         pendingRun.current = null;
         setKey(newId());
+        setRetrying(true);
         throw new Error(run.error || 'Snapshot creation failed. Retry to start a new run.');
       }
       if (run.status !== 'succeeded' || !run.snapshot_id) {
@@ -76,7 +87,7 @@ export default function SaveSnapshotDialog({
             Cancel
           </Button>
           <Button type="submit" form={formId} disabled={busy}>
-            {busy ? 'Saving…' : 'Save snapshot'}
+            {busy ? 'Saving…' : retrying ? 'Retry snapshot' : 'Save snapshot'}
           </Button>
         </>
       }
@@ -90,6 +101,7 @@ export default function SaveSnapshotDialog({
             onChange={(event) => {
               setName(event.target.value);
               setKey(newId());
+              setRetrying(false);
               pendingRun.current = null;
             }}
           />

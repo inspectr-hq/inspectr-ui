@@ -225,7 +225,20 @@ export default function DashboardEditor({
       tiles: selectedSection.tiles.map((tile) => (tile.id === next.id ? next : tile))
     });
   const changeTileType = (type) => {
-    const dataset = definition.datasets[selectedTile.dataset];
+    let datasetId = selectedTile.dataset;
+    let dataset = definition.datasets[datasetId];
+    let chartSource;
+    // Overview has one aggregate row. Time charts need the built-in bucket source.
+    // Saved datasets and snapshots remain bound to their original source.
+    if (
+      ['line', 'bar', 'stacked_bar', 'percentile'].includes(type) &&
+      dataset?.source?.type === 'statistics.overview'
+    ) {
+      chartSource = prepareTile({ type, source: 'statistics.buckets' });
+      if (!chartSource) return;
+      datasetId = chartSource.tile.dataset;
+      dataset = chartSource.datasets[datasetId];
+    }
     const prepared =
       !dataset && !['text', 'markdown', 'html', 'operation_list'].includes(type)
         ? prepareTile({ type })
@@ -234,8 +247,18 @@ export default function DashboardEditor({
       return;
     const tile = prepared?.tile || defaultTile(type, { datasets: {} }, catalog);
     if (dataset && !['text', 'markdown', 'html', 'operation_list'].includes(type)) {
-      tile.dataset = selectedTile.dataset;
+      tile.dataset = datasetId;
       tile.bindings = defaultBindings(type, dataset, catalog);
+      if (chartSource) {
+        const measure = {
+          total_requests: 'requests',
+          success_total: 'success',
+          error_total: 'errors',
+          average_response_time: 'avg_ms'
+        }[selectedTile.bindings?.value];
+        if (measure && tile.bindings.series && scopedCatalog(dataset, catalog).fields[measure])
+          tile.bindings.series = [measure];
+      }
       const fields = scopedCatalog(dataset, catalog);
       for (const [key, kind] of Object.entries(catalog.tiles[type] || {})) {
         const previous = selectedTile.bindings?.[key];
@@ -257,6 +280,7 @@ export default function DashboardEditor({
       ...(selectedTile.filters && { filters: selectedTile.filters })
     };
     update({
+      ...(chartSource && { datasets: chartSource.datasets }),
       ...(prepared && { datasets: prepared.datasets }),
       sections: definition.sections.map((section) =>
         section.id === selectedSection.id

@@ -858,7 +858,7 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
   );
 }
 
-export default function AnalyticsApp({ route, onRouteChange }) {
+export default function AnalyticsApp({ route, onRouteChange, onOpenDashboard }) {
   const { client } = useInspectr();
   const navigate = (section, id) => {
     const next = { slug: 'analytics', operationId: section, subTab: id };
@@ -883,6 +883,14 @@ export default function AnalyticsApp({ route, onRouteChange }) {
               key={id}
               href={`#analytics/${id}`}
               onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  event.button !== 0
+                )
+                  return;
                 event.preventDefault();
                 const allowed = window.dispatchEvent(
                   new CustomEvent('inspectr:before-navigate', {
@@ -913,7 +921,8 @@ export default function AnalyticsApp({ route, onRouteChange }) {
           client={client}
           onNavigate={(target, id) => {
             if (target === 'dashboards') {
-              if (onRouteChange)
+              if (onOpenDashboard) onOpenDashboard(id);
+              else if (onRouteChange)
                 onRouteChange({ slug: 'dashboards', operationId: id || null, subTab: null });
               else
                 window.location.hash = id ? `dashboards/${encodeURIComponent(id)}` : 'dashboards';

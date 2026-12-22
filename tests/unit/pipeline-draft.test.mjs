@@ -5,8 +5,27 @@ import {
   parseObject,
   patchStepDraft,
   pipelineRequest,
+  sourceFingerprint,
   toPipelineDraft
 } from '../../src/components/analytics/pipelineDraft.js';
+
+test('SQL suggestions survive saving and reloading the same execution definition', () => {
+  const definition = {
+    name: 'Usage',
+    parameters: {},
+    steps: [
+      { id: 'usage', type: 'dataset', dataset_id: 'd', parameters: {} },
+      { id: 'query', type: 'sql', query: 'SELECT * FROM usage', inputs: { usage: 'usage' } }
+    ],
+    outputs: []
+  };
+  const before = toPipelineDraft(definition);
+  const after = toPipelineDraft(pipelineRequest(before));
+  assert.notEqual(before.steps[0].uiKey, after.steps[0].uiKey);
+  assert.equal(sourceFingerprint(before, 'query'), sourceFingerprint(after, 'query'));
+  after.steps[1].query = 'SELECT 1';
+  assert.notEqual(sourceFingerprint(before, 'query'), sourceFingerprint(after, 'query'));
+});
 
 test('pipeline drafts keep structured values synchronized with JSON edits', () => {
   const draft = toPipelineDraft({
