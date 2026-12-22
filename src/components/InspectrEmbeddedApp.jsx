@@ -60,8 +60,8 @@ export function InspectrStatisticsModule({ route }) {
   return <StatisticsApp route={route || { slug: 'statistics' }} />;
 }
 
-export function InspectrDashboardsModule({ route }) {
-  return <InspectrDashboardsApp route={route || { slug: 'dashboards' }} />;
+export function InspectrDashboardsModule({ route, onNavigate }) {
+  return <InspectrDashboardsApp route={route || { slug: 'dashboards' }} onNavigate={onNavigate} />;
 }
 
 export function InspectrAnalyticsModule({ route, onRouteChange, onOpenDashboard }) {
@@ -181,7 +181,17 @@ export default function InspectrEmbeddedApp({
     MODULE_COMPONENTS[selectedModule] || MODULE_COMPONENTS[initialModule];
 
   const handleModuleChange = (nextModule, nextDashboardRoute = null) => {
-    if (!nextModule || nextModule === selectedModule) return;
+    if (!nextModule) return;
+    if (nextModule === selectedModule) {
+      if (
+        nextModule === 'dashboards' &&
+        (dashboardRoute || moduleProps.dashboards?.route)?.operationId
+      ) {
+        setDashboardRoute({ slug: 'dashboards', operationId: null });
+        moduleProps.dashboards?.onNavigate?.(null);
+      }
+      return;
+    }
     setDashboardRoute(nextDashboardRoute);
     if (activeModule == null) {
       setInternalModule(nextModule);
@@ -217,13 +227,21 @@ export default function InspectrEmbeddedApp({
       ) : null}
       <ActiveModuleComponent
         {...(moduleProps[selectedModule] || {})}
-        {...(selectedModule === 'dashboards' && dashboardRoute && !moduleProps.dashboards?.route
-          ? { route: dashboardRoute }
+        {...(selectedModule === 'dashboards'
+          ? {
+              route: dashboardRoute || moduleProps.dashboards?.route || { slug: 'dashboards' },
+              onNavigate: (id) => {
+                setDashboardRoute({ slug: 'dashboards', operationId: id || null });
+                moduleProps.dashboards?.onNavigate?.(id);
+              }
+            }
           : {})}
         {...(selectedModule === 'analytics' && visibleModules.includes('dashboards')
           ? {
-              onOpenDashboard: (id) =>
-                handleModuleChange('dashboards', { slug: 'dashboards', operationId: id || null })
+              onOpenDashboard: (id) => {
+                handleModuleChange('dashboards', { slug: 'dashboards', operationId: id || null });
+                moduleProps.dashboards?.onNavigate?.(id || null);
+              }
             }
           : {})}
       />

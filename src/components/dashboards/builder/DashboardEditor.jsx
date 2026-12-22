@@ -228,16 +228,22 @@ export default function DashboardEditor({
     let datasetId = selectedTile.dataset;
     let dataset = definition.datasets[datasetId];
     let chartSource;
-    // Overview has one aggregate row. Time charts need the built-in bucket source.
-    // Saved datasets and snapshots remain bound to their original source.
-    if (
-      ['line', 'bar', 'stacked_bar', 'percentile'].includes(type) &&
-      dataset?.source?.type === 'statistics.overview'
-    ) {
-      chartSource = prepareTile({ type, source: 'statistics.buckets' });
-      if (!chartSource) return;
-      datasetId = chartSource.tile.dataset;
-      dataset = chartSource.datasets[datasetId];
+    const dataTile = !['text', 'markdown', 'html', 'operation_list'].includes(type);
+    // Built-in sources can be replaced when their fields cannot support the
+    // visualization. Saved datasets and snapshots retain their binding.
+    if (dataTile && dataset?.source?.type?.startsWith('statistics.')) {
+      const bindings = defaultBindings(type, dataset, catalog);
+      const missing = Object.keys(catalog.tiles[type] || {}).some((key) => {
+        if (type === 'bar_list' && key === 'detail') return false;
+        const value = bindings[key];
+        return Array.isArray(value) ? !value.length : !value;
+      });
+      if (missing && preferredSource(type)) {
+        chartSource = prepareTile({ type });
+        if (!chartSource) return;
+        datasetId = chartSource.tile.dataset;
+        dataset = chartSource.datasets[datasetId];
+      }
     }
     const prepared =
       !dataset && !['text', 'markdown', 'html', 'operation_list'].includes(type)

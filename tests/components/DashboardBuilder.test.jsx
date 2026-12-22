@@ -23,6 +23,30 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it.each([
+    ['overview', 'Donut chart', 'statistics.aggregate', 'category'],
+    ['overview', 'Ranked list', 'statistics.aggregate', 'category'],
+    ['traffic', 'Donut chart', 'statistics.aggregate', 'category'],
+    ['traffic', 'Ranked list', 'statistics.aggregate', 'category'],
+    ['endpoints', 'Line chart', 'statistics.buckets', 'x']
+  ])('selects a compatible built-in source for %s to %s', async (source, label, expected, field) => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = structuredClone(definition);
+    draft.sections[0].tiles = [{
+      id: 'test', type: 'metric', title: 'Test', dataset: source, bindings: { value: 'requests' }
+    }];
+    draft.sections = draft.sections.slice(0, 1);
+    render(
+      <DashboardEditor definition={draft} catalog={catalog} onChange={onChange} onSave={() => {}} onCancel={() => {}} />
+    );
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    await user.click(screen.getByRole('button', { name: label }));
+    const next = onChange.mock.lastCall[0];
+    const tile = next.sections[0].tiles[0];
+    expect(next.datasets[tile.dataset].source.type).toBe(expected);
+    expect(tile.bindings[field]).toBeTruthy();
+  });
   it('converts an overview metric to a time chart with an axis and matching measure', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

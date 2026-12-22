@@ -17,6 +17,7 @@ export default function SaveSnapshotDialog({
   const [name, setName] = useState(defaultName || '');
   const [key, setKey] = useState(() => newId());
   const pendingRun = useRef(null);
+  const uncertainRequest = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [retrying, setRetrying] = useState(false);
@@ -44,7 +45,30 @@ export default function SaveSnapshotDialog({
         filters,
         idempotency_key: requestKey
       };
-      if (!run) run = await client.analytics.createSnapshot(request);
+      if (!run) {
+        const wasUncertain = uncertainRequest.current;
+        try {
+          run = await client.analytics.createSnapshot(request);
+        } catch (failure) {
+          uncertainRequest.current = true;
+          setRetrying(true);
+          throw failure;
+        }
+        uncertainRequest.current = false;
+        // A lost response can hide a failed run. Retry it once with a fresh key
+        // after confirming failure, while preserving the key for unknown outcomes.
+        if (wasUncertain && ['failed', 'cancelled'].includes(run.status)) {
+          const nextKey = newId();
+          setKey(nextKey);
+          pendingRun.current = null;
+          try {
+            run = await client.analytics.createSnapshot({ ...request, idempotency_key: nextKey });
+          } catch (failure) {
+            uncertainRequest.current = true;
+            throw failure;
+          }
+        }
+      }
       pendingRun.current = run.id || null;
       for (
         let attempt = 0;
@@ -102,6 +126,7 @@ export default function SaveSnapshotDialog({
               setName(event.target.value);
               setKey(newId());
               setRetrying(false);
+              uncertainRequest.current = false;
               pendingRun.current = null;
             }}
           />

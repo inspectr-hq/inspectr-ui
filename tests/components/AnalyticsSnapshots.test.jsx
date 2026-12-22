@@ -59,11 +59,38 @@ describe('Snapshots', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Connection lost');
-    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry snapshot' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith('s1'));
     expect(analytics.createSnapshot.mock.calls[1][0].idempotency_key).toBe(
       analytics.createSnapshot.mock.calls[0][0].idempotency_key
     );
+  });
+
+  it('starts a fresh run in the same retry when a lost response hid a failed run', async () => {
+    const analytics = {
+      createSnapshot: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('HTTP error'))
+        .mockResolvedValueOnce({ id: 'failed', status: 'failed', error: 'Query failed' })
+        .mockResolvedValueOnce({ id: 'new', status: 'succeeded', snapshot_id: 's2' })
+    };
+    const onSaved = vi.fn();
+    render(
+      <SaveSnapshotDialog
+        client={{ analytics }}
+        source={{ kind: 'dataset', id: 'd1' }}
+        defaultName="Usage"
+        onClose={() => {}}
+        onSaved={onSaved}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save snapshot' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('HTTP error');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry snapshot' }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('s2'));
+    const keys = analytics.createSnapshot.mock.calls.map(([request]) => request.idempotency_key);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[1]);
   });
   it('checks a known run after a polling error and rotates its key after failure', async () => {
     const analytics = {

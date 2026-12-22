@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   RiAddLine,
   RiArrowRightSLine,
+  RiArrowLeftLine,
   RiDashboardLine,
   RiDeleteBinLine,
   RiDownloadLine,
@@ -31,13 +32,29 @@ const rangeLabels = {
   custom: 'Custom range'
 };
 
-function DashboardListCard({ record }) {
+function DashboardListCard({ record, onNavigate }) {
   const definition = record.definition;
   const sections = Array.isArray(definition?.sections) ? definition.sections : [];
   const count = sections.reduce((total, section) => total + (section.tiles?.length || 0), 0);
   return (
     <Card className="dashboard-list-card">
-      <a href={record.link} className="dashboard-list-card-link">
+      <a
+        href={record.link}
+        className="dashboard-list-card-link"
+        onClick={(event) => {
+          if (
+            !onNavigate ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          )
+            return;
+          event.preventDefault();
+          onNavigate(record.id);
+        }}
+      >
         <span className="dashboard-list-icon" aria-hidden="true">
           <RiLayoutGridLine />
         </span>
@@ -80,7 +97,7 @@ function Preview({ client, definition }) {
   );
 }
 
-export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
+export function InspectrDashboard({ dashboardId, client: suppliedClient, onNavigate }) {
   const context = useInspectr();
   const client = suppliedClient || context.client;
   const [record, setRecord] = useState(null);
@@ -198,6 +215,13 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
     );
   return (
     <div className="dashboard-builder">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => (onNavigate ? onNavigate(null) : (window.location.hash = 'dashboards'))}
+      >
+        <RiArrowLeftLine aria-hidden="true" /> All dashboards
+      </Button>
       <div className="dashboard-actions dashboard-view-actions">
         <Button
           variant="outline"
@@ -224,7 +248,8 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
             if (!window.confirm('Delete this dashboard?')) return;
             try {
               await client.dashboards.delete(record.id, record.revision);
-              window.location.hash = 'dashboards';
+              if (onNavigate) onNavigate(null);
+              else window.location.hash = 'dashboards';
             } catch (failure) {
               setError(failure.message);
             }
@@ -312,7 +337,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
   );
 }
 
-export default function InspectrDashboardsApp({ route }) {
+export default function InspectrDashboardsApp({ route, onNavigate }) {
   const { client } = useInspectr();
   const importRef = useRef(null);
   const [records, setRecords] = useState([]);
@@ -342,7 +367,7 @@ export default function InspectrDashboardsApp({ route }) {
       });
     return () => controller.abort();
   }, [client, listMode]);
-  if (id) return <InspectrDashboard key={id} dashboardId={id} />;
+  if (id) return <InspectrDashboard key={id} dashboardId={id} onNavigate={onNavigate} />;
   if (draft && catalog)
     return (
       <DashboardEditor
@@ -365,7 +390,8 @@ export default function InspectrDashboardsApp({ route }) {
             const record = await client.dashboards.create(draft);
             allowNavigation();
             setDraft(null);
-            window.location.hash = record.link;
+            if (onNavigate) onNavigate(record.id);
+            else window.location.hash = record.link;
           } catch (failure) {
             setError(failure.message);
           } finally {
@@ -431,7 +457,7 @@ export default function InspectrDashboardsApp({ route }) {
       {!!records.length && (
         <section aria-label="Saved dashboards" className="dashboard-list-grid">
           {records.map((record) => (
-            <DashboardListCard key={record.id} record={record} />
+            <DashboardListCard key={record.id} record={record} onNavigate={onNavigate} />
           ))}
         </section>
       )}

@@ -20,6 +20,48 @@ function renderEmbedded(featureConfig) {
 }
 
 describe('Dashboard navigation', () => {
+  it('returns to the embedded library from a dashboard and after deletion', async () => {
+    const record = {
+      id: 'd1',
+      link: '#dashboards/d1',
+      revision: 1,
+      definition: {
+        schema_version: 1,
+        name: 'Example dashboard',
+        filters: { range: 'last_calendar_month' },
+        datasets: {},
+        sections: []
+      }
+    };
+    const client = {
+      operations: { listTags: async () => ({ tags: [] }) },
+      dashboards: {
+        list: vi.fn().mockResolvedValue([record]),
+        schema: async () => ({ tiles: {} }),
+        get: async () => record,
+        delete: vi.fn().mockResolvedValue({})
+      }
+    };
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const user = userEvent.setup();
+    render(
+      <InspectrContext.Provider value={{ client }}>
+        <InspectrEmbeddedApp moduleOrder={['detail', 'dashboards']} />
+      </InspectrContext.Provider>
+    );
+    const tab = screen.getByRole('tab', { name: 'Dashboards' });
+    await user.click(tab);
+    const open = async () => user.click(await screen.findByRole('link', { name: /Example dashboard/ }));
+    await open();
+    await user.click(await screen.findByRole('button', { name: 'All dashboards' }));
+    await open();
+    await user.click(tab);
+    await open();
+    await user.click(await screen.findByRole('button', { name: 'Delete dashboard' }));
+    expect(await screen.findByRole('heading', { name: 'Dashboards' })).toBeVisible();
+    expect(client.dashboards.delete).toHaveBeenCalledWith('d1', 1);
+    confirm.mockRestore();
+  });
   it('opens the dashboard module from the embedded tabs', async () => {
     renderEmbedded();
     const tab = screen.getByRole('tab', { name: 'Dashboards' });
