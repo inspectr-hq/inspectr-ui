@@ -209,9 +209,9 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
   const dirty =
     !!draft &&
     mode === 'edit' &&
-    (!selected ||
+    ((!selected && JSON.stringify(draft) !== JSON.stringify(fresh())) ||
       copying ||
-      JSON.stringify(draft) !== JSON.stringify(asDraft(selected)) ||
+      (selected && JSON.stringify(draft) !== JSON.stringify(asDraft(selected))) ||
       parameters !== JSON.stringify(draft.parameters || {}, null, 2) ||
       fields !== (draft.fields ? JSON.stringify(draft.fields, null, 2) : ''));
   const { confirmDiscard, allowNavigation } = useUnsavedChanges(dirty);
@@ -865,6 +865,7 @@ export default function AnalyticsApp({ route, onRouteChange }) {
     if (onRouteChange) onRouteChange(next);
     else window.location.hash = `analytics/${section}${id ? `/${encodeURIComponent(id)}` : ''}`;
   };
+  const [sectionReset, setSectionReset] = useState(0);
   const section = ['snapshots', 'pipelines', 'guide'].includes(route?.operationId)
     ? route.operationId
     : 'datasets';
@@ -881,20 +882,18 @@ export default function AnalyticsApp({ route, onRouteChange }) {
             <a
               key={id}
               href={`#analytics/${id}`}
-              onClick={
-                onRouteChange
-                  ? (event) => {
-                      event.preventDefault();
-                      if (
-                        !window.dispatchEvent(
-                          new Event('inspectr:before-navigate', { cancelable: true })
-                        )
-                      )
-                        return;
-                      navigate(id);
-                    }
-                  : undefined
-              }
+              onClick={(event) => {
+                event.preventDefault();
+                const allowed = window.dispatchEvent(
+                  new CustomEvent('inspectr:before-navigate', {
+                    cancelable: true,
+                    detail: { hash: `#analytics/${id}` }
+                  })
+                );
+                if (!allowed) return;
+                if (id === section && !route?.subTab) setSectionReset((value) => value + 1);
+                navigate(id);
+              }}
               aria-current={section === id ? 'page' : undefined}
               className={
                 'flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium ' +
@@ -911,16 +910,19 @@ export default function AnalyticsApp({ route, onRouteChange }) {
       </nav>
       {section === 'guide' ? (
         <AnalyticsWorkflowGuide
-          onNavigate={(target) => {
+          client={client}
+          onNavigate={(target, id) => {
             if (target === 'dashboards') {
               if (onRouteChange)
-                onRouteChange({ slug: 'dashboards', operationId: null, subTab: null });
-              else window.location.hash = 'dashboards';
-            } else navigate(target);
+                onRouteChange({ slug: 'dashboards', operationId: id || null, subTab: null });
+              else
+                window.location.hash = id ? `dashboards/${encodeURIComponent(id)}` : 'dashboards';
+            } else navigate(target, id);
           }}
         />
       ) : section === 'pipelines' ? (
         <AnalyticsPipelines
+          key={sectionReset}
           client={client}
           selectedId={route?.subTab}
           onSelect={(id) => navigate('pipelines', id)}
@@ -933,6 +935,7 @@ export default function AnalyticsApp({ route, onRouteChange }) {
         />
       ) : (
         <AnalyticsDatasets
+          key={sectionReset}
           client={client}
           selectedId={route?.subTab}
           onSelect={(id) => navigate('datasets', id)}

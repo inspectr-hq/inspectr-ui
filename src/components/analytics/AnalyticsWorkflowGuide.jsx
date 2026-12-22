@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import { createMonthlyUsageExample, newMonthlyUsageExample } from './monthlyUsageExample.js';
 import { Button } from '../ui/button.jsx';
 import { analyticsPageClass } from './AnalyticsWorkspace.jsx';
 
@@ -33,7 +34,29 @@ const steps = [
   }
 ];
 
-export default function AnalyticsWorkflowGuide({ onNavigate }) {
+export default function AnalyticsWorkflowGuide({ onNavigate, client }) {
+  const progressRef = useRef(null);
+  const [progress, setProgress] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const createExample = async () => {
+    if (busy) return;
+    if (!progressRef.current || progressRef.current.dashboardId)
+      progressRef.current = newMonthlyUsageExample();
+    setProgress(progressRef.current);
+    setBusy(true);
+    setError('');
+    try {
+      await createMonthlyUsageExample(client, progressRef.current, (next) => {
+        progressRef.current = next;
+        setProgress(next);
+      });
+    } catch (failure) {
+      setError(failure.message || 'Example creation failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <main className={analyticsPageClass}>
       <header className="space-y-2">
@@ -42,6 +65,50 @@ export default function AnalyticsWorkflowGuide({ onNavigate }) {
           Follow the resources from a reusable query to a historical dashboard.
         </p>
       </header>
+      <section className="space-y-3 rounded-lg border border-border bg-card p-4">
+        <h2 className="font-semibold">Create a working example</h2>
+        <p className="text-sm text-muted-foreground">
+          Create a monthly endpoint dataset, a pipeline, a snapshot of the previous month and a
+          dashboard with live and frozen results. This saves resources in your Inspectr instance.
+        </p>
+        <Button
+          onClick={createExample}
+          disabled={busy || !client?.analytics || !client?.dashboards}
+        >
+          {busy
+            ? 'Creating example…'
+            : error
+              ? 'Resume example creation'
+              : progress?.dashboardId
+                ? 'Create another example'
+                : 'Create example'}
+        </Button>
+        {progress && (
+          <ul className="space-y-1 text-sm" aria-label="Example resources">
+            {[
+              ['Dataset', 'datasets', progress.datasetId],
+              ['Pipeline', 'pipelines', progress.pipelineId],
+              ['Snapshot', 'snapshots', progress.snapshotId],
+              ['Dashboard', 'dashboards', progress.dashboardId]
+            ].map(
+              ([label, section, id]) =>
+                id && (
+                  <li key={section}>
+                    <Button variant="outline" size="sm" onClick={() => onNavigate(section, id)}>
+                      Open {label.toLowerCase()}
+                    </Button>
+                  </li>
+                )
+            )}
+          </ul>
+        )}
+        {progress?.dashboardId && <p role="status">Example created successfully.</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error} Completed resources are kept. Resume to continue.
+          </p>
+        )}
+      </section>
       <ol className="space-y-3">
         {steps.map((step, index) => (
           <li

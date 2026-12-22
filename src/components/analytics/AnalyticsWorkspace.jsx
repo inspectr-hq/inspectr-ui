@@ -211,7 +211,9 @@ export function ParameterValues({ definitions = {}, value, onChange, label = 'Pa
                     update(name, event.target.value === '' ? '' : event.target.value === 'true')
                   }
                 >
-                  <option value="">Use default</option>
+                  <option value="">
+                    {definition.required && definition.default == null ? 'Required' : 'Use default'}
+                  </option>
                   <option value="true">True</option>
                   <option value="false">False</option>
                 </select>
@@ -225,7 +227,13 @@ export function ParameterValues({ definitions = {}, value, onChange, label = 'Pa
                         : 'text'
                   }
                   value={values[name] ?? ''}
-                  placeholder={definition.default != null ? String(definition.default) : 'Optional'}
+                  placeholder={
+                    definition.default != null
+                      ? String(definition.default)
+                      : definition.required
+                        ? 'Required'
+                        : 'Optional'
+                  }
                   onChange={(event) =>
                     update(
                       name,

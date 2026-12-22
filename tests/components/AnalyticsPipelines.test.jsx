@@ -230,9 +230,9 @@ describe('Analytics pipelines', () => {
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={onSelect} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Duplicate pipeline' }));
     expect(onSelect).toHaveBeenCalledWith(null);
-    expect(screen.getByLabelText('Name').value).toBe('Usage copy');
+    expect(screen.getByLabelText('Pipeline name').value).toBe('Usage copy');
     expect(analytics.createPipeline).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Usage revised' } });
+    fireEvent.change(screen.getByLabelText('Pipeline name'), { target: { value: 'Usage revised' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save pipeline' }));
     await waitFor(() => expect(analytics.createPipeline).toHaveBeenCalled());
     expect(analytics.createPipeline.mock.calls[0][0]).toMatchObject({

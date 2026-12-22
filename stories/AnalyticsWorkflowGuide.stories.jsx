@@ -4,5 +4,15 @@ import AnalyticsWorkflowGuide from '../src/components/analytics/AnalyticsWorkflo
 export default { title: 'Analytics/Workflow guide', component: AnalyticsWorkflowGuide };
 
 export const MonthlyApiUsage = {
-  args: { onNavigate: () => {} }
+  args: {
+    onNavigate: () => {},
+    client: {
+      analytics: {
+        create: async () => ({ id: 'example-dataset' }),
+        createPipeline: async () => ({ id: 'example-pipeline' }),
+        runPipeline: async () => ({ id: 'example-run', status: 'succeeded', snapshot_id: 'example-snapshot' })
+      },
+      dashboards: { create: async () => ({ id: 'example-dashboard' }) }
+    }
+  }
 };

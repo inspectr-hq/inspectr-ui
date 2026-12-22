@@ -18,3 +18,41 @@ it('navigates through the monthly usage workflow', async () => {
     expect(navigate).toHaveBeenLastCalledWith(section);
   }
 });
+
+it('creates the example and opens the resulting resources', async () => {
+  const navigate = vi.fn();
+  const client = {
+    analytics: {
+      create: vi.fn().mockResolvedValue({ id: 'dataset' }),
+      createPipeline: vi.fn().mockResolvedValue({ id: 'pipeline' }),
+      runPipeline: vi.fn().mockResolvedValue({ id: 'run', status: 'succeeded', snapshot_id: 'snapshot' })
+    },
+    dashboards: { create: vi.fn().mockResolvedValue({ id: 'dashboard' }) }
+  };
+  render(<AnalyticsWorkflowGuide client={client} onNavigate={navigate} />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Create example' }));
+  expect(await screen.findByText('Example created successfully.')).toBeVisible();
+  expect(client.analytics.createPipeline.mock.calls[0][0].steps[0].dataset_id).toBe('dataset');
+  expect(client.dashboards.create.mock.calls[0][0].datasets.frozen.source.parameters.snapshot_id).toBe('snapshot');
+  await user.click(screen.getByRole('button', { name: 'Open dashboard' }));
+  expect(navigate).toHaveBeenLastCalledWith('dashboards', 'dashboard');
+});
+
+it('resumes after a failure without recreating completed resources', async () => {
+  const client = {
+    analytics: {
+      create: vi.fn().mockResolvedValue({ id: 'dataset' }),
+      createPipeline: vi.fn().mockRejectedValueOnce(new Error('Unavailable')).mockResolvedValue({ id: 'pipeline' }),
+      runPipeline: vi.fn().mockResolvedValue({ id: 'run', status: 'succeeded', snapshot_id: 'snapshot' })
+    },
+    dashboards: { create: vi.fn().mockResolvedValue({ id: 'dashboard' }) }
+  };
+  render(<AnalyticsWorkflowGuide client={client} onNavigate={() => {}} />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Create example' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unavailable');
+  await user.click(screen.getByRole('button', { name: 'Resume example creation' }));
+  expect(await screen.findByText('Example created successfully.')).toBeVisible();
+  expect(client.analytics.create).toHaveBeenCalledTimes(1);
+});

@@ -166,6 +166,9 @@ export function TileContent({ tile, result, filters, compact = false }) {
       </Table>
     );
   if (tile.type === 'bar_list' || tile.type === 'donut') {
+    if (!bindings.category)
+      return <p className="text-sm text-muted-foreground">Choose a category</p>;
+    if (!bindings.value) return <p className="text-sm text-muted-foreground">Choose a value</p>;
     const colors =
       display.series_color && display.series_color !== 'blue'
         ? [display.series_color, ...chartColors]
@@ -173,7 +176,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
     const data = rows
       .filter((row) => row[bindings.value] != null)
       .map((row) => ({
-        name: String(row[bindings.category]),
+        name: String(row[bindings.category] ?? 'Uncategorized'),
         value: Number(row[bindings.value]),
         description:
           bindings.detail && row[bindings.detail] != null

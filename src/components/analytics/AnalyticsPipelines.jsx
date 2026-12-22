@@ -1,16 +1,12 @@
+import usePipelineRuns from './usePipelineRuns.js';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   RiGitBranchLine,
-  RiDatabase2Line,
-  RiCodeSSlashLine,
   RiPlayLine,
-  RiEyeLine,
   RiSaveLine,
   RiCheckLine,
   RiDeleteBinLine,
-  RiFileCopyLine,
-  RiArrowUpLine,
-  RiArrowDownLine
+  RiFileCopyLine
 } from '@remixicon/react';
 import {
   ResourceLibrary,
@@ -18,254 +14,29 @@ import {
   WorkspaceHeader,
   SectionHeading,
   ParameterDefinitions,
-  ParameterValues,
-  controlClass
+  ParameterValues
 } from './AnalyticsWorkspace.jsx';
 import { Button } from '../ui/button.jsx';
 import PipelineStepFlow, { readPipelineLayout, savePipelineLayout } from './PipelineStepFlow.jsx';
 import PipelineStepPreview from './PipelineStepPreview.jsx';
-import SqlQueryEditor from './SqlQueryEditor.jsx';
 import PipelineOutputs from './PipelineOutputs.jsx';
 import PipelineRunHistory from './PipelineRunHistory.jsx';
-import DatasetPicker from './DatasetPicker.jsx';
-import { JsonEditorDetails } from './JsonEditor.jsx';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs.jsx';
 import { Input } from '../ui/input.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.jsx';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog.jsx';
 import { newId } from '../dashboards/builder/model.js';
 import useUnsavedChanges from '../../hooks/useUnsavedChanges.js';
-
-const pretty = (value) => JSON.stringify(value || {}, null, 2);
-const blank = () => ({
-  name: '',
-  parameters: {},
-  steps: [{ id: 'step_1', type: 'dataset', dataset_id: '', parameters: {} }],
-  outputs: [{ step: 'step_1', name: 'result' }]
-});
-
-function PipelineDatasetPicker({ datasets, value, client, onChange }) {
-  const options = datasets.map((dataset) => ({
-    key: dataset.id,
-    label: dataset.name,
-    source: { type: 'dataset', parameters: { dataset_id: dataset.id } },
-    fields: dataset.fields || [],
-    detailLabel:
-      dataset.definition?.kind === 'sql'
-        ? 'Custom query'
-        : dataset.definition?.provider
-          ? 'Built-in statistics'
-          : undefined,
-    description:
-      dataset.definition?.kind === 'sql'
-        ? 'Saved custom SQL query.'
-        : dataset.definition?.provider
-          ? `Saved statistics source: ${dataset.definition.provider}.`
-          : 'Saved dataset query.'
-  }));
-  const preview = client?.analytics?.previewSaved
-    ? async (option) => {
-        const response = await client.analytics.previewSaved(option.key, {});
-        return response.result;
-      }
-    : undefined;
-  return (
-    <DatasetPicker
-      options={options}
-      value={value}
-      onChange={onChange}
-      onPreview={preview}
-      description="Inspect a saved dataset before using it as a pipeline step. Changing it clears the step parameter mappings."
-      previewHint="Preview with default parameters. Use the step Preview tab to test mapped run parameters."
-    />
-  );
-}
-
-function parseObject(text) {
-  try {
-    const value = JSON.parse(text || '{}');
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-  } catch {
-    return {};
-  }
-}
-
-function StepIdInput({ value, onChange }) {
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
-  return (
-    <Input
-      value={text}
-      onChange={(event) => setText(event.target.value)}
-      onBlur={() => {
-        const next = text.trim();
-        if (next && next !== value) {
-          setText(next);
-          if (onChange(next) === false) setText(value);
-        } else setText(value);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') event.currentTarget.blur();
-      }}
-    />
-  );
-}
-
-function sourceFingerprint(draft, stepId) {
-  const index = draft.steps.findIndex((step) => step.id === stepId);
-  return JSON.stringify([draft.parameterText, draft.steps.slice(0, index + 1)]);
-}
-
-function StepParameters({ step, dataset, parameters, onChange }) {
-  const values = parseObject(step.parameterText);
-  const pipelineParams = parseObject(parameters);
-  const definitions = dataset?.parameters || {};
-  const update = (name, value) => {
-    const next = { ...values };
-    if (value === undefined) delete next[name];
-    else next[name] = value;
-    onChange(JSON.stringify(next, null, 2));
-  };
-  return (
-    <div className="space-y-2">
-      {step.type === 'dataset' &&
-        Object.entries(definitions).map(([name, definition]) => {
-          const compatible = Object.entries(pipelineParams).filter(
-            ([, param]) => param.type === definition.type
-          );
-          const current = values[name];
-          return (
-            <label key={name} className="grid gap-1 text-sm font-medium">
-              {name}
-              <select
-                className={controlClass}
-                value={
-                  current === undefined
-                    ? ''
-                    : typeof current === 'string' && current.startsWith('$params.')
-                      ? current
-                      : '__literal'
-                }
-                onChange={(event) =>
-                  update(
-                    name,
-                    event.target.value === '__literal'
-                      ? definition.type === 'number'
-                        ? 0
-                        : definition.type === 'boolean'
-                          ? false
-                          : ''
-                      : event.target.value === ''
-                        ? undefined
-                        : event.target.value
-                  )
-                }
-              >
-                <option value="">Use dataset default</option>
-                {typeof current === 'string' &&
-                  current.startsWith('$params.') &&
-                  !compatible.some(([key]) => current === '$params.' + key) && (
-                    <option value={current}>
-                      Missing or incompatible run parameter: {current.slice(8)}
-                    </option>
-                  )}
-                {compatible.map(([key]) => (
-                  <option key={key} value={'$params.' + key}>
-                    Run parameter: {key}
-                  </option>
-                ))}
-                <option value="__literal">Custom value</option>
-              </select>
-              {typeof current === 'string' &&
-                current.startsWith('$params.') &&
-                !compatible.some(([key]) => current === '$params.' + key) && (
-                  <span role="alert" className="text-sm text-destructive">
-                    Choose a compatible run parameter or a new value for {name}.
-                  </span>
-                )}
-              {current !== undefined &&
-                !(typeof current === 'string' && current.startsWith('$params.')) &&
-                (definition.type === 'boolean' ? (
-                  <select
-                    className={controlClass}
-                    value={String(current)}
-                    onChange={(event) => update(name, event.target.value === 'true')}
-                  >
-                    <option value="true">True</option>
-                    <option value="false">False</option>
-                  </select>
-                ) : (
-                  <Input
-                    value={String(current)}
-                    type={
-                      definition.type === 'number'
-                        ? 'number'
-                        : definition.type === 'month'
-                          ? 'month'
-                          : 'text'
-                    }
-                    onChange={(event) =>
-                      update(
-                        name,
-                        definition.type === 'number'
-                          ? Number(event.target.value)
-                          : event.target.value
-                      )
-                    }
-                  />
-                ))}
-            </label>
-          );
-        })}
-      <JsonEditorDetails
-        summary="Advanced step parameters"
-        label="Step parameters (JSON)"
-        value={step.parameterText}
-        onChange={onChange}
-        requireObject
-      />
-    </div>
-  );
-}
-
-function toDraft(pipeline) {
-  return {
-    ...pipeline,
-    parameterText: pretty(pipeline.parameters),
-    steps: pipeline.steps.map((step) => ({
-      ...step,
-      uiKey: newId(),
-      parameterText: pretty(step.parameters),
-      inputText: pretty(step.inputs)
-    }))
-  };
-}
-
-function toRequest(draft) {
-  const parse = (text) => {
-    const value = JSON.parse(text || '{}');
-    if (!value || Array.isArray(value) || typeof value !== 'object')
-      throw new Error('Expected a JSON object');
-    return value;
-  };
-  return {
-    name: draft.name,
-    parameters: parse(draft.parameterText),
-    steps: draft.steps.map((step) => ({
-      id: step.id,
-      type: step.type,
-      ...(step.type === 'dataset'
-        ? { dataset_id: step.dataset_id }
-        : {
-            query: step.query || '',
-            dialect: 'sqlite',
-            inputs: parse(step.inputText)
-          }),
-      parameters: parse(step.parameterText)
-    })),
-    outputs: draft.outputs
-  };
-}
+import {
+  pretty,
+  parseObject,
+  requireObject,
+  sourceFingerprint,
+  patchStepDraft,
+  blankPipeline as blank,
+  toPipelineDraft as toDraft,
+  pipelineRequest as toRequest
+} from './pipelineDraft.js';
+import PipelineStepSettings from './PipelineStepSettings.jsx';
 
 export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [items, setItems] = useState([]);
@@ -290,7 +61,6 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const outputsRef = useRef(null);
   const canvasLayout = useRef(null);
   const [draftLayout, setDraftLayout] = useState(null);
-  const [runs, setRuns] = useState([]);
   const [activeRun, setActiveRun] = useState(null);
   const [expandedRunId, setExpandedRunId] = useState(null);
   const [runParameters, setRunParameters] = useState('{}');
@@ -303,6 +73,14 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [routeError, setRouteError] = useState('');
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const { runs, setRuns } = usePipelineRuns({
+    client,
+    selectedId,
+    refresh,
+    setError,
+    activeRun,
+    setActiveRun
+  });
   const baseline = useRef('');
   const { confirmDiscard, allowNavigation } = useUnsavedChanges(
     !!draft && (creating || JSON.stringify(draft) !== baseline.current)
@@ -370,63 +148,6 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     };
   }, [client, selectedId]);
 
-  useEffect(() => {
-    if (!selectedId) return undefined;
-    let live = true;
-    const load = () =>
-      client.analytics
-        .listRuns(100, 0, undefined, selectedId)
-        .then((data) => {
-          if (live) setRuns(data);
-        })
-        .catch((failure) => {
-          if (live) setError(failure.message);
-        });
-    load();
-    return () => {
-      live = false;
-    };
-  }, [client, selectedId, refresh]);
-
-  const pendingRunIds = JSON.stringify(
-    [
-      ...new Set(
-        [...runs, ...(activeRun ? [activeRun] : [])]
-          .filter((run) => ['queued', 'running'].includes(run.status))
-          .map((run) => run.id)
-      )
-    ].sort()
-  );
-  useEffect(() => {
-    const ids = JSON.parse(pendingRunIds);
-    if (!ids.length) return undefined;
-    let live = true;
-    let timer;
-    const poll = async () => {
-      const results = await Promise.allSettled(ids.map((id) => client.analytics.getRun(id)));
-      if (!live) return;
-      for (const result of results) {
-        if (result.status === 'rejected') {
-          setError(result.reason.message);
-          continue;
-        }
-        const run = result.value;
-        setRuns((current) =>
-          current.some((item) => item.id === run.id)
-            ? current.map((item) => (item.id === run.id ? run : item))
-            : [run, ...current]
-        );
-        setActiveRun((current) => (current?.id === run.id ? run : current));
-      }
-      timer = setTimeout(poll, 1000);
-    };
-    timer = setTimeout(poll, 1000);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [client, pendingRunIds]);
-
   const updateStep = (index, patch) =>
     setDraft((current) => {
       const previousId = current.steps[index].id;
@@ -434,13 +155,12 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       return {
         ...current,
         steps: current.steps.map((step, i) => {
-          let next = i === index ? { ...step, ...patch } : step;
+          let next = i === index ? patchStepDraft(step, patch) : step;
           if (renamed && next.type === 'sql') {
             try {
-              const inputs = JSON.parse(next.inputText || '{}');
+              const inputs = requireObject(next.inputText);
               if (Object.values(inputs).includes(previousId)) {
-                next = {
-                  ...next,
+                next = patchStepDraft(next, {
                   inputText: pretty(
                     Object.fromEntries(
                       Object.entries(inputs).map(([alias, id]) => [
@@ -449,7 +169,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                       ])
                     )
                   )
-                };
+                });
               }
             } catch {
               // Preserve incomplete advanced JSON while editing.
@@ -466,7 +186,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     });
   const renameInputAlias = (index, previous, next) => {
     const step = draft.steps[index];
-    const inputs = parseObject(step.inputText);
+    const inputs = step.inputs || {};
     const renamed = Object.fromEntries(
       Object.entries(inputs).map(([name, source]) => [name === previous ? next : name, source])
     );
@@ -489,7 +209,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     if (!sourceId || !step || step.type !== 'sql' || source >= target) return false;
     let inputs;
     try {
-      inputs = JSON.parse(step.inputText || '{}');
+      inputs = requireObject(step.inputText);
       if (!inputs || Array.isArray(inputs) || typeof inputs !== 'object') throw new Error();
     } catch {
       setError('Fix the SQL input mapping before adding a connection.');
@@ -542,8 +262,14 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       setBusy(false);
     }
   };
-  const save = () =>
-    action(async () => {
+  const requireName = () => {
+    if (draft.name?.trim()) return true;
+    setError('Enter a pipeline name before saving or validating.');
+    return false;
+  };
+  const save = () => {
+    if (!requireName()) return;
+    return action(async () => {
       const request = toRequest(draft);
       const saved = creating
         ? await client.analytics.createPipeline(request)
@@ -557,6 +283,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       allowNavigation();
       onSelect(saved.id);
     });
+  };
   const run = async () => {
     setBusy(true);
     setRunError('');
@@ -607,6 +334,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     setValidation(null);
     setError('');
     onSelect(null);
+    allowNavigation({ pendingHashOnly: true });
   };
   const addStep = (type) => {
     setSelectedStep(draft.steps.length);
@@ -623,7 +351,9 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
             type,
             ...(type === 'sql' ? { query: '' } : { dataset_id: '' }),
             parameterText: '{}',
-            inputText: '{}'
+            parameters: {},
+            inputText: '{}',
+            inputs: {}
           }
         ]
       };
@@ -631,6 +361,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   };
 
   const validate = async () => {
+    if (!requireName()) return;
     setBusy(true);
     setValidation(null);
     try {
@@ -806,25 +537,26 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       <div className="space-y-5">
         <Card>
           <CardContent className="space-y-4">
-            <details className="space-y-4">
-              <summary className="cursor-pointer text-sm font-semibold">Pipeline settings</summary>
-              <label className="grid gap-1 text-sm">
-                Name
-                <Input
-                  value={draft.name}
-                  onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                />
-              </label>
-              <details className="space-y-3 border-t border-border pt-4">
-                <summary className="cursor-pointer text-sm font-semibold">Run parameters</summary>
-                <p className="text-sm text-muted-foreground">
-                  Define values that callers can supply when starting a run.
-                </p>
-                <ParameterDefinitions
-                  value={draft.parameterText}
-                  onChange={(parameterText) => setDraft({ ...draft, parameterText })}
-                />
-              </details>
+            <label className="grid gap-1 text-sm font-medium">
+              Pipeline name
+              <Input
+                required
+                value={draft.name}
+                placeholder="e.g. Monthly API usage"
+                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+              />
+            </label>
+            <details className="space-y-3 border-t border-border pt-4">
+              <summary className="cursor-pointer text-sm font-semibold">Run parameters</summary>
+              <p className="text-sm text-muted-foreground">
+                Define values that callers can supply when starting a run.
+              </p>
+              <ParameterDefinitions
+                value={draft.parameterText}
+                onChange={(parameterText) =>
+                  setDraft({ ...draft, parameterText, parameters: parseObject(parameterText) })
+                }
+              />
             </details>
             <div className="border-t border-border pt-5">
               <SectionHeading
@@ -895,195 +627,26 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                   }}
                 />
               </div>
-              <div className="min-w-0 space-y-3">
-                <h3 className="font-semibold">
-                  {selectedStep === -1 ? 'Selected snapshot' : 'Selected step'}
-                </h3>
-                {selectedStep === -1 && (
-                  <p className="text-sm text-muted-foreground">
-                    Configure the snapshot tables in Published outputs below.
-                  </p>
-                )}
-                {draft.steps.map(
-                  (step, index) =>
-                    index === selectedStep && (
-                      <section
-                        key={step.uiKey}
-                        className="space-y-4 rounded-lg border border-border bg-card p-4 shadow-sm"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3">
-                            <span className="flex size-9 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-sm font-semibold text-primary">
-                              {index + 1}
-                            </span>
-                            <div>
-                              <h3 className="font-semibold">Step {index + 1}</h3>
-                              <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                                {step.type === 'dataset' ? (
-                                  <RiDatabase2Line className="size-3.5" aria-hidden="true" />
-                                ) : (
-                                  <RiCodeSSlashLine className="size-3.5" aria-hidden="true" />
-                                )}
-                                {step.type === 'dataset' ? 'Saved dataset' : 'SQL transformation'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {stepTab !== 'preview' && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setStepTab('preview')}
-                              >
-                                <RiEyeLine aria-hidden="true" />
-                                Preview step
-                              </Button>
-                            )}
-                            <Button
-                              variant="destructiveOutline"
-                              size="icon-sm"
-                              aria-label={`Remove step ${step.id}`}
-                              title="Remove step"
-                              onClick={() => removeStep(index)}
-                            >
-                              <RiDeleteBinLine aria-hidden="true" />
-                            </Button>
-                          </div>
-                        </div>
-                        <Tabs
-                          value={stepTab}
-                          onValueChange={(tab) => {
-                            if (tab === 'settings') setPreviewRequest(null);
-                            setStepTab(tab);
-                          }}
-                        >
-                          <TabsList aria-label="Selected step views">
-                            <TabsTrigger value="settings">Settings</TabsTrigger>
-                            <TabsTrigger value="preview">Preview</TabsTrigger>
-                          </TabsList>
-                          <TabsContent value="settings" className="space-y-4">
-                            <label className="grid gap-1 text-sm">
-                              Step ID
-                              <StepIdInput
-                                value={step.id}
-                                onChange={(id) => {
-                                  if (
-                                    draft.steps.some((other, i) => i !== index && other.id === id)
-                                  ) {
-                                    setError('Step IDs must be unique.');
-                                    return false;
-                                  }
-                                  updateStep(index, { id });
-                                  return true;
-                                }}
-                              />
-                            </label>
-                            {step.type === 'dataset' ? (
-                              <div className="grid gap-1 text-sm">
-                                <span className="font-medium">Dataset</span>
-                                <PipelineDatasetPicker
-                                  datasets={datasets}
-                                  value={step.dataset_id || ''}
-                                  client={client}
-                                  onChange={(dataset_id) =>
-                                    updateStep(index, { dataset_id, parameterText: '{}' })
-                                  }
-                                />
-                              </div>
-                            ) : (
-                              <>
-                                <section
-                                  aria-label="SQL transformation query"
-                                  className="space-y-3 border-t border-border pt-4"
-                                >
-                                  <div>
-                                    <h4 className="text-sm font-semibold">SQL query</h4>
-                                    <p className="text-xs text-muted-foreground">
-                                      Transform the input tables using SQL.
-                                    </p>
-                                  </div>
-                                  <SqlQueryEditor
-                                    value={step.query || ''}
-                                    onChange={(query) => {
-                                      clearAliasWarning(step.id);
-                                      updateStep(index, { query });
-                                    }}
-                                    onRun={() => previewStep(index)}
-                                    inputMapping={{
-                                      inputs: parseObject(step.inputText),
-                                      warning: aliasWarnings[step.id],
-                                      onRename: (previous, next) =>
-                                        renameInputAlias(index, previous, next)
-                                    }}
-                                    tables={Object.entries(parseObject(step.inputText)).map(
-                                      ([name, id]) => {
-                                        const source = draft.steps.find((entry) => entry.id === id);
-                                        const dataset =
-                                          source?.type === 'dataset'
-                                            ? datasets.find(
-                                                (entry) => entry.id === source.dataset_id
-                                              )
-                                            : null;
-                                        const cached = previewSchemas[id];
-                                        const fields = dataset?.fields?.length
-                                          ? dataset.fields
-                                          : cached?.fingerprint === sourceFingerprint(draft, id)
-                                            ? cached.fields
-                                            : [];
-                                        return { name, stepId: id, fields };
-                                      }
-                                    )}
-                                  />
-                                </section>
-                              </>
-                            )}
-                            <StepParameters
-                              step={step}
-                              dataset={datasets.find((item) => item.id === step.dataset_id)}
-                              parameters={draft.parameterText}
-                              onChange={(parameterText) => updateStep(index, { parameterText })}
-                            />
-                            <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={!index}
-                                onClick={() => moveStep(index, -1)}
-                              >
-                                Move up
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={index === draft.steps.length - 1}
-                                onClick={() => moveStep(index, 1)}
-                              >
-                                Move down
-                              </Button>
-                            </div>
-                          </TabsContent>
-                          <TabsContent value="preview">
-                            <PipelineStepPreview
-                              key={step.id}
-                              client={client}
-                              stepId={step.id}
-                              definitions={parseObject(draft.parameterText)}
-                              draft={draft}
-                              onPreviewResult={cachePreviewSchema}
-                              autoRunKey={
-                                previewRequest?.stepId === step.id ? previewRequest.sequence : null
-                              }
-                              makeRequest={() => toRequest(draft)}
-                            />
-                          </TabsContent>
-                        </Tabs>
-                      </section>
-                    )
-                )}
-                {!draft.steps.length && (
-                  <p className="text-sm text-muted-foreground">Add a step to begin editing.</p>
-                )}
-              </div>
+              <PipelineStepSettings
+                draft={draft}
+                selectedStep={selectedStep}
+                datasets={datasets}
+                client={client}
+                stepTab={stepTab}
+                setStepTab={setStepTab}
+                setPreviewRequest={setPreviewRequest}
+                removeStep={removeStep}
+                setError={setError}
+                updateStep={updateStep}
+                renameInputAlias={renameInputAlias}
+                clearAliasWarning={clearAliasWarning}
+                aliasWarnings={aliasWarnings}
+                previewStep={previewStep}
+                previewSchemas={previewSchemas}
+                moveStep={moveStep}
+                clientPreviewRequest={previewRequest}
+                cachePreviewSchema={cachePreviewSchema}
+              />
             </div>
             <section
               ref={outputsRef}
@@ -1101,7 +664,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                     outputName={outputName}
                     onPreviewResult={cachePreviewSchema}
                     {...previewOptions}
-                    definitions={parseObject(draft.parameterText)}
+                    definitions={draft.parameters || {}}
                     draft={draft}
                     makeRequest={() => toRequest(draft)}
                   />
