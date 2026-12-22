@@ -39,6 +39,7 @@ const CartesianChart = React.forwardRef(
       colors,
       index,
       indexFormatter,
+      categoryFormatter,
       className,
       valueFormatter = numberFormatter,
       showLegend = true,
@@ -60,7 +61,7 @@ const CartesianChart = React.forwardRef(
     },
     ref
   ) => {
-    const config = createChartConfig(categories, colors);
+    const config = createChartConfig(categories, colors, categoryFormatter);
     const [legendHeight, setLegendHeight] = useState(60);
     const [selected, setSelected] = useState(null);
     const [activeCategory, setActiveCategory] = useState(null);
@@ -180,7 +181,16 @@ const CartesianChart = React.forwardRef(
                 : { stroke: '#d1d5db', strokeWidth: 1 }
             }
             position={{ y: 0 }}
-            content={showTooltip ? <ChartTooltipContent valueFormatter={valueFormatter} /> : <></>}
+            content={
+              showTooltip ? (
+                <ChartTooltipContent
+                  valueFormatter={valueFormatter}
+                  labelFormatter={indexFormatter}
+                />
+              ) : (
+                <></>
+              )
+            }
           />
           {showLegend && (
             <ChartLegend

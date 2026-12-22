@@ -28,6 +28,7 @@ import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
 import { getTileResult, useDashboardData } from './useDashboardData.js';
 import { useDashboardHistory } from './useDashboardHistory.js';
+import { fieldLabel } from './model.js';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/card.jsx';
 import { Badge } from '../../ui/badge.jsx';
 import { Input } from '../../ui/input.jsx';
@@ -108,16 +109,6 @@ const bindingLabels = {
   detail: 'Secondary count',
   columns: 'Columns'
 };
-const fieldLabel = (field) =>
-  ({
-    total_requests: 'Total requests',
-    average_response_time: 'Average response time',
-    avg_ms: 'Average latency',
-    p50_ms: 'p50 latency',
-    p90_ms: 'p90 latency',
-    p95_ms: 'p95 latency',
-    p99_ms: 'p99 latency'
-  })[field] || field.replaceAll('_', ' ').replace(/^./, (letter) => letter.toUpperCase());
 
 const snapshotOption = (id, output) => `snapshot:${id}:${encodeURIComponent(output)}`;
 
@@ -338,7 +329,7 @@ function DisplayOptions({ tile, sourceType, onChange }) {
       {metric && sourceType === 'statistics.overview' && (
         <DisplayToggle
           label="Show trend"
-          description="Compare with the previous period when coverage is complete."
+          description="Compare captured values with the previous period. Unknown coverage is marked."
           checked={display.show_trend !== false}
           onChange={(show_trend) => update({ show_trend })}
         />
@@ -1005,7 +996,7 @@ export default function DashboardEditor({
       active = false;
     };
   }, [client]);
-  const datasets = useDashboardData(client, definition, definition.filters);
+  const datasets = useDashboardData(client, definition, definition.filters, 0, 350);
   const [selectedId, setSelectedId] = useState(
     () => definition.sections.flatMap((section) => section.tiles)[0]?.id || null
   );
@@ -1159,17 +1150,39 @@ export default function DashboardEditor({
       tiles: selectedSection.tiles.map((tile) => (tile.id === next.id ? next : tile))
     });
   const changeTileType = (type) => {
-    const prepared = prepareTile({ type });
-    if (!prepared) return;
+    const dataset = definition.datasets[selectedTile.dataset];
+    const prepared =
+      !dataset && !['text', 'markdown', 'html', 'operation_list'].includes(type)
+        ? prepareTile({ type })
+        : null;
+    if (!dataset && !prepared && !['text', 'markdown', 'html', 'operation_list'].includes(type))
+      return;
+    const tile = prepared?.tile || defaultTile(type, { datasets: {} }, catalog);
+    if (dataset && !['text', 'markdown', 'html', 'operation_list'].includes(type)) {
+      tile.dataset = selectedTile.dataset;
+      tile.bindings = defaultBindings(type, dataset, catalog);
+      const fields = scopedCatalog(dataset, catalog);
+      for (const [key, kind] of Object.entries(catalog.tiles[type] || {})) {
+        const previous = selectedTile.bindings?.[key];
+        const plural = kind.endsWith('s');
+        const expected = plural ? kind.slice(0, -1) : kind;
+        if (plural && Array.isArray(previous)) {
+          const valid = previous.filter((field) => matchesTile(field, expected, type, fields));
+          if (valid.length) tile.bindings[key] = valid;
+        } else if (typeof previous === 'string' && matchesTile(previous, expected, type, fields)) {
+          tile.bindings[key] = previous;
+        }
+      }
+    }
     const next = {
-      ...prepared.tile,
+      ...tile,
       id: selectedTile.id,
       title: selectedTile.title,
       ...(selectedTile.layout && { layout: selectedTile.layout }),
       ...(selectedTile.filters && { filters: selectedTile.filters })
     };
     update({
-      datasets: prepared.datasets,
+      ...(prepared && { datasets: prepared.datasets }),
       sections: definition.sections.map((section) =>
         section.id === selectedSection.id
           ? { ...section, tiles: section.tiles.map((tile) => (tile.id === next.id ? next : tile)) }

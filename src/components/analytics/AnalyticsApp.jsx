@@ -15,6 +15,7 @@ import {
   RiLineChartLine,
   RiBarChartLine
 } from '@remixicon/react';
+import { RiGuideLine } from '@remixicon/react';
 import {
   ResourceLibrary,
   WorkspaceHeader,
@@ -25,10 +26,12 @@ import {
   ParameterValues
 } from './AnalyticsWorkspace.jsx';
 import { useInspectr } from '../../context/InspectrContext.jsx';
+import useUnsavedChanges from '../../hooks/useUnsavedChanges.js';
 import { Button } from '../ui/button.jsx';
 import { Input } from '../ui/input.jsx';
 import AnalyticsSnapshots from './AnalyticsSnapshots.jsx';
 import AnalyticsPipelines from './AnalyticsPipelines.jsx';
+import AnalyticsWorkflowGuide from './AnalyticsWorkflowGuide.jsx';
 import SaveSnapshotDialog from './SaveSnapshotDialog.jsx';
 import SqlQueryEditor from './SqlQueryEditor.jsx';
 import DatasetQueryPane from './DatasetQueryPane.jsx';
@@ -198,10 +201,20 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
   const inputRevision = useRef(0);
   const [usage, setUsage] = useState([]);
   const [error, setError] = useState('');
+  const [routeError, setRouteError] = useState('');
   const [busy, setBusy] = useState(false);
   const [savingSnapshot, setSavingSnapshot] = useState(false);
   const [snapshotValues, setSnapshotValues] = useState({});
   const [savedSnapshot, setSavedSnapshot] = useState('');
+  const dirty =
+    !!draft &&
+    mode === 'edit' &&
+    (!selected ||
+      copying ||
+      JSON.stringify(draft) !== JSON.stringify(asDraft(selected)) ||
+      parameters !== JSON.stringify(draft.parameters || {}, null, 2) ||
+      fields !== (draft.fields ? JSON.stringify(draft.fields, null, 2) : ''));
+  const { confirmDiscard, allowNavigation } = useUnsavedChanges(dirty);
 
   useEffect(() => {
     if (!client?.analytics) return undefined;
@@ -246,9 +259,12 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
   };
 
   const close = () => {
+    if (!confirmDiscard()) return;
+    allowNavigation();
     setDraft(null);
     setSelected(null);
     setError('');
+    setRouteError('');
     onSelect?.(null);
   };
 
@@ -268,6 +284,7 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
     setDraft(null);
     setSelected(null);
     setError('');
+    setRouteError('');
     const controller = new AbortController();
     client.analytics
       .get(selectedId, { signal: controller.signal })
@@ -275,7 +292,7 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
         if (!controller.signal.aborted) void open(item);
       })
       .catch((failure) => {
-        if (!controller.signal.aborted) setError(failure.message);
+        if (!controller.signal.aborted) setRouteError(failure.message);
       });
     return () => controller.abort();
   }, [selectedId, client]);
@@ -375,6 +392,7 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
           : await client.analytics.create(request);
         setItems((current) => [...current.filter((item) => item.id !== saved.id), saved]);
         setSelected(saved);
+        allowNavigation();
         if (onSelect && saved.id !== selectedId) onSelect(saved.id);
         setCopying(false);
         setMode('view');
@@ -400,6 +418,15 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
     }
   };
 
+  if (!draft && selectedId)
+    return (
+      <main className={analyticsPageClass}>
+        <Button variant="outline" onClick={close}>
+          All datasets
+        </Button>
+        {routeError ? <p role="alert">{routeError}</p> : <p role="status">Loading dataset…</p>}
+      </main>
+    );
   if (!draft)
     return (
       <ResourceLibrary
@@ -448,7 +475,13 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
         </Button>
       )}
       {selected && (
-        <Button variant="ghost" disabled={busy} onClick={() => open(selected)}>
+        <Button
+          variant="ghost"
+          disabled={busy}
+          onClick={() => {
+            if (confirmDiscard()) void open(selected);
+          }}
+        >
           Cancel
         </Button>
       )}
@@ -825,9 +858,14 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
   );
 }
 
-export default function AnalyticsApp({ route }) {
+export default function AnalyticsApp({ route, onRouteChange }) {
   const { client } = useInspectr();
-  const section = ['snapshots', 'pipelines'].includes(route?.operationId)
+  const navigate = (section, id) => {
+    const next = { slug: 'analytics', operationId: section, subTab: id };
+    if (onRouteChange) onRouteChange(next);
+    else window.location.hash = `analytics/${section}${id ? `/${encodeURIComponent(id)}` : ''}`;
+  };
+  const section = ['snapshots', 'pipelines', 'guide'].includes(route?.operationId)
     ? route.operationId
     : 'datasets';
   return (
@@ -837,11 +875,26 @@ export default function AnalyticsApp({ route }) {
           {[
             ['datasets', 'Datasets', RiDatabase2Line],
             ['pipelines', 'Pipelines', RiGitBranchLine],
-            ['snapshots', 'Snapshots', RiStackLine]
+            ['snapshots', 'Snapshots', RiStackLine],
+            ['guide', 'Workflow guide', RiGuideLine]
           ].map(([id, label, Icon]) => (
             <a
               key={id}
               href={`#analytics/${id}`}
+              onClick={
+                onRouteChange
+                  ? (event) => {
+                      event.preventDefault();
+                      if (
+                        !window.dispatchEvent(
+                          new Event('inspectr:before-navigate', { cancelable: true })
+                        )
+                      )
+                        return;
+                      navigate(id);
+                    }
+                  : undefined
+              }
               aria-current={section === id ? 'page' : undefined}
               className={
                 'flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium ' +
@@ -856,31 +909,33 @@ export default function AnalyticsApp({ route }) {
           ))}
         </div>
       </nav>
-      {section === 'pipelines' ? (
+      {section === 'guide' ? (
+        <AnalyticsWorkflowGuide
+          onNavigate={(target) => {
+            if (target === 'dashboards') {
+              if (onRouteChange)
+                onRouteChange({ slug: 'dashboards', operationId: null, subTab: null });
+              else window.location.hash = 'dashboards';
+            } else navigate(target);
+          }}
+        />
+      ) : section === 'pipelines' ? (
         <AnalyticsPipelines
           client={client}
           selectedId={route?.subTab}
-          onSelect={(id) => {
-            window.location.hash = id ? `analytics/pipelines/${id}` : 'analytics/pipelines';
-          }}
+          onSelect={(id) => navigate('pipelines', id)}
         />
       ) : section === 'snapshots' ? (
         <AnalyticsSnapshots
           client={client}
           selectedId={route?.subTab}
-          onSelect={(id) => {
-            window.location.hash = id ? `analytics/snapshots/${id}` : 'analytics/snapshots';
-          }}
+          onSelect={(id) => navigate('snapshots', id)}
         />
       ) : (
         <AnalyticsDatasets
           client={client}
           selectedId={route?.subTab}
-          onSelect={(id) => {
-            window.location.hash = id
-              ? `analytics/datasets/${encodeURIComponent(id)}`
-              : 'analytics/datasets';
-          }}
+          onSelect={(id) => navigate('datasets', id)}
         />
       )}
     </div>

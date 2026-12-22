@@ -21,10 +21,19 @@ export function DashboardDataPeriod({ filters }) {
     const iso = new Date(value).toISOString();
     return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso.slice(0, 16).replace('T', ' ');
   };
-  return <p className="dashboard-data-period">{formatUTC(from)} → {formatUTC(to)} UTC</p>;
+  return (
+    <p className="dashboard-data-period">
+      {formatUTC(from)} → {formatUTC(to)} UTC
+    </p>
+  );
 }
 
-export default function FilterControls({ filters, onChange, tags = [], statisticsPresets = false }) {
+export default function FilterControls({
+  filters,
+  onChange,
+  tags = [],
+  statisticsPresets = false
+}) {
   const id = useId();
   const customButtonRef = useRef(null);
   const [customOpen, setCustomOpen] = useState(false);
@@ -39,8 +48,11 @@ export default function FilterControls({ filters, onChange, tags = [], statistic
   const presets = statisticsPresets
     ? [extraPresets[0], ...ranges.slice(0, 2), ...extraPresets.slice(1), ranges[2]]
     : ranges;
-  const extraActive = selectedExtra && filters.range === 'custom' &&
-    selectedExtra?.from === filters.from && selectedExtra?.to === filters.to;
+  const extraActive =
+    selectedExtra &&
+    filters.range === 'custom' &&
+    selectedExtra?.from === filters.from &&
+    selectedExtra?.to === filters.to;
   const update = (patch) => onChange({ ...filters, ...patch });
   const closeCustom = () => {
     setCustomOpen(false);

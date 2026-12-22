@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { Input } from '../ui/input.jsx';
 
-export default function PipelineAliasInput({ name, inputs, onRename, onFinish, ariaLabel, compact = false }) {
+export default function PipelineAliasInput({
+  name,
+  inputs,
+  onRename,
+  onFinish,
+  ariaLabel,
+  compact = false
+}) {
   const [error, setError] = useState('');
 
   const commit = (event) => {

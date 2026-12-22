@@ -11,8 +11,8 @@ const columns = catalog.fields;
 const datasets = {
   overview: {
     columns,
-    coverage: 'complete',
-    baseline_coverage: 'complete',
+    coverage: 'unknown',
+    baseline_coverage: 'unknown',
     rows: [{ total_requests: 124582, success_rate: 0.987, average_response_time: 142 }],
     baseline_rows: [{ total_requests: 105000, success_rate: 0.983, average_response_time: 135 }]
   },
@@ -20,7 +20,7 @@ const datasets = {
     columns,
     coverage: 'unknown',
     rows: [1, 2, 3, 4, 5].map((day) => ({
-      timestamp: `2026-11-0${day}`,
+      timestamp: `2026-11-0${day}T00:00:00.000Z`,
       requests: day * 1000,
       success: day * 950,
       errors: day * 50,

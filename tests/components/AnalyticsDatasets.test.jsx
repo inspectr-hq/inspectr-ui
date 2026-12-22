@@ -290,8 +290,24 @@ describe('Analytics datasets', () => {
     expect(screen.getByLabelText('Parameter name').value).toBe('parameter_1');
     fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'boolean' } });
     expect(screen.getByLabelText('Default').tagName).toBe('SELECT');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'All datasets' }));
+    expect(screen.getByRole('textbox', { name: 'SQL query' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'All datasets' }));
     expect(screen.getByRole('textbox', { name: 'Search datasets' })).toBeTruthy();
+    confirm.mockRestore();
+  });
+
+  it('shows an error for an unavailable dataset link', async () => {
+    const analytics = {
+      list: async () => [],
+      get: async () => {
+        throw new Error('Dataset not found');
+      }
+    };
+    render(<AnalyticsDatasets client={{ analytics }} selectedId="missing" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dataset not found');
+    expect(screen.queryByText('Nothing saved yet')).not.toBeInTheDocument();
   });
 
   it('runs the current SQL from the editor and displays its results', async () => {

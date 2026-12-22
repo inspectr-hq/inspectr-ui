@@ -16,7 +16,7 @@ export default function SaveSnapshotDialog({
   const formId = useId();
   const [name, setName] = useState(defaultName || '');
   const [key, setKey] = useState(() => newId());
-  const retrying = useRef(false);
+  const pendingRun = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,17 +32,20 @@ export default function SaveSnapshotDialog({
         filters,
         idempotency_key: key
       };
-      let run = await client.analytics.createSnapshot(request);
-      if (retrying.current && (run.status === 'failed' || run.status === 'cancelled')) {
-        const nextKey = newId();
-        setKey(nextKey);
-        run = await client.analytics.createSnapshot({ ...request, idempotency_key: nextKey });
-      }
-      for (let attempt = 0; run.status === 'running' && attempt < 60; attempt += 1) {
+      let run = pendingRun.current
+        ? await client.analytics.getRun(pendingRun.current)
+        : await client.analytics.createSnapshot(request);
+      pendingRun.current = run.id || null;
+      for (
+        let attempt = 0;
+        ['queued', 'running'].includes(run.status) && attempt < 60;
+        attempt += 1
+      ) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         run = await client.analytics.getRun(run.id);
       }
       if (run.status === 'failed' || run.status === 'cancelled') {
+        pendingRun.current = null;
         setKey(newId());
         throw new Error(run.error || 'Snapshot creation failed. Retry to start a new run.');
       }
@@ -52,7 +55,6 @@ export default function SaveSnapshotDialog({
       onSaved(run.snapshot_id);
       onClose();
     } catch (failure) {
-      retrying.current = true;
       setError(failure.message);
     } finally {
       setBusy(false);
@@ -88,7 +90,7 @@ export default function SaveSnapshotDialog({
             onChange={(event) => {
               setName(event.target.value);
               setKey(newId());
-              retrying.current = false;
+              pendingRun.current = null;
             }}
           />
         </label>

@@ -58,6 +58,7 @@ export default function useHashRouter(navigation, defaultSlug = navigation[0].sl
 
   // helper to change to a top-level tab
   const handleTabClick = (navItem) => {
+    if (!window.dispatchEvent(new Event('inspectr:before-navigate', { cancelable: true }))) return;
     window.history.pushState(null, '', `#${navItem.slug}`);
     setRoute({ slug: navItem.slug, operationId: null, subTab: null, params: {} });
   };

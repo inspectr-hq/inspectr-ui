@@ -1,0 +1,29 @@
+.pipeline-canvas-container {
+  container-type: inline-size;
+}
+
+.pipeline-canvas-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.pipeline-canvas-inputs {
+  border-top: 1px solid hsl(var(--border));
+}
+
+@container (min-width: 760px) {
+  .pipeline-canvas-body {
+    flex-direction: row;
+  }
+
+  .pipeline-canvas-viewport {
+    flex: 1;
+  }
+
+  .pipeline-canvas-inputs {
+    width: 300px;
+    flex-shrink: 0;
+    border-top: 0;
+    border-left: 1px solid hsl(var(--border));
+  }
+}

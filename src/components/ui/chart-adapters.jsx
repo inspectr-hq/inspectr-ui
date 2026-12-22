@@ -41,11 +41,14 @@ const chartColor = (tone = 'blue') =>
   badgeTones[tone] ? `rgb(${badgeTones[tone]['--badge-rgb']})` : tone;
 const numberFormatter = (value) => Intl.NumberFormat('us').format(value).toString();
 
-function createChartConfig(categories, colors = chartColors) {
+function createChartConfig(categories, colors = chartColors, labelFormatter = (value) => value) {
   return Object.fromEntries(
     categories.map((category, index) => [
       category,
-      { label: category, color: chartColor(colors[index % colors.length] || 'gray') }
+      {
+        label: labelFormatter(category),
+        color: chartColor(colors[index % colors.length] || 'gray')
+      }
     ])
   );
 }

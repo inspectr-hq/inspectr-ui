@@ -9,6 +9,7 @@ import {
 } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import { ResultTable } from './AnalyticsWorkspace.jsx';
+import MetadataTable from '../operations/MetadataTable.jsx';
 
 const statusStyles = {
   succeeded: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
@@ -63,6 +64,14 @@ function timing(run) {
   );
 }
 
+function elapsedTime(startValue, endValue) {
+  const start = timestamp(startValue);
+  const end = timestamp(endValue);
+  if (!start || !end || end < start) return null;
+  const elapsed = end - start;
+  return elapsed < 1000 ? `${elapsed}ms` : `${(elapsed / 1000).toFixed(2)}s`;
+}
+
 function definitionOf(run) {
   if (typeof run.definition !== 'string') return run.definition || {};
   try {
@@ -80,6 +89,7 @@ function StepHistory({ step, index, definition }) {
         ? RiErrorWarningLine
         : RiTimeLine;
   const count = step.preview?.rows?.length;
+  const duration = elapsedTime(step.started_at, step.finished_at);
   const type = definition?.type;
   return (
     <li className="rounded-md border border-border p-3">
@@ -102,6 +112,7 @@ function StepHistory({ step, index, definition }) {
             ? `${count}${step.truncated ? '+' : ''} ${count === 1 && !step.truncated ? 'row' : 'rows'}`
             : step.status}
         </span>
+        {duration && <span className="text-xs text-muted-foreground">{duration}</span>}
       </div>
       {step.error && (
         <p role="alert" className="mt-2 text-sm text-destructive">
@@ -154,6 +165,28 @@ function RunDetails({ run, onCancel, busy, analytics }) {
   const stepError = steps.some((step) => step.error === run.error);
   return (
     <div className="space-y-4 border-t border-border p-3 sm:p-4">
+      {(Object.keys(run.parameters || {}).length > 0 || run.context?.period_start) && (
+        <details>
+          <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
+            Run parameters and context
+          </summary>
+          <div className="mt-2">
+            <MetadataTable
+              label="Run parameters and context"
+              firstHeading="Field"
+              items={[
+                ...Object.entries(run.parameters || {}).map(([name, value]) => ({
+                  name: `Parameter: ${name}`,
+                  value
+                })),
+                ...['timezone', 'period_start', 'period_end'].flatMap((name) =>
+                  run.context?.[name] ? [{ name, value: run.context[name] }] : []
+                )
+              ]}
+            />
+          </div>
+        </details>
+      )}
       {run.error && !stepError && (
         <p role="alert" className="text-sm text-destructive">
           {run.error}

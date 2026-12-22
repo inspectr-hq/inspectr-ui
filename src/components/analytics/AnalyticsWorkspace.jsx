@@ -79,7 +79,7 @@ export function ResourceLibrary({
             />
           </label>
         </div>
-        {error ? null : filtered.length ? (
+        {filtered.length ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((item) => {
               const Icon = getIcon ? getIcon(item) : renderIcon;
@@ -117,7 +117,7 @@ export function ResourceLibrary({
               );
             })}
           </div>
-        ) : (
+        ) : error ? null : (
           <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center">
             <h3 className="font-semibold">
               {search ? 'No matching results' : 'Nothing saved yet'}

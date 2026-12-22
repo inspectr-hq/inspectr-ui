@@ -93,7 +93,7 @@ function QuerySources({ analytics, discovery, onInsert, ready }) {
 
 function InputTables({ tables, onInsert, ready, mapping, onRename }) {
   return (
-    <aside className="space-y-3 rounded-lg border border-border bg-muted/20 p-3 lg:w-[340px] lg:shrink-0">
+    <aside className="min-w-0 flex-[1_1_240px] space-y-3 rounded-lg border border-border bg-muted/20 p-3">
       <div className="flex items-center gap-2 text-sm font-medium">
         <RiDatabase2Line className="size-4 text-primary" aria-hidden="true" />
         Available tables
@@ -207,8 +207,8 @@ export default function SqlQueryEditor({
   );
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
-      <div className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-start gap-3">
+      <div className="min-w-0 flex-[2_1_360px]">
         <section
           className="overflow-hidden rounded-lg border border-border"
           aria-label="SQL query editor"

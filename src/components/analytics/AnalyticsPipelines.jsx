@@ -34,6 +34,7 @@ import { Input } from '../ui/input.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card.jsx';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog.jsx';
 import { newId } from '../dashboards/builder/model.js';
+import useUnsavedChanges from '../../hooks/useUnsavedChanges.js';
 
 const pretty = (value) => JSON.stringify(value || {}, null, 2);
 const blank = () => ({
@@ -161,6 +162,13 @@ function StepParameters({ step, dataset, parameters, onChange }) {
                 }
               >
                 <option value="">Use dataset default</option>
+                {typeof current === 'string' &&
+                  current.startsWith('$params.') &&
+                  !compatible.some(([key]) => current === '$params.' + key) && (
+                    <option value={current}>
+                      Missing or incompatible run parameter: {current.slice(8)}
+                    </option>
+                  )}
                 {compatible.map(([key]) => (
                   <option key={key} value={'$params.' + key}>
                     Run parameter: {key}
@@ -168,6 +176,13 @@ function StepParameters({ step, dataset, parameters, onChange }) {
                 ))}
                 <option value="__literal">Custom value</option>
               </select>
+              {typeof current === 'string' &&
+                current.startsWith('$params.') &&
+                !compatible.some(([key]) => current === '$params.' + key) && (
+                  <span role="alert" className="text-sm text-destructive">
+                    Choose a compatible run parameter or a new value for {name}.
+                  </span>
+                )}
               {current !== undefined &&
                 !(typeof current === 'string' && current.startsWith('$params.')) &&
                 (definition.type === 'boolean' ? (
@@ -219,6 +234,7 @@ function toDraft(pipeline) {
     parameterText: pretty(pipeline.parameters),
     steps: pipeline.steps.map((step) => ({
       ...step,
+      uiKey: newId(),
       parameterText: pretty(step.parameters),
       inputText: pretty(step.inputs)
     }))
@@ -284,21 +300,31 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [validation, setValidation] = useState(null);
   const [requestKey, setRequestKey] = useState(() => newId());
   const [error, setError] = useState('');
+  const [routeError, setRouteError] = useState('');
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const baseline = useRef('');
+  const { confirmDiscard, allowNavigation } = useUnsavedChanges(
+    !!draft && (creating || JSON.stringify(draft) !== baseline.current)
+  );
+  const loadDraft = (pipeline) => {
+    const next = toDraft(pipeline);
+    baseline.current = JSON.stringify(next);
+    setDraft(next);
+  };
 
   useEffect(() => {
     let live = true;
-    Promise.all([client.analytics.listPipelines(), client.analytics.list()])
-      .then(([pipelines, saved]) => {
-        if (live) {
-          setItems(pipelines);
-          setDatasets(saved);
-        }
-      })
-      .catch((failure) => {
-        if (live) setError(failure.message);
-      });
+    const load = (request, apply) =>
+      request
+        .then((data) => {
+          if (live) apply(data || []);
+        })
+        .catch((failure) => {
+          if (live) setError(failure.message);
+        });
+    load(client.analytics.listPipelines(), setItems);
+    load(client.analytics.list(), setDatasets);
     return () => {
       live = false;
     };
@@ -307,6 +333,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   useEffect(() => {
     let live = true;
     setError('');
+    setRouteError('');
     setActiveRun(null);
     setExpandedRunId(null);
     setRuns([]);
@@ -327,7 +354,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       .getPipeline(selectedId)
       .then((pipeline) => {
         if (live) {
-          setDraft(toDraft(pipeline));
+          loadDraft(pipeline);
           canvasLayout.current = null;
           setDraftLayout(null);
           setSelectedStep(0);
@@ -336,7 +363,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         }
       })
       .catch((failure) => {
-        if (live) setError(failure.message);
+        if (live) setRouteError(failure.message);
       });
     return () => {
       live = false;
@@ -361,26 +388,44 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     };
   }, [client, selectedId, refresh]);
 
+  const pendingRunIds = JSON.stringify(
+    [
+      ...new Set(
+        [...runs, ...(activeRun ? [activeRun] : [])]
+          .filter((run) => ['queued', 'running'].includes(run.status))
+          .map((run) => run.id)
+      )
+    ].sort()
+  );
   useEffect(() => {
-    if (!activeRun || !['queued', 'running'].includes(activeRun.status)) return undefined;
+    const ids = JSON.parse(pendingRunIds);
+    if (!ids.length) return undefined;
     let live = true;
-    const timer = setInterval(() => {
-      client.analytics
-        .getRun(activeRun.id)
-        .then((run) => {
-          if (!live) return;
-          setActiveRun(run);
-          if (!['queued', 'running'].includes(run.status)) setRefresh((n) => n + 1);
-        })
-        .catch((failure) => {
-          if (live) setError(failure.message);
-        });
-    }, 1000);
+    let timer;
+    const poll = async () => {
+      const results = await Promise.allSettled(ids.map((id) => client.analytics.getRun(id)));
+      if (!live) return;
+      for (const result of results) {
+        if (result.status === 'rejected') {
+          setError(result.reason.message);
+          continue;
+        }
+        const run = result.value;
+        setRuns((current) =>
+          current.some((item) => item.id === run.id)
+            ? current.map((item) => (item.id === run.id ? run : item))
+            : [run, ...current]
+        );
+        setActiveRun((current) => (current?.id === run.id ? run : current));
+      }
+      timer = setTimeout(poll, 1000);
+    };
+    timer = setTimeout(poll, 1000);
     return () => {
       live = false;
-      clearInterval(timer);
+      clearTimeout(timer);
     };
-  }, [client, activeRun?.id, activeRun?.status]);
+  }, [client, pendingRunIds]);
 
   const updateStep = (index, patch) =>
     setDraft((current) => {
@@ -504,11 +549,12 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         ? await client.analytics.createPipeline(request)
         : await client.analytics.updatePipeline(selectedId, revision, request);
       savePipelineLayout(saved.id, canvasLayout.current);
-      setDraft(toDraft(saved));
+      loadDraft(saved);
       setRevision(saved.revision);
       setSavedParameters(saved.parameters || {});
       setCreating(false);
       setRefresh((n) => n + 1);
+      allowNavigation();
       onSelect(saved.id);
     });
   const run = async () => {
@@ -573,6 +619,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
           ...current.steps,
           {
             id: `step_${number}`,
+            uiKey: newId(),
             type,
             ...(type === 'sql' ? { query: '' } : { dataset_id: '' }),
             parameterText: '{}',
@@ -611,11 +658,21 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     if (window.confirm('Delete this pipeline permanently?'))
       action(async () => {
         await client.analytics.deletePipeline(selectedId, revision);
+        allowNavigation();
         setDraft(null);
         onSelect(null);
         setRefresh((n) => n + 1);
       });
   };
+  if (!draft && selectedId && !creating)
+    return (
+      <main className={analyticsPageClass}>
+        <Button variant="outline" onClick={() => onSelect(null)}>
+          All pipelines
+        </Button>
+        {routeError ? <p role="alert">{routeError}</p> : <p role="status">Loading pipeline…</p>}
+      </main>
+    );
   if (!draft)
     return (
       <ResourceLibrary
@@ -647,6 +704,8 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       <WorkspaceHeader
         backLabel="All pipelines"
         onBack={() => {
+          if (!confirmDiscard()) return;
+          allowNavigation();
           setDraft(null);
           setCreating(false);
           setError('');
@@ -746,26 +805,26 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
       )}
       <div className="space-y-5">
         <Card>
-          <CardHeader>
-            <CardTitle>Pipeline definition</CardTitle>
-          </CardHeader>
           <CardContent className="space-y-4">
-            <label className="grid gap-1 text-sm">
-              Name
-              <Input
-                value={draft.name}
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              />
-            </label>
-            <details className="space-y-3 border-t border-border pt-4">
-              <summary className="cursor-pointer text-sm font-semibold">Run parameters</summary>
-              <p className="text-sm text-muted-foreground">
-                Define values that callers can supply when starting a run.
-              </p>
-              <ParameterDefinitions
-                value={draft.parameterText}
-                onChange={(parameterText) => setDraft({ ...draft, parameterText })}
-              />
+            <details className="space-y-4">
+              <summary className="cursor-pointer text-sm font-semibold">Pipeline settings</summary>
+              <label className="grid gap-1 text-sm">
+                Name
+                <Input
+                  value={draft.name}
+                  onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                />
+              </label>
+              <details className="space-y-3 border-t border-border pt-4">
+                <summary className="cursor-pointer text-sm font-semibold">Run parameters</summary>
+                <p className="text-sm text-muted-foreground">
+                  Define values that callers can supply when starting a run.
+                </p>
+                <ParameterDefinitions
+                  value={draft.parameterText}
+                  onChange={(parameterText) => setDraft({ ...draft, parameterText })}
+                />
+              </details>
             </details>
             <div className="border-t border-border pt-5">
               <SectionHeading
@@ -773,66 +832,70 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                 description="Select a node to configure its inputs and behavior."
               />
             </div>
-            <div className="space-y-5">
-              <PipelineStepFlow
-                key={creating ? 'draft' : selectedId}
-                pipelineId={creating ? null : selectedId}
-                initialPositions={creating ? draftLayout : null}
-                steps={draft.steps}
-                outputs={draft.outputs}
-                datasets={datasets}
-                selected={selectedStep}
-                expanded={canvasExpanded}
-                onToggleExpand={() => setCanvasExpanded((value) => !value)}
-                onRun={openRun}
-                onValidate={validate}
-                canRun={!creating && !!selectedId}
-                busy={busy}
-                validation={validation?.draft === draft ? validation : null}
-                onSelect={(index) => {
-                  setPreviewRequest(null);
-                  setSelectedStep(index);
-                }}
-                onPreview={previewStep}
-                onPreviewSnapshot={() => {
-                  setCanvasExpanded(false);
-                  setSelectedStep(-1);
-                  setSnapshotPreviewRequest(++previewSequence.current);
-                  outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-                }}
-                onEditOutputs={() =>
-                  outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
-                }
-                onAddSQL={() => addStep('sql')}
-                onAddDataset={() => addStep('dataset')}
-                onConnect={connectSteps}
-                aliasWarnings={aliasWarnings}
-                onSqlInputsChange={(index, inputs) => {
-                  updateStep(index, { inputText: pretty(inputs) });
-                }}
-                onSnapshotInputChange={(index, stepId) => {
-                  setDraft((current) => {
-                    if (!current || !current.steps.some((step) => step.id === stepId))
-                      return current;
-                    const outputs = [...current.outputs];
-                    if (index < outputs.length) {
-                      outputs[index] = { ...outputs[index], step: stepId };
-                    } else if (outputs.length < 32) {
-                      const base = stepId || 'output';
-                      let name = base;
-                      let suffix = 2;
-                      while (outputs.some((output) => output.name === name))
-                        name = base + '_' + suffix++;
-                      outputs.push({ step: stepId, name });
-                    }
-                    return { ...current, outputs };
-                  });
-                }}
-                onLayoutChange={(layout) => {
-                  canvasLayout.current = layout;
-                }}
-              />
-              <div className="space-y-3">
+            <div
+              className={
+                canvasExpanded
+                  ? 'space-y-5'
+                  : 'grid items-start gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]'
+              }
+            >
+              <div className="min-w-0">
+                <PipelineStepFlow
+                  key={creating ? 'draft' : selectedId}
+                  pipelineId={creating ? null : selectedId}
+                  initialPositions={creating ? draftLayout : null}
+                  steps={draft.steps}
+                  outputs={draft.outputs}
+                  datasets={datasets}
+                  selected={selectedStep}
+                  expanded={canvasExpanded}
+                  onToggleExpand={() => setCanvasExpanded((value) => !value)}
+                  validation={validation?.draft === draft ? validation : null}
+                  onSelect={(index) => {
+                    setPreviewRequest(null);
+                    setSelectedStep(index);
+                  }}
+                  onPreview={previewStep}
+                  onPreviewSnapshot={() => {
+                    setCanvasExpanded(false);
+                    setSelectedStep(-1);
+                    setSnapshotPreviewRequest(++previewSequence.current);
+                    outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+                  }}
+                  onEditOutputs={() =>
+                    outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+                  }
+                  onAddSQL={() => addStep('sql')}
+                  onAddDataset={() => addStep('dataset')}
+                  onConnect={connectSteps}
+                  aliasWarnings={aliasWarnings}
+                  onSqlInputsChange={(index, inputs) => {
+                    updateStep(index, { inputText: pretty(inputs) });
+                  }}
+                  onSnapshotInputChange={(index, stepId) => {
+                    setDraft((current) => {
+                      if (!current || !current.steps.some((step) => step.id === stepId))
+                        return current;
+                      const outputs = [...current.outputs];
+                      if (index < outputs.length) {
+                        outputs[index] = { ...outputs[index], step: stepId };
+                      } else if (outputs.length < 32) {
+                        const base = stepId || 'output';
+                        let name = base;
+                        let suffix = 2;
+                        while (outputs.some((output) => output.name === name))
+                          name = base + '_' + suffix++;
+                        outputs.push({ step: stepId, name });
+                      }
+                      return { ...current, outputs };
+                    });
+                  }}
+                  onLayoutChange={(layout) => {
+                    canvasLayout.current = layout;
+                  }}
+                />
+              </div>
+              <div className="min-w-0 space-y-3">
                 <h3 className="font-semibold">
                   {selectedStep === -1 ? 'Selected snapshot' : 'Selected step'}
                 </h3>
@@ -845,7 +908,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                   (step, index) =>
                     index === selectedStep && (
                       <section
-                        key={step.id}
+                        key={step.uiKey}
                         className="space-y-4 rounded-lg border border-border bg-card p-4 shadow-sm"
                       >
                         <div className="flex items-center justify-between gap-3">

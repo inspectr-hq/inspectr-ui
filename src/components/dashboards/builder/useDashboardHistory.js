@@ -31,7 +31,11 @@ export function useDashboardHistory(definition, onChange) {
       element?.tagName === 'TEXTAREA' ||
       (element?.tagName === 'INPUT' && ['text', 'search', ''].includes(element.type));
     const now = Date.now();
-    if (!textInput || typing.current?.element !== element || now - typing.current.time > TYPING_INTERVAL) {
+    if (
+      !textInput ||
+      typing.current?.element !== element ||
+      now - typing.current.time > TYPING_INTERVAL
+    ) {
       state.past.push(state.present);
       if (state.past.length > HISTORY_LIMIT) state.past.shift();
     }
@@ -57,6 +61,8 @@ export function useDashboardHistory(definition, onChange) {
     redo,
     canUndo: state.past.length > 0,
     canRedo: state.future.length > 0,
-    endTyping: () => { typing.current = null; }
+    endTyping: () => {
+      typing.current = null;
+    }
   };
 }

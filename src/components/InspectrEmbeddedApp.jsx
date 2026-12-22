@@ -7,6 +7,7 @@ import RequestDetailsPanel from './operations/RequestDetailsPanel.jsx';
 import TracingApp from './tracing/TracingApp.jsx';
 import StatisticsApp from './StatisticsApp.jsx';
 import InspectrDashboardsApp from './dashboards/builder/InspectrDashboardsApp.jsx';
+import AnalyticsApp from './analytics/AnalyticsApp.jsx';
 import RulesApp from './RulesApp.jsx';
 import SettingsApp from './SettingsApp.jsx';
 
@@ -16,6 +17,7 @@ const DEFAULT_MODULE_ORDER = Object.freeze([
   'trace',
   'statistics',
   'dashboards',
+  'analytics',
   'rules',
   'settings'
 ]);
@@ -26,6 +28,7 @@ const MODULE_LABELS = Object.freeze({
   trace: 'Trace',
   statistics: 'Statistics',
   dashboards: 'Dashboards',
+  analytics: 'Analytics',
   rules: 'Rules',
   settings: 'Settings'
 });
@@ -61,6 +64,16 @@ export function InspectrDashboardsModule({ route }) {
   return <InspectrDashboardsApp route={route || { slug: 'dashboards' }} />;
 }
 
+export function InspectrAnalyticsModule({ route, onRouteChange }) {
+  const [localRoute, setLocalRoute] = useState({ slug: 'analytics' });
+  return (
+    <AnalyticsApp
+      route={route || localRoute}
+      onRouteChange={onRouteChange || (route ? undefined : setLocalRoute)}
+    />
+  );
+}
+
 export function InspectrRulesModule({ route }) {
   return <RulesApp route={route || { slug: 'rules' }} />;
 }
@@ -75,6 +88,7 @@ const MODULE_COMPONENTS = Object.freeze({
   trace: InspectrTraceModule,
   statistics: InspectrStatisticsModule,
   dashboards: InspectrDashboardsModule,
+  analytics: InspectrAnalyticsModule,
   rules: InspectrRulesModule,
   settings: InspectrSettingsModule
 });

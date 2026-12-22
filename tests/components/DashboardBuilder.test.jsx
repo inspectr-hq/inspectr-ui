@@ -341,7 +341,7 @@ describe('dashboard builder', () => {
     expect(screen.getByText('Orders account for the most traffic.')).toBeInTheDocument();
     expect(screen.getByText('Donut chart')).toBeInTheDocument();
     expect(screen.getAllByText('Line chart')).toHaveLength(2);
-    expect(screen.getByRole('columnheader', { name: 'path' }).closest('table')).toHaveTextContent(
+    expect(screen.getByRole('columnheader', { name: 'Path' }).closest('table')).toHaveTextContent(
       '/orders'
     );
   });

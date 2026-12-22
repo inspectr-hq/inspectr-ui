@@ -23,11 +23,12 @@ export default function PipelineAliasControl({ name, source, inputs, onRename, c
 
   return (
     <div className={'flex min-w-0 items-center gap-1 ' + (children ? 'flex-1' : '')}>
-      {children || (name !== source && (
-        <span className="min-w-0 truncate font-mono text-xs" title={`SQL alias: ${name}`}>
-          AS {name}
-        </span>
-      ))}
+      {children ||
+        (name !== source && (
+          <span className="min-w-0 truncate font-mono text-xs" title={`SQL alias: ${name}`}>
+            AS {name}
+          </span>
+        ))}
       <Button
         variant="ghost"
         size="icon-sm"

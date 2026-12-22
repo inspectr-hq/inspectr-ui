@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   getTileResult,
@@ -6,6 +6,33 @@ import {
 } from '../../src/components/dashboards/builder/useDashboardData.js';
 
 describe('dashboard dataset resolution', () => {
+  it('debounces editor queries while parameter values are being typed', () => {
+    vi.useFakeTimers();
+    try {
+      const query = vi.fn(async () => ({ rows: [] }));
+      const client = { dashboards: { query } };
+      const filters = { range: 'last_30_days' };
+      const definition = (value) => ({
+        datasets: { data: { source: { type: 'dataset', parameters: { values: { value } } } } }
+      });
+      const { rerender, unmount } = renderHook(
+        ({ value }) => useDashboardData(client, definition(value), filters, 0, 350),
+        { initialProps: { value: 'a' } }
+      );
+      rerender({ value: 'ab' });
+      act(() => vi.advanceTimersByTime(200));
+      rerender({ value: 'abc' });
+      act(() => vi.advanceTimersByTime(349));
+      expect(query).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1));
+      expect(query).toHaveBeenCalledTimes(1);
+      expect(query.mock.calls[0][0].parameters.values.value).toBe('abc');
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('resolves tile overrides separately and shares identical override queries', async () => {
     const query = vi.fn(async (_source, filters) => ({ rows: [{ tag: filters.tag }] }));
     const client = { apiEndpoint: '/api', dashboards: { query } };

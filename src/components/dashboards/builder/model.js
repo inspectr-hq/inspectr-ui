@@ -32,6 +32,36 @@ export function formatField(value, field = {}, compact = false, decimalPlaces) {
   return `${compact ? formatted.replace(/K$/, 'k') : formatted}${field.unit === 'ms' ? ' ms' : ''}`;
 }
 
+export function fieldLabel(field = '') {
+  const labels = {
+    total_requests: 'Total requests',
+    average_response_time: 'Average response time',
+    avg_ms: 'Average latency',
+    p50_ms: 'p50 latency',
+    p90_ms: 'p90 latency',
+    p95_ms: 'p95 latency',
+    p99_ms: 'p99 latency'
+  };
+  if (labels[field]) return labels[field];
+  const text = field.replaceAll('_', ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export function timeAxisFormatter(values) {
+  const timestamps = values.map((value) => Date.parse(value)).filter(Number.isFinite);
+  const span = timestamps.length ? Math.max(...timestamps) - Math.min(...timestamps) : 0;
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    ...(span < 2 * 86400000
+      ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+      : { month: 'short', day: 'numeric', ...(span > 330 * 86400000 && { year: 'numeric' }) })
+  });
+  return (value) => {
+    const time = Date.parse(value);
+    return Number.isFinite(time) ? formatter.format(time) : String(value ?? '');
+  };
+}
+
 export function comparisonDelta(current, previous, field, coverage, baselineCoverage) {
   if (
     current == null ||
@@ -50,6 +80,13 @@ export function comparisonDelta(current, previous, field, coverage, baselineCove
   if (value == null) return null;
   const label = `${value > 0 ? '+' : ''}${value.toFixed(1)} ${field?.unit === 'fraction' ? 'pp' : '%'}`;
   return { label, available: false };
+}
+
+export function observedComparisonDelta(current, previous, field, coverage, baselineCoverage) {
+  const statuses = [coverage, baselineCoverage];
+  if (statuses.some((status) => !['complete', 'unknown'].includes(status))) return null;
+  const delta = comparisonDelta(current, previous, field, 'complete', 'complete');
+  return delta && { ...delta, available: statuses.includes('unknown') };
 }
 
 export function resolvedWindows(filters = {}, now = new Date()) {

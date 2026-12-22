@@ -19,7 +19,10 @@ export default function McpCatalogSearch({ items, kind, children }) {
     <div className="mcp-searchable-catalog space-y-3 p-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="relative min-w-0 max-w-md flex-1 basis-40">
-          <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <RiSearchLine
+            className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             aria-label={`Search ${kind}`}
             placeholder={`Search ${kind}`}
@@ -44,7 +47,9 @@ export default function McpCatalogSearch({ items, kind, children }) {
           {filtered.length} of {items.length} {items.length === 1 ? singular : kind}
         </span>
       </div>
-      {filtered.length ? children(filtered) : (
+      {filtered.length ? (
+        children(filtered)
+      ) : (
         <p className="text-sm text-muted-foreground">
           {query ? `No ${kind} match your search.` : `No ${kind} were returned.`}
         </p>

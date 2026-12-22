@@ -7,7 +7,9 @@ export default function McpToolCatalog({ tools }) {
     <McpCatalogSearch items={tools} kind="tools">
       {(filtered) => (
         <div className="mcp-catalog">
-          {filtered.map((tool, index) => <McpToolDefinition key={tool.name || index} tool={tool} />)}
+          {filtered.map((tool, index) => (
+            <McpToolDefinition key={tool.name || index} tool={tool} />
+          ))}
         </div>
       )}
     </McpCatalogSearch>

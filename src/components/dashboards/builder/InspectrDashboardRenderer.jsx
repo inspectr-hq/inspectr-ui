@@ -13,7 +13,14 @@ import { chartColors, createChartConfig } from '../../ui/chart-adapters.jsx';
 import { BarList } from '../../ui/bar-list.jsx';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../ui/table.jsx';
 import StatisticsPanel from '../StatisticsPanel.jsx';
-import { formatField, comparisonDelta, resolvedWindows, tileSpan } from './model.js';
+import {
+  formatField,
+  fieldLabel,
+  timeAxisFormatter,
+  observedComparisonDelta,
+  resolvedWindows,
+  tileSpan
+} from './model.js';
 import { getTileResult } from './useDashboardData.js';
 import HtmlReportTile from './HtmlReportTile.jsx';
 import MarkdownReportTile from './MarkdownReportTile.jsx';
@@ -24,7 +31,7 @@ import './dashboard-builder.css';
 function Metric({ field, result, display = {} }) {
   const value = result.rows?.[0]?.[field];
   const metadata = result.columns?.[field];
-  const delta = comparisonDelta(
+  const delta = observedComparisonDelta(
     value,
     result.baseline_rows?.[0]?.[field],
     metadata,
@@ -33,14 +40,14 @@ function Metric({ field, result, display = {} }) {
   );
   return (
     <div className="dashboard-metric">
-      <span>{field.replaceAll('_', ' ')}</span>
+      <span>{fieldLabel(field)}</span>
       <strong>
         {formatField(value, metadata, display.compact_numbers, display.decimal_places)}
       </strong>
       {display.show_trend !== false && delta && (
         <small>
           {delta.label}
-          {delta.available ? ' · Available data' : ''}
+          {delta.available ? ' · Observed change' : ''}
         </small>
       )}
     </div>
@@ -130,7 +137,7 @@ export function TileContent({ tile, result, filters, compact = false }) {
         <TableHeader className={display.show_headers === false ? 'sr-only' : undefined}>
           <TableRow>
             {bindings.columns.map((field) => (
-              <TableHead key={field}>{field}</TableHead>
+              <TableHead key={field}>{fieldLabel(field)}</TableHead>
             ))}
           </TableRow>
         </TableHeader>
@@ -231,22 +238,14 @@ export function TileContent({ tile, result, filters, compact = false }) {
       <Chart
         className={compact ? 'dashboard-chart dashboard-preview-chart' : 'dashboard-chart'}
         indexFormatter={
-          compact && result.columns?.[bindings.x]?.type === 'time'
-            ? (value) => {
-                const date = new Date(value);
-                return Number.isNaN(date.getTime())
-                  ? String(value)
-                  : date.toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      timeZone: 'UTC'
-                    });
-              }
+          result.columns?.[bindings.x]?.type === 'time'
+            ? timeAxisFormatter(rows.map((row) => row[bindings.x]))
             : undefined
         }
         data={rows}
         index={bindings.x}
         categories={bindings.series}
+        categoryFormatter={fieldLabel}
         colors={
           display.series_color && display.series_color !== 'blue'
             ? [display.series_color, ...chartColors]
@@ -341,8 +340,18 @@ export default function InspectrDashboardRenderer({
 }) {
   const [tileFilters, setTileFilters] = useState({});
   if (definition?.schema_version !== 1) return <p role="alert">Unsupported dashboard version.</p>;
+  const unknownCoverage = definition.sections.some((section) =>
+    section.tiles.some(
+      (tile) => getTileResult(datasets, tile, tileDatasets)?.coverage === 'unknown'
+    )
+  );
   return (
     <div className="dashboard-renderer">
+      {unknownCoverage && (
+        <p className="mb-3 text-xs text-muted-foreground" role="note">
+          Capture coverage is unknown. Values and trends reflect available captured traffic.
+        </p>
+      )}
       {definition.sections.map((section) => (
         <section key={section.id}>
           <h2>{section.title}</h2>
@@ -396,7 +405,7 @@ export default function InspectrDashboardRenderer({
                       result={filteredResult}
                       filters={tile.filters || filters || definition.filters}
                     />
-                    {['partial', 'unavailable', 'unknown'].includes(result?.coverage) && (
+                    {['partial', 'unavailable'].includes(result?.coverage) && (
                       <small
                         className="dashboard-tile-coverage"
                         title="Coverage of captured history"

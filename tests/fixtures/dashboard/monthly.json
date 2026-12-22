@@ -5,7 +5,8 @@
   "datasets": {
     "overview": { "source": { "type": "statistics.overview", "parameters": {} } },
     "traffic": { "source": { "type": "statistics.buckets", "parameters": { "interval": "day" } } },
-    "endpoints": { "source": { "type": "statistics.aggregate", "parameters": { "dimension": "path", "limit": 20 } } }
+    "endpoints": { "source": { "type": "statistics.aggregate", "parameters": { "dimension": "path", "limit": 20 } } },
+    "methods_by_path": { "source": { "type": "dataset", "parameters": { "dataset_id": "requests-by-path-and-method", "values": {} } } }
   },
   "sections": [
     { "id": "overview", "title": "Overview", "columns": 2, "tiles": [
@@ -13,6 +14,8 @@
       { "id": "metrics", "type": "metric_group", "title": "Service health", "dataset": "overview", "bindings": { "values": ["success_rate", "average_response_time"] } },
       { "id": "line", "type": "line", "title": "Traffic", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["requests"] } },
       { "id": "bar", "type": "bar", "title": "Outcomes", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["success", "errors"] } },
+      { "id": "stacked", "type": "stacked_bar", "title": "Outcomes by day", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["success", "errors"] } },
+      { "id": "heatmap", "type": "heatmap", "title": "Path and method", "dataset": "methods_by_path", "bindings": { "x": "path", "y": "method", "value": "count" } },
       { "id": "donut", "type": "donut", "title": "Endpoint share", "dataset": "endpoints", "bindings": { "category": "path", "value": "count" } },
       { "id": "rank", "type": "bar_list", "title": "Top endpoints", "dataset": "endpoints", "bindings": { "category": "path", "value": "count" } },
       { "id": "table", "type": "table", "title": "Endpoint performance", "dataset": "endpoints", "bindings": { "columns": ["path", "count", "avg_ms"] } },

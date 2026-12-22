@@ -32,6 +32,42 @@ function connectCanvasInput(source, target) {
 }
 
 describe('Analytics pipelines', () => {
+  it('keeps focus and handles the next action after renaming a step', async () => {
+    const definition = {
+      ...pipeline,
+      steps: [
+        { id: 'first', type: 'dataset', dataset_id: 'd1' },
+        { id: 'second', type: 'dataset', dataset_id: 'd2' }
+      ]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => [],
+      updatePipeline: vi.fn().mockResolvedValue(definition)
+    };
+    const user = userEvent.setup();
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    await screen.findByRole('button', { name: 'Step 1: first' });
+    const input = screen.getByLabelText('Step ID');
+    await user.clear(input);
+    await user.type(input, 'renamed');
+    await user.tab();
+    expect(input).not.toHaveFocus();
+    expect(document.activeElement).not.toBe(document.body);
+    await user.click(input);
+    await user.clear(input);
+    await user.type(input, 'renamed_again');
+    await user.click(screen.getByRole('button', { name: 'Move down' }));
+    await user.click(screen.getByRole('button', { name: 'Save pipeline' }));
+    await waitFor(() => expect(analytics.updatePipeline).toHaveBeenCalled());
+    expect(analytics.updatePipeline.mock.calls[0][2].steps.map((step) => step.id)).toEqual([
+      'second',
+      'renamed_again'
+    ]);
+  });
+
   it('keeps the next step ID when removing the first step', async () => {
     const definition = {
       ...pipeline,
@@ -57,6 +93,85 @@ describe('Analytics pipelines', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save pipeline' }));
     await waitFor(() => expect(analytics.updatePipeline).toHaveBeenCalled());
     expect(analytics.updatePipeline.mock.calls[0][2].steps[0].id).toBe('second');
+  });
+
+  it('does not rename the remaining step or its SQL references after deletion and blur', async () => {
+    const definition = {
+      ...pipeline,
+      steps: [
+        { id: 'usage', type: 'dataset', dataset_id: 'd1' },
+        { id: 'errors', type: 'dataset', dataset_id: 'd2' },
+        { id: 'totals', type: 'sql', inputs: { errors: 'errors' }, query: 'SELECT * FROM errors' }
+      ],
+      outputs: [{ step: 'totals', name: 'result' }]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [],
+      getPipeline: async () => definition,
+      listRuns: async () => [],
+      updatePipeline: vi.fn().mockResolvedValue(definition)
+    };
+    const user = userEvent.setup();
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    await user.click(await screen.findByRole('button', { name: 'Remove step usage' }));
+    const input = screen.getByLabelText('Step ID');
+    expect(input).toHaveValue('errors');
+    await user.click(input);
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Save pipeline' }));
+    await waitFor(() => expect(analytics.updatePipeline).toHaveBeenCalled());
+    const saved = analytics.updatePipeline.mock.calls[0][2];
+    expect(saved.steps.map((step) => step.id)).toEqual(['errors', 'totals']);
+    expect(saved.steps[1].inputs).toEqual({ errors: 'errors' });
+  });
+
+  it('flags a run parameter reference after its definition is renamed', async () => {
+    const definition = {
+      ...pipeline,
+      parameters: { month: { type: 'month' } },
+      steps: [
+        { id: 'usage', type: 'dataset', dataset_id: 'd1', parameters: { month: '$params.month' } }
+      ]
+    };
+    const analytics = {
+      listPipelines: async () => [definition],
+      list: async () => [{ id: 'd1', parameters: { month: { type: 'month' } } }],
+      getPipeline: async () => definition,
+      listRuns: async () => []
+    };
+    const user = userEvent.setup();
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    await screen.findByRole('button', { name: 'Step 1: usage' });
+    await user.click(screen.getByText('Run parameters'));
+    const name = screen.getByRole('textbox', { name: 'Parameter name' });
+    await user.clear(name);
+    await user.type(name, 'period');
+    await user.tab();
+    expect(
+      await screen.findByRole('option', { name: 'Missing or incompatible run parameter: month' })
+    ).toHaveProperty('selected', true);
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a compatible run parameter');
+  });
+
+  it('continues polling a running execution while another run is open', async () => {
+    const running = { id: 'running-1', status: 'running', steps: [] };
+    const completed = { id: 'finished-1', status: 'succeeded', steps: [] };
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [],
+      getPipeline: async () => pipeline,
+      listRuns: async () => [running, completed],
+      getRun: vi.fn(async (id) =>
+        id === running.id ? { ...running, status: 'succeeded' } : completed
+      )
+    };
+    const user = userEvent.setup();
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    await user.click(await screen.findByRole('button', { name: /finished/ }));
+    await waitFor(() => expect(analytics.getRun).toHaveBeenCalledWith('running-1'), {
+      timeout: 4000
+    });
   });
 
   it('shows pipeline list errors without the empty library message', async () => {
@@ -237,7 +352,7 @@ describe('Analytics pipelines', () => {
     expect(screen.getByRole('button', { name: 'Dataset' })).toHaveTextContent('Errors dataset');
   });
 
-  it('runs and validates from the workflow canvas', async () => {
+  it('runs and validates from the pipeline header without duplicate canvas actions', async () => {
     const analytics = {
       listPipelines: async () => [pipeline],
       list: async () => [],
@@ -248,10 +363,11 @@ describe('Analytics pipelines', () => {
     render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
     await screen.findByDisplayValue('Usage');
     const canvas = within(screen.getByRole('region', { name: 'Pipeline canvas' }));
-    fireEvent.click(canvas.getByRole('button', { name: 'Validate' }));
-    expect(await canvas.findByText('Pipeline definition is valid.')).toBeTruthy();
+    expect(canvas.queryByRole('button', { name: 'Validate' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
+    expect(await screen.findAllByText('Pipeline definition is valid.')).not.toHaveLength(0);
     expect(analytics.validatePipeline).toHaveBeenCalledOnce();
-    fireEvent.click(canvas.getByRole('button', { name: 'Run' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run pipeline' }));
     expect(screen.getByRole('dialog', { name: 'Run pipeline' })).toBeTruthy();
   });
 
@@ -387,11 +503,7 @@ describe('Analytics pipelines', () => {
     const alias = screen.getByLabelText('SQL alias for usage');
     fireEvent.change(alias, { target: { value: 'source' } });
     fireEvent.blur(alias);
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
-        name: 'Validate'
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
     await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
     expect(analytics.validatePipeline.mock.calls[0][0].steps[1]).toMatchObject({
       type: 'sql',
@@ -421,11 +533,7 @@ describe('Analytics pipelines', () => {
     const alias = screen.getByLabelText('SQL alias for usage');
     fireEvent.change(alias, { target: { value: 'usage_data' } });
     fireEvent.blur(alias);
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
-        name: 'Validate'
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
     await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
     expect(analytics.validatePipeline.mock.calls[0][0].steps[1].inputs).toEqual({
       usage_data: 'usage'
@@ -638,11 +746,7 @@ describe('Analytics pipelines', () => {
     expect(screen.getByText('Input step: requests')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Edit SQL alias for requests' }));
     expect(screen.getByLabelText('SQL alias for requests').value).toBe('source');
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
-        name: 'Validate'
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
     await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
     expect(analytics.validatePipeline.mock.calls[0][0]).toMatchObject({
       steps: [{ id: 'requests' }, { inputs: { source: 'requests' } }],
@@ -719,11 +823,7 @@ describe('Analytics pipelines', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Connect output of usage' }));
     fireEvent.click(screen.getByRole('button', { name: 'Connect input of step_1' }));
     expect(screen.getByRole('button', { name: 'Edit connection usage to step_1' })).toBeVisible();
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
-        name: 'Validate'
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
     await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
     expect(analytics.validatePipeline.mock.calls[0][0].steps[1].inputs).toEqual({ usage: 'usage' });
   });
@@ -771,11 +871,7 @@ describe('Analytics pipelines', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Connect output of errors' }));
     fireEvent.click(screen.getByRole('button', { name: 'Connect snapshot input' }));
     expect(screen.getByRole('combobox', { name: 'result' })).toHaveValue('errors');
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
-        name: 'Validate'
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
     await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
     expect(analytics.validatePipeline.mock.calls[0][0].outputs).toEqual([
       { step: 'errors', name: 'result' }
@@ -845,11 +941,7 @@ describe('Analytics pipelines', () => {
       fireEvent.pointerDown(output, { button: 0, clientX: 10, clientY: 10 });
       fireEvent.pointerUp(output, { button: 0, clientX: 100, clientY: 100 });
       expect(screen.getByRole('button', { name: 'Edit connection usage to step_1' })).toBeVisible();
-      fireEvent.click(
-        within(screen.getByRole('region', { name: 'Pipeline canvas' })).getByRole('button', {
-          name: 'Validate'
-        })
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'Validate' }));
       await waitFor(() => expect(analytics.validatePipeline).toHaveBeenCalled());
       expect(analytics.validatePipeline.mock.calls[0][0].steps[1].inputs).toEqual({
         usage: 'usage'

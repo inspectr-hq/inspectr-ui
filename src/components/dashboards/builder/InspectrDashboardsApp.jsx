@@ -21,6 +21,7 @@ import OperationDrillDown from './OperationDrillDown.jsx';
 import { isDashboardLoading, useDashboardData } from './useDashboardData.js';
 import { useDashboardSnapshots } from './useDashboardSnapshots.js';
 import { newDashboard, supportedDocument } from './model.js';
+import useUnsavedChanges from '../../../hooks/useUnsavedChanges.js';
 import './dashboard-builder.css';
 
 const rangeLabels = {
@@ -85,7 +86,11 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
   const [record, setRecord] = useState(null);
   const [catalog, setCatalog] = useState(null);
   const [error, setError] = useState('');
+  const [conflict, setConflict] = useState(false);
   const [draft, setDraft] = useState(null);
+  const { confirmDiscard } = useUnsavedChanges(
+    !!draft && JSON.stringify(draft) !== JSON.stringify(record?.definition)
+  );
   const [filters, setFilters] = useState(null);
   const [refresh, setRefresh] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -127,12 +132,14 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
   const save = async () => {
     setSaving(true);
     setError('');
+    setConflict(false);
     try {
       const next = await client.dashboards.update(record.id, record.revision, draft);
       setRecord(next);
       setFilters(next.definition.filters);
       setDraft(null);
     } catch (failure) {
+      setConflict(failure.status === 409);
       setError(
         failure.status === 409
           ? 'This dashboard changed. Your draft is preserved. Reload the latest version to continue.'
@@ -159,20 +166,26 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
           onChange={setDraft}
           onSave={save}
           onCancel={() => {
+            if (!confirmDiscard()) return;
             setDraft(null);
             setError('');
+            setConflict(false);
           }}
           error={error}
           saving={saving}
           preview={<Preview client={client} definition={draft} />}
         />
-        {error && (
+        {conflict && (
           <Button
             variant="outline"
             onClick={async () => {
+              if (!confirmDiscard()) return;
               try {
-                setRecord(await client.dashboards.get(record.id));
-                setError('Latest revision loaded. Your draft remains open.');
+                const latest = await client.dashboards.get(record.id);
+                setRecord(latest);
+                setDraft(latest.definition);
+                setConflict(false);
+                setError('');
               } catch (failure) {
                 setError(failure.message);
               }
@@ -186,39 +199,39 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
   return (
     <div className="dashboard-builder">
       <div className="dashboard-actions dashboard-view-actions">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setDraft(structuredClone(record.definition));
-                setError('');
-              }}
-            >
-              <RiEditLine aria-hidden="true" /> Edit
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setSnapshotOpen(true)}>
-              Save snapshot
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => exportDashboard(record.definition)}>
-              <RiDownloadLine aria-hidden="true" /> Export JSON
-            </Button>
-            <Button
-              variant="destructiveOutline"
-              size="icon"
-              aria-label="Delete dashboard"
-              title="Delete dashboard"
-              onClick={async () => {
-                if (!window.confirm('Delete this dashboard?')) return;
-                try {
-                  await client.dashboards.delete(record.id, record.revision);
-                  window.location.hash = 'dashboards';
-                } catch (failure) {
-                  setError(failure.message);
-                }
-              }}
-            >
-              <RiDeleteBinLine aria-hidden="true" />
-            </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setDraft(structuredClone(record.definition));
+            setError('');
+          }}
+        >
+          <RiEditLine aria-hidden="true" /> Edit
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => setSnapshotOpen(true)}>
+          Save snapshot
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => exportDashboard(record.definition)}>
+          <RiDownloadLine aria-hidden="true" /> Export JSON
+        </Button>
+        <Button
+          variant="destructiveOutline"
+          size="icon"
+          aria-label="Delete dashboard"
+          title="Delete dashboard"
+          onClick={async () => {
+            if (!window.confirm('Delete this dashboard?')) return;
+            try {
+              await client.dashboards.delete(record.id, record.revision);
+              window.location.hash = 'dashboards';
+            } catch (failure) {
+              setError(failure.message);
+            }
+          }}
+        >
+          <RiDeleteBinLine aria-hidden="true" />
+        </Button>
       </div>
       <header className="dashboard-view-header rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-6">
         <div className="flex min-w-0 items-center gap-4">
@@ -226,33 +239,41 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient }) {
             <RiDashboardLine className="size-6" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h1 className="break-words text-3xl font-semibold tracking-tight">{record.definition.name}</h1>
+            <h1 className="break-words text-3xl font-semibold tracking-tight">
+              {record.definition.name}
+            </h1>
             <DashboardDataPeriod filters={filters || record.definition.filters} />
           </div>
         </div>
-          {filters && (
-            <section className="dashboard-filter-bar dashboard-view-filters" aria-label="Dashboard filters">
-              <FilterControls
-                filters={filters}
-                statisticsPresets
-                onChange={(next) => {
-                  setSelection(null);
-                  setFilters(next);
-                }}
-                tags={tags}
-              />
-              <div className="dashboard-filter-refresh">
-                <Button
-                  variant="outline"
-                  disabled={refreshing}
-                  onClick={() => setRefresh((value) => value + 1)}
-                >
-                  <RiRestartLine className={refreshing ? 'animate-spin' : undefined} aria-hidden="true" />
-                  {refreshing ? 'Updating…' : 'Refresh'}
-                </Button>
-              </div>
-            </section>
-          )}
+        {filters && (
+          <section
+            className="dashboard-filter-bar dashboard-view-filters"
+            aria-label="Dashboard filters"
+          >
+            <FilterControls
+              filters={filters}
+              statisticsPresets
+              onChange={(next) => {
+                setSelection(null);
+                setFilters(next);
+              }}
+              tags={tags}
+            />
+            <div className="dashboard-filter-refresh">
+              <Button
+                variant="outline"
+                disabled={refreshing}
+                onClick={() => setRefresh((value) => value + 1)}
+              >
+                <RiRestartLine
+                  className={refreshing ? 'animate-spin' : undefined}
+                  aria-hidden="true"
+                />
+                {refreshing ? 'Updating…' : 'Refresh'}
+              </Button>
+            </div>
+          </section>
+        )}
       </header>
       {error && <p role="alert">{error}</p>}
       {savedSnapshot && (
@@ -297,6 +318,7 @@ export default function InspectrDashboardsApp({ route }) {
   const [records, setRecords] = useState([]);
   const [catalog, setCatalog] = useState(null);
   const [draft, setDraft] = useState(null);
+  const { confirmDiscard, allowNavigation } = useUnsavedChanges(!!draft);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const id = route?.operationId;
@@ -331,6 +353,7 @@ export default function InspectrDashboardsApp({ route }) {
         error={error}
         saving={saving}
         onCancel={() => {
+          if (!confirmDiscard()) return;
           setDraft(null);
           setError('');
         }}
@@ -340,6 +363,7 @@ export default function InspectrDashboardsApp({ route }) {
           setError('');
           try {
             const record = await client.dashboards.create(draft);
+            allowNavigation();
             setDraft(null);
             window.location.hash = record.link;
           } catch (failure) {

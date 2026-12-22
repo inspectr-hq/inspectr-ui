@@ -59,6 +59,17 @@ export const createDashboardClient = ({
 } = {}) => {
   const framedDefinition = structuredClone(definition);
   const savedCatalog = structuredClone(catalog);
+  savedCatalog.savedDatasets = {
+    'requests-by-path-and-method': {
+      id: 'requests-by-path-and-method',
+      name: 'Requests by path and method',
+      fields: [
+        { name: 'path', type: 'string' },
+        { name: 'method', type: 'string' },
+        { name: 'count', type: 'number' }
+      ]
+    }
+  };
   if (analytics) {
     framedDefinition.datasets.overview.source = {
       type: 'dataset',
@@ -68,8 +79,9 @@ export const createDashboardClient = ({
       type: 'dataset',
       parameters: { dataset_id: 'endpoint-performance', values: {} }
     };
-    savedCatalog.savedDatasets = Object.fromEntries(
-      analyticsStoryDatasets.map((item) => [item.id, item])
+    Object.assign(
+      savedCatalog.savedDatasets,
+      Object.fromEntries(analyticsStoryDatasets.map((item) => [item.id, item]))
     );
   }
   const snapshot = {
@@ -131,12 +143,19 @@ export const createDashboardClient = ({
       validate: async () => ({}),
       query: (source, filters) => {
         const rows =
-          source.type === 'dataset' && source.parameters?.dataset_id === 'api-usage'
-            ? rowsFor({ type: 'statistics.overview' })
-            : ['dataset', 'snapshot'].includes(source.type)
-              ? rowsFor({ type: 'statistics.aggregate' })
-              : rowsFor(source);
-        const window = source.type === 'snapshot' ? snapshot.tables.usage.window : resolvedWindows(filters);
+          source.type === 'dataset' &&
+          source.parameters?.dataset_id === 'requests-by-path-and-method'
+            ? endpoints.flatMap(([path, count]) => [
+                { path, method: 'GET', count: Math.round(count * 0.8) },
+                { path, method: 'POST', count: Math.round(count * 0.2) }
+              ])
+            : source.type === 'dataset' && source.parameters?.dataset_id === 'api-usage'
+              ? rowsFor({ type: 'statistics.overview' })
+              : ['dataset', 'snapshot'].includes(source.type)
+                ? rowsFor({ type: 'statistics.aggregate' })
+                : rowsFor(source);
+        const window =
+          source.type === 'snapshot' ? snapshot.tables.usage.window : resolvedWindows(filters);
         return wait({ columns: catalog.fields, rows, window });
       }
     },

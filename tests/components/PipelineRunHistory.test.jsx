@@ -10,6 +10,7 @@ describe('Pipeline run history', () => {
       status: 'succeeded',
       snapshot_id: 's1',
       context: { started_at: '2026-12-21T10:28:14Z' },
+      parameters: { month: '2026-11' },
       finished_at: '2026-12-21T10:28:14.142Z',
       trigger: 'Manual',
       definition: { pipeline: { steps: [{ id: 'usage', type: 'dataset' }] } },
@@ -17,6 +18,8 @@ describe('Pipeline run history', () => {
         {
           id: 'usage',
           status: 'succeeded',
+          started_at: '2026-12-21T10:28:14Z',
+          finished_at: '2026-12-21T10:28:14.042Z',
           preview: {
             fields: [
               { name: 'path', type: 'string' },
@@ -48,6 +51,11 @@ describe('Pipeline run history', () => {
     expect(screen.getByText(/21 Dec.*142ms.*Manual/)).toBeVisible();
     expect(screen.getByText('Step 1: usage')).toBeVisible();
     expect(screen.getByText('2 rows')).toBeVisible();
+    expect(screen.getByText('42ms')).toBeVisible();
+    fireEvent.click(screen.getByText('Run parameters and context'));
+    expect(screen.getByRole('table', { name: 'Run parameters and context' })).toHaveTextContent(
+      '2026-11'
+    );
     expect(await screen.findByText('Monthly snapshot')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Open snapshot' })).toHaveAttribute(
       'href',

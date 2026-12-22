@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  fieldLabel,
+  timeAxisFormatter,
+  observedComparisonDelta,
   comparisonDelta,
   formatField,
   moveItem,
@@ -30,6 +33,20 @@ test('the Storybook dashboard detail includes every supported tile type', () => 
   for (const type of Object.keys(catalog.tiles)) {
     assert.ok(examples.has(type), `Missing Storybook example for ${type}`);
   }
+});
+
+test('formats dashboard fields and time axes and qualifies observed comparisons', () => {
+  assert.equal(fieldLabel('avg_ms'), 'Average latency');
+  assert.equal(fieldLabel('p95_ms'), 'p95 latency');
+  assert.equal(fieldLabel('total_requests'), 'Total requests');
+  const format = timeAxisFormatter(['2026-11-01T00:00:00.000Z', '2026-11-05T00:00:00.000Z']);
+  assert.equal(format('2026-11-01T00:00:00.000Z'), 'Nov 1');
+  assert.equal(format('not a date'), 'not a date');
+  assert.deepEqual(observedComparisonDelta(120, 100, { unit: 'ms' }, 'unknown', 'unknown'), {
+    label: '+20.0 %',
+    available: true
+  });
+  assert.equal(observedComparisonDelta(120, 100, {}, 'partial', 'unknown'), null);
 });
 
 test('formats units and compares only usable periods', () => {

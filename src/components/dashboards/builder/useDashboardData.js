@@ -17,7 +17,7 @@ export function getTileResult(results, tile, tileDatasets = {}) {
     : results[tile.dataset];
 }
 
-export function useDashboardData(client, definition, filters, refresh = 0) {
+export function useDashboardData(client, definition, filters, refresh = 0, debounceMs = 0) {
   const overrides = (definition?.sections || []).flatMap((section) =>
     section.tiles
       .filter((tile) => tile.filters && tile.dataset)
@@ -76,68 +76,75 @@ export function useDashboardData(client, definition, filters, refresh = 0) {
   useEffect(() => {
     if (!client || !filters) return undefined;
     const controller = new AbortController();
-    setResults({
-      ...Object.fromEntries(
-        requests.groups.flatMap(({ ids }) => ids.map((id) => [id, { loading: true }]))
-      ),
-      [tileResults]: Object.fromEntries(
-        requests.groups.flatMap(({ tiles }) => tiles.map((id) => [id, { loading: true }]))
-      )
-    });
-    const queue = [...requests.groups];
-    const run = async () => {
-      while (queue.length && !controller.signal.aborted) {
-        const {
-          source,
-          comparison,
-          ids,
-          tiles,
-          operationList,
-          filters: queryFilters
-        } = queue.shift();
-        let result;
-        try {
-          if (operationList) {
-            const window = resolvedWindows(queryFilters, new Date(requests.asOf));
-            const response = await client.operations.listCompact({
-              since: new Date(window.from).toISOString(),
-              until: new Date(window.to).toISOString(),
-              tag: window.tag || undefined,
-              limit: operationList.limit || 10,
-              sortField: 'timestamp',
-              sortDirection: 'desc',
-              signal: controller.signal,
-              ...(operationList.mode === 'errors' && {
-                statuses: Array.from({ length: 200 }, (_, index) => 400 + index)
-              })
-            });
-            result = { operations: response.operations || [] };
-          } else {
-            result = await client.dashboards.query(
-              source,
-              ids.length ? filters : queryFilters,
-              comparison,
-              controller.signal,
-              requests.asOf
-            );
+    const start = () => {
+      setResults({
+        ...Object.fromEntries(
+          requests.groups.flatMap(({ ids }) => ids.map((id) => [id, { loading: true }]))
+        ),
+        [tileResults]: Object.fromEntries(
+          requests.groups.flatMap(({ tiles }) => tiles.map((id) => [id, { loading: true }]))
+        )
+      });
+      const queue = [...requests.groups];
+      const run = async () => {
+        while (queue.length && !controller.signal.aborted) {
+          const {
+            source,
+            comparison,
+            ids,
+            tiles,
+            operationList,
+            filters: queryFilters
+          } = queue.shift();
+          let result;
+          try {
+            if (operationList) {
+              const window = resolvedWindows(queryFilters, new Date(requests.asOf));
+              const response = await client.operations.listCompact({
+                since: new Date(window.from).toISOString(),
+                until: new Date(window.to).toISOString(),
+                tag: window.tag || undefined,
+                limit: operationList.limit || 10,
+                sortField: 'timestamp',
+                sortDirection: 'desc',
+                signal: controller.signal,
+                ...(operationList.mode === 'errors' && {
+                  statuses: Array.from({ length: 200 }, (_, index) => 400 + index)
+                })
+              });
+              result = { operations: response.operations || [] };
+            } else {
+              result = await client.dashboards.query(
+                source,
+                ids.length ? filters : queryFilters,
+                comparison,
+                controller.signal,
+                requests.asOf
+              );
+            }
+          } catch (error) {
+            result = { error: error.message, retry: () => setRetry((value) => value + 1) };
           }
-        } catch (error) {
-          result = { error: error.message, retry: () => setRetry((value) => value + 1) };
+          if (controller.signal.aborted) return;
+          setResults((current) => ({
+            ...current,
+            ...Object.fromEntries(ids.map((id) => [id, result])),
+            [tileResults]: {
+              ...current[tileResults],
+              ...Object.fromEntries(tiles.map((id) => [id, result]))
+            }
+          }));
         }
-        if (controller.signal.aborted) return;
-        setResults((current) => ({
-          ...current,
-          ...Object.fromEntries(ids.map((id) => [id, result])),
-          [tileResults]: {
-            ...current[tileResults],
-            ...Object.fromEntries(tiles.map((id) => [id, result]))
-          }
-        }));
-      }
+      };
+      const workerCount = Math.min(4, queue.length);
+      for (let worker = 0; worker < workerCount; worker += 1) void run();
     };
-    const workerCount = Math.min(4, queue.length);
-    for (let worker = 0; worker < workerCount; worker += 1) void run();
-    return () => controller.abort();
-  }, [client, filters, requests, refresh, retry]);
+    const timer = debounceMs ? setTimeout(start, debounceMs) : undefined;
+    if (!debounceMs) start();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [client, filters, requests, refresh, retry, debounceMs]);
   return results;
 }

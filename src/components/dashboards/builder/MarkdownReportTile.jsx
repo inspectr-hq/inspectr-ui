@@ -10,10 +10,16 @@ const components = {
     return href.startsWith('#') ? (
       <a href={href}>{children}</a>
     ) : (
-      <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
     );
   },
-  table: ({ children }) => <div className="dashboard-markdown-table"><table>{children}</table></div>
+  table: ({ children }) => (
+    <div className="dashboard-markdown-table">
+      <table>{children}</table>
+    </div>
+  )
 };
 
 export default function MarkdownReportTile({ tile }) {
