@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { within } from '@testing-library/dom';
 import { userEvent } from 'storybook/test';
 import AnalyticsPipelines from '../src/components/analytics/AnalyticsPipelines.jsx';
@@ -96,7 +96,53 @@ export const Editor = {
 
 function InteractivePipeline({ selectedId: initialId, ...args }) {
   const [selectedId, setSelectedId] = useState(initialId);
-  return <AnalyticsPipelines {...args} selectedId={selectedId} onSelect={setSelectedId} />;
+  const [schedules] = useState(() => new Map());
+  const client = useMemo(
+    () => ({
+      ...args.client,
+      analytics: {
+        ...args.client.analytics,
+        listPipelineTriggers: async (id) => [...(schedules.get(id) || [])],
+        previewPipelineTrigger: async () => [
+          '2027-01-01T05:00:00Z',
+          '2027-02-01T05:00:00Z',
+          '2027-03-01T05:00:00Z'
+        ],
+        createPipelineTrigger: async (id, request) => {
+          const item = {
+            ...request,
+            id: 'schedule-' + (schedules.get(id)?.length || 0),
+            revision: 1
+          };
+          schedules.set(id, [...(schedules.get(id) || []), item]);
+          return item;
+        },
+        updatePipelineTrigger: async (id, triggerId, revision, request) => {
+          schedules.set(
+            id,
+            (schedules.get(id) || []).map((item) =>
+              item.id === triggerId ? { ...item, ...request, revision: revision + 1 } : item
+            )
+          );
+        },
+        deletePipelineTrigger: async (id, triggerId) => {
+          schedules.set(
+            id,
+            (schedules.get(id) || []).filter((item) => item.id !== triggerId)
+          );
+        }
+      }
+    }),
+    [args.client, schedules]
+  );
+  return (
+    <AnalyticsPipelines
+      {...args}
+      client={client}
+      selectedId={selectedId}
+      onSelect={setSelectedId}
+    />
+  );
 }
 
 export const CanvasNodePreview = {
@@ -377,6 +423,8 @@ export const ConnectionInputsReadOnlyAliases = {
       await canvas.findByRole('button', { name: 'Edit connection usage to totals' })
     );
     const panel = within(await canvas.findByRole('complementary', { name: 'Connection inputs' }));
-    panel.getByRole('combobox', { name: 'Input step for usage' }).scrollIntoView?.({ block: 'center' });
+    panel
+      .getByRole('combobox', { name: 'Input step for usage' })
+      .scrollIntoView?.({ block: 'center' });
   }
 };

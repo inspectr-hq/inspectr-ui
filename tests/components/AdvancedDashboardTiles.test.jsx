@@ -13,6 +13,8 @@ vi.mock('../../src/components/ui/cartesian-chart.jsx', () => ({
       {JSON.stringify(data)}
     </div>
   ),
+  AreaChart: () => null,
+  ComboChart: () => null,
   LineChart: () => null
 }));
 

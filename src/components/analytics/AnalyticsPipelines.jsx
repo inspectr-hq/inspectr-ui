@@ -37,6 +37,8 @@ import {
   pipelineRequest as toRequest
 } from './pipelineDraft.js';
 import PipelineStepSettings from './PipelineStepSettings.jsx';
+import PipelineTriggers, { scheduleLabel } from './PipelineTriggers.jsx';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs.jsx';
 
 export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [items, setItems] = useState([]);
@@ -73,6 +75,25 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [routeError, setRouteError] = useState('');
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [pageTab, setPageTab] = useState('build');
+  const [triggers, setTriggers] = useState([]);
+  useEffect(() => {
+    setPageTab('build');
+    setTriggers([]);
+    if (!selectedId || !client.analytics.listPipelineTriggers) return undefined;
+    let active = true;
+    client.analytics
+      .listPipelineTriggers(selectedId)
+      .then((items) => {
+        if (active) setTriggers(items || []);
+      })
+      .catch(() => {
+        // The Triggers tab reports load errors when opened.
+      });
+    return () => {
+      active = false;
+    };
+  }, [client, selectedId]);
   const { runs, setRuns } = usePipelineRuns({
     client,
     selectedId,
@@ -464,14 +485,18 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
             Run pipeline
           </Button>
         )}
-        <Button variant="outline" disabled={busy} onClick={validate}>
-          <RiCheckLine aria-hidden="true" />
-          Validate
-        </Button>
-        <Button disabled={busy} onClick={save}>
-          <RiSaveLine aria-hidden="true" />
-          Save pipeline
-        </Button>
+        {pageTab === 'build' && (
+          <Button variant="outline" disabled={busy} onClick={validate}>
+            <RiCheckLine aria-hidden="true" />
+            Validate
+          </Button>
+        )}
+        {pageTab === 'build' && (
+          <Button disabled={busy} onClick={save}>
+            <RiSaveLine aria-hidden="true" />
+            Save pipeline
+          </Button>
+        )}
         {!creating && (
           <Button
             variant="destructiveOutline"
@@ -535,178 +560,225 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         </p>
       )}
       <div className="space-y-5">
-        <Card>
-          <CardContent className="space-y-4">
-            <label className="grid gap-1 text-sm font-medium">
-              Pipeline name
-              <Input
-                required
-                value={draft.name}
-                placeholder="e.g. Monthly API usage"
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              />
-            </label>
-            <details className="space-y-3 border-t border-border pt-4">
-              <summary className="cursor-pointer text-sm font-semibold">Run parameters</summary>
-              <p className="text-sm text-muted-foreground">
-                Define values that callers can supply when starting a run.
-              </p>
-              <ParameterDefinitions
-                value={draft.parameterText}
-                onChange={(parameterText) =>
-                  setDraft({ ...draft, parameterText, parameters: parseObject(parameterText) })
-                }
-              />
-            </details>
-            <div className="border-t border-border pt-5">
-              <SectionHeading
-                title="Execution steps"
-                description="Select a node to configure its inputs and behavior."
-              />
-            </div>
-            <div
-              className={
-                canvasExpanded
-                  ? 'space-y-5'
-                  : 'grid items-start gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]'
-              }
-            >
-              <div className="min-w-0">
-                <PipelineStepFlow
-                  key={creating ? 'draft' : selectedId}
-                  pipelineId={creating ? null : selectedId}
-                  initialPositions={creating ? draftLayout : null}
-                  steps={draft.steps}
-                  outputs={draft.outputs}
-                  datasets={datasets}
-                  selected={selectedStep}
-                  expanded={canvasExpanded}
-                  onToggleExpand={() => setCanvasExpanded((value) => !value)}
-                  validation={validation?.draft === draft ? validation : null}
-                  onSelect={(index) => {
-                    setPreviewRequest(null);
-                    setSelectedStep(index);
-                  }}
-                  onPreview={previewStep}
-                  onPreviewSnapshot={() => {
-                    setCanvasExpanded(false);
-                    setSelectedStep(-1);
-                    setSnapshotPreviewRequest(++previewSequence.current);
-                    outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-                  }}
-                  onEditOutputs={() =>
-                    outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+        {!creating && selectedId && triggers.some((item) => item.enabled) && (
+          <button
+            type="button"
+            className="text-sm text-primary hover:underline"
+            onClick={() => setPageTab('triggers')}
+          >
+            {scheduleLabel(triggers.find((item) => item.enabled))} · View triggers
+          </button>
+        )}
+        <Tabs value={pageTab} onValueChange={setPageTab}>
+          {!creating && selectedId && (
+            <TabsList aria-label="Pipeline sections">
+              <TabsTrigger value="build">Build</TabsTrigger>
+              <TabsTrigger value="triggers">Triggers</TabsTrigger>
+              <TabsTrigger value="runs">Runs</TabsTrigger>
+            </TabsList>
+          )}
+          <TabsContent value="build">
+            <Card>
+              <CardContent className="space-y-4">
+                <label className="grid gap-1 text-sm font-medium">
+                  Pipeline name
+                  <Input
+                    required
+                    value={draft.name}
+                    placeholder="e.g. Monthly API usage"
+                    onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                  />
+                </label>
+                <details className="space-y-3 border-t border-border pt-4">
+                  <summary className="cursor-pointer text-sm font-semibold">Run parameters</summary>
+                  <p className="text-sm text-muted-foreground">
+                    Define values that callers can supply when starting a run.
+                  </p>
+                  <ParameterDefinitions
+                    value={draft.parameterText}
+                    onChange={(parameterText) =>
+                      setDraft({ ...draft, parameterText, parameters: parseObject(parameterText) })
+                    }
+                  />
+                </details>
+                <div className="border-t border-border pt-5">
+                  <SectionHeading
+                    title="Execution steps"
+                    description="Select a node to configure its inputs and behavior."
+                  />
+                </div>
+                <div
+                  className={
+                    canvasExpanded
+                      ? 'space-y-5'
+                      : 'grid items-start gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]'
                   }
-                  onAddSQL={() => addStep('sql')}
-                  onAddDataset={() => addStep('dataset')}
-                  onConnect={connectSteps}
-                  aliasWarnings={aliasWarnings}
-                  onSqlInputsChange={(index, inputs) => {
-                    updateStep(index, { inputText: pretty(inputs) });
-                  }}
-                  onSnapshotInputChange={(index, stepId) => {
-                    setDraft((current) => {
-                      if (!current || !current.steps.some((step) => step.id === stepId))
-                        return current;
-                      const outputs = [...current.outputs];
-                      if (index < outputs.length) {
-                        outputs[index] = { ...outputs[index], step: stepId };
-                      } else if (outputs.length < 32) {
-                        const base = stepId || 'output';
-                        let name = base;
-                        let suffix = 2;
-                        while (outputs.some((output) => output.name === name))
-                          name = base + '_' + suffix++;
-                        outputs.push({ step: stepId, name });
+                >
+                  <div className="min-w-0">
+                    <PipelineStepFlow
+                      key={creating ? 'draft' : selectedId}
+                      pipelineId={creating ? null : selectedId}
+                      initialPositions={creating ? draftLayout : null}
+                      steps={draft.steps}
+                      outputs={draft.outputs}
+                      datasets={datasets}
+                      selected={selectedStep}
+                      expanded={canvasExpanded}
+                      onToggleExpand={() => setCanvasExpanded((value) => !value)}
+                      validation={validation?.draft === draft ? validation : null}
+                      onSelect={(index) => {
+                        setPreviewRequest(null);
+                        setSelectedStep(index);
+                      }}
+                      onPreview={previewStep}
+                      onPreviewSnapshot={() => {
+                        setCanvasExpanded(false);
+                        setSelectedStep(-1);
+                        setSnapshotPreviewRequest(++previewSequence.current);
+                        outputsRef.current?.scrollIntoView?.({
+                          block: 'start',
+                          behavior: 'smooth'
+                        });
+                      }}
+                      onEditOutputs={() =>
+                        outputsRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
                       }
-                      return { ...current, outputs };
+                      onAddSQL={() => addStep('sql')}
+                      onAddDataset={() => addStep('dataset')}
+                      onConnect={connectSteps}
+                      aliasWarnings={aliasWarnings}
+                      onSqlInputsChange={(index, inputs) => {
+                        updateStep(index, { inputText: pretty(inputs) });
+                      }}
+                      onSnapshotInputChange={(index, stepId) => {
+                        setDraft((current) => {
+                          if (!current || !current.steps.some((step) => step.id === stepId))
+                            return current;
+                          const outputs = [...current.outputs];
+                          if (index < outputs.length) {
+                            outputs[index] = { ...outputs[index], step: stepId };
+                          } else if (outputs.length < 32) {
+                            const base = stepId || 'output';
+                            let name = base;
+                            let suffix = 2;
+                            while (outputs.some((output) => output.name === name))
+                              name = base + '_' + suffix++;
+                            outputs.push({ step: stepId, name });
+                          }
+                          return { ...current, outputs };
+                        });
+                      }}
+                      onLayoutChange={(layout) => {
+                        canvasLayout.current = layout;
+                      }}
+                    />
+                  </div>
+                  <PipelineStepSettings
+                    draft={draft}
+                    selectedStep={selectedStep}
+                    datasets={datasets}
+                    client={client}
+                    stepTab={stepTab}
+                    setStepTab={setStepTab}
+                    setPreviewRequest={setPreviewRequest}
+                    removeStep={removeStep}
+                    setError={setError}
+                    updateStep={updateStep}
+                    renameInputAlias={renameInputAlias}
+                    clearAliasWarning={clearAliasWarning}
+                    aliasWarnings={aliasWarnings}
+                    previewStep={previewStep}
+                    previewSchemas={previewSchemas}
+                    moveStep={moveStep}
+                    clientPreviewRequest={previewRequest}
+                    cachePreviewSchema={cachePreviewSchema}
+                  />
+                </div>
+                <section
+                  ref={outputsRef}
+                  className="scroll-mt-4 border-t border-border pt-5"
+                  aria-label="Published outputs"
+                >
+                  <PipelineOutputs
+                    outputs={draft.outputs}
+                    steps={draft.steps}
+                    previewRequest={snapshotPreviewRequest}
+                    renderPreview={(stepId, outputName, previewOptions) => (
+                      <PipelineStepPreview
+                        client={client}
+                        stepId={stepId}
+                        outputName={outputName}
+                        onPreviewResult={cachePreviewSchema}
+                        {...previewOptions}
+                        definitions={draft.parameters || {}}
+                        draft={draft}
+                        makeRequest={() => toRequest(draft)}
+                      />
+                    )}
+                    onChange={(outputs) => setDraft((current) => ({ ...current, outputs }))}
+                  />
+                </section>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          {!creating && selectedId && (
+            <TabsContent value="triggers">
+              {pageTab === 'triggers' && (
+                <PipelineTriggers
+                  analytics={client.analytics}
+                  pipelineId={selectedId}
+                  definitions={savedParameters}
+                  items={triggers}
+                  onChange={setTriggers}
+                  onOpenRun={(id) => {
+                    setPageTab('runs');
+                    action(async () => {
+                      setActiveRun(await client.analytics.getRun(id));
+                      setExpandedRunId(id);
                     });
                   }}
-                  onLayoutChange={(layout) => {
-                    canvasLayout.current = layout;
-                  }}
                 />
-              </div>
-              <PipelineStepSettings
-                draft={draft}
-                selectedStep={selectedStep}
-                datasets={datasets}
-                client={client}
-                stepTab={stepTab}
-                setStepTab={setStepTab}
-                setPreviewRequest={setPreviewRequest}
-                removeStep={removeStep}
-                setError={setError}
-                updateStep={updateStep}
-                renameInputAlias={renameInputAlias}
-                clearAliasWarning={clearAliasWarning}
-                aliasWarnings={aliasWarnings}
-                previewStep={previewStep}
-                previewSchemas={previewSchemas}
-                moveStep={moveStep}
-                clientPreviewRequest={previewRequest}
-                cachePreviewSchema={cachePreviewSchema}
-              />
-            </div>
-            <section
-              ref={outputsRef}
-              className="scroll-mt-4 border-t border-border pt-5"
-              aria-label="Published outputs"
-            >
-              <PipelineOutputs
-                outputs={draft.outputs}
-                steps={draft.steps}
-                previewRequest={snapshotPreviewRequest}
-                renderPreview={(stepId, outputName, previewOptions) => (
-                  <PipelineStepPreview
-                    client={client}
-                    stepId={stepId}
-                    outputName={outputName}
-                    onPreviewResult={cachePreviewSchema}
-                    {...previewOptions}
-                    definitions={draft.parameters || {}}
-                    draft={draft}
-                    makeRequest={() => toRequest(draft)}
+              )}
+            </TabsContent>
+          )}
+          {!creating && selectedId && (
+            <TabsContent value="runs">
+              <Card className="space-y-3">
+                <CardHeader>
+                  <CardTitle>Run history</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    Inspect execution status and published snapshots.
+                  </p>
+                  <PipelineRunHistory
+                    runs={runs}
+                    activeRun={activeRun}
+                    expandedId={expandedRunId}
+                    analytics={client.analytics}
+                    busy={busy}
+                    onToggle={(id, expanded) => {
+                      if (expanded) {
+                        setExpandedRunId(null);
+                        return;
+                      }
+                      action(async () => {
+                        const run = await client.analytics.getRun(id);
+                        setActiveRun(run);
+                        setExpandedRunId(id);
+                      });
+                    }}
+                    onCancel={() =>
+                      action(async () =>
+                        setActiveRun(await client.analytics.cancelRun(activeRun.id))
+                      )
+                    }
                   />
-                )}
-                onChange={(outputs) => setDraft((current) => ({ ...current, outputs }))}
-              />
-            </section>
-          </CardContent>
-        </Card>
-        {!creating && selectedId && (
-          <Card className="space-y-3">
-            <CardHeader>
-              <CardTitle>Run history</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                Inspect execution status and published snapshots.
-              </p>
-              <PipelineRunHistory
-                runs={runs}
-                activeRun={activeRun}
-                expandedId={expandedRunId}
-                analytics={client.analytics}
-                busy={busy}
-                onToggle={(id, expanded) => {
-                  if (expanded) {
-                    setExpandedRunId(null);
-                    return;
-                  }
-                  action(async () => {
-                    const run = await client.analytics.getRun(id);
-                    setActiveRun(run);
-                    setExpandedRunId(id);
-                  });
-                }}
-                onCancel={() =>
-                  action(async () => setActiveRun(await client.analytics.cancelRun(activeRun.id)))
-                }
-              />
-            </CardContent>
-          </Card>
-        )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
+        </Tabs>
       </div>
     </main>
   );

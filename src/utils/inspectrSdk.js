@@ -1180,6 +1180,34 @@ class AnalyticsClient {
       body: request
     });
   }
+  listPipelineTriggers(id, options) {
+    return this.request(`/pipelines/${encodeURIComponent(id)}/triggers`, options);
+  }
+  previewPipelineTrigger(id, trigger, options = {}) {
+    return this.request(`/pipelines/${encodeURIComponent(id)}/triggers/preview`, {
+      ...options,
+      method: 'POST',
+      body: trigger
+    });
+  }
+  createPipelineTrigger(id, trigger) {
+    return this.request(`/pipelines/${encodeURIComponent(id)}/triggers`, {
+      method: 'POST',
+      body: trigger
+    });
+  }
+  updatePipelineTrigger(id, triggerId, revision, trigger) {
+    return this.request(
+      `/pipelines/${encodeURIComponent(id)}/triggers/${encodeURIComponent(triggerId)}?revision=${revision}`,
+      { method: 'PUT', body: trigger }
+    );
+  }
+  deletePipelineTrigger(id, triggerId, revision) {
+    return this.request(
+      `/pipelines/${encodeURIComponent(id)}/triggers/${encodeURIComponent(triggerId)}?revision=${revision}`,
+      { method: 'DELETE' }
+    );
+  }
   listRuns(limit = 100, offset = 0, options, pipelineId) {
     const filter = pipelineId ? `&pipeline_id=${encodeURIComponent(pipelineId)}` : '';
     return this.request(`/runs?limit=${limit}&offset=${offset}${filter}`, options);

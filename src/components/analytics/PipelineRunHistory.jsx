@@ -59,7 +59,15 @@ function timing(run) {
         ? `${elapsed}ms`
         : `${(elapsed / 1000).toFixed(2)}s`
       : null;
-  return [date, duration, run.trigger || run.triggered_by].filter(
+  const origin =
+    run.origin?.type === 'schedule'
+      ? 'Schedule · ' + (run.origin.name || 'Scheduled') + (run.origin.late ? ' · Late' : '')
+      : run.origin?.type === 'mcp'
+        ? 'MCP'
+        : run.origin?.type === 'manual'
+          ? 'Manual'
+          : null;
+  return [date, duration, origin || run.trigger || run.triggered_by].filter(
     (value) => typeof value === 'string' && value
   );
 }
