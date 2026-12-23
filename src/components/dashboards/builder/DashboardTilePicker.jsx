@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   RiAddLine,
+  RiAreaChartLine,
+  RiFundsLine,
   RiBarChartLine,
   RiBarChartGroupedLine,
   RiGridLine,
@@ -30,6 +32,8 @@ const icons = {
   metric_group: RiNumbersLine,
   line: RiLineChartLine,
   percentile: RiLineChartLine,
+  area: RiAreaChartLine,
+  combo: RiFundsLine,
   bar: RiBarChartLine,
   stacked_bar: RiBarChartGroupedLine,
   heatmap: RiGridLine,
@@ -74,6 +78,21 @@ const presets = [
     type: 'line',
     source: 'statistics.buckets',
     bindings: { x: 'timestamp', series: ['requests'] }
+  },
+  {
+    title: 'Traffic by outcome',
+    description: 'Request volume split into successful and failed requests',
+    type: 'area',
+    source: 'statistics.buckets',
+    bindings: { x: 'timestamp', series: ['success', 'errors'] },
+    display: { stacked: true }
+  },
+  {
+    title: 'Traffic and latency',
+    description: 'Compare request volume with p95 latency',
+    type: 'combo',
+    source: 'statistics.buckets',
+    bindings: { x: 'timestamp', bars: ['requests'], lines: ['p95_ms'] }
   },
   {
     title: 'Response outcomes',
@@ -157,6 +176,8 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
                 metric_group: 'Metric group',
                 line: 'Line chart',
                 percentile: 'Percentile chart',
+                area: 'Area chart',
+                combo: 'Combo chart',
                 bar: 'Bar chart',
                 stacked_bar: 'Stacked bar',
                 heatmap: 'Heatmap',
@@ -170,6 +191,8 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
               }[type] || type,
             description:
               {
+                area: 'Show volume over time, optionally stacked',
+                combo: 'Compare bars and lines with different units',
                 stacked_bar: 'Compare numeric series as stacked bars',
                 heatmap: 'Show values by color across two categories'
               }[type] || 'Configure this visualization'

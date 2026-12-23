@@ -16,7 +16,9 @@ import definition from '../fixtures/dashboard/monthly.json';
 import { createDashboardClient } from '../../stories/fixtures/dashboardFixtures.js';
 
 vi.mock('../../src/components/ui/cartesian-chart.jsx', () => ({
+  AreaChart: () => <div>Area chart</div>,
   BarChart: () => <div>Bar chart</div>,
+  ComboChart: () => <div>Combo chart</div>,
   LineChart: () => <div>Line chart</div>
 }));
 vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
@@ -29,7 +31,9 @@ describe('dashboard builder', () => {
     ['overview', 'metric', { value: 'total_requests' }, 'Ranked list'],
     ['traffic', 'metric', { value: 'requests' }, 'Donut chart'],
     ['endpoints', 'bar_list', { category: 'path', value: 'count' }, 'Line chart'],
-    ['endpoints', 'bar_list', { category: 'path', value: 'count' }, 'Bar chart']
+    ['endpoints', 'bar_list', { category: 'path', value: 'count' }, 'Bar chart'],
+    ['endpoints', 'bar_list', { category: 'path', value: 'count' }, 'Combo chart'],
+    ['overview', 'metric', { value: 'total_requests' }, 'Area chart']
   ])('keeps only valid destination fields when converting %s to %s', async (source, type, bindings, label) => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -98,6 +102,53 @@ describe('dashboard builder', () => {
     expect(next.datasets[tile.dataset].source.type).toBe('statistics.buckets');
     expect(tile.bindings.x).toBe('timestamp');
     expect(tile.bindings.series).toEqual(['requests']);
+  });
+  it.each([
+    ['line', { x: 'timestamp', series: ['requests'] }, 'Combo chart', { bars: ['requests'], lines: ['avg_ms'] }],
+    ['line', { x: 'timestamp', series: ['avg_ms'] }, 'Combo chart', { bars: ['avg_ms'], lines: ['requests'] }],
+    ['stacked_bar', { x: 'timestamp', series: ['success', 'errors'] }, 'Area chart', { series: ['success', 'errors'] }],
+    ['combo', { x: 'timestamp', bars: ['errors'], lines: ['p95_ms'] }, 'Line chart', { series: ['errors'] }]
+  ])('carries series over from %s %o to %s', async (type, bindings, label, expected) => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = structuredClone(definition);
+    draft.sections = [{
+      id: 's', title: 'Section', columns: 1,
+      tiles: [{ id: 'test', type, title: 'Test', dataset: 'traffic', bindings }]
+    }];
+    render(<DashboardEditor definition={draft} catalog={catalog} onChange={onChange} onSave={() => {}} onCancel={() => {}} />);
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    await user.click(screen.getByRole('button', { name: label }));
+    expect(onChange.mock.lastCall[0].sections[0].tiles[0].bindings).toEqual({
+      x: 'timestamp',
+      ...expected
+    });
+  });
+  it('offers each combo field as either a bar or a line and inserts the stacked area preset', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = structuredClone(definition);
+    draft.sections = [{
+      id: 's', title: 'Section', columns: 1,
+      tiles: [{
+        id: 'test', type: 'combo', title: 'Test', dataset: 'traffic',
+        bindings: { x: 'timestamp', bars: ['requests'], lines: ['p95_ms'] }
+      }]
+    }];
+    render(<DashboardEditor definition={draft} catalog={catalog} onChange={onChange} onSave={() => {}} onCancel={() => {}} />);
+    const options = (name) =>
+      within(screen.getByRole('listbox', { name })).getAllByRole('option').map((option) => option.value);
+    expect(options('Bars')).toContain('requests');
+    expect(options('Bars')).not.toContain('p95_ms');
+    expect(options('Lines')).toContain('p95_ms');
+    expect(options('Lines')).not.toContain('requests');
+    await user.click(screen.getAllByRole('button', { name: 'Insert tile' })[0]);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Traffic by outcome/ }));
+    expect(onChange.mock.lastCall[0].sections[0].tiles[1]).toMatchObject({
+      type: 'area',
+      bindings: { x: 'timestamp', series: ['success', 'errors'] },
+      display: { stacked: true }
+    });
   });
   it('hides deferred visualization types even when an older catalog includes them', async () => {
     const user = userEvent.setup();

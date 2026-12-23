@@ -20,6 +20,7 @@ import {
   availableFields,
   matchesTile,
   defaultTile,
+  comboLines,
   defaultBindings
 } from './dashboardEditorModel.js';
 import { TextField } from './DashboardTileControls.jsx';
@@ -204,6 +205,7 @@ export default function DashboardEditor({
       tile.bindings = defaultBindings(preset.type, nextDatasets[datasetId], catalog);
     }
     if (preset.bindings) tile.bindings = preset.bindings;
+    if (preset.display) tile.display = { ...preset.display };
     if (preset.operationMode) tile.operation_list = { mode: preset.operationMode };
     if (preset.title) tile.title = preset.title;
     setNotice('');
@@ -269,14 +271,16 @@ export default function DashboardEditor({
       }
       const fields = scopedCatalog(dataset, catalog);
       for (const [key, kind] of Object.entries(catalog.tiles[type] || {})) {
-        const previous = selectedTile.bindings?.[key];
+        const previous =
+          selectedTile.bindings?.[key] ??
+          { bars: selectedTile.bindings?.series, series: selectedTile.bindings?.bars }[key];
         const plural = kind.endsWith('s');
         const expected = plural ? kind.slice(0, -1) : kind;
         if (plural && Array.isArray(previous)) {
           let valid = previous.filter(
             (field) => available.has(field) && matchesTile(field, expected, type, fields)
           );
-          if (key === 'series' && valid.length) {
+          if (['series', 'bars'].includes(key) && valid.length) {
             const unit = fields.fields[valid[0]]?.unit || '';
             valid = valid.filter((field) => (fields.fields[field]?.unit || '') === unit);
           }
@@ -288,6 +292,15 @@ export default function DashboardEditor({
         ) {
           tile.bindings[key] = previous;
         }
+      }
+      // Retained bars may include the default line field, which can only be drawn once.
+      if (type === 'combo') {
+        const numbers = [...available].filter((field) =>
+          matchesTile(field, 'number', type, fields)
+        );
+        tile.bindings.lines = comboLines(numbers, tile.bindings.bars, fields).slice(0, 1);
+        if (!tile.bindings.lines.length && tile.bindings.bars.length > 1)
+          tile.bindings.lines = [tile.bindings.bars.pop()];
       }
     }
     const next = {

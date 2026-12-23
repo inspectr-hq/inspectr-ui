@@ -598,6 +598,133 @@
               "maxLength": 128
             },
             "type": {
+              "const": "area"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "x",
+                "series"
+              ],
+              "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "combo"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "bars": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "required": [
+                "x",
+                "bars",
+                "lines"
+              ],
+              "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
               "const": "heatmap"
             },
             "title": {
@@ -1098,6 +1225,9 @@
           ]
         },
         "show_points": {
+          "type": "boolean"
+        },
+        "stacked": {
           "type": "boolean"
         },
         "bar_list_style": {

@@ -128,6 +128,13 @@ export function queryKey(source, filters, comparison, endpoint, now = new Date()
   ]);
 }
 
+// Fields that share a known unit can use one axis. Unknown units may differ, so
+// the lines of a combo chart then get an axis of their own.
+export function needsSecondaryAxis(bars = [], lines = [], columns = {}) {
+  const units = new Set([...bars, ...lines].map((field) => columns[field]?.unit || ''));
+  return units.size > 1 || units.has('');
+}
+
 export function moveItem(items, index, offset) {
   const target = index + offset;
   if (target < 0 || target >= items.length) return items;

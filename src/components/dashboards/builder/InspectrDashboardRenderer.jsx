@@ -7,7 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem
 } from '../../ui/dropdown-menu.jsx';
-import { BarChart, LineChart } from '../../ui/cartesian-chart.jsx';
+import { AreaChart, BarChart, ComboChart, LineChart } from '../../ui/cartesian-chart.jsx';
 import { DonutChart } from '../../ui/donut-chart.jsx';
 import { chartColors, createChartConfig } from '../../ui/chart-adapters.jsx';
 import { BarList } from '../../ui/bar-list.jsx';
@@ -17,6 +17,7 @@ import {
   formatField,
   fieldLabel,
   timeAxisFormatter,
+  needsSecondaryAxis,
   observedComparisonDelta,
   resolvedWindows,
   tileSpan
@@ -235,8 +236,16 @@ export function TileContent({ tile, result, filters, compact = false }) {
       </div>
     );
   }
-  if (['line', 'bar', 'stacked_bar', 'percentile'].includes(tile.type)) {
-    const Chart = ['bar', 'stacked_bar'].includes(tile.type) ? BarChart : LineChart;
+  if (['line', 'area', 'bar', 'stacked_bar', 'percentile', 'combo'].includes(tile.type)) {
+    const combo = tile.type === 'combo';
+    const Chart =
+      { area: AreaChart, bar: BarChart, stacked_bar: BarChart, combo: ComboChart }[tile.type] ||
+      LineChart;
+    const series = (combo ? bindings.bars : bindings.series) || [];
+    const lines = (combo && bindings.lines) || [];
+    const secondaryAxis = combo && needsSecondaryAxis(series, lines, result.columns);
+    const formatFor = (field) => (value) =>
+      formatField(value, result.columns?.[field], display.compact_numbers, display.decimal_places);
     return (
       <Chart
         className={compact ? 'dashboard-chart dashboard-preview-chart' : 'dashboard-chart'}
@@ -247,27 +256,29 @@ export function TileContent({ tile, result, filters, compact = false }) {
         }
         data={rows}
         index={bindings.x}
-        categories={bindings.series}
-        categoryFormatter={fieldLabel}
+        categories={series}
+        {...(combo && {
+          lineCategories: lines,
+          lineValueFormatter: formatFor(lines[0]),
+          secondaryAxis
+        })}
+        categoryFormatter={(field) =>
+          secondaryAxis && lines.includes(field)
+            ? `${fieldLabel(field)} (right axis)`
+            : fieldLabel(field)
+        }
         colors={
           display.series_color && display.series_color !== 'blue'
             ? [display.series_color, ...chartColors]
             : chartColors
         }
-        valueFormatter={(value) =>
-          formatField(
-            value,
-            result.columns?.[bindings.series[0]],
-            display.compact_numbers,
-            display.decimal_places
-          )
-        }
+        valueFormatter={formatFor(series[0])}
         showLegend={display.show_legend !== false}
         showGradient={false}
         showGridLines={display.show_gridlines !== false}
         lineStyle={display.line_style || 'linear'}
         showPoints={Boolean(display.show_points)}
-        stack={tile.type === 'stacked_bar'}
+        stack={tile.type === 'stacked_bar' || (tile.type === 'area' && Boolean(display.stacked))}
         barOrientation={display.bar_orientation || 'vertical'}
         showValues={Boolean(display.show_values)}
         showTooltip={!compact}

@@ -93,6 +93,8 @@ export function DisplayToggle({ label, description, checked, onChange }) {
   );
 }
 
+const cartesianTypes = ['line', 'area', 'combo', 'bar', 'stacked_bar', 'percentile'];
+
 export function DisplayOptions({ tile, sourceType, onChange }) {
   const display = tile.display || {};
   const update = (patch) => {
@@ -102,7 +104,7 @@ export function DisplayOptions({ tile, sourceType, onChange }) {
     onChange({ ...tile, display: next });
   };
   const metric = ['metric', 'metric_group'].includes(tile.type);
-  const chart = ['line', 'bar', 'stacked_bar', 'percentile', 'donut'].includes(tile.type);
+  const chart = [...cartesianTypes, 'donut'].includes(tile.type);
   if (['text', 'operation_list', 'html', 'markdown'].includes(tile.type)) return null;
   return (
     <div className="dashboard-display-options">
@@ -130,14 +132,22 @@ export function DisplayOptions({ tile, sourceType, onChange }) {
           onChange={(show_legend) => update({ show_legend })}
         />
       )}
-      {['line', 'bar', 'stacked_bar', 'percentile'].includes(tile.type) && (
+      {cartesianTypes.includes(tile.type) && (
         <DisplayToggle
           label="Show gridlines"
           checked={display.show_gridlines !== false}
           onChange={(value) => update({ show_gridlines: value ? undefined : false })}
         />
       )}
-      {['line', 'percentile'].includes(tile.type) && (
+      {tile.type === 'area' && (
+        <DisplayToggle
+          label="Stack series"
+          description="Add series together when they are parts of one total."
+          checked={Boolean(display.stacked)}
+          onChange={(value) => update({ stacked: value || undefined })}
+        />
+      )}
+      {['line', 'area', 'combo', 'percentile'].includes(tile.type) && (
         <>
           <Choice
             label="Line style"

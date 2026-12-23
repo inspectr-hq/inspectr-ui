@@ -178,6 +178,15 @@
       "x": "category_or_time",
       "series": "numbers"
     },
+    "area": {
+      "x": "time",
+      "series": "numbers"
+    },
+    "combo": {
+      "x": "category_or_time",
+      "bars": "numbers",
+      "lines": "numbers"
+    },
     "heatmap": {
       "x": "category",
       "y": "category",

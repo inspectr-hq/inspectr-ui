@@ -9,6 +9,8 @@ export const tileLabels = {
   metric_group: 'Metric group',
   line: 'Line chart',
   percentile: 'Percentile chart',
+  area: 'Area chart',
+  combo: 'Combo chart',
   bar: 'Bar chart',
   stacked_bar: 'Stacked bar',
   heatmap: 'Heatmap',
@@ -44,7 +46,7 @@ export const datasetLabel = (dataset, index, catalog) =>
 export const preferredSource = (type) =>
   ['metric', 'metric_group'].includes(type)
     ? 'statistics.overview'
-    : ['line', 'percentile', 'bar', 'stacked_bar'].includes(type)
+    : ['line', 'area', 'combo', 'percentile', 'bar', 'stacked_bar'].includes(type)
       ? 'statistics.buckets'
       : ['donut', 'bar_list', 'table'].includes(type)
         ? 'statistics.aggregate'
@@ -54,6 +56,8 @@ export const bindingLabels = {
   values: 'Measures',
   x: 'Horizontal axis',
   series: 'Series',
+  bars: 'Bars',
+  lines: 'Lines',
   category: 'Category',
   y: 'Vertical category',
   time: 'Event time',
@@ -153,6 +157,14 @@ export function defaultTile(type, definition, catalog) {
   return { ...tile, dataset: entry[0], bindings: defaultBindings(type, entry[1], catalog) };
 }
 
+// Prefer lines in another unit: comparing two units is what a combo chart is for.
+export function comboLines(fields, bars = [], catalog) {
+  const others = fields.filter((field) => !bars.includes(field));
+  const unit = catalog.fields[bars[0]]?.unit || '';
+  const different = others.filter((field) => (catalog.fields[field]?.unit || '') !== unit);
+  return different.length ? different : others;
+}
+
 export function defaultBindings(type, dataset, catalog) {
   const fields = availableFields(dataset, catalog);
   catalog = scopedCatalog(dataset, catalog);
@@ -166,8 +178,14 @@ export function defaultBindings(type, dataset, catalog) {
       ['heatmap', 'matrix'].includes(type) && key === 'y'
         ? choices.filter((field) => field !== bindings.x)
         : choices;
+    if (type === 'combo' && plural) {
+      bindings[key] = (
+        key === 'bars' ? available : comboLines(available, bindings.bars, catalog)
+      ).slice(0, 1);
+      continue;
+    }
     if (
-      ['line', 'bar', 'stacked_bar', 'percentile'].includes(type) &&
+      ['line', 'area', 'bar', 'stacked_bar', 'percentile'].includes(type) &&
       key === 'series' &&
       available.length
     ) {

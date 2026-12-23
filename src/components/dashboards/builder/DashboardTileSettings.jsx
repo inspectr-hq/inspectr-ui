@@ -279,8 +279,15 @@ export function TileSettings({
                     }
                     const plural = kind.endsWith('s');
                     const expected = plural ? kind.slice(0, -1) : kind;
-                    const choices = fields.filter((field) =>
-                      matchesTile(field, expected, tile.type, bindingCatalog)
+                    const choices = fields.filter(
+                      (field) =>
+                        matchesTile(field, expected, tile.type, bindingCatalog) &&
+                        // A combo field is drawn as a bar or a line, never both.
+                        !(
+                          tile.type === 'combo' &&
+                          plural &&
+                          tile.bindings?.[key === 'bars' ? 'lines' : 'bars']?.includes(field)
+                        )
                     );
                     const value = tile.bindings?.[key];
                     return plural ? (

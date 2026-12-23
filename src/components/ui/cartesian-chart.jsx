@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart as RechartsBarChart,
   CartesianGrid,
+  ComposedChart as RechartsComposedChart,
   Dot,
   Line,
   LineChart as RechartsLineChart,
@@ -30,12 +31,21 @@ import { cn } from '../../lib/utils';
 
 // Shared Cartesian composition keeps axes, legends and tooltips consistent.
 // Domain screens retain responsibility for metric choice and filter state.
+const chartRoots = {
+  area: RechartsAreaChart,
+  bar: RechartsBarChart,
+  combo: RechartsComposedChart,
+  line: RechartsLineChart
+};
 const CartesianChart = React.forwardRef(
   (
     {
       kind,
       data = [],
       categories = [],
+      lineCategories = [],
+      lineValueFormatter,
+      secondaryAxis = false,
       colors,
       index,
       indexFormatter,
@@ -67,8 +77,14 @@ const CartesianChart = React.forwardRef(
     const [activeCategory, setActiveCategory] = useState(null);
     const activeData = useRef();
     const gradientPrefix = useId().replaceAll(':', '');
-    const Chart =
-      kind === 'bar' ? RechartsBarChart : kind === 'line' ? RechartsLineChart : RechartsAreaChart;
+    const Chart = chartRoots[kind];
+    // Combo charts mix marks. Every other kind draws all of its series the same way.
+    const isLine = (category) => kind === 'combo' && lineCategories.includes(category);
+    const seriesKind = (category) =>
+      kind === 'combo' ? (isLine(category) ? 'line' : 'bar') : kind;
+    const formatLine = lineValueFormatter || valueFormatter;
+    const formatSeries = (value, category) =>
+      isLine(category) ? formatLine(value) : valueFormatter(value);
     const selectCategory = (category) => {
       const next = activeCategory === category && !selected ? null : category;
       setActiveCategory(next);
@@ -124,7 +140,7 @@ const CartesianChart = React.forwardRef(
           selectPoint(
             { payload: row, index: position },
             category,
-            kind === 'bar' ? 'bar' : 'dot',
+            seriesKind(category) === 'bar' ? 'bar' : 'dot',
             event
           );
         }}
@@ -172,6 +188,21 @@ const CartesianChart = React.forwardRef(
             }
             allowDecimals
           />
+          {kind === 'combo' && secondaryAxis && (
+            <YAxis
+              yAxisId="secondary"
+              orientation="right"
+              width={yAxisWidth}
+              hide={!showYAxis}
+              domain={[0, 'auto']}
+              tick={{ transform: 'translate(3, 0)', fill: 'var(--ui-muted-foreground)' }}
+              className="fill-muted-foreground text-xs"
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={formatLine}
+              allowDecimals
+            />
+          )}
           <ChartTooltip
             wrapperStyle={{ outline: 'none' }}
             isAnimationActive={false}
@@ -184,7 +215,7 @@ const CartesianChart = React.forwardRef(
             content={
               showTooltip ? (
                 <ChartTooltipContent
-                  valueFormatter={valueFormatter}
+                  valueFormatter={formatSeries}
                   labelFormatter={indexFormatter}
                 />
               ) : (
@@ -241,7 +272,8 @@ const CartesianChart = React.forwardRef(
             ))}
           {categories.map((category, position) => {
             const color = `var(${chartColorVariable(category)})`;
-            if (kind === 'bar')
+            const mark = seriesKind(category);
+            if (mark === 'bar')
               return (
                 <Bar
                   key={category}
@@ -288,7 +320,7 @@ const CartesianChart = React.forwardRef(
                   )}
                 </Bar>
               );
-            const Series = kind === 'area' ? Area : Line;
+            const Series = mark === 'area' ? Area : Line;
             const dot = (entry, active = false) => {
               const onlyPoint = data.filter((row) => row[category] != null).length <= 1;
               const isolatedPoint =
@@ -320,6 +352,7 @@ const CartesianChart = React.forwardRef(
             return (
               <Series
                 key={category}
+                yAxisId={isLine(category) && secondaryAxis ? 'secondary' : undefined}
                 name={category}
                 type={lineStyle}
                 dataKey={category}
@@ -356,4 +389,16 @@ const LineChart = React.forwardRef((props, ref) => (
   <CartesianChart ref={ref} kind="line" {...props} />
 ));
 LineChart.displayName = 'LineChart';
-export { AreaChart, BarChart, LineChart };
+// Draws `categories` as bars and `lineCategories` as lines. Use `secondaryAxis`
+// when the lines are measured in a different unit from the bars.
+const ComboChart = React.forwardRef(({ categories = [], lineCategories = [], ...props }, ref) => (
+  <CartesianChart
+    ref={ref}
+    kind="combo"
+    categories={[...categories, ...lineCategories]}
+    lineCategories={lineCategories}
+    {...props}
+  />
+));
+ComboChart.displayName = 'ComboChart';
+export { AreaChart, BarChart, ComboChart, LineChart };

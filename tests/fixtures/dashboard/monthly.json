@@ -20,6 +20,8 @@
       { "id": "rank", "type": "bar_list", "title": "Top endpoints", "dataset": "endpoints", "bindings": { "category": "path", "value": "count" } },
       { "id": "table", "type": "table", "title": "Endpoint performance", "dataset": "endpoints", "bindings": { "columns": ["path", "count", "avg_ms"] } },
       { "id": "percentile", "type": "percentile", "title": "Latency percentiles", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["p50_ms", "p90_ms", "p95_ms", "p99_ms"] } },
+      { "id": "area", "type": "area", "title": "Traffic volume", "dataset": "traffic", "bindings": { "x": "timestamp", "series": ["success", "errors"] }, "display": { "stacked": true } },
+      { "id": "combo", "type": "combo", "title": "Traffic and latency", "dataset": "traffic", "bindings": { "x": "timestamp", "bars": ["requests"], "lines": ["p95_ms"] } },
       { "id": "insight", "type": "text", "title": "Insight", "text": "Orders account for the most traffic." },
       { "id": "markdown-report", "type": "markdown", "title": "Monthly findings", "layout": { "width": "full" }, "markdown": "## Monthly findings\n\nOrders generated the most traffic. **Checkout** had the highest average latency.\n\n| Endpoint | Avg latency |\n| --- | ---: |\n| `/checkout` | 210 ms |\n| `/orders` | 96 ms |\n\n### Follow-up\n\n- Review checkout traces.\n- Monitor server errors." },
       { "id": "errors", "type": "operation_list", "title": "Recent HTTP errors", "operation_list": { "mode": "errors", "limit": 10 } },
