@@ -55,7 +55,11 @@ function TriggerExample({ state = 'scheduled' }) {
     return {
       listPipelineTriggers: async () => [...records],
       previewPipelineTrigger: async () => scheduled.upcoming,
-      getRun: async (id) => ({ status: id === 'run-failed' ? 'failed' : 'succeeded' }),
+      getRun: async (id) => ({
+        id,
+        status: id === 'run-failed' ? 'failed' : 'succeeded',
+        ...(id === 'run-failed' ? { error: 'Dataset HTTP errors could not be loaded.' } : {})
+      }),
       createPipelineTrigger: async (_, request) => {
         records = [...records, { ...scheduled, ...request, id: 'new-' + records.length }];
       },

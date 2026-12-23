@@ -4,6 +4,17 @@ import { describe, expect, it, vi } from 'vitest';
 import PipelineRunHistory from '../../src/components/analytics/PipelineRunHistory.jsx';
 
 describe('Pipeline run history', () => {
+  it('displays scheduled run times in the schedule timezone', () => {
+    const run = {
+      id: 'scheduled-1',
+      status: 'failed',
+      context: { started_at: '2026-12-21T10:28:14Z' },
+      origin: { type: 'schedule', name: 'Weekly', timezone: 'Europe/Brussels' }
+    };
+    render(<PipelineRunHistory runs={[run]} onToggle={() => {}} />);
+    expect(screen.getByText(/21 Dec.*11:28:14.*Europe\/Brussels.*Schedule/)).toBeVisible();
+  });
+
   it('shows timing, step tables and the published snapshot without repeating status', async () => {
     const run = {
       id: 'run-1',

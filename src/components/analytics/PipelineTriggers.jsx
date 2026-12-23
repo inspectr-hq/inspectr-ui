@@ -16,8 +16,12 @@ import { Badge } from '../ui/badge.jsx';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog.jsx';
 import { ParameterValues } from './AnalyticsWorkspace.jsx';
 import { JsonEditorDetails } from './JsonEditor.jsx';
+import useScheduleRuns from './useScheduleRuns.js';
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const timezones = ['UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])];
+const statusLabel = (value) => (value ? value[0].toUpperCase() + value.slice(1) : '');
+const parameterLabel = (value) => (value === 'last_calendar_month' ? 'Last calendar month' : value);
 const defaults = () => ({
   name: '',
   enabled: true,
@@ -57,9 +61,10 @@ function requestOf(item) {
   return { name, enabled, frequency, time, timezone, weekday, day, parameters, snapshot_name };
 }
 
-function ScheduleCard({ item, status, busy, onEdit, onToggle, onDelete, onOpenRun }) {
-  const outcome = status || item.last_outcome;
+function ScheduleCard({ item, run, busy, onEdit, onToggle, onDelete, onOpenRun }) {
+  const outcome = run?.status || item.last_outcome;
   const failed = outcome === 'failed';
+  const reason = run?.error || (failed && run?.steps?.find((step) => step.error)?.error);
   return (
     <Card className="overflow-hidden p-0">
       <div className="flex flex-wrap items-start justify-between gap-3 p-4">
@@ -100,16 +105,17 @@ function ScheduleCard({ item, status, busy, onEdit, onToggle, onDelete, onOpenRu
             <RiTimeLine className="size-4 text-muted-foreground" aria-hidden="true" /> Upcoming runs
           </p>
           {item.enabled ? (
-            <div className="grid gap-2 min-[480px]:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-3">
               {(item.upcoming?.length ? item.upcoming : item.next_at ? [item.next_at] : [])
                 .slice(0, 3)
                 .map((at, index) => (
                   <div
                     key={at}
                     className={
-                      index === 0
+                      (index > 0 ? 'hidden sm:block ' : '') +
+                      (index === 0
                         ? 'rounded-md border border-primary/25 bg-primary/5 px-3 py-2'
-                        : 'rounded-md border border-border bg-card px-3 py-2'
+                        : 'rounded-md border border-border bg-card px-3 py-2')
                     }
                   >
                     <p
@@ -136,8 +142,7 @@ function ScheduleCard({ item, status, busy, onEdit, onToggle, onDelete, onOpenRu
         </div>
         <div className="space-y-2">
           <p className="flex items-center gap-2 text-sm font-medium">
-            <RiHistoryLine className="size-4 text-muted-foreground" aria-hidden="true" /> Last
-            occurrence
+            <RiHistoryLine className="size-4 text-muted-foreground" aria-hidden="true" /> Last run
           </p>
           {item.last_at ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -148,7 +153,7 @@ function ScheduleCard({ item, status, busy, onEdit, onToggle, onDelete, onOpenRu
                     failed ? 'destructive' : outcome === 'succeeded' ? 'success' : 'secondary'
                   }
                 >
-                  {outcome}
+                  {statusLabel(outcome)}
                 </Badge>
               )}
               {item.last_run_id && (
@@ -162,11 +167,11 @@ function ScheduleCard({ item, status, busy, onEdit, onToggle, onDelete, onOpenRu
           )}
         </div>
       </div>
-      {(failed || item.validation_error || item.last_message) && (
+      {(reason || item.validation_error || item.last_message) && (
         <div className="space-y-1 border-t border-border px-4 py-3 text-sm">
-          {failed && (
+          {reason && (
             <p role="status" className="text-destructive">
-              The last scheduled run failed.
+              {reason}
             </p>
           )}
           {item.validation_error && (
@@ -226,7 +231,10 @@ function ScheduleParameters({ definitions = {}, value, onChange }) {
                 }
               >
                 <option value="default">
-                  Use default{definition.default != null ? ' (' + definition.default + ')' : ''}
+                  Use default
+                  {definition.default != null
+                    ? ' (' + parameterLabel(definition.default) + ')'
+                    : ''}
                 </option>
                 <option value="relative">Last calendar month</option>
                 <option value="fixed">Fixed month</option>
@@ -267,7 +275,8 @@ export default function PipelineTriggers({
   definitions,
   items,
   onChange,
-  onOpenRun
+  onOpenRun,
+  scheduleRuns
 }) {
   const [editing, setEditing] = useState(null);
   const [parameterText, setParameterText] = useState('{}');
@@ -277,7 +286,8 @@ export default function PipelineTriggers({
   const [loaded, setLoaded] = useState(false);
   const [upcoming, setUpcoming] = useState([]);
   const [previewError, setPreviewError] = useState('');
-  const [runStatuses, setRunStatuses] = useState({});
+  const localRuns = useScheduleRuns(analytics, scheduleRuns ? [] : items);
+  const runs = scheduleRuns || localRuns;
   const frequency = editing?.frequency;
   const time = editing?.time;
   const timezone = editing?.timezone;
@@ -310,25 +320,6 @@ export default function PipelineTriggers({
       active = false;
     };
   }, [analytics, pipelineId, onChange]);
-
-  useEffect(() => {
-    let active = true;
-    const ids = items.map((item) => item.last_run_id).filter(Boolean);
-    if (!analytics?.getRun || !ids.length) return undefined;
-    Promise.allSettled(ids.map((id) => analytics.getRun(id))).then((results) => {
-      if (active)
-        setRunStatuses(
-          Object.fromEntries(
-            results.flatMap((result, index) =>
-              result.status === 'fulfilled' ? [[ids[index], result.value.status]] : []
-            )
-          )
-        );
-    });
-    return () => {
-      active = false;
-    };
-  }, [analytics, items]);
 
   useEffect(() => {
     setUpcoming([]);
@@ -450,7 +441,7 @@ export default function PipelineTriggers({
         <ScheduleCard
           key={item.id}
           item={item}
-          status={runStatuses[item.last_run_id]}
+          run={runs[item.last_run_id]}
           busy={busy}
           onEdit={() => open(item)}
           onToggle={() => action(item, false)}
@@ -468,13 +459,22 @@ export default function PipelineTriggers({
           {editing && (
             <>
               <div className="configuration-dialog-header">
-                <DialogTitle>{editing.id ? 'Edit schedule' : 'Add schedule'}</DialogTitle>
-                <DialogDescription>Schedule the latest saved pipeline revision.</DialogDescription>
+                <div className="min-w-0 pr-10">
+                  <DialogTitle>{editing.id ? 'Edit schedule' : 'Add schedule'}</DialogTitle>
+                  <DialogDescription>
+                    Schedule the latest saved pipeline revision.
+                  </DialogDescription>
+                </div>
               </div>
               <div className="configuration-dialog-content space-y-4">
                 <label className="grid gap-1 text-sm">
                   Schedule name
-                  <Input value={editing.name} onChange={(e) => patch({ name: e.target.value })} />
+                  <Input
+                    required
+                    maxLength={160}
+                    value={editing.name}
+                    onChange={(e) => patch({ name: e.target.value })}
+                  />
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="grid gap-1 text-sm">
@@ -527,11 +527,19 @@ export default function PipelineTriggers({
                   )}
                   <label className="grid gap-1 text-sm">
                     Timezone
-                    <Input
+                    <select
+                      className="rounded-md border border-input bg-background p-2"
                       value={editing.timezone}
-                      placeholder="Europe/Brussels"
                       onChange={(e) => patch({ timezone: e.target.value })}
-                    />
+                    >
+                      {[...new Set([editing.timezone, ...timezones])]
+                        .filter(Boolean)
+                        .map((zone) => (
+                          <option key={zone} value={zone}>
+                            {zone.replaceAll('_', ' ')}
+                          </option>
+                        ))}
+                    </select>
                   </label>
                 </div>
                 {editing.frequency === 'monthly' && editing.day > 28 && (
@@ -563,7 +571,8 @@ export default function PipelineTriggers({
                   />
                 </label>
                 <p className="text-xs text-muted-foreground">
-                  Use {'{month}'} for the reporting month.
+                  Use {'{month}'} for the reporting month, {'{date}'} for the local run date or{' '}
+                  {'{datetime}'} for the local date and time with offset.
                 </p>
                 <div className="space-y-2 border-t border-border pt-3">
                   <h3 className="text-sm font-semibold">Parameters</h3>
@@ -591,7 +600,7 @@ export default function PipelineTriggers({
                 <Button variant="outline" disabled={busy} onClick={() => setEditing(null)}>
                   Cancel
                 </Button>
-                <Button disabled={busy} onClick={save}>
+                <Button disabled={busy || !editing.name.trim()} onClick={save}>
                   Save schedule
                 </Button>
               </div>

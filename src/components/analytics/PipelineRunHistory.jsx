@@ -41,17 +41,25 @@ function timestamp(value) {
 function timing(run) {
   const start = timestamp(run.context?.started_at || run.started_at);
   const end = timestamp(run.finished_at);
-  const date = start
-    ? new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'UTC',
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hourCycle: 'h23'
-      }).format(start) + ' UTC'
-    : null;
+  const timezone = run.origin?.timezone || 'UTC';
+  let date = null;
+  if (start) {
+    const options = {
+      timeZone: timezone,
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    };
+    try {
+      date = new Intl.DateTimeFormat('en-GB', options).format(start) + ' ' + timezone;
+    } catch {
+      date =
+        new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(start) + ' UTC';
+    }
+  }
   const elapsed = start && end ? end.getTime() - start.getTime() : null;
   const duration =
     elapsed != null && elapsed >= 0
