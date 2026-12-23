@@ -1,6 +1,7 @@
 import React from 'react';
 import InspectrDashboardsApp from '../src/components/dashboards/builder/InspectrDashboardsApp.jsx';
 import InspectrContext from '../src/context/InspectrContext.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 import { createDashboardClient } from './fixtures/dashboardFixtures.js';
 import '../src/components/dashboards/builder/dashboard-builder.css';
 
@@ -12,21 +13,25 @@ export default {
   component: InspectrDashboardsApp
 };
 
-const DashboardStory = ({ route = {}, ...options }) => {
+const DashboardStory = ({ route = {}, theme = 'system', ...options }) => {
   const client = React.useMemo(
     () => createDashboardClient(options),
     [options.mode, options.delay, options.snapshotBindings]
   );
   return (
     <InspectrContext.Provider value={{ client }}>
-      <div className="min-h-screen bg-background">
+      <InspectrTheme theme={theme} className="min-h-screen bg-background">
         <InspectrDashboardsApp route={route} />
-      </div>
+      </InspectrTheme>
     </InspectrContext.Provider>
   );
 };
 
 export const List = () => <DashboardStory mode="populated" />;
+export const DarkList = () => <DashboardStory mode="populated" theme="dark" />;
+export const DarkDetail = () => (
+  <DashboardStory mode="populated" theme="dark" snapshotBindings route={{ operationId: 'monthly' }} />
+);
 export const Empty = () => <DashboardStory mode="empty" />;
 export const Error = () => <DashboardStory mode="error" />;
 export const Detail = () => (

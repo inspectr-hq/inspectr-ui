@@ -4,6 +4,7 @@ import {
   RiDatabase2Line,
   RiStackLine,
   RiTableLine,
+  RiDownloadLine,
   RiCodeSSlashLine
 } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
@@ -12,6 +13,7 @@ import AnalyticsMetric from './AnalyticsMetric.jsx';
 import AnalyticsSchemaTable from './AnalyticsSchemaTable.jsx';
 import { ParameterValues } from './AnalyticsWorkspace.jsx';
 import SpreadsheetResults from './SpreadsheetResults.jsx';
+import { downloadResultCsv } from './analyticsCsv.js';
 
 export default function DatasetResultViewer({
   dataset,
@@ -24,6 +26,8 @@ export default function DatasetResultViewer({
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
   const [stale, setStale] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
   const request = useRef(0);
   const initialValues = useRef(values);
   const definitions = dataset.parameters || {};
@@ -49,9 +53,25 @@ export default function DatasetResultViewer({
         setStale(false);
       }
     } catch (failure) {
-      if (current === request.current) setError(failure.message);
+      if (current === request.current) {
+        setError(failure.message);
+        setStale(true);
+      }
     } finally {
       if (current === request.current) setRunning(false);
+    }
+  };
+
+  const exportCsv = async () => {
+    setExporting(true);
+    setExportError('');
+    try {
+      const data = await analytics.query(dataset.id, JSON.parse(values || '{}'));
+      downloadResultCsv(dataset.name, data);
+    } catch (failure) {
+      setExportError(failure.message || 'CSV export failed.');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -105,10 +125,25 @@ export default function DatasetResultViewer({
                 <h2 className="text-lg font-semibold">Dataset results</h2>
                 <p className="text-sm text-muted-foreground">Results from the saved query.</p>
               </div>
-              <Button variant="outline" disabled={running} onClick={() => run(values)}>
-                <RiPlayLine aria-hidden="true" /> {running ? 'Running...' : 'Run dataset'}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  disabled={!result || stale || running || exporting}
+                  onClick={exportCsv}
+                  title="Export the full live query with the current inputs"
+                >
+                  <RiDownloadLine aria-hidden="true" /> {exporting ? 'Exporting...' : 'Export CSV'}
+                </Button>
+                <Button variant="outline" disabled={running} onClick={() => run(values)}>
+                  <RiPlayLine aria-hidden="true" /> {running ? 'Running...' : 'Run dataset'}
+                </Button>
+              </div>
             </div>
+            {exportError && (
+              <p role="alert" className="text-sm text-destructive">
+                {exportError}
+              </p>
+            )}
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {error}

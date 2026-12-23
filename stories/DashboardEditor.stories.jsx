@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import DashboardEditor from '../src/components/dashboards/builder/DashboardEditor.jsx';
+import { InspectrTheme } from '../src/components/ui/theme.jsx';
 import InspectrDashboardRenderer from '../src/components/dashboards/builder/InspectrDashboardRenderer.jsx';
 import { useDashboardData } from '../src/components/dashboards/builder/useDashboardData.js';
 import { createDashboardClient } from './fixtures/dashboardFixtures.js';
@@ -37,6 +38,14 @@ export const MonthlyUsage = {
       />
     );
   }
+};
+
+export const DarkMode = {
+  render: () => (
+    <InspectrTheme theme="dark" className="min-h-screen bg-background">
+      <MonthlyUsage.render />
+    </InspectrTheme>
+  )
 };
 
 const eventFields = [

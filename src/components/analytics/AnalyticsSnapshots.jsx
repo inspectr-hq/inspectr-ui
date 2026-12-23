@@ -8,7 +8,8 @@ import {
   RiDashboardLine,
   RiCodeSSlashLine,
   RiArrowLeftSLine,
-  RiArrowRightSLine
+  RiArrowRightSLine,
+  RiDownloadLine
 } from '@remixicon/react';
 import { Button } from '../ui/button.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card.jsx';
@@ -24,6 +25,7 @@ import MetadataTable from '../operations/MetadataTable.jsx';
 import AnalyticsSchemaTable from './AnalyticsSchemaTable.jsx';
 import AnalyticsMetric from './AnalyticsMetric.jsx';
 import { DetailSection } from '../ui/inspection-details.jsx';
+import { collectSnapshotResult, downloadResultCsv } from './analyticsCsv.js';
 
 const formatDate = (value) => {
   if (!value) return 'Unknown date';
@@ -63,6 +65,8 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
   const [queryError, setQueryError] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
 
   useEffect(() => {
     if (!client?.analytics) return undefined;
@@ -91,6 +95,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
     setAppliedSQL('');
     setOffset(0);
     setError('');
+    setExportError('');
     if (!selectedId || !client?.analytics) return undefined;
     let active = true;
     Promise.all([
@@ -143,6 +148,18 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
     setOffset(0);
     setAppliedSQL(sql);
     setQueryVersion((version) => version + 1);
+  };
+  const exportCsv = async () => {
+    setExporting(true);
+    setExportError('');
+    try {
+      const data = await collectSnapshotResult(client.analytics, selectedId, table, appliedSQL);
+      downloadResultCsv((manifest.name || 'snapshot') + ' - ' + table, data);
+    } catch (failure) {
+      setExportError(failure.message || 'CSV export failed.');
+    } finally {
+      setExporting(false);
+    }
   };
   const remove = async () => {
     if (!window.confirm('Delete this snapshot permanently?')) return;
@@ -306,8 +323,24 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
                       title={table}
                       description={appliedSQL ? 'SQL query results' : 'Captured table rows'}
                     />
-                    <CoverageBadge value={selectedTable.coverage} />
+                    <div className="flex items-center gap-2">
+                      <CoverageBadge value={selectedTable.coverage} />
+                      <Button
+                        variant="outline"
+                        disabled={busy || !result || exporting}
+                        onClick={exportCsv}
+                        title="Export all rows of the selected table or applied query"
+                      >
+                        <RiDownloadLine aria-hidden="true" />{' '}
+                        {exporting ? 'Exporting...' : 'Export CSV'}
+                      </Button>
+                    </div>
                   </div>
+                  {exportError && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {exportError}
+                    </p>
+                  )}
                   {queryError && (
                     <p
                       role="alert"

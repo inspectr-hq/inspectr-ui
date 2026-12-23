@@ -155,6 +155,7 @@ export function createAnalyticsStoryClient({ empty = false } = {}) {
         : [],
     preview: async (request) => result(request),
     previewSaved: async (id) => result(saved.find((item) => item.id === id)),
+    query: async (id) => result(saved.find((item) => item.id === id)).result,
     create: async (request) => {
       const item = { ...request, id: `dataset-${saved.length + 1}`, revision: 1 };
       saved.push(item);
