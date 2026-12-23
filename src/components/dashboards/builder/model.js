@@ -36,6 +36,7 @@ export function fieldLabel(field = '') {
   const labels = {
     total_requests: 'Total requests',
     average_response_time: 'Average response time',
+    avg_requests: 'Average requests',
     avg_ms: 'Average latency',
     p50_ms: 'p50 latency',
     p90_ms: 'p90 latency',

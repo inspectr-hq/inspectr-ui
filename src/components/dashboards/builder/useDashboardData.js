@@ -17,15 +17,26 @@ export function getTileResult(results, tile, tileDatasets = {}) {
     : results[tile.dataset];
 }
 
+const sparklineKey = (tile) => `sparkline:${tile.id}`;
+
+export function getSparklineResult(results, tile, tileDatasets = {}) {
+  if (!tile.sparkline) return undefined;
+  const key = sparklineKey(tile);
+  return tile.filters
+    ? tileDatasets[key] || results[tileResults]?.[key]
+    : results[tile.sparkline.dataset];
+}
+
 export function useDashboardData(client, definition, filters, refresh = 0, debounceMs = 0) {
   const overrides = (definition?.sections || []).flatMap((section) =>
     section.tiles
       .filter((tile) => tile.filters && tile.dataset)
-      .map((tile) => ({
-        id: tile.id,
-        dataset: tile.dataset,
-        filters: tile.filters
-      }))
+      .flatMap((tile) => [
+        { id: tile.id, dataset: tile.dataset, filters: tile.filters },
+        ...(tile.sparkline
+          ? [{ id: sparklineKey(tile), dataset: tile.sparkline.dataset, filters: tile.filters }]
+          : [])
+      ])
   );
   const requestKey = JSON.stringify([
     definition?.datasets || {},

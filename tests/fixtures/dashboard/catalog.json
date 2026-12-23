@@ -26,7 +26,9 @@
         "2xx",
         "3xx",
         "4xx",
-        "5xx"
+        "5xx",
+        "success_rate",
+        "error_rate"
       ],
       "parameters": {
         "interval": [
@@ -59,6 +61,21 @@
         }
       },
       "limit": 200
+    },
+    "statistics.weekly_pattern": {
+      "fields": [
+        "hour",
+        "weekday",
+        "requests",
+        "avg_requests",
+        "success",
+        "errors",
+        "success_rate",
+        "error_rate",
+        "avg_ms"
+      ],
+      "parameters": {},
+      "limit": 168
     }
   },
   "fields": {
@@ -153,6 +170,18 @@
     "error_count": {
       "type": "number",
       "unit": "requests"
+    },
+    "hour": {
+      "type": "category",
+      "unit": "UTC"
+    },
+    "weekday": {
+      "type": "category",
+      "unit": ""
+    },
+    "avg_requests": {
+      "type": "number",
+      "unit": "requests"
     }
   },
   "tiles": {
@@ -186,6 +215,11 @@
       "x": "category_or_time",
       "bars": "numbers",
       "lines": "numbers"
+    },
+    "scatter": {
+      "x": "number",
+      "y": "number",
+      "label": "category"
     },
     "heatmap": {
       "x": "category",

@@ -7,6 +7,7 @@ import {
   RiBarChartGroupedLine,
   RiGridLine,
   RiDonutChartLine,
+  RiBubbleChartLine,
   RiCodeSSlashLine,
   RiMarkdownLine,
   RiLineChartLine,
@@ -34,6 +35,7 @@ const icons = {
   percentile: RiLineChartLine,
   area: RiAreaChartLine,
   combo: RiFundsLine,
+  scatter: RiBubbleChartLine,
   bar: RiBarChartLine,
   stacked_bar: RiBarChartGroupedLine,
   heatmap: RiGridLine,
@@ -71,6 +73,22 @@ const presets = [
     type: 'metric',
     source: 'statistics.overview',
     bindings: { value: 'average_response_time' }
+  },
+  {
+    title: 'Request volume with trend',
+    description: 'Total request volume with a small trend chart',
+    type: 'metric',
+    source: 'statistics.overview',
+    bindings: { value: 'total_requests' },
+    sparkline: true
+  },
+  {
+    title: 'Error rate with trend',
+    description: 'Share of failed requests with a small trend chart',
+    type: 'metric',
+    source: 'statistics.overview',
+    bindings: { value: 'error_rate' },
+    sparkline: true
   },
   {
     title: 'Traffic over time',
@@ -123,6 +141,30 @@ const presets = [
     bindings: { category: 'path', value: 'count' }
   },
   {
+    title: 'Slow, busy endpoints',
+    description: 'Compare request volume with p95 latency per endpoint',
+    type: 'scatter',
+    source: 'statistics.aggregate',
+    bindings: { x: 'count', y: 'p95_ms', label: 'path' },
+    display: { x_scale: 'log' }
+  },
+  {
+    title: 'Busiest hours',
+    description: 'Average requests by weekday and hour in UTC',
+    type: 'heatmap',
+    source: 'statistics.weekly_pattern',
+    bindings: { x: 'hour', y: 'weekday', value: 'avg_requests' },
+    layout: { width: 'full' }
+  },
+  {
+    title: 'Error hours',
+    description: 'Failed requests by weekday and hour in UTC',
+    type: 'heatmap',
+    source: 'statistics.weekly_pattern',
+    bindings: { x: 'hour', y: 'weekday', value: 'errors' },
+    layout: { width: 'full' }
+  },
+  {
     title: 'Endpoint performance',
     description: 'Compare volume and response times',
     type: 'table',
@@ -164,7 +206,9 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
     mode === 'ready'
       ? presets.filter(
           (preset) =>
-            catalog.tiles[preset.type] && (!preset.source || catalog.providers[preset.source])
+            catalog.tiles[preset.type] &&
+            (!preset.source || catalog.providers[preset.source]) &&
+            (!preset.sparkline || catalog.providers['statistics.buckets'])
         )
       : Object.keys(catalog.tiles)
           .filter(isAvailableTileType)
@@ -178,6 +222,7 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
                 percentile: 'Percentile chart',
                 area: 'Area chart',
                 combo: 'Combo chart',
+                scatter: 'Scatter chart',
                 bar: 'Bar chart',
                 stacked_bar: 'Stacked bar',
                 heatmap: 'Heatmap',
@@ -193,6 +238,7 @@ export default function DashboardTilePicker({ catalog, onInsert, disabled }) {
               {
                 area: 'Show volume over time, optionally stacked',
                 combo: 'Compare bars and lines with different units',
+                scatter: 'Compare two measures for each category',
                 stacked_bar: 'Compare numeric series as stacked bars',
                 heatmap: 'Show values by color across two categories'
               }[type] || 'Configure this visualization'

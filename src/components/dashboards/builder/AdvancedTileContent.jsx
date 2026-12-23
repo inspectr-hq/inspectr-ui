@@ -1,6 +1,6 @@
 import React from 'react';
 import { BarChart } from '../../ui/cartesian-chart.jsx';
-import { formatField } from './model.js';
+import { fieldLabel, formatField } from './model.js';
 
 export function histogramBins(values, binCount = 10) {
   const numbers = values
@@ -31,9 +31,7 @@ export function categoricalGrid(rows, xField, yField, valueField) {
   const seenY = new Set();
   const cells = new Map();
   for (const row of rows) {
-    if (row[xField] == null || row[yField] == null || row[valueField] == null) continue;
-    const value = Number(row[valueField]);
-    if (!Number.isFinite(value)) continue;
+    if (row[xField] == null || row[yField] == null) continue;
     const column = String(row[xField]);
     const line = String(row[yField]);
     if (!seenX.has(column)) {
@@ -44,6 +42,9 @@ export function categoricalGrid(rows, xField, yField, valueField) {
       seenY.add(line);
       y.push(line);
     }
+    // An empty cell still keeps its place on both axes.
+    const value = Number(row[valueField]);
+    if (row[valueField] == null || !Number.isFinite(value)) continue;
     const key = JSON.stringify([column, line]);
     cells.set(key, (cells.get(key) || 0) + value);
   }
@@ -97,19 +98,28 @@ export default function AdvancedTileContent({ tile, result, compact }) {
     );
   }
   const { x, y, cells } = categoricalGrid(rows, bindings.x, bindings.y, bindings.value);
-  if (!x.length || !y.length) return <p>No matching cells available.</p>;
+  if (!cells.size) return <p>No matching cells available.</p>;
   const columns = x.slice(0, 30);
   const lines = y.slice(0, 30);
   const max = [...cells.values()].reduce((a, b) => Math.max(a, Math.abs(b)), 0);
+  const heatmap = tile.type === 'heatmap';
+  const showValues = !heatmap || display.show_values !== false;
+  const xUnit = result.columns?.[bindings.x]?.unit;
   return (
-    <div className="dashboard-visual-grid">
+    <div className="dashboard-visual-grid" data-values={showValues}>
       <table>
-        <caption className="sr-only">
-          {tile.type === 'heatmap' ? 'Heatmap' : 'Matrix'} values
-        </caption>
+        <caption className="sr-only">{heatmap ? 'Heatmap' : 'Matrix'} values</caption>
         <thead>
+          {xUnit && (
+            <tr>
+              <td />
+              <th scope="colgroup" colSpan={columns.length}>
+                {fieldLabel(bindings.x)} ({xUnit})
+              </th>
+            </tr>
+          )}
           <tr>
-            <th scope="col">{bindings.y}</th>
+            <th scope="col">{fieldLabel(bindings.y)}</th>
             {columns.map((column) => (
               <th scope="col" key={column}>
                 {column}
@@ -127,15 +137,22 @@ export default function AdvancedTileContent({ tile, result, compact }) {
                 return (
                   <td
                     key={column}
+                    title={
+                      showValues
+                        ? undefined
+                        : `${line}, ${column}: ${value == null ? 'no data' : format(value)}`
+                    }
                     style={
-                      tile.type === 'heatmap' && value != null
+                      heatmap && value != null
                         ? {
                             backgroundColor: `color-mix(in srgb, var(--ui-primary, #3868ff) ${Math.round(intensity * 65)}%, var(--ui-background, white))`
                           }
                         : undefined
                     }
                   >
-                    {value == null ? 'N/A' : format(value)}
+                    <span className={showValues ? undefined : 'sr-only'}>
+                      {value == null ? 'N/A' : format(value)}
+                    </span>
                   </td>
                 );
               })}
@@ -143,6 +160,14 @@ export default function AdvancedTileContent({ tile, result, compact }) {
           ))}
         </tbody>
       </table>
+      {!showValues && (
+        <div className="dashboard-heatmap-scale">
+          <span>{fieldLabel(bindings.value)}</span>
+          <span>{format(0)}</span>
+          <i aria-hidden="true" />
+          <span>{format(max)}</span>
+        </div>
+      )}
       {(x.length > 30 || y.length > 30) && (
         <small>Showing the first 30 categories on each axis.</small>
       )}

@@ -127,12 +127,14 @@ function createTileStoryClient() {
 }
 
 // Each example opens the editor with one tile selected.
-function tileExampleDefinition(type) {
+function tileExampleDefinition(type, id) {
   const next = structuredClone(definition);
-  const example = advancedExamples[type];
+  const example = !id && advancedExamples[type];
   const tile = example
     ? { id: 'tile', type, ...structuredClone(example), dataset: 'events' }
-    : next.sections.flatMap((section) => section.tiles).find((item) => item.type === type);
+    : next.sections
+        .flatMap((section) => section.tiles)
+        .find((item) => (id ? item.id === id : item.type === type));
   if (example) {
     next.datasets = {
       events: { source: { type: 'dataset', parameters: { dataset_id: 'story-events' } } }
@@ -143,8 +145,8 @@ function tileExampleDefinition(type) {
   return next;
 }
 
-function TileExample({ type }) {
-  const [draft, setDraft] = useState(() => tileExampleDefinition(type));
+function TileExample({ type, id }) {
+  const [draft, setDraft] = useState(() => tileExampleDefinition(type, id));
   const [message, setMessage] = useState('');
   const client = React.useMemo(() => createTileStoryClient(), []);
   return (
@@ -156,7 +158,7 @@ function TileExample({ type }) {
       preview={<StoryPreview definition={draft} client={client} />}
       onSave={() => setMessage('Draft saved in this story.')}
       onCancel={() => {
-        setDraft(tileExampleDefinition(type));
+        setDraft(tileExampleDefinition(type, id));
         setMessage('');
       }}
       error={message}
@@ -172,6 +174,9 @@ export const ComboTile = () => <TileExample type="combo" />;
 export const BarTile = () => <TileExample type="bar" />;
 export const StackedBarTile = () => <TileExample type="stacked_bar" />;
 export const HeatmapTile = () => <TileExample type="heatmap" />;
+export const WeeklyHeatmapTile = () => <TileExample type="heatmap" id="weekly" />;
+export const ScatterTile = () => <TileExample type="scatter" />;
+export const SparklineTile = () => <TileExample type="metric" id="trend" />;
 
 export const DatasetParameters = {
   render: () => {

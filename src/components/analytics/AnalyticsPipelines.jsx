@@ -1,4 +1,5 @@
 import usePipelineRuns from './usePipelineRuns.js';
+import useScheduleRuns from './useScheduleRuns.js';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   RiGitBranchLine,
@@ -77,23 +78,37 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
   const [refresh, setRefresh] = useState(0);
   const [pageTab, setPageTab] = useState('build');
   const [triggers, setTriggers] = useState([]);
+  const [submittedRunId, setSubmittedRunId] = useState(null);
+  const scheduleRuns = useScheduleRuns(client.analytics, triggers, refresh);
+  const attentionTriggers = triggers.filter(
+    (item) =>
+      item.validation_error ||
+      item.last_outcome === 'failed' ||
+      scheduleRuns[item.last_run_id]?.status === 'failed'
+  );
   useEffect(() => {
     setPageTab('build');
     setTriggers([]);
+  }, [selectedId]);
+  useEffect(() => {
     if (!selectedId || !client.analytics.listPipelineTriggers) return undefined;
     let active = true;
-    client.analytics
-      .listPipelineTriggers(selectedId)
-      .then((items) => {
+    let timer;
+    const load = async () => {
+      try {
+        const items = await client.analytics.listPipelineTriggers(selectedId);
         if (active) setTriggers(items || []);
-      })
-      .catch(() => {
+      } catch {
         // The Triggers tab reports load errors when opened.
-      });
+      }
+      if (active) timer = setTimeout(load, 30000);
+    };
+    load();
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [client, selectedId]);
+  }, [client, selectedId, refresh]);
   const { runs, setRuns } = usePipelineRuns({
     client,
     selectedId,
@@ -134,6 +149,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
     setError('');
     setRouteError('');
     setActiveRun(null);
+    setSubmittedRunId(null);
     setExpandedRunId(null);
     setRuns([]);
     setRequestKey(newId());
@@ -318,6 +334,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         idempotency_key: requestKey
       });
       setActiveRun(result);
+      setSubmittedRunId(result.id);
       setExpandedRunId(result.id);
       setRequestKey(newId());
       setRefresh((n) => n + 1);
@@ -560,15 +577,33 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
         </p>
       )}
       <div className="space-y-5">
-        {!creating && selectedId && triggers.some((item) => item.enabled) && (
-          <button
-            type="button"
-            className="text-sm text-primary hover:underline"
-            onClick={() => setPageTab('triggers')}
-          >
-            {scheduleLabel(triggers.find((item) => item.enabled))} · View triggers
-          </button>
-        )}
+        {!creating &&
+          selectedId &&
+          (attentionTriggers.length > 0 || triggers.some((item) => item.enabled)) && (
+            <div
+              className={
+                attentionTriggers.length
+                  ? 'flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm'
+                  : 'flex flex-wrap items-center justify-between gap-2 text-sm'
+              }
+            >
+              <span
+                className={attentionTriggers.length ? 'text-destructive' : 'text-muted-foreground'}
+              >
+                {attentionTriggers.length
+                  ? attentionTriggers.length +
+                    ' scheduled ' +
+                    (attentionTriggers.length === 1 ? 'trigger needs' : 'triggers need') +
+                    ' attention'
+                  : triggers.filter((item) => item.enabled).length === 1
+                    ? scheduleLabel(triggers.find((item) => item.enabled))
+                    : triggers.filter((item) => item.enabled).length + ' active schedules'}
+              </span>
+              <Button variant="outline" size="sm" onClick={() => setPageTab('triggers')}>
+                View triggers
+              </Button>
+            </div>
+          )}
         <Tabs value={pageTab} onValueChange={setPageTab}>
           {!creating && selectedId && (
             <TabsList aria-label="Pipeline sections">
@@ -578,6 +613,39 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
             </TabsList>
           )}
           <TabsContent value="build">
+            {submittedRunId &&
+              (() => {
+                const run =
+                  runs.find((item) => item.id === submittedRunId) ||
+                  (activeRun?.id === submittedRunId ? activeRun : null);
+                return (
+                  <div
+                    role="status"
+                    className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm"
+                  >
+                    <span>
+                      Pipeline run{' '}
+                      {run?.status
+                        ? run.status[0].toUpperCase() + run.status.slice(1)
+                        : 'submitted'}
+                      {run?.error && <span className="block text-destructive">{run.error}</span>}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setPageTab('runs');
+                        setExpandedRunId(submittedRunId);
+                        action(async () =>
+                          setActiveRun(await client.analytics.getRun(submittedRunId))
+                        );
+                      }}
+                    >
+                      View run
+                    </Button>
+                  </div>
+                );
+              })()}
             <Card>
               <CardContent className="space-y-4">
                 <label className="grid gap-1 text-sm font-medium">
@@ -723,6 +791,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                   pipelineId={selectedId}
                   definitions={savedParameters}
                   items={triggers}
+                  scheduleRuns={scheduleRuns}
                   onChange={setTriggers}
                   onOpenRun={(id) => {
                     setPageTab('runs');

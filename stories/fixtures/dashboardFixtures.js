@@ -33,6 +33,8 @@ const rowsFor = (source) => {
         requests,
         success: requests - errors,
         errors,
+        success_rate: (requests - errors) / requests,
+        error_rate: errors / requests,
         avg_ms: 100 + index * 3,
         p50_ms: 80 + index * 2,
         p90_ms: 160 + index * 3,
@@ -40,6 +42,27 @@ const rowsFor = (source) => {
         p99_ms: 400 + index * 6
       };
     });
+  }
+  if (source.type === 'statistics.weekly_pattern') {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return days.flatMap((weekday, day) =>
+      Array.from({ length: 24 }, (_, hour) => {
+        const daytime = Math.max(0, Math.sin(((hour - 6) / 14) * Math.PI));
+        const requests = Math.round((day < 5 ? 160 : 40) * daytime) + ((hour * 7 + day) % 9);
+        const errors = Math.round(requests * 0.06);
+        return {
+          weekday,
+          hour: String(hour).padStart(2, '0'),
+          requests,
+          avg_requests: requests / 4,
+          success: requests - errors,
+          errors,
+          success_rate: requests ? (requests - errors) / requests : null,
+          error_rate: requests ? errors / requests : null,
+          avg_ms: requests ? 90 + daytime * 60 : null
+        };
+      })
+    );
   }
   return endpoints.map(([path, count, avg]) => ({
     path,

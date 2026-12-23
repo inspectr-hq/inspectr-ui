@@ -14,7 +14,7 @@ import { Button } from '../../ui/button.jsx';
 import DashboardTilePicker, { suggestedTiles } from './DashboardTilePicker.jsx';
 import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
 import { TileContent } from './InspectrDashboardRenderer.jsx';
-import { getTileResult } from './useDashboardData.js';
+import { getSparklineResult, getTileResult } from './useDashboardData.js';
 import { Card } from '../../ui/card.jsx';
 import { Badge } from '../../ui/badge.jsx';
 import { FieldGroup } from '../../ui/field.jsx';
@@ -256,6 +256,7 @@ export default function DashboardEditorCanvas({
                       <TileContent
                         tile={tile}
                         result={getTileResult(datasets, tile)}
+                        sparklineResult={getSparklineResult(datasets, tile)}
                         filters={tile.filters || definition.filters}
                         compact
                       />

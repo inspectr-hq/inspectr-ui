@@ -8,6 +8,7 @@ import {
   DropdownMenuItem
 } from '../../ui/dropdown-menu.jsx';
 import { AreaChart, BarChart, ComboChart, LineChart } from '../../ui/cartesian-chart.jsx';
+import { ScatterChart } from '../../ui/scatter-chart.jsx';
 import { DonutChart } from '../../ui/donut-chart.jsx';
 import { chartColors, createChartConfig } from '../../ui/chart-adapters.jsx';
 import { BarList } from '../../ui/bar-list.jsx';
@@ -22,14 +23,36 @@ import {
   resolvedWindows,
   tileSpan
 } from './model.js';
-import { getTileResult } from './useDashboardData.js';
+import { getSparklineResult, getTileResult } from './useDashboardData.js';
 import HtmlReportTile from './HtmlReportTile.jsx';
 import MarkdownReportTile from './MarkdownReportTile.jsx';
 import SnapshotBindingBadge from './SnapshotBindingBadge.jsx';
 import AdvancedTileContent from './AdvancedTileContent.jsx';
 import './dashboard-builder.css';
 
-function Metric({ field, result, display = {} }) {
+// The headline stays useful without its trend, so a failed trend never replaces it.
+function Sparkline({ sparkline, result }) {
+  if (!result || result.loading) return <div className="dashboard-sparkline" aria-hidden="true" />;
+  const rows = (result.rows || []).filter((row) => row[sparkline.value] != null);
+  if (result.error || !rows.length)
+    return <small>{result.error ? 'Trend unavailable' : 'No trend data'}</small>;
+  return (
+    <AreaChart
+      className="dashboard-sparkline"
+      aria-label={`${fieldLabel(sparkline.value)} trend`}
+      data={rows}
+      index={sparkline.x}
+      categories={[sparkline.value]}
+      showXAxis={false}
+      showYAxis={false}
+      showGridLines={false}
+      showLegend={false}
+      showTooltip={false}
+    />
+  );
+}
+
+function Metric({ field, result, display = {}, children }) {
   const value = result.rows?.[0]?.[field];
   const metadata = result.columns?.[field];
   const delta = observedComparisonDelta(
@@ -51,11 +74,12 @@ function Metric({ field, result, display = {} }) {
           {delta.available ? ' · Observed change' : ''}
         </small>
       )}
+      {children}
     </div>
   );
 }
 
-export function TileContent({ tile, result, filters, compact = false }) {
+export function TileContent({ tile, result, sparklineResult, filters, compact = false }) {
   const display = tile.display || {};
   if (tile.type === 'html') return <HtmlReportTile tile={tile} compact={compact} />;
   if (tile.type === 'markdown') return <MarkdownReportTile tile={tile} />;
@@ -123,7 +147,48 @@ export function TileContent({ tile, result, filters, compact = false }) {
     return <AdvancedTileContent tile={tile} result={result} compact={compact} />;
   const bindings = tile.bindings || {};
   if (tile.type === 'metric')
-    return <Metric field={bindings.value} result={result} display={display} />;
+    return (
+      <Metric field={bindings.value} result={result} display={display}>
+        {tile.sparkline && <Sparkline sparkline={tile.sparkline} result={sparklineResult} />}
+      </Metric>
+    );
+  if (tile.type === 'scatter') {
+    const { x, y, label } = bindings;
+    const formatFor = (field) => (value) =>
+      formatField(value, result.columns?.[field], display.compact_numbers, display.decimal_places);
+    const hidden =
+      display.x_scale === 'log'
+        ? rows.filter((row) => row[x] != null && row[y] != null && Number(row[x]) <= 0).length
+        : 0;
+    return (
+      <>
+        <ScatterChart
+          className={compact ? 'dashboard-chart dashboard-preview-chart' : 'dashboard-chart'}
+          data={rows}
+          x={x}
+          y={y}
+          label={label}
+          xScale={display.x_scale || 'linear'}
+          xFormatter={formatFor(x)}
+          yFormatter={formatFor(y)}
+          categoryFormatter={fieldLabel}
+          colors={display.series_color ? [display.series_color] : undefined}
+          showGridLines={display.show_gridlines !== false}
+          showTooltip={!compact}
+        />
+        {(result.truncated || hidden > 0) && (
+          <small className="block text-muted-foreground">
+            {[
+              result.truncated && `Showing the first ${rows.length} rows.`,
+              hidden > 0 && `${hidden} without a positive value cannot be shown on a log scale.`
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </small>
+        )}
+      </>
+    );
+  }
   if (tile.type === 'metric_group')
     return (
       <div className="dashboard-metrics">
@@ -417,6 +482,7 @@ export default function InspectrDashboardRenderer({
                     <TileContent
                       tile={tile}
                       result={filteredResult}
+                      sparklineResult={getSparklineResult(datasets, tile, tileDatasets)}
                       filters={tile.filters || filters || definition.filters}
                     />
                     {['partial', 'unavailable'].includes(result?.coverage) && (

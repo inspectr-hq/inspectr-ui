@@ -15,7 +15,8 @@ import {
   providerLabels,
   tileName,
   datasetLabel,
-  bindingLabels,
+  bindingLabel,
+  sparklineFields,
   snapshotOptions,
   availableFields,
   scopedCatalog,
@@ -23,6 +24,49 @@ import {
   defaultBindings
 } from './dashboardEditorModel.js';
 import { Choice, TextField, SegmentedOptions, DisplayOptions } from './DashboardTileControls.jsx';
+
+function SparklineSettings({ tile, datasets, catalog, onChange, onSelect }) {
+  const supports = (dataset) => {
+    const { x, measures } = sparklineFields(tile, datasets, dataset, catalog);
+    return Boolean(x && measures.length);
+  };
+  const options = Object.entries(datasets)
+    .map(([id, dataset], index) => [id, datasetLabel(dataset, index, catalog), dataset])
+    .filter(([, , dataset]) => supports(dataset));
+  const buckets = 'statistics.buckets';
+  if (
+    catalog.providers[buckets] &&
+    !Object.values(datasets).some((dataset) => dataset.source?.type === buckets) &&
+    supports({ source: { type: buckets, parameters: {} } })
+  )
+    options.push(['__buckets', providerLabels[buckets]]);
+  if (!options.length && !tile.sparkline) return null;
+  const selected = tile.sparkline;
+  return (
+    <>
+      <Choice
+        label="Sparkline"
+        value={selected?.dataset || '__none'}
+        options={[['__none', 'None'], ...options.map(([id, label]) => [id, label])]}
+        onChange={onSelect}
+      />
+      {selected && datasets[selected.dataset] && (
+        <Choice
+          label="Sparkline measure"
+          value={selected.value}
+          options={sparklineFields(
+            tile,
+            datasets,
+            datasets[selected.dataset],
+            catalog
+          ).measures.map((field) => [field, fieldLabel(field)])}
+          onChange={(value) => onChange({ ...tile, sparkline: { ...selected, value } })}
+        />
+      )}
+    </>
+  );
+}
+
 export function TileSettings({
   tile,
   section,
@@ -42,6 +86,7 @@ export function TileSettings({
   onRemove,
   onSelectSaved,
   onSelectSnapshot,
+  onSelectSparkline,
   onDatasetValuesChange
 }) {
   const fields = availableFields(datasets[tile.dataset], catalog);
@@ -287,13 +332,19 @@ export function TileSettings({
                           tile.type === 'combo' &&
                           plural &&
                           tile.bindings?.[key === 'bars' ? 'lines' : 'bars']?.includes(field)
+                        ) &&
+                        // Comparing a measure with itself always gives a straight line.
+                        !(
+                          tile.type === 'scatter' &&
+                          expected === 'number' &&
+                          tile.bindings?.[key === 'x' ? 'y' : 'x'] === field
                         )
                     );
                     const value = tile.bindings?.[key];
                     return plural ? (
                       <Field key={key}>
                         <FieldLabel htmlFor={'binding-' + key}>
-                          {bindingLabels[key] || key}
+                          {bindingLabel(tile.type, key)}
                         </FieldLabel>
                         <select
                           id={'binding-' + key}
@@ -322,7 +373,7 @@ export function TileSettings({
                     ) : (
                       <Choice
                         key={key}
-                        label={bindingLabels[key] || key}
+                        label={bindingLabel(tile.type, key)}
                         value={value}
                         options={choices.map((field) => [field, fieldLabel(field)])}
                         onChange={(field) =>
@@ -331,6 +382,15 @@ export function TileSettings({
                       />
                     );
                   })}
+                  {tile.type === 'metric' && (
+                    <SparklineSettings
+                      tile={tile}
+                      datasets={datasets}
+                      catalog={catalog}
+                      onChange={onChange}
+                      onSelect={onSelectSparkline}
+                    />
+                  )}
                 </>
               )}
             </FieldGroup>

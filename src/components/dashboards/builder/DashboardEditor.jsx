@@ -21,6 +21,12 @@ import {
   matchesTile,
   defaultTile,
   comboLines,
+  scatterLimit,
+  defaultDisplay,
+  defaultSparkline,
+  followMetric,
+  seriesMeasures,
+  tileDatasetIds,
   defaultBindings
 } from './dashboardEditorModel.js';
 import { TextField } from './DashboardTileControls.jsx';
@@ -127,7 +133,8 @@ export default function DashboardEditor({
     if (dataset?.source?.type !== 'dataset') return;
     const references = definition.sections
       .flatMap((section) => section.tiles)
-      .filter((item) => item.dataset === tile.dataset).length;
+      .flatMap(tileDatasetIds)
+      .filter((id) => id === tile.dataset).length;
     const id = references > 1 ? newId() : tile.dataset;
     const updated = {
       ...dataset,
@@ -177,27 +184,49 @@ export default function DashboardEditor({
         section.id === id ? { ...section, ...patch } : section
       )
     });
-  const prepareTile = (preset) => {
-    let nextDatasets = usedDatasets(definition.datasets, definition.sections);
-    const source = preset.source || preferredSource(preset.type);
-    let datasetId = Object.keys(nextDatasets).find((id) => {
-      const current = nextDatasets[id].source;
+  // Reuses a matching built-in source, or adds one while there is room for it.
+  const withSource = (current, source, parameters = {}) => {
+    const id = Object.keys(current).find((key) => {
+      const candidate = current[key].source;
+      if (candidate.type !== source) return false;
+      if (source !== 'statistics.aggregate') return true;
+      const limit = candidate.parameters?.limit ?? 20;
       return (
-        current.type === source &&
-        (source !== 'statistics.aggregate' || (current.parameters?.dimension || 'path') === 'path')
+        (candidate.parameters?.dimension || 'path') === 'path' &&
+        // Keep ranked tiles off the long source that scatter charts use.
+        (parameters.limit ? limit >= parameters.limit : limit < scatterLimit)
       );
     });
-    if (source && !datasetId) {
-      if (Object.keys(nextDatasets).length >= 16) {
-        setNotice('The dashboard has reached the limit of 16 sources in use.');
-        return null;
+    if (id) return { id, datasets: current };
+    if (Object.keys(current).length >= 16) {
+      setNotice('The dashboard has reached the limit of 16 sources in use.');
+      return null;
+    }
+    const added = newId();
+    return {
+      id: added,
+      datasets: {
+        ...current,
+        [added]: {
+          source: { type: source, parameters: { ...sourceDefaults(source), ...parameters } }
+        }
       }
-      const id = newId();
-      datasetId = id;
-      nextDatasets = {
-        ...nextDatasets,
-        [id]: { source: { type: source, parameters: sourceDefaults(source) } }
-      };
+    };
+  };
+  const prepareTile = (preset) => {
+    let nextDatasets = usedDatasets(definition.datasets, definition.sections);
+    const preferred = preset.source || preferredSource(preset.type);
+    const source = catalog.providers[preferred] ? preferred : null;
+    let datasetId;
+    if (source) {
+      const added = withSource(
+        nextDatasets,
+        source,
+        preset.type === 'scatter' ? { limit: scatterLimit } : {}
+      );
+      if (!added) return null;
+      datasetId = added.id;
+      nextDatasets = added.datasets;
     }
     const tile = defaultTile(preset.type, { datasets: nextDatasets }, catalog);
     if (datasetId) {
@@ -205,7 +234,15 @@ export default function DashboardEditor({
       tile.bindings = defaultBindings(preset.type, nextDatasets[datasetId], catalog);
     }
     if (preset.bindings) tile.bindings = preset.bindings;
-    if (preset.display) tile.display = { ...preset.display };
+    const display = preset.display || defaultDisplay(preset.type, nextDatasets[tile.dataset]);
+    if (display) tile.display = { ...display };
+    if (preset.layout) tile.layout = { ...preset.layout };
+    if (preset.sparkline) {
+      const added = withSource(nextDatasets, 'statistics.buckets');
+      if (!added) return null;
+      nextDatasets = added.datasets;
+      tile.sparkline = defaultSparkline(tile, nextDatasets, added.id, catalog);
+    }
     if (preset.operationMode) tile.operation_list = { mode: preset.operationMode };
     if (preset.title) tile.title = preset.title;
     setNotice('');
@@ -223,10 +260,44 @@ export default function DashboardEditor({
     });
     selectTile(tile.id);
   };
-  const changeTile = (next) =>
-    updateSection(selectedSection.id, {
-      tiles: selectedSection.tiles.map((tile) => (tile.id === next.id ? next : tile))
+  const replaceTile = (next, nextDatasets = definition.datasets) => {
+    const tile = followMetric(next, selectedTile, nextDatasets, catalog);
+    update({
+      datasets: nextDatasets,
+      sections: definition.sections.map((section) => ({
+        ...section,
+        tiles: section.tiles.map((item) => (item.id === tile.id ? tile : item))
+      }))
     });
+  };
+  const changeTile = (next) => replaceTile(next);
+  const bindSource = (source) => {
+    const id = newId();
+    const dataset = { source };
+    replaceTile(
+      {
+        ...selectedTile,
+        dataset: id,
+        interactions: undefined,
+        bindings: defaultBindings(selectedTile.type, dataset, catalog)
+      },
+      { ...definition.datasets, [id]: dataset }
+    );
+  };
+  const selectSparkline = (key) => {
+    const { sparkline, ...tile } = selectedTile;
+    if (key === '__none') return replaceTile(tile);
+    const added =
+      key === '__buckets'
+        ? withSource(usedDatasets(definition.datasets, definition.sections), 'statistics.buckets')
+        : { id: key, datasets: definition.datasets };
+    if (!added) return undefined;
+    setNotice('');
+    return replaceTile(
+      { ...tile, sparkline: defaultSparkline(tile, added.datasets, added.id, catalog) },
+      added.datasets
+    );
+  };
   const changeTileType = (type) => {
     let datasetId = selectedTile.dataset;
     let dataset = definition.datasets[datasetId];
@@ -241,7 +312,10 @@ export default function DashboardEditor({
         const value = bindings[key];
         return Array.isArray(value) ? !value.length : !value;
       });
-      if (missing && preferredSource(type)) {
+      // Weekly cells repeat each hour and weekday, which only a grid or table can show.
+      const repeats =
+        dataset.source.type === 'statistics.weekly_pattern' && !['heatmap', 'table'].includes(type);
+      if ((missing || repeats) && catalog.providers[preferredSource(type)]) {
         chartSource = prepareTile({ type });
         if (!chartSource) return;
         datasetId = chartSource.tile.dataset;
@@ -258,14 +332,11 @@ export default function DashboardEditor({
     if (dataset && !['text', 'markdown', 'html', 'operation_list'].includes(type)) {
       tile.dataset = datasetId;
       tile.bindings = defaultBindings(type, dataset, catalog);
+      const display = defaultDisplay(type, dataset);
+      if (display) tile.display = display;
       const available = new Set(availableFields(dataset, catalog));
       if (chartSource) {
-        const measure = {
-          total_requests: 'requests',
-          success_total: 'success',
-          error_total: 'errors',
-          average_response_time: 'avg_ms'
-        }[selectedTile.bindings?.value];
+        const measure = seriesMeasures[selectedTile.bindings?.value];
         if (measure && tile.bindings.series && available.has(measure))
           tile.bindings.series = [measure];
       }
@@ -460,40 +531,16 @@ export default function DashboardEditor({
                   client={client}
                   onChange={changeTile}
                   onDatasetValuesChange={updateDatasetValues}
-                  onSelectSnapshot={(snapshotId, output) => {
-                    const id = newId();
-                    const dataset = {
-                      source: { type: 'snapshot', parameters: { snapshot_id: snapshotId, output } }
-                    };
-                    const updated = {
-                      ...selectedTile,
-                      dataset: id,
-                      interactions: undefined,
-                      bindings: defaultBindings(selectedTile.type, dataset, catalog)
-                    };
-                    const sections = definition.sections.map((section) => ({
-                      ...section,
-                      tiles: section.tiles.map((tile) => (tile.id === updated.id ? updated : tile))
-                    }));
-                    update({ datasets: { ...definition.datasets, [id]: dataset }, sections });
-                  }}
-                  onSelectSaved={(savedId) => {
-                    const id = newId();
-                    const dataset = {
-                      source: { type: 'dataset', parameters: { dataset_id: savedId, values: {} } }
-                    };
-                    const updated = {
-                      ...selectedTile,
-                      dataset: id,
-                      interactions: undefined,
-                      bindings: defaultBindings(selectedTile.type, dataset, catalog)
-                    };
-                    const sections = definition.sections.map((section) => ({
-                      ...section,
-                      tiles: section.tiles.map((tile) => (tile.id === updated.id ? updated : tile))
-                    }));
-                    update({ datasets: { ...definition.datasets, [id]: dataset }, sections });
-                  }}
+                  onSelectSnapshot={(snapshotId, output) =>
+                    bindSource({
+                      type: 'snapshot',
+                      parameters: { snapshot_id: snapshotId, output }
+                    })
+                  }
+                  onSelectSaved={(savedId) =>
+                    bindSource({ type: 'dataset', parameters: { dataset_id: savedId, values: {} } })
+                  }
+                  onSelectSparkline={selectSparkline}
                   onTypeChange={changeTileType}
                   onMove={moveSelected}
                   onDuplicate={() => duplicateTile(selectedSection, selectedTile)}

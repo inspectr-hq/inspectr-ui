@@ -105,6 +105,7 @@ export function DisplayOptions({ tile, sourceType, onChange }) {
   };
   const metric = ['metric', 'metric_group'].includes(tile.type);
   const chart = [...cartesianTypes, 'donut'].includes(tile.type);
+  const valuesByDefault = ['bar_list', 'heatmap'].includes(tile.type);
   if (['text', 'operation_list', 'html', 'markdown'].includes(tile.type)) return null;
   return (
     <div className="dashboard-display-options">
@@ -132,7 +133,18 @@ export function DisplayOptions({ tile, sourceType, onChange }) {
           onChange={(show_legend) => update({ show_legend })}
         />
       )}
-      {cartesianTypes.includes(tile.type) && (
+      {tile.type === 'scatter' && (
+        <Choice
+          label="Horizontal scale"
+          value={display.x_scale || 'linear'}
+          options={[
+            ['linear', 'Linear'],
+            ['log', 'Logarithmic']
+          ]}
+          onChange={(value) => update({ x_scale: value === 'linear' ? undefined : value })}
+        />
+      )}
+      {[...cartesianTypes, 'scatter'].includes(tile.type) && (
         <DisplayToggle
           label="Show gridlines"
           checked={display.show_gridlines !== false}
@@ -212,12 +224,12 @@ export function DisplayOptions({ tile, sourceType, onChange }) {
           )}
         </>
       )}
-      {['bar', 'stacked_bar', 'bar_list'].includes(tile.type) && (
+      {['bar', 'stacked_bar', 'bar_list', 'heatmap'].includes(tile.type) && (
         <DisplayToggle
           label="Show values"
-          checked={display.show_values ?? tile.type === 'bar_list'}
+          checked={display.show_values ?? valuesByDefault}
           onChange={(value) =>
-            update({ show_values: value === (tile.type === 'bar_list') ? undefined : value })
+            update({ show_values: value === valuesByDefault ? undefined : value })
           }
         />
       )}
@@ -245,7 +257,7 @@ export function DisplayOptions({ tile, sourceType, onChange }) {
           update({ decimal_places: value === 'auto' ? undefined : Number(value) })
         }
       />
-      {(chart || tile.type === 'bar_list') && (
+      {(chart || ['bar_list', 'scatter'].includes(tile.type)) && (
         <Choice
           label="Series color"
           value={display.series_color || 'blue'}

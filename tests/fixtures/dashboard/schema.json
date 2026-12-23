@@ -76,6 +76,7 @@
                 "statistics.overview",
                 "statistics.buckets",
                 "statistics.aggregate",
+                "statistics.weekly_pattern",
                 "dataset",
                 "snapshot"
               ]
@@ -196,6 +197,28 @@
             },
             "display": {
               "$ref": "#/$defs/tileDisplay"
+            },
+            "sparkline": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "x": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "dataset",
+                "x",
+                "value"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -694,6 +717,64 @@
                 "x",
                 "bars",
                 "lines"
+              ],
+              "additionalProperties": false
+            },
+            "layout": {
+              "$ref": "#/$defs/tileLayout"
+            },
+            "filters": {
+              "$ref": "#/$defs/filters"
+            },
+            "display": {
+              "$ref": "#/$defs/tileDisplay"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "dataset",
+            "bindings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "type": {
+              "const": "scatter"
+            },
+            "title": {
+              "type": "string"
+            },
+            "dataset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "string"
+                },
+                "y": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "label"
               ],
               "additionalProperties": false
             },
@@ -1231,7 +1312,10 @@
           "type": "boolean"
         },
         "bar_list_style": {
-          "enum": ["inline", "track"]
+          "enum": [
+            "inline",
+            "track"
+          ]
         },
         "show_track": {
           "type": "boolean"
@@ -1252,6 +1336,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 6
+        },
+        "x_scale": {
+          "enum": [
+            "linear",
+            "log"
+          ]
         }
       },
       "additionalProperties": false

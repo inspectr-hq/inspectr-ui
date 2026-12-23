@@ -2,7 +2,8 @@ import { newId } from './model.js';
 export const providerLabels = {
   'statistics.overview': 'Request overview',
   'statistics.buckets': 'Requests over time',
-  'statistics.aggregate': 'Ranked requests'
+  'statistics.aggregate': 'Ranked requests',
+  'statistics.weekly_pattern': 'Requests by weekday and hour'
 };
 export const tileLabels = {
   metric: 'Metric',
@@ -11,6 +12,7 @@ export const tileLabels = {
   percentile: 'Percentile chart',
   area: 'Area chart',
   combo: 'Combo chart',
+  scatter: 'Scatter chart',
   bar: 'Bar chart',
   stacked_bar: 'Stacked bar',
   heatmap: 'Heatmap',
@@ -26,10 +28,10 @@ export const tileLabels = {
   text: 'Text insight'
 };
 export const tileName = (type) => tileLabels[type] || type.replaceAll('_', ' ');
+// A metric with a sparkline reads two datasets. Every other tile reads one.
+export const tileDatasetIds = (tile) => [tile.dataset, tile.sparkline?.dataset].filter(Boolean);
 export const usedDatasets = (datasets, sections) => {
-  const referenced = new Set(
-    sections.flatMap((section) => section.tiles.map((tile) => tile.dataset))
-  );
+  const referenced = new Set(sections.flatMap((section) => section.tiles.flatMap(tileDatasetIds)));
   return Object.fromEntries(Object.entries(datasets).filter(([id]) => referenced.has(id)));
 };
 export const sourceDefaults = (type) =>
@@ -48,9 +50,21 @@ export const preferredSource = (type) =>
     ? 'statistics.overview'
     : ['line', 'area', 'combo', 'percentile', 'bar', 'stacked_bar'].includes(type)
       ? 'statistics.buckets'
-      : ['donut', 'bar_list', 'table'].includes(type)
+      : ['donut', 'bar_list', 'table', 'scatter'].includes(type)
         ? 'statistics.aggregate'
-        : null;
+        : type === 'heatmap'
+          ? 'statistics.weekly_pattern'
+          : null;
+
+// A scatter chart needs quieter endpoints too, or slow ones with little traffic are missing.
+export const scatterLimit = 100;
+
+// A week of hourly cells is too dense for numbers, so rely on color there.
+export const defaultDisplay = (type, dataset) =>
+  type === 'heatmap' && dataset?.source?.type === 'statistics.weekly_pattern'
+    ? { show_values: false }
+    : undefined;
+
 export const bindingLabels = {
   value: 'Measure',
   values: 'Measures',
@@ -65,6 +79,10 @@ export const bindingLabels = {
   detail: 'Secondary count',
   columns: 'Columns'
 };
+export const bindingLabel = (type, key) =>
+  (type === 'scatter' && { y: 'Vertical axis', label: 'Point label' }[key]) ||
+  bindingLabels[key] ||
+  key;
 
 export const snapshotOption = (id, output) => `snapshot:${id}:${encodeURIComponent(output)}`;
 
@@ -178,6 +196,7 @@ export function defaultBindings(type, dataset, catalog) {
       ['heatmap', 'matrix'].includes(type) && key === 'y'
         ? choices.filter((field) => field !== bindings.x)
         : choices;
+    if (type === 'scatter' && key === 'y') available = comboLines(choices, [bindings.x], catalog);
     if (type === 'combo' && plural) {
       bindings[key] = (
         key === 'bars' ? available : comboLines(available, bindings.bars, catalog)
@@ -195,4 +214,45 @@ export function defaultBindings(type, dataset, catalog) {
     bindings[key] = plural ? available.slice(0, 3) : available[0] || '';
   }
   return bindings;
+}
+
+// Overview totals and time buckets name the same measures differently.
+export const seriesMeasures = {
+  total_requests: 'requests',
+  success_total: 'success',
+  error_total: 'errors',
+  average_response_time: 'avg_ms'
+};
+
+// Fields a dataset can plot as the history of a metric. Known units must match.
+export function sparklineFields(tile, datasets, dataset, catalog) {
+  const value = tile.bindings?.value;
+  const unit = scopedCatalog(datasets[tile.dataset], catalog).fields[value]?.unit;
+  const fields = scopedCatalog(dataset, catalog);
+  const available = availableFields(dataset, catalog);
+  const measures = available.filter((field) => {
+    const candidate = fields.fields[field];
+    return candidate?.type === 'number' && (!unit || !candidate.unit || candidate.unit === unit);
+  });
+  return { x: available.find((field) => fields.fields[field]?.type === 'time'), measures };
+}
+
+export function defaultSparkline(tile, datasets, id, catalog) {
+  const { x, measures } = sparklineFields(tile, datasets, datasets[id], catalog);
+  if (!x || !measures.length) return undefined;
+  const value = tile.bindings?.value;
+  const measure = seriesMeasures[value] || value;
+  return { dataset: id, x, value: measures.includes(measure) ? measure : measures[0] };
+}
+
+// The trend must keep describing the headline, so follow a changed measure or drop it.
+export function followMetric(next, previous, datasets, catalog) {
+  if (
+    !next.sparkline ||
+    (next.dataset === previous.dataset && next.bindings?.value === previous.bindings?.value)
+  )
+    return next;
+  const { sparkline, ...rest } = next;
+  const updated = defaultSparkline(next, datasets, sparkline.dataset, catalog);
+  return updated ? { ...rest, sparkline: updated } : rest;
 }

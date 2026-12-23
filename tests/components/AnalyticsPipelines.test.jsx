@@ -32,6 +32,29 @@ function connectCanvasInput(source, target) {
 }
 
 describe('Analytics pipelines', () => {
+  it('surfaces failed schedules while the Build tab is open', async () => {
+    const analytics = {
+      listPipelines: async () => [pipeline],
+      list: async () => [],
+      getPipeline: async () => pipeline,
+      listRuns: async () => [],
+      listPipelineTriggers: async () => [
+        {
+          id: 's1',
+          name: 'Weekly report',
+          enabled: true,
+          last_run_id: 'r1'
+        }
+      ],
+      getRun: async () => ({ id: 'r1', status: 'failed', error: 'Dataset unavailable' })
+    };
+    render(<AnalyticsPipelines client={{ analytics }} selectedId="p1" onSelect={() => {}} />);
+    expect(await screen.findByText('1 scheduled trigger needs attention')).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Build' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'View triggers' }));
+    expect(await screen.findByText('Dataset unavailable')).toBeVisible();
+  });
+
   it('keeps focus and handles the next action after renaming a step', async () => {
     const definition = {
       ...pipeline,
@@ -232,7 +255,9 @@ describe('Analytics pipelines', () => {
     expect(onSelect).toHaveBeenCalledWith(null);
     expect(screen.getByLabelText('Pipeline name').value).toBe('Usage copy');
     expect(analytics.createPipeline).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('Pipeline name'), { target: { value: 'Usage revised' } });
+    fireEvent.change(screen.getByLabelText('Pipeline name'), {
+      target: { value: 'Usage revised' }
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Save pipeline' }));
     await waitFor(() => expect(analytics.createPipeline).toHaveBeenCalled());
     expect(analytics.createPipeline.mock.calls[0][0]).toMatchObject({
@@ -1048,6 +1073,7 @@ describe('Analytics pipelines', () => {
       list: async () => [],
       getPipeline: async () => pipeline,
       listRuns: async () => [],
+      getRun: async () => ({ id: 'r1', status: 'succeeded', snapshot_id: 's1' }),
       runPipeline: vi.fn().mockRejectedValueOnce(new Error('timeout')).mockResolvedValue({
         id: 'r1',
         status: 'succeeded',
@@ -1062,6 +1088,8 @@ describe('Analytics pipelines', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Run pipeline' }));
     await screen.findByRole('alert');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Run pipeline' }));
+    expect(await screen.findByText('Pipeline run Succeeded')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'View run' }));
     await screen.findByRole('link', { name: 'Open snapshot' });
     expect(analytics.runPipeline.mock.calls[0][1].idempotency_key).toBe(
       analytics.runPipeline.mock.calls[1][1].idempotency_key

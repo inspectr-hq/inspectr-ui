@@ -444,7 +444,8 @@ export function AnalyticsDatasets({ client, selectedId, onSelect }) {
           const providers = {
             'statistics.overview': 'Request overview',
             'statistics.buckets': 'Requests over time',
-            'statistics.aggregate': 'Ranked requests'
+            'statistics.aggregate': 'Ranked requests',
+            'statistics.weekly_pattern': 'Requests by weekday and hour'
           };
           return {
             description:

@@ -17,6 +17,7 @@ const sourceLabels = {
   'statistics.overview': 'Request overview',
   'statistics.buckets': 'Requests over time',
   'statistics.aggregate': 'Ranked requests',
+  'statistics.weekly_pattern': 'Requests by weekday and hour',
   dataset: 'Saved dataset',
   snapshot: 'Snapshot'
 };
@@ -25,6 +26,7 @@ const sourceDescriptions = {
   'statistics.overview': 'Request totals, rates and average response time for the selected period.',
   'statistics.buckets': 'Request and latency measurements grouped into time intervals.',
   'statistics.aggregate': 'Request metrics grouped by endpoint or HTTP method.',
+  'statistics.weekly_pattern': 'Request metrics for each weekday and hour, in UTC.',
   dataset: 'Live results from a saved dataset query.',
   snapshot: 'Fixed rows captured when the snapshot was created.'
 };
