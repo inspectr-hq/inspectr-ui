@@ -32,7 +32,7 @@ const rangeLabels = {
   custom: 'Custom range'
 };
 
-function DashboardListCard({ record, onNavigate }) {
+function DashboardListCard({ record, onNavigate, useHashLinks }) {
   const definition = record.definition;
   const sections = Array.isArray(definition?.sections) ? definition.sections : [];
   const count = sections.reduce((total, section) => total + (section.tiles?.length || 0), 0);
@@ -43,6 +43,7 @@ function DashboardListCard({ record, onNavigate }) {
         className="dashboard-list-card-link"
         onClick={(event) => {
           if (
+            useHashLinks ||
             !onNavigate ||
             event.metaKey ||
             event.ctrlKey ||
@@ -337,7 +338,7 @@ export function InspectrDashboard({ dashboardId, client: suppliedClient, onNavig
   );
 }
 
-export default function InspectrDashboardsApp({ route, onNavigate }) {
+export default function InspectrDashboardsApp({ route, onNavigate, useHashLinks }) {
   const { client } = useInspectr();
   const importRef = useRef(null);
   const [records, setRecords] = useState([]);
@@ -457,7 +458,12 @@ export default function InspectrDashboardsApp({ route, onNavigate }) {
       {!!records.length && (
         <section aria-label="Saved dashboards" className="dashboard-list-grid">
           {records.map((record) => (
-            <DashboardListCard key={record.id} record={record} onNavigate={onNavigate} />
+            <DashboardListCard
+              key={record.id}
+              record={record}
+              onNavigate={onNavigate}
+              useHashLinks={useHashLinks}
+            />
           ))}
         </section>
       )}

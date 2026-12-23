@@ -17,6 +17,7 @@ import {
   sourceDefaults,
   preferredSource,
   scopedCatalog,
+  availableFields,
   matchesTile,
   defaultTile,
   defaultBindings
@@ -255,6 +256,7 @@ export default function DashboardEditor({
     if (dataset && !['text', 'markdown', 'html', 'operation_list'].includes(type)) {
       tile.dataset = datasetId;
       tile.bindings = defaultBindings(type, dataset, catalog);
+      const available = new Set(availableFields(dataset, catalog));
       if (chartSource) {
         const measure = {
           total_requests: 'requests',
@@ -262,7 +264,7 @@ export default function DashboardEditor({
           error_total: 'errors',
           average_response_time: 'avg_ms'
         }[selectedTile.bindings?.value];
-        if (measure && tile.bindings.series && scopedCatalog(dataset, catalog).fields[measure])
+        if (measure && tile.bindings.series && available.has(measure))
           tile.bindings.series = [measure];
       }
       const fields = scopedCatalog(dataset, catalog);
@@ -271,9 +273,19 @@ export default function DashboardEditor({
         const plural = kind.endsWith('s');
         const expected = plural ? kind.slice(0, -1) : kind;
         if (plural && Array.isArray(previous)) {
-          const valid = previous.filter((field) => matchesTile(field, expected, type, fields));
+          let valid = previous.filter(
+            (field) => available.has(field) && matchesTile(field, expected, type, fields)
+          );
+          if (key === 'series' && valid.length) {
+            const unit = fields.fields[valid[0]]?.unit || '';
+            valid = valid.filter((field) => (fields.fields[field]?.unit || '') === unit);
+          }
           if (valid.length) tile.bindings[key] = valid;
-        } else if (typeof previous === 'string' && matchesTile(previous, expected, type, fields)) {
+        } else if (
+          typeof previous === 'string' &&
+          available.has(previous) &&
+          matchesTile(previous, expected, type, fields)
+        ) {
           tile.bindings[key] = previous;
         }
       }

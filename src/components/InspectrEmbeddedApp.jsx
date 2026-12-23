@@ -60,8 +60,14 @@ export function InspectrStatisticsModule({ route }) {
   return <StatisticsApp route={route || { slug: 'statistics' }} />;
 }
 
-export function InspectrDashboardsModule({ route, onNavigate }) {
-  return <InspectrDashboardsApp route={route || { slug: 'dashboards' }} onNavigate={onNavigate} />;
+export function InspectrDashboardsModule({ route, onNavigate, useHashLinks }) {
+  return (
+    <InspectrDashboardsApp
+      route={route || { slug: 'dashboards' }}
+      onNavigate={onNavigate}
+      useHashLinks={useHashLinks}
+    />
+  );
 }
 
 export function InspectrAnalyticsModule({ route, onRouteChange, onOpenDashboard }) {
@@ -148,6 +154,28 @@ export default function InspectrEmbeddedApp({
     : visibleModules[0];
   const [internalModule, setInternalModule] = useState(() => initialModule);
   const [dashboardRoute, setDashboardRoute] = useState(null);
+  const navigateDashboard = (id) => {
+    if (!moduleProps.dashboards?.route)
+      setDashboardRoute({ slug: 'dashboards', operationId: id || null });
+    if (moduleProps.dashboards?.onNavigate) moduleProps.dashboards.onNavigate(id);
+    else window.location.hash = id ? `dashboards/${encodeURIComponent(id)}` : 'dashboards';
+  };
+  useEffect(() => {
+    if (moduleProps.dashboards?.route || moduleProps.dashboards?.onNavigate) return undefined;
+    const syncDashboardHash = () => {
+      const match = window.location.hash.match(/^#dashboards(?:\/([^/?]+))?$/);
+      if (!match) return;
+      let id = match[1] || null;
+      try {
+        if (id) id = decodeURIComponent(id);
+      } catch {
+        return;
+      }
+      setDashboardRoute({ slug: 'dashboards', operationId: id });
+    };
+    window.addEventListener('hashchange', syncDashboardHash);
+    return () => window.removeEventListener('hashchange', syncDashboardHash);
+  }, [moduleProps.dashboards?.route, moduleProps.dashboards?.onNavigate]);
 
   useEffect(() => {
     if (activeModule != null) return;
@@ -187,12 +215,11 @@ export default function InspectrEmbeddedApp({
         nextModule === 'dashboards' &&
         (dashboardRoute || moduleProps.dashboards?.route)?.operationId
       ) {
-        setDashboardRoute({ slug: 'dashboards', operationId: null });
-        moduleProps.dashboards?.onNavigate?.(null);
+        navigateDashboard(null);
       }
       return;
     }
-    setDashboardRoute(nextDashboardRoute);
+    if (!moduleProps.dashboards?.route) setDashboardRoute(nextDashboardRoute);
     if (activeModule == null) {
       setInternalModule(nextModule);
     }
@@ -229,18 +256,16 @@ export default function InspectrEmbeddedApp({
         {...(moduleProps[selectedModule] || {})}
         {...(selectedModule === 'dashboards'
           ? {
-              route: dashboardRoute || moduleProps.dashboards?.route || { slug: 'dashboards' },
-              onNavigate: (id) => {
-                setDashboardRoute({ slug: 'dashboards', operationId: id || null });
-                moduleProps.dashboards?.onNavigate?.(id);
-              }
+              route: moduleProps.dashboards?.route || dashboardRoute || { slug: 'dashboards' },
+              useHashLinks: !moduleProps.dashboards?.onNavigate,
+              onNavigate: navigateDashboard
             }
           : {})}
         {...(selectedModule === 'analytics' && visibleModules.includes('dashboards')
           ? {
               onOpenDashboard: (id) => {
                 handleModuleChange('dashboards', { slug: 'dashboards', operationId: id || null });
-                moduleProps.dashboards?.onNavigate?.(id || null);
+                navigateDashboard(id || null);
               }
             }
           : {})}

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DashboardEditor from '../../src/components/dashboards/builder/DashboardEditor.jsx';
+import { availableFields, scopedCatalog } from '../../src/components/dashboards/builder/dashboardEditorModel.js';
 import FilterControls, {
   DashboardDataPeriod
 } from '../../src/components/dashboards/builder/FilterControls.jsx';
@@ -23,6 +24,36 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it.each([
+    ['overview', 'metric', { value: 'total_requests' }, 'Donut chart'],
+    ['overview', 'metric', { value: 'total_requests' }, 'Ranked list'],
+    ['traffic', 'metric', { value: 'requests' }, 'Donut chart'],
+    ['endpoints', 'bar_list', { category: 'path', value: 'count' }, 'Line chart'],
+    ['endpoints', 'bar_list', { category: 'path', value: 'count' }, 'Bar chart']
+  ])('keeps only valid destination fields when converting %s to %s', async (source, type, bindings, label) => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = structuredClone(definition);
+    draft.sections = [{
+      id: 's', title: 'Section', columns: 1,
+      tiles: [{ id: 'test', type, title: 'Test', dataset: source, bindings }]
+    }];
+    render(<DashboardEditor definition={draft} catalog={catalog} onChange={onChange} onSave={() => {}} onCancel={() => {}} />);
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    await user.click(screen.getByRole('button', { name: label }));
+    const next = onChange.mock.lastCall[0];
+    const tile = next.sections[0].tiles[0];
+    const dataset = next.datasets[tile.dataset];
+    const available = availableFields(dataset, catalog);
+    const fields = scopedCatalog(dataset, catalog).fields;
+    for (const binding of Object.values(tile.bindings)) {
+      for (const field of Array.isArray(binding) ? binding : [binding])
+        expect(available).toContain(field);
+    }
+    if (tile.bindings.series) {
+      expect(new Set(tile.bindings.series.map((field) => fields[field]?.unit || '')).size).toBe(1);
+    }
+  });
   it.each([
     ['overview', 'Donut chart', 'statistics.aggregate', 'category'],
     ['overview', 'Ranked list', 'statistics.aggregate', 'category'],

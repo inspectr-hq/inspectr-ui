@@ -166,7 +166,11 @@ export function defaultBindings(type, dataset, catalog) {
       ['heatmap', 'matrix'].includes(type) && key === 'y'
         ? choices.filter((field) => field !== bindings.x)
         : choices;
-    if (type === 'stacked_bar' && key === 'series' && available.length) {
+    if (
+      ['line', 'bar', 'stacked_bar', 'percentile'].includes(type) &&
+      key === 'series' &&
+      available.length
+    ) {
       const unit = catalog.fields[available[0]]?.unit;
       available = available.filter((field) => catalog.fields[field]?.unit === unit);
     }

@@ -20,6 +20,36 @@ function renderEmbedded(featureConfig) {
 }
 
 describe('Dashboard navigation', () => {
+  it('honors host dashboard routes after a navigation and subsequent host updates', async () => {
+    const records = Object.fromEntries(['d1', 'd2'].map((id) => [id, {
+      id, revision: 1,
+      definition: { schema_version: 1, name: id, filters: { range: 'last_calendar_month' }, datasets: {}, sections: [] }
+    }]));
+    const client = {
+      operations: { listTags: async () => ({ tags: [] }) },
+      dashboards: {
+        get: vi.fn(async (id) => records[id]),
+        schema: async () => ({ tiles: {} })
+      }
+    };
+    const onNavigate = vi.fn();
+    const app = (id) => (
+      <InspectrContext.Provider value={{ client }}>
+        <InspectrEmbeddedApp
+          moduleOrder={['dashboards']}
+          defaultModule="dashboards"
+          moduleProps={{ dashboards: { route: { slug: 'dashboards', operationId: id }, onNavigate } }}
+        />
+      </InspectrContext.Provider>
+    );
+    const view = render(app('d1'));
+    expect(await screen.findByRole('heading', { name: 'd1' })).toBeVisible();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'All dashboards' }));
+    expect(onNavigate).toHaveBeenCalledWith(null);
+    view.rerender(app('d2'));
+    expect(await screen.findByRole('heading', { name: 'd2' })).toBeVisible();
+    expect(client.dashboards.get).toHaveBeenCalledWith('d2', expect.anything());
+  });
   it('returns to the embedded library from a dashboard and after deletion', async () => {
     const record = {
       id: 'd1',
@@ -53,6 +83,7 @@ describe('Dashboard navigation', () => {
     await user.click(tab);
     const open = async () => user.click(await screen.findByRole('link', { name: /Example dashboard/ }));
     await open();
+    expect(window.location.hash).toBe('#dashboards/d1');
     await user.click(await screen.findByRole('button', { name: 'All dashboards' }));
     await open();
     await user.click(tab);
@@ -60,6 +91,8 @@ describe('Dashboard navigation', () => {
     await user.click(await screen.findByRole('button', { name: 'Delete dashboard' }));
     expect(await screen.findByRole('heading', { name: 'Dashboards' })).toBeVisible();
     expect(client.dashboards.delete).toHaveBeenCalledWith('d1', 1);
+    expect(window.location.hash).toBe('#dashboards');
+    window.history.replaceState(null, '', window.location.pathname);
     confirm.mockRestore();
   });
   it('opens the dashboard module from the embedded tabs', async () => {
