@@ -607,13 +607,7 @@ export default function AnalyticsPipelines({ client, selectedId, onSelect }) {
                     description="Select a node to configure its inputs and behavior."
                   />
                 </div>
-                <div
-                  className={
-                    canvasExpanded
-                      ? 'space-y-5'
-                      : 'grid items-start gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]'
-                  }
-                >
+                <div className="space-y-5">
                   <div className="min-w-0">
                     <PipelineStepFlow
                       key={creating ? 'draft' : selectedId}
