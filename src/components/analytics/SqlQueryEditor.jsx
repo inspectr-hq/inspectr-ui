@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RiCodeSSlashLine, RiDatabase2Line, RiPlayLine, RiTableLine } from '@remixicon/react';
+import {
+  RiCodeSSlashLine,
+  RiDatabase2Line,
+  RiPlayLine,
+  RiSearchLine,
+  RiTableLine
+} from '@remixicon/react';
 import MonacoViewer from '../payload/MonacoViewer.jsx';
 import { Button } from '../ui/button.jsx';
 import PipelineAliasControl from './PipelineAliasControl.jsx';
@@ -27,11 +33,11 @@ function useQuerySources(analytics) {
   return discovery;
 }
 
-function IdentifierButton({ name, onInsert, ready, table = false }) {
+function IdentifierButton({ name, onInsert, ready, table = false, wrap = false }) {
   return (
     <button
       type="button"
-      className="min-w-0 flex-1 cursor-pointer truncate rounded text-left font-mono text-xs text-foreground hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
+      className={`min-w-0 flex-1 cursor-pointer rounded text-left font-mono text-xs text-foreground hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default ${wrap ? 'break-all' : 'truncate'}`}
       aria-label={`Insert ${table ? 'table' : 'column'} name ${name}`}
       title={`Insert ${name} into SQL`}
       disabled={!ready}
@@ -43,24 +49,32 @@ function IdentifierButton({ name, onInsert, ready, table = false }) {
 }
 
 function QuerySources({ analytics, discovery, onInsert, ready }) {
+  const [search, setSearch] = useState('');
   if (!analytics?.discover) return null;
-  const fields = discovery.data?.operation_metadata;
+  const fields = Array.isArray(discovery.data?.operation_metadata)
+    ? discovery.data.operation_metadata.filter((field) => typeof field?.name === 'string')
+    : [];
+  const term = search.trim().toLowerCase();
+  const visibleFields = fields.filter(
+    (field) =>
+      !term || `${field.name} ${field.type || ''} ${field.unit || ''}`.toLowerCase().includes(term)
+  );
   return (
-    <aside className="space-y-3 rounded-lg border border-border bg-muted/20 p-3 lg:w-64 lg:shrink-0">
-      <div className="flex items-center gap-2 text-sm font-medium">
+    <aside className="w-full overflow-hidden rounded-lg border border-border lg:w-80 lg:shrink-0 xl:w-[360px]">
+      <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2 text-sm font-medium">
         <RiDatabase2Line className="size-4 text-primary" aria-hidden="true" />
         Available tables
       </div>
       {discovery.status === 'loading' && (
-        <p className="text-xs text-muted-foreground">Loading tables...</p>
+        <p className="p-3 text-xs text-muted-foreground">Loading tables...</p>
       )}
       {discovery.status === 'error' && (
-        <p className="text-xs text-muted-foreground">Could not load available tables.</p>
+        <p className="p-3 text-xs text-muted-foreground">Could not load available tables.</p>
       )}
       {discovery.status === 'ready' &&
-        (Array.isArray(fields) && fields.length > 0 ? (
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 border-b border-border pb-2">
+        (fields.length > 0 ? (
+          <div className="space-y-2 p-3">
+            <div className="flex items-center gap-2">
               <RiTableLine className="size-4 text-muted-foreground" aria-hidden="true" />
               <IdentifierButton name="operation_metadata" table onInsert={onInsert} ready={ready} />
               <InspectionCopyButton
@@ -69,23 +83,50 @@ function QuerySources({ analytics, discovery, onInsert, ready }) {
                 className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
               />
             </div>
-            <ul className="space-y-1.5">
-              {fields.map((field) => (
-                <li key={field.name} className="flex items-center justify-between gap-2">
-                  <IdentifierButton name={field.name} onInsert={onInsert} ready={ready} />
-                  <FieldTypeBadge type={field.type} />
-                  <InspectionCopyButton
-                    value={field.name}
-                    label={`Copy column name ${field.name}`}
-                    className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
-                  />
-                </li>
-              ))}
-            </ul>
-            <p className="text-xs text-muted-foreground">Read-only operation metadata.</p>
+            <p className="text-xs text-muted-foreground">Read-only · {fields.length} columns</p>
+            <div className="relative">
+              <RiSearchLine
+                className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                aria-label="Search columns"
+                placeholder="Search columns"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary"
+              />
+            </div>
+            <div
+              role="region"
+              aria-label="Operation metadata columns"
+              tabIndex={0}
+              className="max-h-52 overflow-y-auto rounded-md border border-border focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <ul className="divide-y divide-border">
+                {visibleFields.map((field) => (
+                  <li
+                    key={field.name}
+                    className="flex items-center gap-2 px-2 py-1 hover:bg-muted/40"
+                  >
+                    <IdentifierButton name={field.name} onInsert={onInsert} ready={ready} wrap />
+                    <FieldTypeBadge type={field.type} />
+                    <InspectionCopyButton
+                      value={field.name}
+                      label={`Copy column name ${field.name}`}
+                      className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+                    />
+                  </li>
+                ))}
+              </ul>
+              {!visibleFields.length && (
+                <p className="p-3 text-xs text-muted-foreground">No matching columns.</p>
+              )}
+            </div>
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">No tables available.</p>
+          <p className="p-3 text-xs text-muted-foreground">No tables available.</p>
         ))}
     </aside>
   );
@@ -207,10 +248,10 @@ export default function SqlQueryEditor({
   );
 
   return (
-    <div className="flex flex-wrap items-start gap-3">
-      <div className="min-w-0 flex-[2_1_360px]">
+    <div className={`flex flex-wrap gap-3 ${tables ? 'items-start' : 'items-stretch'}`}>
+      <div className="flex min-w-0 flex-[2_1_360px] flex-col">
         <section
-          className="overflow-hidden rounded-lg border border-border"
+          className="flex flex-1 flex-col overflow-hidden rounded-lg border border-border"
           aria-label="SQL query editor"
         >
           <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2 text-sm font-medium">
@@ -230,28 +271,34 @@ export default function SqlQueryEditor({
               </Button>
             )}
           </div>
-          <MonacoViewer
-            profile="editor"
-            height="240px"
-            language="sql"
-            value={value || ''}
-            onChange={(next) => {
-              onChange(next ?? '');
-            }}
-            onMount={handleMount}
-            loading={<div className="p-4 text-sm text-muted-foreground">Loading SQL editor...</div>}
-            options={{
-              ariaLabel: 'SQL query',
-              readOnly: false,
-              automaticLayout: true,
-              minimap: { enabled: false },
-              scrollBeyondLastLine: false,
-              lineNumbers: 'on',
-              wordWrap: 'on',
-              tabSize: 2,
-              padding: { top: 12, bottom: 12 }
-            }}
-          />
+          <div className="relative min-h-[240px] flex-1">
+            <div className="absolute inset-0">
+              <MonacoViewer
+                profile="editor"
+                height="100%"
+                language="sql"
+                value={value || ''}
+                onChange={(next) => {
+                  onChange(next ?? '');
+                }}
+                onMount={handleMount}
+                loading={
+                  <div className="p-4 text-sm text-muted-foreground">Loading SQL editor...</div>
+                }
+                options={{
+                  ariaLabel: 'SQL query',
+                  readOnly: false,
+                  automaticLayout: true,
+                  minimap: { enabled: false },
+                  scrollBeyondLastLine: false,
+                  lineNumbers: 'on',
+                  wordWrap: 'on',
+                  tabSize: 2,
+                  padding: { top: 12, bottom: 12 }
+                }}
+              />
+            </div>
+          </div>
           <div className="flex flex-wrap items-center gap-3 border-t border-border bg-muted/30 px-3 py-2">
             {onRun && <span className="text-xs text-muted-foreground">Ctrl / Cmd + Enter</span>}
             {!onRun && <span className="text-xs text-muted-foreground">SQL transformation</span>}

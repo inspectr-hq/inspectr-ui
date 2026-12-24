@@ -145,6 +145,15 @@ describe('Analytics datasets', () => {
     expect(copy).toHaveBeenCalledWith('operation_metadata');
     await user.click(screen.getByRole('button', { name: 'Copy column name duration_ms' }));
     expect(copy).toHaveBeenCalledWith('duration_ms');
+    const search = screen.getByRole('searchbox', { name: 'Search columns' });
+    await user.type(search, 'tokens');
+    expect(screen.getByRole('button', { name: 'Insert column name total_tokens' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Insert column name mcp_tool_name' })).toBeNull();
+    await user.clear(search);
+    await user.type(search, 'no_such_column');
+    expect(screen.getByText('No matching columns.')).toBeVisible();
+    await user.clear(search);
+    expect(screen.getByRole('button', { name: 'Insert column name mcp_tool_name' })).toBeVisible();
   });
 
   it('keeps the query editor usable when table discovery fails', async () => {
