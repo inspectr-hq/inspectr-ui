@@ -11,6 +11,29 @@ function makeModel(line, column, word = '') {
 }
 
 describe('SQL schema completions', () => {
+  it('suggests MCP and trace fields from discovery with their units', () => {
+    const model = makeModel('SELECT ', 8);
+    const provider = createSqlCompletions(
+      monaco,
+      () => model,
+      () => [
+        { name: 'mcp_method', type: 'string' },
+        { name: 'trace_id', type: 'string' },
+        { name: 'total_tokens', type: 'number', unit: 'tokens' },
+        { name: 'request_size_bytes', type: 'number', unit: 'bytes' }
+      ]
+    );
+    const { suggestions } = provider.provideCompletionItems(model, { lineNumber: 1, column: 8 });
+    expect(suggestions.map((item) => item.label)).toEqual([
+      'operation_metadata',
+      'mcp_method',
+      'trace_id',
+      'total_tokens',
+      'request_size_bytes'
+    ]);
+    expect(suggestions[3].detail).toBe('number · tokens');
+  });
+
   it('uses the latest discovered fields and scopes suggestions to the editor model', () => {
     const model = makeModel('SELECT ', 8);
     let fields = [];

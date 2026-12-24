@@ -11,6 +11,30 @@ const dataset = {
   fields: [{ name: 'total_requests', type: 'number', unit: 'requests', nullable: true }]
 };
 
+// Storybook runs without a proxy. Mirror analytics_discover for the SQL editor.
+const operationMetadata = [
+  { name: 'operation_id', type: 'string' },
+  { name: 'timestamp', type: 'string' },
+  { name: 'method', type: 'string' },
+  { name: 'path', type: 'string' },
+  { name: 'status', type: 'number', nullable: true },
+  { name: 'duration_ms', type: 'number', unit: 'ms', nullable: true },
+  { name: 'mcp_method', type: 'string', nullable: true },
+  { name: 'mcp_name', type: 'string', nullable: true },
+  { name: 'mcp_tool_name', type: 'string', nullable: true },
+  { name: 'operation_category', type: 'string', nullable: true },
+  { name: 'protocol', type: 'string', nullable: true },
+  { name: 'trace_id', type: 'string', nullable: true },
+  { name: 'trace_source', type: 'string', nullable: true },
+  { name: 'correlation_id', type: 'string', nullable: true },
+  { name: 'request_size_bytes', type: 'number', unit: 'bytes', nullable: true },
+  { name: 'response_size_bytes', type: 'number', unit: 'bytes', nullable: true },
+  { name: 'request_tokens', type: 'number', unit: 'tokens', nullable: true },
+  { name: 'response_tokens', type: 'number', unit: 'tokens', nullable: true },
+  { name: 'total_tokens', type: 'number', unit: 'tokens', nullable: true },
+  { name: 'capture_source', type: 'string', nullable: true }
+];
+
 const datasets = [
   dataset,
   {
@@ -56,14 +80,7 @@ export const Saved = {
       analytics: {
         discover: async () => ({
           sql_enabled: true,
-          operation_metadata: [
-            { name: 'operation_id', type: 'string' },
-            { name: 'timestamp', type: 'string' },
-            { name: 'method', type: 'string' },
-            { name: 'path', type: 'string' },
-            { name: 'status', type: 'number', nullable: true },
-            { name: 'duration_ms', type: 'number', unit: 'ms', nullable: true }
-          ]
+          operation_metadata: operationMetadata
         }),
         list: async () => datasets,
         usage: async () => [{ dashboard_id: 'monthly', name: 'Monthly API Usage' }],
@@ -134,6 +151,8 @@ export const EditMode = {
     (await canvas.findByRole('button', { name: 'Endpoint performance' })).click();
     (await canvas.findByRole('button', { name: 'Edit definition' })).click();
     await canvas.findByText('Query configuration');
+    await canvas.findByRole('button', { name: 'Insert column name mcp_tool_name' });
+    await canvas.findByRole('button', { name: 'Insert column name total_tokens' });
     const sidebar = within(canvas.getByRole('complementary', { name: 'Dataset settings' }));
     await sidebar.findByRole('link', { name: /Monthly API Usage/ });
   }

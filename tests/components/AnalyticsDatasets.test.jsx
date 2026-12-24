@@ -124,7 +124,10 @@ describe('Analytics datasets', () => {
       discover: vi.fn().mockResolvedValue({
         operation_metadata: [
           { name: 'path', type: 'string' },
-          { name: 'duration_ms', type: 'number', unit: 'ms' }
+          { name: 'duration_ms', type: 'number', unit: 'ms' },
+          { name: 'mcp_tool_name', type: 'string' },
+          { name: 'total_tokens', type: 'number', unit: 'tokens' },
+          { name: 'future_field', type: 'string' }
         ]
       })
     };
@@ -133,7 +136,10 @@ describe('Analytics datasets', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Custom Query/ }));
     expect(await screen.findByText('operation_metadata')).toBeVisible();
     expect(screen.getByText('duration_ms')).toBeVisible();
-    expect(screen.getByText('number')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Insert column name mcp_tool_name' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Insert column name total_tokens' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Insert column name future_field' })).toBeVisible();
+    expect(screen.getAllByText('number')).toHaveLength(2);
     expect(analytics.discover).toHaveBeenCalledOnce();
     await user.click(screen.getByRole('button', { name: 'Copy table name operation_metadata' }));
     expect(copy).toHaveBeenCalledWith('operation_metadata');
