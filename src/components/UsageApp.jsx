@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RiArrowRightUpLine, RiKey2Line, RiRefreshLine, RiInformationLine } from '@remixicon/react';
+import {
+  RiArrowRightUpLine,
+  RiDashboardLine,
+  RiInformationLine,
+  RiKey2Line,
+  RiRefreshLine,
+  RiStackLine
+} from '@remixicon/react';
 import { useInspectr } from '../context/InspectrContext';
 import { Button } from './ui/button';
 import { BarList } from './ui/bar-list';
@@ -17,14 +24,18 @@ import mcpIcon from '../assets/icons/mcp.svg';
 import connectionsIcon from '../assets/icons/connections.svg';
 import featuresIcon from '../assets/icons/operations.svg';
 
-function UsageHeading({ icon, children }) {
+function UsageHeading({ icon, Icon, children }) {
   return (
     <span className="usage-panel-title">
-      <span
-        className="usage-panel-icon"
-        aria-hidden="true"
-        style={{ maskImage: `url("${icon}")`, WebkitMaskImage: `url("${icon}")` }}
-      />
+      {Icon ? (
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <span
+          className="usage-panel-icon"
+          aria-hidden="true"
+          style={{ maskImage: `url("${icon}")`, WebkitMaskImage: `url("${icon}")` }}
+        />
+      )}
       {children}
     </span>
   );
@@ -277,6 +288,45 @@ export default function UsageApp() {
                   </p>
                 </StatisticsPanel>
               </StatisticsSection>
+              {license?.analytics && (
+                <StatisticsSection title="Analytics usage" description="Saved resources and local snapshot storage.">
+                  <StatisticsPanel title={<UsageHeading Icon={RiDashboardLine}>Saved analytics</UsageHeading>}>
+                    {[
+                      ['dashboards', 'Dashboards', 'dashboards'],
+                      ['datasets', 'Datasets', 'datasets'],
+                      ['pipelines', 'Pipelines', 'pipelines']
+                    ].map(([key, name, noun]) => {
+                      const usage = license.analytics[key];
+                      if (!usage) return null;
+                      return (
+                        <UsageQuota
+                          key={key}
+                          name={name}
+                          noun={noun}
+                          label={name}
+                          quota={entitlement({ effective_limit: usage.limit }, {}, usage.used)}
+                        />
+                      );
+                    })}
+                  </StatisticsPanel>
+                  <StatisticsPanel title={<UsageHeading Icon={RiStackLine}>Snapshot storage</UsageHeading>}>
+                    <UsageQuota
+                      name="Snapshot storage"
+                      label="Storage used"
+                      noun="MiB"
+                      quota={entitlement(
+                        { effective_limit: license.analytics.snapshot_storage.limit / 1048576 },
+                        {},
+                        license.analytics.snapshot_storage.used / 1048576
+                      )}
+                    />
+                    <p className="usage-caption">
+                      Includes snapshot data and run records. Each snapshot is limited to{' '}
+                      {formatCount(license.analytics.snapshot_limit / 1048576)} MiB.
+                    </p>
+                  </StatisticsPanel>
+                </StatisticsSection>
+              )}
               <StatisticsSection title="Workspace activity">
                 <StatisticsPanel
                   title={<UsageHeading icon={connectionsIcon}>Inspectr connections</UsageHeading>}
@@ -284,6 +334,7 @@ export default function UsageApp() {
                 >
                   <UsageMetrics
                     label="Connection activity"
+                    columns={2}
                     items={[
                       { name: 'Active connections', value: connections.active },
                       { name: 'Reconnect attempts', value: connections.reconnect_attempts },
@@ -298,6 +349,7 @@ export default function UsageApp() {
                 >
                   <UsageMetrics
                     label="Core feature activity"
+                    columns={2}
                     items={[
                       {
                         name: 'Registrations',

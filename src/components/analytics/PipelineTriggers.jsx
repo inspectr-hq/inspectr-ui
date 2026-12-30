@@ -31,7 +31,8 @@ const defaults = () => ({
   weekday: 1,
   day: 1,
   parameters: {},
-  snapshot_name: ''
+  snapshot_name: '',
+  keep_latest: 0
 });
 
 export function scheduleLabel(item) {
@@ -56,9 +57,9 @@ function dateLabel(value, timezone) {
 }
 
 function requestOf(item) {
-  const { name, enabled, frequency, time, timezone, weekday, day, parameters, snapshot_name } =
+  const { name, enabled, frequency, time, timezone, weekday, day, parameters, snapshot_name, keep_latest } =
     item;
-  return { name, enabled, frequency, time, timezone, weekday, day, parameters, snapshot_name };
+  return { name, enabled, frequency, time, timezone, weekday, day, parameters, snapshot_name, keep_latest };
 }
 
 function ScheduleCard({ item, run, busy, onEdit, onToggle, onDelete, onOpenRun }) {
@@ -79,7 +80,7 @@ function ScheduleCard({ item, run, busy, onEdit, onToggle, onDelete, onOpenRun }
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={item.enabled ? 'success' : 'secondary'}>
-            {item.enabled ? 'Enabled' : 'Paused'}
+            {item.paused_by_plan ? 'Paused by plan' : item.enabled ? 'Enabled' : 'Paused'}
           </Badge>
           <Button variant="outline" size="sm" disabled={busy} onClick={onEdit}>
             <RiEditLine aria-hidden="true" /> Edit
@@ -562,6 +563,19 @@ export default function PipelineTriggers({
                     {previewError}
                   </p>
                 )}
+                <label className="grid gap-1 text-sm">
+                  Number of recent snapshots to keep
+                  <Input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={editing.keep_latest ?? 0}
+                    onChange={(e) => patch({ keep_latest: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                  />
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Use 0 for manual retention. Pinned snapshots and dashboard references are protected.
+                </p>
                 <label className="grid gap-1 text-sm">
                   Snapshot name template (optional)
                   <Input

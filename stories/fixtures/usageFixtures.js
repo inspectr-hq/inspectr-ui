@@ -40,9 +40,19 @@ export function usageLicense(mode = 'limited') {
   const unlimited = mode === 'unlimited';
   const limit = mode === 'zero-limit' ? 0 : 1000;
   const used = mode === 'near-limit' ? 960 : mode === 'zero-limit' ? 0 : 248;
+  const pro = unlimited || mode === 'analytics-pro';
+  const analytics = {
+    dashboards: { used: mode === 'analytics-over-limit' ? 5 : 2, limit: pro ? 20 : 3 },
+    datasets: { used: 8, limit: pro ? 50 : 10 },
+    pipelines: { used: 2, limit: pro ? 10 : 2 },
+    snapshot_storage: { used: mode === 'analytics-storage-full' ? 536870912 : 125829120, limit: 536870912 },
+    snapshot_limit: 33554432,
+    scheduling: pro
+  };
   return {
+    analytics,
     license: {
-      plan: unlimited ? 'pro' : 'open_source',
+      plan: pro ? 'pro' : 'open_source',
       issuer: 'Inspectr',
       subject: 'acme-development',
       starts_at: '2026-10-01T00:00:00Z',

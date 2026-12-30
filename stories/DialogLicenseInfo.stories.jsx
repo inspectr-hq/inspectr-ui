@@ -1,5 +1,6 @@
 import React from 'react';
 import DialogLicenseInfo from '../src/components/usage/DialogLicenseInfo.jsx';
+import { usageLicense } from './fixtures/usageFixtures';
 
 export default {
   title: 'Components/Dialogs/DialogLicenseInfo',
@@ -96,7 +97,12 @@ const licensePayloadInGrace = {
 };
 
 export const InGrace = () => (
-  <DialogLicenseInfo open={true} onClose={noop} license={licensePayloadInGrace} onRefresh={mockRefresh} />
+  <DialogLicenseInfo
+    open={true}
+    onClose={noop}
+    license={licensePayloadInGrace}
+    onRefresh={mockRefresh}
+  />
 );
 
 const licensePayloadExpired = {
@@ -115,6 +121,40 @@ export const ExpiredBeyondGrace = () => (
     open={true}
     onClose={noop}
     license={licensePayloadExpired}
+    onRefresh={mockRefresh}
+  />
+);
+
+export const WithoutRefresh = () => (
+  <DialogLicenseInfo open={true} onClose={noop} license={licensePayload} />
+);
+
+export const RefreshUnavailable = () => (
+  <DialogLicenseInfo
+    open={true}
+    onClose={noop}
+    license={licensePayload}
+    onRefresh={async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      throw { reason: 'ingress_unreachable' };
+    }}
+  />
+);
+
+export const AnalyticsOpenSource = () => (
+  <DialogLicenseInfo
+    open={true}
+    onClose={noop}
+    license={usageLicense('analytics-free')}
+    onRefresh={mockRefresh}
+  />
+);
+
+export const AnalyticsPro = () => (
+  <DialogLicenseInfo
+    open={true}
+    onClose={noop}
+    license={usageLicense('analytics-pro')}
     onRefresh={mockRefresh}
   />
 );

@@ -7,6 +7,7 @@ const snapshot = {
   name: 'Monthly API usage',
   created_at: '2026-12-01T10:00:00Z',
   run_id: 'run-1',
+  pinned: true,
   tables: {
     usage: {
       fields: [
@@ -37,10 +38,12 @@ const snapshots = [
   }
 ];
 
+let pinned = true;
 const client = {
   analytics: {
     listSnapshots: async () => snapshots,
-    getSnapshot: async (id) => snapshots.find((item) => item.id === id),
+    getSnapshot: async (id) => ({ ...snapshots.find((item) => item.id === id), pinned: id === snapshot.id && pinned }),
+    setSnapshotPinned: async (_, value) => { pinned = value; },
     snapshotUsage: async () => [{ dashboard_id: 'monthly', name: 'Monthly API overview' }],
     querySnapshot: async (_, { table }) => ({
       result: {
@@ -105,3 +108,5 @@ export const QueryMode = {
 export const Library = {
   render: () => <InteractiveSnapshots />
 };
+
+export const PinnedSnapshot = { render: Detail.render };

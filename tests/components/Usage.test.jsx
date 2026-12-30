@@ -205,3 +205,94 @@ describe('Usage migration', () => {
     expect(client.service.putLicense).toHaveBeenCalledWith('demo-refresh');
   });
 });
+
+describe('Analytics usage', () => {
+  it('shows server counts and storage and refreshes after a plan change', async () => {
+    const client = makeClient();
+    const analytics = {
+      dashboards: { used: 5, limit: 3 },
+      datasets: { used: 4, limit: 10 },
+      pipelines: { used: 1, limit: 2 },
+      snapshot_storage: { used: 1048576, limit: 536870912 },
+      snapshot_limit: 33554432
+    };
+    client.service.getLicense.mockResolvedValueOnce({ ...license, analytics }).mockResolvedValue({
+      ...license,
+      license: { plan: 'pro' },
+      analytics: {
+        ...analytics,
+        dashboards: { used: 5, limit: 20 },
+        datasets: { used: 4, limit: 50 },
+        pipelines: { used: 1, limit: 10 }
+      }
+    });
+    render(wrap(client));
+    expect(await screen.findByText('5 of 3 dashboards')).toBeVisible();
+    expect(screen.getByText('4 of 10 datasets')).toBeVisible();
+    expect(screen.getByText('1 of 2 pipelines')).toBeVisible();
+    expect(screen.getByText('1 of 512 MiB')).toBeVisible();
+    expect(screen.queryByText('Maximum window')).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByText('5 of 20 dashboards')).toBeVisible();
+    expect(screen.getByText('4 of 50 datasets')).toBeVisible();
+    expect(screen.getByText('1 of 10 pipelines')).toBeVisible();
+  });
+});
+
+describe('Workspace activity layout', () => {
+  it('uses two columns for each four-metric card', async () => {
+    render(wrap(makeClient()));
+    expect(await screen.findByLabelText('Connection activity')).toHaveAttribute('data-columns', '2');
+    expect(screen.getByLabelText('Core feature activity')).toHaveAttribute('data-columns', '2');
+  });
+});
+
+describe('License overview analytics entitlements', () => {
+  const analytics = {
+    dashboards: { used: 2, limit: 3 },
+    datasets: { used: 8, limit: 10 },
+    pipelines: { used: 1, limit: 2 },
+    snapshot_storage: { used: 1048576, limit: 536870912 },
+    snapshot_limit: 33554432,
+    scheduling: false
+  };
+
+  it.each([
+    { scheduling: false, limits: [3, 10, 2], schedulingText: 'Calendar preview only', retention: 'Manual management' },
+    { scheduling: true, limits: [20, 50, 10], schedulingText: 'Included', retention: 'Included' }
+  ])('shows effective limits and automation for scheduling=$scheduling', ({
+    scheduling, limits, schedulingText, retention
+  }) => {
+    render(
+      <DialogLicenseInfo
+        open
+        onClose={() => {}}
+        license={{
+          license: { plan: scheduling ? 'pro' : 'open_source' },
+          analytics: {
+            ...analytics,
+            dashboards: { limit: limits[0] },
+            datasets: { limit: limits[1] },
+            pipelines: { limit: limits[2] },
+            scheduling
+          }
+        }}
+      />
+    );
+    const section = screen.getByRole('region', { name: 'Analytics entitlements' });
+    const row = (label) => within(section).getByText(label).parentElement;
+    expect(row('Dashboards')).toHaveTextContent(String(limits[0]));
+    expect(row('Datasets')).toHaveTextContent(String(limits[1]));
+    expect(row('Pipelines')).toHaveTextContent(String(limits[2]));
+    expect(row('Snapshot storage')).toHaveTextContent('512 MiB');
+    expect(within(section).queryByText('Maximum snapshot size')).not.toBeInTheDocument();
+    expect(row('Manual snapshots')).toHaveTextContent('Included');
+    expect(row('Pipeline scheduling')).toHaveTextContent(schedulingText);
+    expect(row('Automatic retention')).toHaveTextContent(retention);
+  });
+
+  it('omits analytics when the license response does not provide it', () => {
+    render(<DialogLicenseInfo open onClose={() => {}} license={{ license: { plan: 'open_source' } }} />);
+    expect(screen.queryByRole('region', { name: 'Analytics entitlements' })).not.toBeInTheDocument();
+  });
+});

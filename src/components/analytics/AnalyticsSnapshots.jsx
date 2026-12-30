@@ -225,6 +225,23 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
           ))}
         </div>
         <Button
+          variant="outline"
+          disabled={!manifest || busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await client.analytics.setSnapshotPinned(selectedId, !manifest.pinned);
+              setManifest({ ...manifest, pinned: !manifest.pinned });
+            } catch (failure) {
+              setError(failure.message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {manifest?.pinned ? 'Unpin snapshot' : 'Pin snapshot'}
+        </Button>
+        <Button
           variant="destructiveOutline"
           disabled={!manifest || usage.length > 0}
           onClick={remove}

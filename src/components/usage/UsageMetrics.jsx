@@ -2,9 +2,9 @@ import React from 'react';
 import { ProtocolIcon } from '../ui/operation-labels';
 import { formatCount } from './usageModel';
 
-export default function UsageMetrics({ items, label }) {
+export default function UsageMetrics({ items, label, columns = 3 }) {
   return (
-    <dl className="usage-metrics" aria-label={label}>
+    <dl className="usage-metrics" data-columns={columns} aria-label={label}>
       {items.map(({ name, value, tone }) => (
         <div key={name}>
           <dt>

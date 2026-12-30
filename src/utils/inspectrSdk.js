@@ -1242,6 +1242,12 @@ class AnalyticsClient {
       body: query
     });
   }
+  setSnapshotPinned(id, pinned) {
+    return this.request(`/snapshots/${encodeURIComponent(id)}/pin`, {
+      method: 'PUT',
+      body: { pinned }
+    });
+  }
   deleteSnapshot(id) {
     return this.request(`/snapshots/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }

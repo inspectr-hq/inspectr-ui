@@ -310,3 +310,8 @@ export const RecoverableError = () => <ReviewUsage mode="recoverable-error" />;
 export const LicenseUnavailable = () => <ReviewUsage mode="license-unavailable" />;
 export const LicenseUpdateError = () => <ReviewUsage mode="license-error" />;
 export const ProWorkspace = () => <ReviewUsage mode="unlimited" />;
+
+export const AnalyticsOpenSource = () => <ReviewUsage mode="analytics-free" />;
+export const AnalyticsPro = () => <ReviewUsage mode="analytics-pro" />;
+export const AnalyticsOverLimit = () => <ReviewUsage mode="analytics-over-limit" />;
+export const SnapshotStorageFull = () => <ReviewUsage mode="analytics-storage-full" />;

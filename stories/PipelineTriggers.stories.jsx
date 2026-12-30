@@ -14,6 +14,7 @@ const scheduled = {
   weekday: 1,
   parameters: { month: 'last_calendar_month' },
   snapshot_name: 'Usage {month}',
+  keep_latest: 12,
   next_at: '2027-01-01T05:00:00Z',
   upcoming: ['2027-01-01T05:00:00Z', '2027-02-01T05:00:00Z', '2027-03-01T05:00:00Z'],
   last_at: '2026-12-01T05:00:00Z',
@@ -48,7 +49,7 @@ const paused = {
 
 function TriggerExample({ state = 'scheduled' }) {
   const [items, setItems] = useState(
-    state === 'empty' ? [] : state === 'overview' ? [scheduled, weekly, paused] : [scheduled]
+    state === 'empty' ? [] : state === 'plan-paused' ? [{ ...scheduled, paused_by_plan: true }] : state === 'overview' ? [scheduled, weekly, paused] : [scheduled]
   );
   const [analytics] = useState(() => {
     let records = items;
@@ -91,3 +92,5 @@ export default { title: 'Analytics/Pipeline triggers', component: TriggerExample
 export const Scheduled = {};
 export const Overview = { args: { state: 'overview' } };
 export const Empty = { args: { state: 'empty' } };
+
+export const PausedByPlan = { args: { state: "plan-paused" } };

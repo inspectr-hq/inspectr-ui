@@ -3,7 +3,7 @@ import { Progress } from '../ui/progress';
 import { Badge } from '../ui/badge';
 import { formatCount } from './usageModel';
 
-export default function UsageQuota({ name, quota, noun }) {
+export default function UsageQuota({ name, quota, noun, label }) {
   const hasFiniteUsage =
     !quota.disabled && !quota.unlimited && quota.limit !== null && quota.used !== null;
   const usedPercent =
@@ -15,7 +15,7 @@ export default function UsageQuota({ name, quota, noun }) {
   return (
     <section className="usage-quota" aria-label={`${name} usage`}>
       <div className="usage-quota-summary">
-        <span>{name === 'MCP' ? 'Request allowance' : 'Rule definitions'}</span>
+        <span>{label || (name === 'MCP' ? 'Request allowance' : 'Rule definitions')}</span>
         {quota.disabled ? (
           <Badge variant="secondary">Disabled</Badge>
         ) : quota.unlimited ? (

@@ -6,6 +6,66 @@ import LicensePlanBadge from './LicensePlanBadge';
 import { formatCount } from './usageModel';
 import '../../styles/usage.css';
 
+function AnalyticsEntitlements({ analytics }) {
+  if (!analytics) return null;
+  const formatMiB = (bytes) =>
+    typeof bytes === 'number' && Number.isFinite(bytes)
+      ? `${formatCount(bytes / 1048576)} MiB`
+      : undefined;
+  const limit = (resource) =>
+    typeof resource?.limit === 'number' ? formatCount(resource.limit) : undefined;
+  const scheduling = typeof analytics.scheduling === 'boolean' ? analytics.scheduling : undefined;
+  const groups = [
+    {
+      title: 'Saved analytics',
+      entries: [
+        ['Dashboards', limit(analytics.dashboards)],
+        ['Datasets', limit(analytics.datasets)],
+        ['Pipelines', limit(analytics.pipelines)]
+      ]
+    },
+    {
+      title: 'Snapshots and automation',
+      entries: [
+        ['Manual snapshots', 'Included'],
+        ['Snapshot storage', formatMiB(analytics.snapshot_storage?.limit)],
+        [
+          'Pipeline scheduling',
+          scheduling === undefined ? undefined : scheduling ? 'Included' : 'Calendar preview only'
+        ],
+        [
+          'Automatic retention',
+          scheduling === undefined ? undefined : scheduling ? 'Included' : 'Manual management'
+        ]
+      ]
+    }
+  ];
+  return (
+    <section className="usage-license-section" aria-label="Analytics entitlements">
+      <h3>Analytics entitlements</h3>
+      <div className="usage-entitlements">
+        {groups.map(({ title, entries }) => (
+          <section key={title} className="usage-entitlement" aria-label={`${title} entitlements`}>
+            <header>
+              <h4>{title}</h4>
+            </header>
+            <dl>
+              {entries
+                .filter(([, value]) => value !== undefined)
+                .map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function DialogLicenseInfo({ open, onClose, license, onRefresh }) {
   const [busy, setBusy] = useState(false);
   const meta = license?.license || {};
@@ -140,6 +200,7 @@ export default function DialogLicenseInfo({ open, onClose, license, onRefresh })
           <p className="usage-caption">No feature entitlements available.</p>
         )}
       </section>
+      <AnalyticsEntitlements analytics={license?.analytics} />
       {onRefresh && (
         <section className="usage-license-section" aria-label="Refresh license">
           <h3>Refresh license</h3>
