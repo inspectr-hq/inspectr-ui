@@ -26,6 +26,27 @@ vi.mock('../../src/components/ui/donut-chart.jsx', () => ({
 }));
 
 describe('dashboard builder', () => {
+  it('switches time buckets to an overview when converting a chart to a metric', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const draft = structuredClone(definition);
+    draft.sections = [{
+      id: 's', title: 'Section', columns: 1,
+      tiles: [{
+        id: 'test', type: 'line', title: 'Errors', dataset: 'traffic',
+        bindings: { x: 'timestamp', series: ['errors'] }
+      }]
+    }];
+    render(
+      <DashboardEditor definition={draft} catalog={catalog} onChange={onChange} onSave={() => {}} onCancel={() => {}} />
+    );
+    await user.click(screen.getByRole('tab', { name: 'Display' }));
+    await user.click(screen.getByRole('button', { name: 'Metric', exact: true }));
+    const next = onChange.mock.lastCall[0];
+    const tile = next.sections[0].tiles[0];
+    expect(next.datasets[tile.dataset].source.type).toBe('statistics.overview');
+    expect(tile.bindings.value).toBe('error_total');
+  });
   it.each([
     ['overview', 'metric', { value: 'total_requests' }, 'Donut chart'],
     ['overview', 'metric', { value: 'total_requests' }, 'Ranked list'],

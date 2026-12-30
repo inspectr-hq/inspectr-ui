@@ -53,6 +53,13 @@ function Sparkline({ sparkline, result }) {
 }
 
 function Metric({ field, result, display = {}, children }) {
+  if ((result.rows?.length || 0) > 1) {
+    return (
+      <p role="status">
+        This metric needs a single result row. Aggregate the source or use a chart.
+      </p>
+    );
+  }
   const value = result.rows?.[0]?.[field];
   const metadata = result.columns?.[field];
   const delta = observedComparisonDelta(

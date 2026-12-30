@@ -15,6 +15,38 @@ vi.mock('../../src/components/payload/MonacoViewer.jsx', () => ({
 }));
 
 describe('Snapshots', () => {
+  it('ignores a pin response after switching snapshots', async () => {
+    let finishPin;
+    const pin = new Promise((resolve) => {
+      finishPin = resolve;
+    });
+    const snapshots = {
+      s1: { id: 's1', name: 'First snapshot', tables: {} },
+      s2: { id: 's2', name: 'Second snapshot', tables: {} }
+    };
+    const analytics = {
+      listSnapshots: async () => Object.values(snapshots),
+      getSnapshot: async (id) => snapshots[id],
+      snapshotUsage: async () => [],
+      setSnapshotPinned: vi.fn(() => pin),
+      deleteSnapshot: vi.fn()
+    };
+    const client = { analytics };
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <AnalyticsSnapshots client={client} selectedId="s1" onSelect={onSelect} />
+    );
+    await screen.findByText('First snapshot');
+    fireEvent.click(screen.getByRole('button', { name: 'Pin snapshot' }));
+    rerender(<AnalyticsSnapshots client={client} selectedId="s2" onSelect={onSelect} />);
+    await screen.findByText('Second snapshot');
+    finishPin();
+    await waitFor(() => expect(screen.queryByText('First snapshot')).not.toBeInTheDocument());
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete snapshot' }));
+    await waitFor(() => expect(analytics.deleteSnapshot).toHaveBeenCalledWith('s2'));
+    confirm.mockRestore();
+  });
   it('starts a new run after confirming that the previous snapshot run failed', async () => {
     const analytics = {
       createSnapshot: vi

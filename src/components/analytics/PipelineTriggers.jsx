@@ -57,9 +57,30 @@ function dateLabel(value, timezone) {
 }
 
 function requestOf(item) {
-  const { name, enabled, frequency, time, timezone, weekday, day, parameters, snapshot_name, keep_latest } =
-    item;
-  return { name, enabled, frequency, time, timezone, weekday, day, parameters, snapshot_name, keep_latest };
+  const {
+    name,
+    enabled,
+    frequency,
+    time,
+    timezone,
+    weekday,
+    day,
+    parameters,
+    snapshot_name,
+    keep_latest
+  } = item;
+  return {
+    name,
+    enabled,
+    frequency,
+    time,
+    timezone,
+    weekday,
+    day,
+    parameters,
+    snapshot_name,
+    keep_latest
+  };
 }
 
 function ScheduleCard({ item, run, busy, onEdit, onToggle, onDelete, onOpenRun }) {
@@ -79,7 +100,7 @@ function ScheduleCard({ item, run, busy, onEdit, onToggle, onDelete, onOpenRun }
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={item.enabled ? 'success' : 'secondary'}>
+          <Badge variant={item.enabled && !item.paused_by_plan ? 'success' : 'secondary'}>
             {item.paused_by_plan ? 'Paused by plan' : item.enabled ? 'Enabled' : 'Paused'}
           </Badge>
           <Button variant="outline" size="sm" disabled={busy} onClick={onEdit}>
@@ -105,7 +126,7 @@ function ScheduleCard({ item, run, busy, onEdit, onToggle, onDelete, onOpenRun }
           <p className="flex items-center gap-2 text-sm font-medium">
             <RiTimeLine className="size-4 text-muted-foreground" aria-hidden="true" /> Upcoming runs
           </p>
-          {item.enabled ? (
+          {item.enabled && !item.paused_by_plan ? (
             <div className="grid gap-2 sm:grid-cols-3">
               {(item.upcoming?.length ? item.upcoming : item.next_at ? [item.next_at] : [])
                 .slice(0, 3)
@@ -138,7 +159,11 @@ function ScheduleCard({ item, run, busy, onEdit, onToggle, onDelete, onOpenRun }
               )}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">Resume the schedule to run again.</p>
+            <p className="text-sm text-muted-foreground">
+              {item.paused_by_plan
+                ? 'Scheduling is paused by your plan. Upgrade to Pro to resume.'
+                : 'Resume the schedule to run again.'}
+            </p>
           )}
         </div>
         <div className="space-y-2">
@@ -570,11 +595,14 @@ export default function PipelineTriggers({
                     min="0"
                     step="1"
                     value={editing.keep_latest ?? 0}
-                    onChange={(e) => patch({ keep_latest: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                    onChange={(e) =>
+                      patch({ keep_latest: Math.max(0, Math.floor(Number(e.target.value) || 0)) })
+                    }
                   />
                 </label>
                 <p className="text-xs text-muted-foreground">
-                  Use 0 for manual retention. Pinned snapshots and dashboard references are protected.
+                  Use 0 for manual retention. Pinned snapshots and dashboard references are
+                  protected.
                 </p>
                 <label className="grid gap-1 text-sm">
                   Snapshot name template (optional)

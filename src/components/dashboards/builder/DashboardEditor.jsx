@@ -315,7 +315,9 @@ export default function DashboardEditor({
       // Weekly cells repeat each hour and weekday, which only a grid or table can show.
       const repeats =
         dataset.source.type === 'statistics.weekly_pattern' && !['heatmap', 'table'].includes(type);
-      if ((missing || repeats) && catalog.providers[preferredSource(type)]) {
+      const needsOverview =
+        ['metric', 'metric_group'].includes(type) && dataset.source.type === 'statistics.buckets';
+      if ((missing || repeats || needsOverview) && catalog.providers[preferredSource(type)]) {
         chartSource = prepareTile({ type });
         if (!chartSource) return;
         datasetId = chartSource.tile.dataset;
@@ -364,6 +366,13 @@ export default function DashboardEditor({
           tile.bindings[key] = previous;
         }
       }
+      if (chartSource && type === 'metric') {
+        const previous = selectedTile.bindings?.value ?? selectedTile.bindings?.series?.[0];
+        const overviewField = Object.keys(seriesMeasures).find(
+          (field) => seriesMeasures[field] === previous && available.has(field)
+        );
+        if (overviewField) tile.bindings.value = overviewField;
+      }
       // Retained bars may include the default line field, which can only be drawn once.
       if (type === 'combo') {
         const numbers = [...available].filter((field) =>
@@ -379,7 +388,7 @@ export default function DashboardEditor({
       id: selectedTile.id,
       title: selectedTile.title,
       ...(selectedTile.layout && { layout: selectedTile.layout }),
-      ...(selectedTile.filters && { filters: selectedTile.filters })
+      ...(dataTile && selectedTile.filters && { filters: selectedTile.filters })
     };
     update({
       ...(chartSource && { datasets: chartSource.datasets }),

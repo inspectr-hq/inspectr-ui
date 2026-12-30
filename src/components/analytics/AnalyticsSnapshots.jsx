@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   RiStackLine,
   RiTableLine,
@@ -51,6 +51,8 @@ function CoverageBadge({ value }) {
 }
 
 export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
+  const currentSelection = useRef(selectedId);
+  currentSelection.current = selectedId;
   const [items, setItems] = useState([]);
   const [manifest, setManifest] = useState(null);
   const [usage, setUsage] = useState([]);
@@ -162,10 +164,12 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
     }
   };
   const remove = async () => {
+    if (!manifest || manifest.id !== selectedId) return;
+    const id = manifest.id;
     if (!window.confirm('Delete this snapshot permanently?')) return;
     try {
-      await client.analytics.deleteSnapshot(selectedId);
-      onSelect(null);
+      await client.analytics.deleteSnapshot(id);
+      if (currentSelection.current === id) onSelect(null);
       setRefresh((value) => value + 1);
     } catch (failure) {
       setError(failure.message);
@@ -226,16 +230,19 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
         </div>
         <Button
           variant="outline"
-          disabled={!manifest || busy}
+          disabled={!manifest || manifest.id !== selectedId || busy}
           onClick={async () => {
+            if (!manifest || manifest.id !== selectedId) return;
+            const id = manifest.id;
             setBusy(true);
             try {
-              await client.analytics.setSnapshotPinned(selectedId, !manifest.pinned);
-              setManifest({ ...manifest, pinned: !manifest.pinned });
+              await client.analytics.setSnapshotPinned(id, !manifest.pinned);
+              if (currentSelection.current === id)
+                setManifest({ ...manifest, pinned: !manifest.pinned });
             } catch (failure) {
-              setError(failure.message);
+              if (currentSelection.current === id) setError(failure.message);
             } finally {
-              setBusy(false);
+              if (currentSelection.current === id) setBusy(false);
             }
           }}
         >
@@ -243,7 +250,7 @@ export default function AnalyticsSnapshots({ client, selectedId, onSelect }) {
         </Button>
         <Button
           variant="destructiveOutline"
-          disabled={!manifest || usage.length > 0}
+          disabled={!manifest || manifest.id !== selectedId || busy || usage.length > 0}
           onClick={remove}
           title={usage.length ? 'Referenced snapshots cannot be deleted' : 'Delete snapshot'}
         >
