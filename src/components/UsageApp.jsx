@@ -289,8 +289,13 @@ export default function UsageApp() {
                 </StatisticsPanel>
               </StatisticsSection>
               {license?.analytics && (
-                <StatisticsSection title="Analytics usage" description="Saved resources and local snapshot storage.">
-                  <StatisticsPanel title={<UsageHeading Icon={RiDashboardLine}>Saved analytics</UsageHeading>}>
+                <StatisticsSection
+                  title="Analytics usage"
+                  description="Saved resources and local snapshot storage."
+                >
+                  <StatisticsPanel
+                    title={<UsageHeading Icon={RiDashboardLine}>Saved analytics</UsageHeading>}
+                  >
                     {[
                       ['dashboards', 'Dashboards', 'dashboards'],
                       ['datasets', 'Datasets', 'datasets'],
@@ -309,7 +314,9 @@ export default function UsageApp() {
                       );
                     })}
                   </StatisticsPanel>
-                  <StatisticsPanel title={<UsageHeading Icon={RiStackLine}>Snapshot storage</UsageHeading>}>
+                  <StatisticsPanel
+                    title={<UsageHeading Icon={RiStackLine}>Snapshot storage</UsageHeading>}
+                  >
                     <UsageQuota
                       name="Snapshot storage"
                       label="Storage used"
