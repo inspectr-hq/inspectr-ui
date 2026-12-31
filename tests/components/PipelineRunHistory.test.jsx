@@ -76,6 +76,22 @@ describe('Pipeline run history', () => {
     expect(screen.getByRole('cell', { name: '/orders' })).toBeVisible();
   });
 
+  it('does not link to a pruned or unavailable snapshot', async () => {
+    const run = { id: 'run-pruned', status: 'succeeded', snapshot_id: 'gone' };
+    const analytics = { getSnapshot: vi.fn().mockRejectedValue(new Error('Not found')) };
+    render(
+      <PipelineRunHistory
+        runs={[run]}
+        activeRun={run}
+        expandedId={run.id}
+        analytics={analytics}
+        onToggle={() => {}}
+      />
+    );
+    expect(await screen.findByText('Snapshot unavailable')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Open snapshot' })).not.toBeInTheDocument();
+  });
+
   it('shows a failed step error once and toggles the run', () => {
     const run = {
       id: 'run-2',

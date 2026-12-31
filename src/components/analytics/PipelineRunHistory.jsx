@@ -153,17 +153,20 @@ function StepHistory({ step, index, definition }) {
 }
 
 function RunDetails({ run, onCancel, busy, analytics }) {
-  const [snapshot, setSnapshot] = useState(null);
+  const [snapshotResult, setSnapshotResult] = useState(null);
+  const snapshot =
+    snapshotResult && snapshotResult.id === run.snapshot_id ? snapshotResult.data : null;
+  const snapshotUnavailable =
+    snapshotResult && snapshotResult.id === run.snapshot_id && snapshotResult.failed;
   useEffect(() => {
     let live = true;
-    setSnapshot(null);
     if (run.snapshot_id && analytics?.getSnapshot) {
       analytics.getSnapshot(run.snapshot_id).then(
         (data) => {
-          if (live) setSnapshot(data);
+          if (live) setSnapshotResult({ id: run.snapshot_id, data });
         },
         () => {
-          if (live) setSnapshot(null);
+          if (live) setSnapshotResult({ id: run.snapshot_id, failed: true });
         }
       );
     }
@@ -236,11 +239,16 @@ function RunDetails({ run, onCancel, busy, analytics }) {
                 {rowCount} {rowCount === 1 ? 'row' : 'rows'}
               </span>
             )}
-            <Button asChild variant="outline" size="sm">
-              <a href={`#analytics/snapshots/${run.snapshot_id}`}>
-                Open snapshot <RiExternalLinkLine aria-hidden="true" />
-              </a>
-            </Button>
+            {snapshot && (
+              <Button asChild variant="outline" size="sm">
+                <a href={`#analytics/snapshots/${run.snapshot_id}`}>
+                  Open snapshot <RiExternalLinkLine aria-hidden="true" />
+                </a>
+              </Button>
+            )}
+            {snapshotUnavailable && (
+              <span className="text-xs text-muted-foreground">Snapshot unavailable</span>
+            )}
           </div>
         </section>
       )}

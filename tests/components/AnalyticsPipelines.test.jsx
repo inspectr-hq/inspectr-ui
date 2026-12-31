@@ -1074,6 +1074,7 @@ describe('Analytics pipelines', () => {
       getPipeline: async () => pipeline,
       listRuns: async () => [],
       getRun: async () => ({ id: 'r1', status: 'succeeded', snapshot_id: 's1' }),
+      getSnapshot: async () => ({ id: 's1', name: 'Snapshot' }),
       runPipeline: vi.fn().mockRejectedValueOnce(new Error('timeout')).mockResolvedValue({
         id: 'r1',
         status: 'succeeded',

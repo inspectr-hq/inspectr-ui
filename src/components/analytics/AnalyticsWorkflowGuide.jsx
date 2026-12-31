@@ -68,8 +68,9 @@ export default function AnalyticsWorkflowGuide({ onNavigate, client }) {
       <section className="space-y-3 rounded-lg border border-border bg-card p-4">
         <h2 className="font-semibold">Create a working example</h2>
         <p className="text-sm text-muted-foreground">
-          Create a monthly endpoint dataset, a pipeline, a snapshot of the previous month and a
-          dashboard with live and frozen results. This saves resources in your Inspectr instance.
+          Create a monthly endpoint dataset, a pipeline, a snapshot with current and previous month
+          tables and a comparison, and a dashboard with live and frozen results. This saves
+          resources in your Inspectr instance.
         </p>
         <Button
           onClick={createExample}

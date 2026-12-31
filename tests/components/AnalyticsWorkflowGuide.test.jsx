@@ -25,7 +25,9 @@ it('creates the example and opens the resulting resources', async () => {
     analytics: {
       create: vi.fn().mockResolvedValue({ id: 'dataset' }),
       createPipeline: vi.fn().mockResolvedValue({ id: 'pipeline' }),
-      runPipeline: vi.fn().mockResolvedValue({ id: 'run', status: 'succeeded', snapshot_id: 'snapshot' })
+      runPipeline: vi
+        .fn()
+        .mockResolvedValue({ id: 'run', status: 'succeeded', snapshot_id: 'snapshot' })
     },
     dashboards: { create: vi.fn().mockResolvedValue({ id: 'dashboard' }) }
   };
@@ -34,7 +36,20 @@ it('creates the example and opens the resulting resources', async () => {
   await user.click(screen.getByRole('button', { name: 'Create example' }));
   expect(await screen.findByText('Example created successfully.')).toBeVisible();
   expect(client.analytics.createPipeline.mock.calls[0][0].steps[0].dataset_id).toBe('dataset');
-  expect(client.dashboards.create.mock.calls[0][0].datasets.frozen.source.parameters.snapshot_id).toBe('snapshot');
+  const pipeline = client.analytics.createPipeline.mock.calls[0][0];
+  expect(pipeline.steps[0].parameters).toEqual({ month: '$params.month', month_offset: 0 });
+  expect(pipeline.steps[1].parameters).toEqual({ month: '$params.month', month_offset: -1 });
+  expect(pipeline.outputs.map((output) => output.name)).toEqual([
+    'endpoints',
+    'previous_endpoints',
+    'comparison'
+  ]);
+  expect(
+    client.dashboards.create.mock.calls[0][0].datasets.frozen.source.parameters.snapshot_id
+  ).toBe('snapshot');
+  expect(client.dashboards.create.mock.calls[0][0].datasets.frozen.source.parameters.output).toBe(
+    'comparison'
+  );
   await user.click(screen.getByRole('button', { name: 'Open dashboard' }));
   expect(navigate).toHaveBeenLastCalledWith('dashboards', 'dashboard');
 });
@@ -43,8 +58,13 @@ it('resumes after a failure without recreating completed resources', async () =>
   const client = {
     analytics: {
       create: vi.fn().mockResolvedValue({ id: 'dataset' }),
-      createPipeline: vi.fn().mockRejectedValueOnce(new Error('Unavailable')).mockResolvedValue({ id: 'pipeline' }),
-      runPipeline: vi.fn().mockResolvedValue({ id: 'run', status: 'succeeded', snapshot_id: 'snapshot' })
+      createPipeline: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('Unavailable'))
+        .mockResolvedValue({ id: 'pipeline' }),
+      runPipeline: vi
+        .fn()
+        .mockResolvedValue({ id: 'run', status: 'succeeded', snapshot_id: 'snapshot' })
     },
     dashboards: { create: vi.fn().mockResolvedValue({ id: 'dashboard' }) }
   };

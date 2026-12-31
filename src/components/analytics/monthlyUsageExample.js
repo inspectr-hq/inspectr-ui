@@ -13,9 +13,12 @@ export function exampleDataset(name) {
     definition: {
       kind: 'sql',
       dialect: 'sqlite',
-      sql: 'SELECT path, COUNT(*) AS requests FROM operation_metadata WHERE :month IS NOT NULL GROUP BY path ORDER BY requests DESC'
+      sql: 'SELECT path, COUNT(*) AS requests FROM operation_metadata WHERE :month IS NOT NULL AND :month_offset IS NOT NULL GROUP BY path ORDER BY requests DESC'
     },
-    parameters: { month: { type: 'month', default: 'last_calendar_month' } },
+    parameters: {
+      month: { type: 'month', default: 'last_calendar_month' },
+      month_offset: { type: 'number', default: 0 }
+    },
     fields: [
       { name: 'path', type: 'category', nullable: true },
       { name: 'requests', type: 'number', nullable: false }
@@ -29,21 +32,32 @@ export function examplePipeline(name, datasetId) {
     parameters: { month: { type: 'month', default: 'last_calendar_month' } },
     steps: [
       {
-        id: 'usage',
+        id: 'current_usage',
         type: 'dataset',
         dataset_id: datasetId,
-        parameters: { month: '$params.month' }
+        parameters: { month: '$params.month', month_offset: 0 }
       },
       {
-        id: 'ranked',
+        id: 'previous_usage',
+        type: 'dataset',
+        dataset_id: datasetId,
+        parameters: { month: '$params.month', month_offset: -1 }
+      },
+      {
+        id: 'comparison',
         type: 'sql',
         dialect: 'sqlite',
-        inputs: { usage: 'usage' },
-        query: 'SELECT path, requests FROM usage ORDER BY requests DESC',
+        inputs: { c: 'current_usage', p: 'previous_usage' },
+        query:
+          'SELECT c.path, c.requests AS current_requests, p.requests AS previous_requests FROM c LEFT JOIN p ON c.path = p.path ORDER BY c.requests DESC',
         parameters: {}
       }
     ],
-    outputs: [{ step: 'ranked', name: 'endpoints' }]
+    outputs: [
+      { step: 'current_usage', name: 'endpoints' },
+      { step: 'previous_usage', name: 'previous_endpoints' },
+      { step: 'comparison', name: 'comparison' }
+    ]
   };
 }
 
@@ -55,7 +69,7 @@ export function exampleDashboard(name, datasetId, snapshotId) {
     datasets: {
       live: { source: { type: 'dataset', parameters: { dataset_id: datasetId, values: {} } } },
       frozen: {
-        source: { type: 'snapshot', parameters: { snapshot_id: snapshotId, output: 'endpoints' } }
+        source: { type: 'snapshot', parameters: { snapshot_id: snapshotId, output: 'comparison' } }
       }
     },
     sections: [
@@ -74,9 +88,9 @@ export function exampleDashboard(name, datasetId, snapshotId) {
           {
             id: newId(),
             type: 'table',
-            title: 'Published snapshot',
+            title: 'Monthly comparison',
             dataset: 'frozen',
-            bindings: { columns: ['path', 'requests'] }
+            bindings: { columns: ['path', 'current_requests', 'previous_requests'] }
           }
         ]
       }
