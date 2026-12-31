@@ -495,11 +495,18 @@ export default function InspectrDashboardRenderer({
                     {['partial', 'unavailable'].includes(result?.coverage) && (
                       <small
                         className="dashboard-tile-coverage"
-                        title="Coverage of captured history"
+                        title={
+                          result.coverage_details?.reason === 'ranking_metrics_unavailable'
+                            ? 'Retained totals do not include all ranking metrics'
+                            : 'Coverage of captured history'
+                        }
                       >
                         {
                           {
-                            partial: 'Partial historical coverage',
+                            partial:
+                              result.coverage_details?.reason === 'ranking_metrics_unavailable'
+                                ? 'Some ranking metrics unavailable'
+                                : 'Partial historical coverage',
                             unavailable: 'Historical data unavailable',
                             unknown: 'Coverage unknown'
                           }[result.coverage]

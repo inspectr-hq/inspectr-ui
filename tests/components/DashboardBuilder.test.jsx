@@ -494,6 +494,41 @@ describe('dashboard builder', () => {
     );
   });
 
+  it('explains unavailable retained ranking metrics', () => {
+    render(
+      <InspectrDashboardRenderer
+        definition={{
+          ...definition,
+          sections: [
+            {
+              id: 'rankings',
+              title: 'Rankings',
+              columns: 1,
+              tiles: [
+                {
+                  id: 'rank',
+                  type: 'bar_list',
+                  title: 'Paths',
+                  dataset: 'endpoints',
+                  bindings: { category: 'path', value: 'count' }
+                }
+              ]
+            }
+          ]
+        }}
+        datasets={{
+          endpoints: {
+            columns: catalog.fields,
+            rows: [{ path: '/orders', count: 10, avg_ms: null }],
+            coverage: 'partial',
+            coverage_details: { reason: 'ranking_metrics_unavailable' }
+          }
+        }}
+      />
+    );
+    expect(screen.getByText('Some ranking metrics unavailable')).toBeVisible();
+  });
+
   it('inserts a tile and moves it with keyboard-accessible controls', async () => {
     const user = userEvent.setup();
     function Editor() {

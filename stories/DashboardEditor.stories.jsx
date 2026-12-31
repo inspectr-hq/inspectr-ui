@@ -10,6 +10,38 @@ import '../src/components/dashboards/builder/dashboard-builder.css';
 
 export default { title: 'Dashboards/Builder/Editor', component: DashboardEditor };
 
+export const RetainedRankingCoverage = () => (
+  <InspectrDashboardRenderer
+    definition={{
+      ...definition,
+      sections: [
+        {
+          id: 'rankings',
+          title: 'Retained rankings',
+          columns: 1,
+          tiles: [
+            {
+              id: 'rank',
+              type: 'bar_list',
+              title: 'Top paths',
+              dataset: 'endpoints',
+              bindings: { category: 'path', value: 'count' }
+            }
+          ]
+        }
+      ]
+    }}
+    datasets={{
+      endpoints: {
+        columns: catalog.fields,
+        rows: [{ path: '/orders', count: 10, avg_ms: null, p95_ms: null }],
+        coverage: 'partial',
+        coverage_details: { reason: 'ranking_metrics_unavailable' }
+      }
+    }}
+  />
+);
+
 function StoryPreview({ definition: draft, client }) {
   const datasets = useDashboardData(client, draft, draft.filters);
   return (
