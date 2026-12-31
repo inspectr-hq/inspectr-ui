@@ -132,11 +132,16 @@ export async function createMonthlyUsageExample(
       await wait();
       run = await client.analytics.getRun(run.id);
     }
-    if (['failed', 'cancelled'].includes(run.status)) {
+    if (['failed', 'cancelled', 'interrupted'].includes(run.status)) {
       delete progress.runId;
       progress.requestKey = newId();
       publish();
-      throw new Error(run.error || 'The pipeline failed. Retry to start a new run.');
+      throw new Error(
+        run.error ||
+          (run.status === 'interrupted'
+            ? 'The pipeline was interrupted. Retry to start a new run.'
+            : 'The pipeline failed. Retry to start a new run.')
+      );
     }
     if (run.status !== 'succeeded' || !run.snapshot_id)
       throw new Error('The pipeline is still running. Retry to check its status.');
