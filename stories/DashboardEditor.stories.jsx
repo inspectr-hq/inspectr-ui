@@ -36,7 +36,10 @@ export const RetainedRankingCoverage = () => (
         columns: catalog.fields,
         rows: [{ path: '/orders', count: 10, avg_ms: null, p95_ms: null }],
         coverage: 'partial',
-        coverage_details: { reason: 'ranking_metrics_unavailable' }
+        coverage_details: {
+          reason: 'ranking_metrics_sampled',
+          latency_samples: { '/orders': { count: 7, average_ms: 128, p95_ms: 230 } }
+        }
       }
     }}
   />

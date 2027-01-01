@@ -496,22 +496,44 @@ export default function InspectrDashboardRenderer({
                       <small
                         className="dashboard-tile-coverage"
                         title={
-                          result.coverage_details?.reason === 'ranking_metrics_unavailable'
+                          ['ranking_metrics_unavailable', 'ranking_metrics_sampled'].includes(
+                            result.coverage_details?.reason
+                          )
                             ? 'Retained totals do not include all ranking metrics'
-                            : 'Coverage of captured history'
+                            : result.coverage_details?.reason === 'capture_history_incomplete'
+                              ? 'Calculated from the captures still available in this period'
+                              : 'Coverage of captured history'
                         }
                       >
                         {
                           {
                             partial:
-                              result.coverage_details?.reason === 'ranking_metrics_unavailable'
-                                ? 'Some ranking metrics unavailable'
-                                : 'Partial historical coverage',
+                              result.coverage_details?.reason === 'ranking_metrics_sampled'
+                                ? 'Retained counts · sampled latency'
+                                : result.coverage_details?.reason === 'ranking_metrics_unavailable'
+                                  ? 'Some ranking metrics unavailable'
+                                  : result.coverage_details?.sample_count != null
+                                    ? `Partial historical coverage · ${result.coverage_details.sample_count.toLocaleString()} captures`
+                                    : 'Partial historical coverage',
                             unavailable: 'Historical data unavailable',
                             unknown: 'Coverage unknown'
                           }[result.coverage]
                         }
                       </small>
+                    )}
+                    {result?.coverage_details?.reason === 'ranking_metrics_sampled' && (
+                      <details className="dashboard-tile-coverage">
+                        <summary>Latency from remaining captures</summary>
+                        {Object.entries(result.coverage_details.latency_samples || {}).map(
+                          ([category, sample]) => (
+                            <div key={category}>
+                              {category}: {sample.count.toLocaleString()} captures, average{' '}
+                              {sample.average_ms.toLocaleString()} ms, P95{' '}
+                              {sample.p95_ms.toLocaleString()} ms
+                            </div>
+                          )
+                        )}
+                      </details>
                     )}
                   </StatisticsPanel>
                 </div>
